@@ -468,7 +468,9 @@ const TOPICS = {
 
     // Prueba escrita para imprimir (prueba_escrita.html, solo docente): temas que la tienen y nombre en
     // el selector. Preguntas: themes/<tema>/prueba_escrita.json; el texto sale del material (content.html).
-    // 2026-11-30: primera, Ética de Aristóteles.
+    // 2026-11-30: Ética de Aristóteles, Ética y Moral y Hedonismo.
     const PRUEBAS_ESCRITAS = {
-      etica_aristoteles: 'III - Aristóteles: Lo Bueno es la Felicidad'
+      etica: 'III - Ética y Moral',
+      etica_aristoteles: 'III - Aristóteles: Lo Bueno es la Felicidad',
+      hedonismo: 'III - Hedonismo: El Placer como Fin de la Vida'
     };

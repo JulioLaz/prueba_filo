@@ -1,0 +1,291 @@
+{
+  "_info": "Prueba escrita para imprimir (prueba_escrita.html). Formato y estándar: docs/ACTIVIDADES.md §11. Sin la síntesis final del material (repite lo anterior), para que el cuadernillo entre en 4 caras. Versión 1.0 (2026-11-30).",
+  "version": "1.0",
+  "tema": "etica",
+  "titulo": "Ética y Moral",
+  "unidad": "III",
+  "duracionMin": 100,
+  "tiempos": "30 min de lectura · 60 min de respuestas · 10 min de revisión",
+  "fragmentos": ["etica-moral", "etimologia", "personal-social", "codigos", "acto-moral", "libertad", "deontologia", "utilitarismo", "virtud-cuidado", "contractualismo", "pruebas", "pasos", "errores", "dilemas", "juan", "ia"],
+  "glosario": [
+    { "termino": "Ethos", "definicion": "en griego, costumbre, hábito o manera de ser." },
+    { "termino": "Deontología", "definicion": "ética del deber." },
+    { "termino": "Máxima", "definicion": "regla personal que está detrás de una acción." },
+    { "termino": "Consecuencialismo", "definicion": "juzgar las acciones solo por sus resultados." },
+    { "termino": "Dilema", "definicion": "situación en la que dos valores chocan y cualquier elección tiene un costo." },
+    { "termino": "Falacia", "definicion": "razonamiento que parece correcto pero no lo es." },
+    { "termino": "Sesgo", "definicion": "inclinación o prejuicio que deforma un juicio." }
+  ],
+  "preguntas": [
+    {
+      "id": "etica_o_moral", "tipo": "opcion", "nivel": 1,
+      "evalua": "Distinguir ética (reflexión sobre las normas) y moral (normas vividas).",
+      "texto": "Según {f:etica-moral}, ¿cuál de estos ejemplos muestra la ÉTICA y no la moral?",
+      "opciones": [
+        "Un curso debate si está bien o mal que la escuela prohíba el celular en clase, y por qué.",
+        "Una familia del barrio almuerza junta cada domingo porque así se hizo siempre.",
+        "Un chico pide permiso antes de entrar al aula porque así se lo enseñaron en su casa.",
+        "Una abuela le repite a su nieto que siempre hay que saludar a los mayores."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "ricoeur", "tipo": "opcion", "nivel": 1,
+      "evalua": "Aplicación: Ricoeur, la ética trata de lo bueno y la moral de lo obligatorio.",
+      "texto": "Según {f:etimologia}, Ricoeur dice que la ética se ocupa de lo bueno y la moral de lo obligatorio. ¿Cuál de estas frases es más «moral», en ese sentido?",
+      "opciones": [
+        "«En esta escuela está prohibido fumar en todos los espacios.»",
+        "«¿Qué clase de vida vale la pena vivir para una persona?»",
+        "«Quiero llegar a ser una persona más paciente con los demás.»",
+        "«¿Es bueno decir siempre la verdad, aunque lastime a otro?»"
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "vegetariana", "tipo": "opcion", "nivel": 1,
+      "evalua": "Aplicación: la ética personal puede chocar con la moral social.",
+      "texto": "Sofía es vegetariana por convicción, aunque en su familia y en los asados del barrio todos comen carne. Según {f:personal-social}, el caso muestra que:",
+      "opciones": [
+        "La ética de una persona puede entrar en conflicto con la moral de su entorno.",
+        "Sofía no tiene moral, porque no sigue las costumbres de su familia.",
+        "La moral de una sociedad siempre está equivocada cuando alguien no la sigue.",
+        "La ética y la moral son lo mismo, solo que una es privada y la otra pública."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "acto_moral", "tipo": "opcion", "nivel": 1,
+      "evalua": "Condiciones del acto moral: agente libre y que afecte a otros.",
+      "texto": "Según {f:acto-moral}, ¿en cuál de estos casos hay un acto moral?",
+      "opciones": [
+        "Un chico encuentra una billetera con documentos y dinero, y decide quedársela.",
+        "Una persona estornuda de golpe mientras espera el colectivo en la parada.",
+        "Un sonámbulo camina dormido por su casa en medio de la noche.",
+        "Alguien elige solo, en su casa, qué serie mirar antes de dormir."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "fromm", "tipo": "opcion", "nivel": 1,
+      "evalua": "Aplicación: Fromm frente a Skinner (el contexto condiciona pero no anula la libertad).",
+      "texto": "Un chico dice: «En mi grupo todos se copian en las pruebas; yo no tengo opción». Según {f:libertad}, ¿qué le respondería Erich Fromm?",
+      "opciones": [
+        "Que su grupo lo condiciona, pero no le quita la posibilidad de elegir.",
+        "Que tiene razón: el ambiente decide todo por él, como sostenía Skinner.",
+        "Que el ambiente no influye para nada en lo que cada uno hace.",
+        "Que solo es libre quien vive solo y no tiene ningún grupo de amigos."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "kant_pregunta", "tipo": "opcion", "nivel": 1,
+      "evalua": "Distinguir la pregunta de cada corriente: universalidad (Kant).",
+      "texto": "Lucas piensa copiarse en la prueba «solo esta vez, porque me conviene». Según {f:deontologia}, ¿qué pregunta le haría Kant?",
+      "opciones": [
+        "¿Podrías querer que todos se copien cada vez que les convenga?",
+        "¿Cuántas personas salen beneficiadas si te copiás esta vez?",
+        "¿Qué haría en tu lugar una persona con buen carácter?",
+        "¿Qué posibilidades hay de que el profesor te descubra?"
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "avenida", "tipo": "dos_niveles", "nivel": 2,
+      "evalua": "Utilitarismo bien entendido frente al consecuencialismo crudo.",
+      "texto": "Un intendente quiere ensanchar una avenida que ayudará a miles de conductores, pero para eso deben demolerse las casas de 20 familias, sin darles nada a cambio. a) Según {f:utilitarismo}, ¿qué riesgo muestra esta decisión?",
+      "opciones": [
+        "El consecuencialismo crudo: si el resultado total es bueno, cualquier medio vale.",
+        "Que el utilitarismo prohíbe cualquier obra pública que cambie la forma de la ciudad.",
+        "Que el utilitarismo solo tiene en cuenta a las familias con menos recursos.",
+        "Que el utilitarismo juzga las acciones solo por la intención del intendente."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) ¿Qué haría un utilitarismo bien entendido?",
+        "opciones": [
+          "Contar a todos los afectados por igual y buscar la opción con menos daño, como reubicar a las familias.",
+          "Hacer la obra igual, porque lo que decide la mayoría siempre es lo correcto, en todos los casos y lugares.",
+          "Suspender la obra para siempre, porque nunca se puede perjudicar a nadie de ninguna manera.",
+          "Elegir la opción que le dé más votos al intendente en las próximas elecciones municipales."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "preceptora", "tipo": "opcion", "nivel": 2,
+      "evalua": "Distinguir la ética del cuidado de las otras corrientes.",
+      "texto": "Una preceptora ve que una alumna llega tarde y llorando todos los días. En vez de solo aplicar la regla de las llegadas tarde, se sienta a escucharla y busca ayuda. Según {f:virtud-cuidado}, ¿qué corriente describe mejor su actitud?",
+      "opciones": [
+        "La ética del cuidado: atiende al otro concreto y a su vulnerabilidad.",
+        "La deontología: cumple la regla de la escuela sin ninguna excepción.",
+        "El utilitarismo: calcula el mayor bienestar para el mayor número de alumnos.",
+        "El contractualismo: busca un acuerdo racional con todo el curso."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "velo", "tipo": "opcion", "nivel": 2,
+      "evalua": "Aplicación del velo de ignorancia de Rawls.",
+      "texto": "Según {f:contractualismo}, si tuvieras que elegir detrás del velo de ignorancia cómo se organiza la salud en tu sociedad, ¿qué regla sería la más razonable?",
+      "opciones": [
+        "Un sistema que atienda bien a todos, por si te toca ser pobre o estar enfermo.",
+        "Que la salud sea solo para quien pueda pagarla, por si te toca ser rico.",
+        "Que cada persona se arregle sola, porque así todos tienen más libertad.",
+        "Que decidan los más fuertes, porque es lo que pasa en la naturaleza."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "regla_oro", "tipo": "opcion", "nivel": 2,
+      "evalua": "Reconocer las pruebas rápidas (regla de oro, universalidad, publicidad).",
+      "texto": "Un kiosquero piensa cobrarles de más a unos turistas que no conocen los precios, pero se pregunta: «¿Me gustaría que me lo hicieran a mí cuando viajo?». Según {f:pruebas}, está usando:",
+      "opciones": [
+        "La regla de oro.",
+        "La prueba de publicidad.",
+        "La prueba de universalidad.",
+        "La prueba de legalidad."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "bautismo", "tipo": "dos_niveles", "nivel": 2,
+      "evalua": "Detectar la falacia de tradición y explicar por qué es un error.",
+      "texto": "En un club, a los chicos nuevos les hacen un «bautismo» humillante. Los más grandes dicen: «Siempre se hizo así». a) Según {f:errores}, ¿qué error comete ese argumento?",
+      "opciones": [
+        "La falacia de tradición.",
+        "El relativismo total.",
+        "Confundir lo legal con lo ético.",
+        "El favoritismo hacia el propio grupo."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) ¿Por qué es un error?",
+        "opciones": [
+          "Porque que algo se haga desde hace mucho tiempo no prueba que sea correcto.",
+          "Porque todas las tradiciones son malas y hay que terminar con cada una de ellas.",
+          "Porque solo lo que está escrito en una ley puede ser correcto o incorrecto.",
+          "Porque lo correcto es siempre lo que opina la mayoría de los socios del club."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "sartre_no_elegir", "tipo": "opcion", "nivel": 2,
+      "evalua": "Sartre: no elegir también es elegir; responsabilidad.",
+      "texto": "Una chica vio cómo le hacían bullying a un compañero y dice: «Yo no hice nada, así que no tengo nada que ver». Según Sartre ({f:libertad}), ¿qué le responderíamos?",
+      "opciones": [
+        "Que no hacer nada también es una forma de elegir, y es responsable de eso.",
+        "Que tiene razón: si no hizo nada, no tiene ninguna responsabilidad.",
+        "Que la moral ya estaba dada de antemano y ella solo tenía que seguirla.",
+        "Que la libertad es un invento y en realidad nadie elige lo que hace."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "legal_etico", "tipo": "opcion", "nivel": 2,
+      "evalua": "Error: confundir lo legal con lo ético.",
+      "texto": "Alguien afirma: «Si algo es legal, entonces es ético». Según {f:errores}, ¿cuál es la mejor respuesta?",
+      "opciones": [
+        "No siempre: hay leyes injustas y actos legales que dañan a otros.",
+        "Sí: las leyes son siempre justas, porque las votan los representantes.",
+        "No: la ética es lo que cada uno siente, y las leyes no importan nada.",
+        "Sí, siempre que además sea algo popular y aceptado en las redes."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "cirujano", "tipo": "opcion", "nivel": 3,
+      "evalua": "Análisis de dilemas: dignidad y consentimiento (tranvía frente a cirujano).",
+      "texto": "En {f:dilemas}, en los dos casos se sacrifica a uno para salvar a cinco. Sin embargo, casi todos rechazan lo que haría el cirujano. ¿Qué explica mejor esa diferencia?",
+      "opciones": [
+        "El cirujano usaría a una persona sana como medio, sin su consentimiento: viola su dignidad.",
+        "En el caso del cirujano muere más gente que en el caso del tranvía sin frenos.",
+        "Los médicos no tienen el deber de salvar a sus pacientes cuando están graves y hay poco tiempo.",
+        "En el caso del tranvía no hay ningún valor en conflicto, así que no es un dilema."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "juan", "tipo": "dos_niveles", "nivel": 3,
+      "evalua": "Integración: el caso de Juan, el deber de socorro y la conveniencia como no-criterio.",
+      "texto": "Pensá en el caso de Juan ({f:juan}). a) Si Juan hubiera decidido solo con la pregunta «¿qué me conviene?», ¿qué diría el texto ({f:pruebas})?",
+      "opciones": [
+        "Que esa pregunta, sola, no es un criterio ético, aunque lo hiciera llegar a tiempo.",
+        "Que esa es la mejor pregunta, porque lo que conviene y lo ético siempre coinciden en todo.",
+        "Que esa es la pregunta de Kant, porque para él lo bueno depende de los resultados.",
+        "Que esa es la pregunta de la ética del cuidado, que busca el propio interés."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) Desde la deontología, ¿por qué es valioso lo que hizo Juan?",
+        "opciones": [
+          "Porque cumplió el deber de socorro aunque le costara algo muy valioso para él.",
+          "Porque ayudar al niño le trajo un beneficio personal y un buen nombre en el barrio.",
+          "Porque en su familia siempre se ayudó a los demás y él siguió esa tradición.",
+          "Porque sabía que después el niño y su familia le iban a agradecer mucho."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "cinco_pasos", "tipo": "opcion", "nivel": 3,
+      "evalua": "Orden de los cinco pasos para resolver un problema ético.",
+      "texto": "Un grupo de 5° año tiene que decidir si avisar a la escuela que un compañero vende las respuestas de las pruebas. Según {f:pasos}, ¿cuál es el orden correcto para pensarlo?",
+      "opciones": [
+        "Describir los hechos → ver valores y opciones → evaluar con varios criterios → decidir y justificar → reducir daños.",
+        "Decidir rápido → justificar después → describir los hechos → ver valores y opciones → reducir los daños.",
+        "Ver qué opina la mayoría → decidir → describir los hechos → evaluar con un solo criterio → justificar la decisión.",
+        "Evaluar con un solo criterio → decidir → describir los hechos → ver opciones → no pensar en los daños."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "relativismo", "tipo": "opcion", "nivel": 3,
+      "evalua": "Evaluar una objeción: relativismo total.",
+      "texto": "Alguien dice: «Cada sociedad tiene su moral, así que nada es mejor ni peor que nada». Según {f:errores} y {f:codigos}, ¿cuál es la mejor objeción?",
+      "opciones": [
+        "Que la moral cambie no significa que todo valga: la dignidad y los derechos humanos permiten criticar lo injusto.",
+        "Que en realidad todas las sociedades del mundo tienen exactamente la misma moral, sin ninguna diferencia entre ellas.",
+        "Que solo la moral de nuestra sociedad es la correcta y todas las demás están equivocadas.",
+        "Que la ética no sirve para nada, porque al final cada persona hace lo que quiere."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "ia_credito", "tipo": "opcion", "nivel": 3,
+      "evalua": "Aplicación: sesgos de la inteligencia artificial y responsabilidad.",
+      "texto": "Un programa de un banco rechaza los créditos de las personas de ciertos barrios, porque aprendió de datos viejos en los que a esos barrios se les negaba el crédito. Según {f:ia}, ¿cuál es el problema ético principal?",
+      "opciones": [
+        "Que la máquina reproduce una discriminación aprendida de datos con sesgo, sin que nadie lo note.",
+        "Que el programa trabaja mucho más rápido que los empleados del banco y les termina quitando el trabajo.",
+        "Que nadie puede ser responsable de lo que decide una máquina, así que no hay problema.",
+        "Que los bancos no deberían dar créditos a nadie, porque siempre hay riesgos."
+      ],
+      "correcta": 0
+    }
+  ],
+  "abiertas": [
+    {
+      "id": "dilema_propio",
+      "texto": "Contá en una o dos oraciones un dilema de tu vida cotidiana (en la escuela, la familia, el barrio o las redes) y resolvelo usando dos de los pasos de {f:pasos} o dos de las pruebas rápidas de {f:pruebas}.",
+      "lineas": 5,
+      "puntos": 3,
+      "criterios": [
+        "1 punto: describe un dilema real (dos valores en conflicto, cualquier elección tiene un costo).",
+        "1 punto: aplica bien dos pasos o dos pruebas rápidas del texto.",
+        "1 punto: llega a una decisión justificada con razones que otro pueda entender."
+      ]
+    },
+    {
+      "id": "condenados",
+      "texto": "Sartre dice que estamos «condenados a ser libres». ¿Estás de acuerdo? Justificá con un argumento y un ejemplo, usando al menos dos conceptos del texto (libertad, responsabilidad, condicionamiento, acto moral…).",
+      "lineas": 5,
+      "puntos": 3,
+      "criterios": [
+        "1 punto: toma una postura clara (de acuerdo, en desacuerdo o en parte).",
+        "1 punto: da una razón y un ejemplo que la apoya.",
+        "1 punto: usa bien dos conceptos del texto."
+      ]
+    }
+  ]
+}

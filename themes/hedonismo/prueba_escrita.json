@@ -1,0 +1,291 @@
+{
+  "_info": "Prueba escrita para imprimir (prueba_escrita.html). Formato y estándar: docs/ACTIVIDADES.md §11. Versión 1.0 (2026-11-30).",
+  "version": "1.0",
+  "tema": "hedonismo",
+  "titulo": "Hedonismo: El Placer como Fin de la Vida",
+  "unidad": "III",
+  "duracionMin": 100,
+  "tiempos": "30 min de lectura · 60 min de respuestas · 10 min de revisión",
+  "fragmentos": "todos",
+  "glosario": [
+    { "termino": "Hedonismo", "definicion": "del griego hedoné, placer: doctrina que pone el placer como bien fundamental." },
+    { "termino": "Ataraxia", "definicion": "serenidad, tranquilidad del alma." },
+    { "termino": "Autarquía", "definicion": "autosuficiencia: depender poco de lo externo." },
+    { "termino": "Eudemonista", "definicion": "que pone la felicidad como fin." },
+    { "termino": "Licencioso", "definicion": "que vive sin límites ni moderación." },
+    { "termino": "Asceta", "definicion": "quien renuncia a los placeres." },
+    { "termino": "Compulsión", "definicion": "impulso a repetir algo aunque haga daño." }
+  ],
+  "preguntas": [
+    {
+      "id": "ambiguedad", "tipo": "opcion", "nivel": 1,
+      "evalua": "Inferencia: por qué hay que aclarar qué se entiende por «placer».",
+      "texto": "Según {f:definicion} y {f:ambiguedad}, ¿por qué es importante aclarar qué significa «placer»?",
+      "opciones": [
+        "Porque, según cómo se lo entienda, el hedonismo puede ser vulgar o refinado.",
+        "Porque la palabra placer solo se usa para hablar de la comida y la bebida.",
+        "Porque los hedonistas no creen que el placer tenga ningún valor en la vida.",
+        "Porque el placer es malo y por eso conviene no nombrarlo en filosofía."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "fin_de_semana", "tipo": "opcion", "nivel": 1,
+      "evalua": "Aplicación: hedonismo absoluto y mitigado.",
+      "texto": "Martina pasa el fin de semana jugando a la consola sin parar hasta la madrugada. Lucas lo reparte entre un partido con amigos, un libro y dormir bien. Según {f:tipos-hedonismo}:",
+      "opciones": [
+        "Martina se acerca al hedonismo absoluto y Lucas al hedonismo mitigado.",
+        "Los dos son hedonistas absolutos, porque los dos buscan pasarla bien.",
+        "Martina es mitigada, porque su placer dura más horas que el de Lucas.",
+        "Ninguno es hedonista, porque ninguno de los dos estudia filosofía."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "jardin", "tipo": "opcion", "nivel": 1,
+      "evalua": "Inferencia sobre el Jardín: la amistad por encima de las diferencias sociales.",
+      "texto": "Según {f:epicuro-biografia}, ¿qué rasgo del Jardín muestra que Epicuro valoraba la amistad por encima de las diferencias sociales de su época?",
+      "opciones": [
+        "Que integraba a mujeres y esclavos en la comunidad.",
+        "Que solo admitía a filósofos ricos y famosos de Atenas.",
+        "Que estaba lejos de la ciudad para no cruzarse con nadie.",
+        "Que había que pagar una entrada para formar parte."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "cosecha", "tipo": "opcion", "nivel": 1,
+      "evalua": "Aplicación: placer como ausencia de dolor.",
+      "texto": "Después de un día de trabajo en la cosecha de limón, Ramón llega a su casa, come algo simple, se baña y descansa sin preocupaciones. Según {f:placer-ausencia-dolor}, para Epicuro Ramón:",
+      "opciones": [
+        "Está en un estado valioso: no sufre hambre, dolor ni ansiedad, y eso ya es placer.",
+        "No siente ningún placer, porque no hizo nada intenso ni divertido en el día.",
+        "Solo va a sentir placer si después sale de fiesta hasta la madrugada.",
+        "Es infeliz, porque el placer verdadero está en la fama y el reconocimiento."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "tres_deseos", "tipo": "opcion", "nivel": 1,
+      "evalua": "Clasificar deseos: naturales y necesarios, naturales no necesarios y vanos.",
+      "texto": "Según {f:necesidades-humanas}, ¿cómo se clasifican estos deseos? (1) tomar agua cuando tengo sed; (2) tener el celular último modelo; (3) ser famoso para siempre.",
+      "opciones": [
+        "1 natural y necesario; 2 natural no necesario; 3 vano.",
+        "1 vano; 2 natural y necesario; 3 natural no necesario.",
+        "1 natural no necesario; 2 vano; 3 natural y necesario.",
+        "Los tres son naturales y necesarios para vivir hoy."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "muerte", "tipo": "opcion", "nivel": 1,
+      "evalua": "Comprensión del argumento de Epicuro sobre la muerte.",
+      "texto": "Según {f:dos-temores}, ¿cuál es el razonamiento de Epicuro sobre la muerte?",
+      "opciones": [
+        "Mientras vivimos no la sentimos, y cuando llega ya no sentimos: no es nada para nosotros.",
+        "La muerte es el peor de los dolores, por eso hay que vivir con miedo de que llegue.",
+        "Después de la muerte los dioses castigan a quienes buscaron el placer en vida.",
+        "La muerte solo es mala para quienes no tuvieron amigos durante su vida."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "no_sentir", "tipo": "dos_niveles", "nivel": 2,
+      "evalua": "Concepto: la ataraxia no suprime las emociones, ordena los deseos.",
+      "texto": "Valentina dice: «Para lograr la ataraxia tengo que dejar de sentir: ni alegría ni tristeza, nada». a) Según {f:ataraxia}, ¿es correcta su idea?",
+      "opciones": [
+        "No: la ataraxia no suprime las emociones, sino que ordena los deseos.",
+        "Sí: la ataraxia es no sentir nada, como si uno fuera una piedra.",
+        "Sí: la ataraxia es tener siempre emociones muy fuertes e intensas.",
+        "No: la ataraxia es buscar la mayor excitación posible en cada momento."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) ¿Por qué?",
+        "opciones": [
+          "Porque lo que destruye el placer es la ansiedad de los deseos desordenados, no las emociones.",
+          "Porque Epicuro pensaba que las emociones eran castigos que mandaban los dioses a los que no los respetan.",
+          "Porque la serenidad solo se logra cuando uno tiene mucho dinero ahorrado.",
+          "Porque la ataraxia depende de lo que opinen los demás sobre uno."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "auriculares", "tipo": "opcion", "nivel": 2,
+      "evalua": "Placeres sensuales como medios, no como fines.",
+      "texto": "A Facundo le encanta la música, pero ahora no puede estudiar ni dormir si no tiene los auriculares puestos todo el día. Según {f:placeres-sensuales}:",
+      "opciones": [
+        "La música enriquece la vida, pero al volverla un fin le genera ansiedad y dependencia.",
+        "Tiene que dejar la música para siempre, porque Epicuro rechaza los placeres de los sentidos.",
+        "Está muy bien: cuanto más intenso y constante es un placer, más feliz es una persona.",
+        "Es un problema solo porque la música no es un placer intelectual, como la filosofía."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "dioses", "tipo": "opcion", "nivel": 2,
+      "evalua": "El temor a los dioses según Epicuro (frente al malentendido «no existen»).",
+      "texto": "Según {f:dos-temores}, ¿por qué no hay que temerles a los dioses?",
+      "opciones": [
+        "Porque existen, pero viven felices y no intervienen en los asuntos humanos.",
+        "Porque los dioses no existen y todo lo que se dice de ellos es un invento.",
+        "Porque los dioses premian a quienes buscan el placer durante su vida.",
+        "Porque solo castigan a quienes no son amigos de los filósofos."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "comprar_ropa", "tipo": "opcion", "nivel": 2,
+      "evalua": "Aplicación: autarquía → ataraxia → felicidad.",
+      "texto": "Camila dejó de comprarse ropa cada vez que se siente mal y aprendió a disfrutar con poco. Según {f:autarquia-ataraxia}, ¿qué paso está dando?",
+      "opciones": [
+        "La autarquía: depende menos de lo externo, y eso la lleva a la ataraxia y a la felicidad.",
+        "La ataraxia directamente, sin necesidad de cambiar ninguno de sus hábitos de consumo.",
+        "La felicidad, que para Epicuro consiste simplemente en comprar menos ropa.",
+        "Ninguno: para Epicuro hay que comprar todo lo que uno desea para estar bien."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "influencer", "tipo": "dos_niveles", "nivel": 2,
+      "evalua": "Malentendidos: Epicuro no es el hedonismo vulgar.",
+      "texto": "Un influencer dice: «Soy epicúreo: fiesta todas las noches y todo lo que pinte». a) Según {f:malentendidos} y {f:refinado-vulgar}, ¿qué error comete?",
+      "opciones": [
+        "Confunde a Epicuro con el hedonismo vulgar, que gira en torno a estímulos compulsivos.",
+        "Ninguno: Epicuro recomendaba buscar siempre el placer más intenso posible, todas las noches.",
+        "Confunde a Epicuro con un asceta que rechaza cualquier tipo de placer.",
+        "Que Epicuro decía que las fiestas son siempre malas y están prohibidas."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) ¿Qué idea de Epicuro lo muestra?",
+        "opciones": [
+          "Que buscamos una vida de placer estable, no picos de intensidad sin fin.",
+          "Que el placer no tiene ningún límite de intensidad para el ser humano.",
+          "Que la amistad es un obstáculo para disfrutar de los placeres.",
+          "Que el placer depende de la cantidad de estímulos, no de su calidad."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "redes", "tipo": "opcion", "nivel": 2,
+      "evalua": "Aplicaciones epicúreas hoy: redes sociales.",
+      "texto": "Según {f:aplicaciones-modernas}, ¿qué uso de las redes sociales sería epicúreo?",
+      "opciones": [
+        "Usarlas para conectar con amigos, sin depender de los likes para sentirse bien.",
+        "Publicar todo el día para conseguir la mayor cantidad posible de seguidores.",
+        "Borrarlas para siempre, porque todo placer que viene de la tecnología es malo.",
+        "Usarlas sobre todo para comprar lo que muestra la publicidad en cada momento."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "critica_religiosa", "tipo": "opcion", "nivel": 2,
+      "evalua": "Responder a una crítica: el hedonismo de Epicuro es moderación, no egoísmo.",
+      "texto": "Según {f:criticas-religiosas}, ¿qué podría responder un epicúreo a quien dice que el hedonismo lleva al egoísmo y a las adicciones?",
+      "opciones": [
+        "Que eso vale para el hedonismo vulgar: Epicuro propone moderación, amistad y serenidad.",
+        "Que el egoísmo es bueno, porque cada uno tiene derecho a buscar su propio placer.",
+        "Que las adicciones no existen cuando uno disfruta de verdad de lo que hace.",
+        "Que las religiones tienen razón, y por eso Epicuro rechazaba todos los placeres."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "mas_es_mejor", "tipo": "opcion", "nivel": 3,
+      "evalua": "Análisis de argumento: qué premisa de Epicuro rechaza «más placer es mejor».",
+      "texto": "Alguien razona: «Si el placer es el bien, cuanto más placer, mejor; entonces conviene buscar la mayor cantidad posible de estímulos». ¿Qué idea de Epicuro rechaza esa conclusión ({f:filosofia-epicurea} y {f:sintesis-legado})?",
+      "opciones": [
+        "Que el placer tiene un límite de intensidad y la calidad pesa más que la cantidad.",
+        "Que el placer no es un bien para nadie y hay que evitarlo en todos los casos.",
+        "Que los estímulos intensos son el único placer verdadero que existe.",
+        "Que la cantidad de placer que tiene cada uno la deciden los dioses."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "dos_trabajos", "tipo": "dos_niveles", "nivel": 3,
+      "evalua": "Caso integrador: deseos, autarquía, amistad y ataraxia en una decisión.",
+      "texto": "Pedro puede elegir entre un trabajo con mucho sueldo que no le deja tiempo para dormir ni para sus amigos, y otro con un sueldo justo para vivir bien, cerca de su familia. a) ¿Qué le aconsejaría Epicuro?",
+      "opciones": [
+        "El segundo: cubre lo necesario y deja lugar para la amistad y la serenidad.",
+        "El primero: más dinero significa siempre más placer y más felicidad para toda la familia.",
+        "Ninguno de los dos: un verdadero epicúreo no trabaja nunca.",
+        "El primero, porque la fama que da el dinero es un deseo necesario."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) ¿Por qué? ({f:necesidades-humanas} y {f:autarquia-ataraxia})",
+        "opciones": [
+          "Porque la autarquía y la amistad sostienen la ataraxia, y los deseos no necesarios conviene moderarlos.",
+          "Porque el placer se mide solo por la cantidad de cosas que uno puede comprar con todo lo que gana cada mes.",
+          "Porque la serenidad depende de no tener ninguna responsabilidad ni obligación en la vida.",
+          "Porque Epicuro pensaba que la familia es un obstáculo para el placer de cada persona."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "legado", "tipo": "opcion", "nivel": 3,
+      "evalua": "Inferencia: qué comparte el epicureísmo con el utilitarismo.",
+      "texto": "Según {f:sintesis-legado}, el epicureísmo influyó en el utilitarismo. ¿Qué idea pueden compartir?",
+      "opciones": [
+        "Que el placer y el bienestar son centrales para pensar qué es una vida buena.",
+        "Que lo bueno es cumplir el deber, sin importar el placer ni el bienestar.",
+        "Que el placer es siempre un error y hay que evitarlo para ser feliz.",
+        "Que solo los dioses pueden ser felices, y los seres humanos nunca."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "cama", "tipo": "opcion", "nivel": 3,
+      "evalua": "Evaluar una objeción: no sufrir no es no hacer nada.",
+      "texto": "Alguien objeta: «Si el placer es no sufrir, lo mejor sería no hacer nada y quedarse en la cama para siempre». Según {f:filosofia-epicurea}, ¿cuál es la mejor respuesta?",
+      "opciones": [
+        "No sufrir no es no hacer nada: la vida placentera incluye amistad, diálogo y aprender.",
+        "Tiene razón: Epicuro recomendaba quedarse quieto en la cama toda la vida, sin ver a nadie.",
+        "Lo mejor no es descansar, sino buscar el placer más intenso cada día.",
+        "El placer verdadero solo llega después de la muerte, no en esta vida."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "estudiar", "tipo": "opcion", "nivel": 3,
+      "evalua": "Caso integrador: placer estable, amistad y serenidad en el estudio.",
+      "texto": "Antes de un examen, Agustina estudia con pausas, duerme bien y se junta a repasar con una amiga, en vez de pasar la noche despierta con bebidas energizantes. ¿Qué ideas del texto aplica?",
+      "opciones": [
+        "Disfrutar aprender con equilibrio, amistad y serenidad: un placer estable en vez de picos.",
+        "La búsqueda del placer más intenso posible, que para Epicuro es la clave del éxito en los estudios.",
+        "El rechazo de todos los placeres del cuerpo, como dormir o compartir con amigos.",
+        "El temor a los dioses, que castigan a quien no estudia lo suficiente."
+      ],
+      "correcta": 0
+    }
+  ],
+  "abiertas": [
+    {
+      "id": "mis_deseos",
+      "texto": "Escribí tres deseos tuyos y clasificá cada uno según {f:necesidades-humanas} (natural y necesario, natural no necesario o vano). Después explicá qué haría un epicúreo con cada uno.",
+      "lineas": 5,
+      "puntos": 3,
+      "criterios": [
+        "1 punto: clasifica bien al menos dos de los tres deseos.",
+        "1 punto: explica qué hacer con cada tipo (satisfacer, moderar o eliminar).",
+        "1 punto: lo relaciona con la serenidad (ataraxia) o con la autarquía."
+      ]
+    },
+    {
+      "id": "epicureo_hoy",
+      "texto": "¿Se puede vivir como un epicúreo hoy, con redes sociales y publicidad por todos lados? Justificá tu postura con un argumento y un ejemplo, usando al menos dos conceptos del texto.",
+      "lineas": 5,
+      "puntos": 3,
+      "criterios": [
+        "1 punto: toma una postura clara (sí, no o en parte).",
+        "1 punto: da una razón y un ejemplo que la apoya.",
+        "1 punto: usa bien dos conceptos del texto (ataraxia, autarquía, tipos de deseos, refinado/vulgar…)."
+      ]
+    }
+  ]
+}

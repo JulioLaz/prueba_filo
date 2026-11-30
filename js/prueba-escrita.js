@@ -18,7 +18,8 @@
  *
  * Solo el docente ve la página (isCurrentUserAdmin).
  *
- * Versión: v1.0.0 (2026-11-30)
+ * Versión: v1.0.1 (2026-11-30) — también resuelve las citas {f:…} de la parte b) de las preguntas de dos niveles
+ * v1.0.0 (2026-11-30)
  */
 import { auth, onAuthStateChanged, isCurrentUserAdmin } from '/prueba_filo/firebase.js';
 
@@ -156,7 +157,7 @@ function vistaCuadernillo(banco, fragmentos, v) {
   const opciones = (parte) => `<ol class="pe-ops">${parte.opciones.map((o, i) => `<li><b>${LETRAS[i]})</b> ${esc(o)}</li>`).join('')}</ol>`;
   const preguntas = v.items.map((it) => `<div class="pe-preg">
       <p><b>${it.n}.</b> ${esc(citar(it.texto, fragmentos))}${it.porque ? ' <span class="pe-dos">(dos partes)</span>' : ''}</p>${opciones(it)}
-      ${it.porque ? `<p class="pe-b">${esc(it.porque.texto)}</p>${opciones(it.porque)}` : ''}
+      ${it.porque ? `<p class="pe-b">${esc(citar(it.porque.texto, fragmentos))}</p>${opciones(it.porque)}` : ''}
     </div>`).join('');
   const abiertas = v.abiertas.map((a) => `<div class="pe-preg"><p><b>${a.n}.</b> ${esc(citar(a.texto, fragmentos))} <span class="pe-dos">(${a.puntos} puntos; respondé en la hoja)</span></p></div>`).join('');
   return `<section class="pe-cuadernillo" data-version="${v.version}">
