@@ -82,6 +82,7 @@ Referencias: ✅ revisado y completo · 🟡 existe pero falta revisar o corregi
 
 - **Cloud Functions:** se publican con `firebase deploy --only functions` cuando cambia `functions/index.js`. **Pendiente de publicar: V8.8** (2026-11-28, `adminBorrarAlumnos` para borrar alumnos desde el panel). **Última publicada: V8.7** (2026-11-26; incluye V8.5 y V8.6): orientador vocacional con fases, banco de Tucumán y ficha «Mi plan»; modelos de IA revisados. Falta correr `tools/pruebas/probar_modelos.cjs` con las claves para confirmar qué modelos responden.
 - **Reglas** (`firestore.rules` v1.1.0): se pegan a mano en Firebase Console → Firestore → Reglas. Sin confirmar que estén pegadas.
+- **Pruebas escritas (pendiente, decidido dejarlo para más adelante el 2026-11-30):** los `prueba_escrita.json` (con las respuestas) se publican en Pages y cualquiera que conozca la dirección puede abrirlos; hacer privado el repo no lo resuelve (el sitio sigue público). Propuesta: guardarlas en Firestore en una colección que solo lea el docente (regla nueva) y cargarlas desde `prueba_escrita.html` con un botón. Las tres actuales quedan en el historial público del repo.
 - **Exámenes con la IA real:** probados solo con respuestas simuladas (emulador). Falta rendir cada uno como alumno para ver cómo pregunta el filósofo y si la nota es razonable (Aristóteles, Epicuro, Mill, Sócrates, Platón, Aristóteles en la Unidad II, Tales, Heráclito y Sócrates en la Unidad I).
 
 ## Historial reciente
