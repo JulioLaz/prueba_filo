@@ -1,0 +1,291 @@
+{
+  "_info": "Prueba escrita para imprimir (prueba_escrita.html). El texto se toma del material (content.html): 'fragmentos' = 'todos' o lista de data-section. En los textos, {f:<data-section>} se reemplaza por «fragmento N». Tipos: 'opcion' (4 opciones, 'correcta' = índice 0-3) y 'dos_niveles' (además 'porque' con su pregunta, 4 opciones y 'correcta'; vale 1 punto solo si acierta las dos partes). 'nivel' 1-3: la versión A respeta el orden escrito; la B mezcla dentro de cada nivel. Las opciones se mezclan en las dos versiones. 'evalua' aparece en la clave del docente. Versión 1.0 (2026-11-30).",
+  "version": "1.0",
+  "tema": "etica_aristoteles",
+  "titulo": "Aristóteles: Lo Bueno es la Felicidad",
+  "unidad": "III",
+  "duracionMin": 100,
+  "tiempos": "30 min de lectura · 60 min de respuestas · 10 min de revisión",
+  "fragmentos": "todos",
+  "glosario": [
+    { "termino": "Eudaimonía", "definicion": "felicidad entendida como vida excelente y plena, no como un momento de placer." },
+    { "termino": "Ergon", "definicion": "función u obra propia de algo; la del ser humano es la actividad racional." },
+    { "termino": "Frónesis", "definicion": "prudencia: saber práctico para decidir bien en cada situación." },
+    { "termino": "Akrasia", "definicion": "incontinencia: saber qué es lo mejor y no hacerlo, arrastrado por la pasión." },
+    { "termino": "Philia", "definicion": "amistad." },
+    { "termino": "Polis", "definicion": "ciudad-estado griega; la comunidad política." },
+    { "termino": "Dianoético", "definicion": "propio de la razón o del pensamiento." }
+  ],
+  "preguntas": [
+    {
+      "id": "fin_ultimo", "tipo": "opcion", "nivel": 1,
+      "evalua": "Inferencia: por qué hace falta un fin último (regreso infinito).",
+      "texto": "Según {f:pregunta-central}, ¿por qué tiene que existir un fin último?",
+      "opciones": [
+        "Porque si cada fin fuera solo un medio para otro, la cadena de fines no terminaría nunca.",
+        "Porque la ley obliga a cada persona a tener una meta clara, y quien no la tiene no puede progresar.",
+        "Porque el placer es lo primero que todos buscan apenas actúan.",
+        "Porque los fines intermedios no existen: todo lo hacemos por sí mismo."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "cadena_lucia", "tipo": "opcion", "nivel": 1,
+      "evalua": "Aplicación: distinguir fin intermedio y fin último.",
+      "texto": "Lucía atiende una verdulería en el Mercado del Norte para pagarse la tecnicatura en enfermería, que estudia para conseguir trabajo en un hospital. Según {f:cadena-fines}, ¿qué es para ella «atender la verdulería»?",
+      "opciones": [
+        "Un fin intermedio: lo busca por otra cosa que vale más para ella.",
+        "Su fin último, porque es lo que más horas le ocupa por día.",
+        "Nada: trabajar no es un fin, porque nadie lo elige.",
+        "Su felicidad, porque le da el dinero que necesita para vivir y estudiar."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "likes", "tipo": "opcion", "nivel": 1,
+      "evalua": "Aplicación: por qué los honores no son el Sumo Bien (no son autosuficientes).",
+      "texto": "Un influencer dice: «Mi felicidad son los likes: si no me ven, no soy nadie». Según {f:candidatos-sumo-bien}, ¿qué le respondería Aristóteles?",
+      "opciones": [
+        "Que los honores dependen de que otros los den, y el Sumo Bien no depende de nadie.",
+        "Que tiene razón, porque el reconocimiento de los demás es lo único que buscamos por sí mismo, y sin él nada vale.",
+        "Que los likes son malos porque todo placer es malo.",
+        "Que los likes solo dan felicidad si se convierten en dinero."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "funcion", "tipo": "opcion", "nivel": 1,
+      "evalua": "Inferencia: consecuencia del argumento de la función (ergon).",
+      "texto": "En {f:funcion-humana}, Aristóteles dice que lo propio del ser humano es la actividad racional. ¿Qué se sigue de eso?",
+      "opciones": [
+        "Que la vida feliz es la que desarrolla bien la razón y la virtud.",
+        "Que comer, dormir y sentir no tienen ninguna importancia.",
+        "Que solo pueden ser felices quienes estudian en la universidad.",
+        "Que los animales son más felices que nosotros, porque viven tranquilos sin tener que pensar ni decidir."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "virtud_etica", "tipo": "opcion", "nivel": 1,
+      "evalua": "Distinguir virtudes éticas (hábito) y dianoéticas (razón, educación).",
+      "texto": "Según {f:tipos-virtud}, ¿cuál de estos ejemplos muestra una virtud ÉTICA y no una dianoética?",
+      "opciones": [
+        "Ir controlando el enojo hasta que, con la práctica, uno responde con calma.",
+        "Entender, después de muchas explicaciones, cómo se resuelve un teorema.",
+        "Saber de memoria las fechas más importantes de la historia argentina.",
+        "Aprender en clase las reglas de ortografía y de gramática del castellano."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "temeridad", "tipo": "opcion", "nivel": 1,
+      "evalua": "Clasificar una conducta: exceso, defecto o término medio.",
+      "texto": "Martín cruza la ruta 9 corriendo entre los camiones para demostrar que no le tiene miedo a nada. Según {f:termino-medio}, su conducta es:",
+      "opciones": [
+        "Temeridad: un exceso respecto de la valentía.",
+        "Valentía, porque no sintió miedo y se animó a hacerlo.",
+        "Cobardía, que es el defecto de la valentía.",
+        "Prudencia, porque al final llegó sano al otro lado."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "medio_mitad", "tipo": "dos_niveles", "nivel": 2,
+      "evalua": "Concepto: el término medio es relativo a la persona y a la situación (no es «la mitad»).",
+      "texto": "Un compañero dice: «Ser virtuoso es hacer siempre la mitad de las cosas: ni mucho ni poco». a) ¿Es correcta esta idea del término medio de {f:termino-medio}?",
+      "opciones": [
+        "No: el medio es relativo a la persona y a la situación, y exige juicio.",
+        "Sí: el término medio es el punto exacto de la mitad entre los dos extremos, como en una cuenta.",
+        "Sí: la virtud consiste en sentir siempre poco, para no exagerar.",
+        "No: la virtud está siempre en el extremo más fuerte."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) ¿Por qué?",
+        "opciones": [
+          "Porque la valentía de un bombero no es igual a la de quien defiende a un compañero: el medio cambia.",
+          "Porque Aristóteles era matemático y pensaba que la ética se calcula con números y medidas.",
+          "Porque todas las virtudes son iguales y se practican de la misma manera en cualquier caso.",
+          "Porque lo virtuoso es, simplemente, lo que piensa la mayoría del curso o del barrio."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "viveza", "tipo": "opcion", "nivel": 2,
+      "evalua": "Concepto: prudencia (orientada al bien) frente a «viveza» egoísta.",
+      "texto": "Un chico encuentra la forma de copiarse en una prueba sin que lo descubran y dice: «Esto es ser prudente: hice lo que me convenía». Según {f:prudencia}:",
+      "opciones": [
+        "Se equivoca: eso es «viveza»; la prudencia elige medios orientados al bien humano, no solo a la conveniencia personal.",
+        "Tiene razón: la prudencia consiste en encontrar el medio más eficaz para lograr cualquier objetivo que uno se proponga.",
+        "Tiene razón: la prudencia es no correr ningún riesgo.",
+        "Se equivoca: la prudencia es una virtud que se adquiere solo por costumbre, sin pensar."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "justicias", "tipo": "opcion", "nivel": 2,
+      "evalua": "Aplicación: justicia distributiva y correctiva.",
+      "texto": "Caso 1: la profesora pone más nota al grupo que hizo más trabajo. Caso 2: un vecino le choca la moto a otro y le paga el arreglo. Según {f:justicia}, ¿qué justicia aparece en cada caso?",
+      "opciones": [
+        "Caso 1: distributiva. Caso 2: correctiva.",
+        "Caso 1: correctiva. Caso 2: distributiva.",
+        "Los dos casos son de justicia distributiva.",
+        "Los dos son de justicia general, no particular."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "amistad_tp", "tipo": "opcion", "nivel": 2,
+      "evalua": "Aplicación: tipos de amistad.",
+      "texto": "Tomás y Sofía se juntaban solo para hacer los trabajos prácticos; terminó el año y dejaron de hablarse. Según {f:amistad}, ¿qué tipo de amistad era?",
+      "opciones": [
+        "Por utilidad: se buscaban por lo que obtenían.",
+        "Perfecta, porque se ayudaban mutuamente.",
+        "Por placer, porque los dos disfrutaban de la materia.",
+        "Ninguna: para Aristóteles solo es amistad la que dura toda la vida."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "asalto", "tipo": "dos_niveles", "nivel": 2,
+      "evalua": "Concepto: acción mixta (voluntaria e involuntaria) y responsabilidad.",
+      "texto": "Durante un asalto, un almacenero entrega la recaudación del día para salvar su vida. a) Según {f:voluntario}, su acción es:",
+      "opciones": [
+        "Mixta: la decide él, aunque bajo una presión que nadie querría.",
+        "Totalmente involuntaria: en realidad él no hizo nada.",
+        "Totalmente voluntaria, y por eso es culpable de perder el dinero.",
+        "Involuntaria por ignorancia, porque no conocía al ladrón."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) ¿Qué idea del texto lo justifica?",
+        "opciones": [
+          "La decisión sale de él y conoce la situación, aunque la amenaza lo presiona (como en la tormenta).",
+          "Toda acción hecha con miedo es involuntaria, porque el miedo anula por completo la decisión.",
+          "Solo es voluntario lo que uno hace con gusto y con placer, sin ninguna presión.",
+          "La ignorancia de los principios morales siempre excusa de toda responsabilidad."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "akrasia_celu", "tipo": "opcion", "nivel": 2,
+      "evalua": "Distinguir incontinente (akrasia) y vicioso; posición de Sócrates.",
+      "texto": "Ana sabe que tiene que estudiar para el examen de mañana, y lo piensa de verdad, pero se queda hasta las 3 con el celular. Según {f:akrasia}, Ana es:",
+      "opciones": [
+        "Incontinente: sabe qué es lo mejor, pero la pasión la arrastra; conserva el principio recto.",
+        "Viciosa: hace algo malo, y eso muestra que su carácter está corrompido y que no sabe qué es lo correcto.",
+        "Virtuosa, porque al menos sabe qué es lo que está bien.",
+        "Ninguna: nadie actúa contra lo que sabe que es mejor."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "placer", "tipo": "opcion", "nivel": 2,
+      "evalua": "Posición de Aristóteles sobre el placer (frente al hedonismo).",
+      "texto": "¿Cuál de estas afirmaciones coincide con lo que dice {f:placer}?",
+      "opciones": [
+        "El placer acompaña y perfecciona la actividad buena: quien tiene buen carácter disfruta de obrar bien.",
+        "El placer es el bien supremo: todo lo demás, incluso la virtud, se busca solo como medio para sentir placer.",
+        "El placer es malo y hay que evitarlo siempre.",
+        "Todos los placeres valen lo mismo; da igual de qué actividad vengan."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "silogismo", "tipo": "opcion", "nivel": 3,
+      "evalua": "Análisis de argumento: completar la conclusión.",
+      "texto": "Completá el razonamiento de {f:candidatos-sumo-bien}: «Los honores dependen de que otros los den. El Sumo Bien no depende de los demás. Por lo tanto, …»",
+      "opciones": [
+        "los honores no son el Sumo Bien.",
+        "los honores son malos y hay que rechazarlos.",
+        "el Sumo Bien también depende de los demás.",
+        "la riqueza es el Sumo Bien."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "joven_feliz", "tipo": "dos_niveles", "nivel": 3,
+      "evalua": "Evaluar una objeción: la eudaimonía como actividad que se construye con hábitos.",
+      "texto": "Alguien objeta: «Si la felicidad es una vida entera de actividad virtuosa, una chica de 17 años todavía no puede ser feliz». a) ¿Qué respuesta es más fiel a Aristóteles ({f:funcion-humana} y {f:voluntario})?",
+      "opciones": [
+        "Una joven puede ir haciéndose feliz al formar hábitos virtuosos: la felicidad se construye.",
+        "Es cierto: recién en la vejez, con la vida ya hecha, se puede practicar la virtud y ser feliz.",
+        "La objeción falla porque la felicidad es un momento de placer intenso, y eso cualquiera lo tiene.",
+        "La objeción falla porque la felicidad depende solo de la suerte."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) ¿Por qué?",
+        "opciones": [
+          "Porque la eudaimonía es práctica sostenida y el carácter se forma con actos repetidos.",
+          "Porque los jóvenes tienen más placeres y más energía que los adultos para disfrutar.",
+          "Porque la felicidad depende de la riqueza que cada uno logra juntar con los años.",
+          "Porque la prudencia no necesita experiencia: alcanza con saber la teoría de memoria."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "etica_politica", "tipo": "opcion", "nivel": 3,
+      "evalua": "Integración: por qué ética y política son inseparables.",
+      "texto": "Según {f:comunidad}, ¿por qué la ética y la política no se pueden separar?",
+      "opciones": [
+        "Porque las virtudes se practican con otros, y la política busca que todos puedan vivir bien.",
+        "Porque los políticos son los que deciden, con las leyes, qué es lo bueno para cada persona en su vida privada.",
+        "Porque algo es ético solo si lo dice una ley.",
+        "Porque la vida solitaria es la más feliz, y la política la protege."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "abuela", "tipo": "opcion", "nivel": 3,
+      "evalua": "Evaluación: dos caminos hacia la eudaimonía (contemplativa y práctica).",
+      "texto": "Una alumna dice: «Si la contemplación es la felicidad suprema, mi abuela, que crió a seis hijos y ayudó a todo el barrio pero nunca estudió filosofía, no fue feliz». Según {f:contemplacion}, ¿qué le responderías?",
+      "opciones": [
+        "Aristóteles reconoce dos caminos: la vida práctica virtuosa, como la de tu abuela, también es eudaimonía.",
+        "Tiene razón: sin una vida dedicada a contemplar la verdad no hay felicidad posible, por más bien que uno obre.",
+        "Tu abuela fue feliz porque tuvo muchos placeres en su vida.",
+        "Tu abuela fue feliz solo si los demás se lo reconocieron."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "capitan", "tipo": "opcion", "nivel": 3,
+      "evalua": "Caso integrador: término medio, prudencia y justicia en una decisión.",
+      "texto": "Joaquín es capitán de su equipo en la liga del barrio. El árbitro cobra mal y sus compañeros quieren ir a pegarle. ¿Qué acción reúne MÁS elementos de la ética de Aristóteles ({f:sintesis})?",
+      "opciones": [
+        "Calma a sus compañeros, reclama al árbitro con firmeza y respeto, y después propone hablar con la liga.",
+        "Se va de la cancha para no tener problemas, aunque deja solo a su equipo.",
+        "Se suma a la pelea para que sus amigos no piensen que es un cobarde.",
+        "No dice nada, porque lo virtuoso es quedarse siempre en el término medio, sin tomar partido por nadie en un conflicto."
+      ],
+      "correcta": 0
+    }
+  ],
+  "abiertas": [
+    {
+      "id": "habito_propio",
+      "texto": "Pensá en un hábito tuyo (bueno o malo). Explicá con tus palabras cómo, según Aristóteles, los hábitos forman el carácter, y proponé un paso concreto para acercarte al término medio en ese hábito.",
+      "lineas": 5,
+      "puntos": 3,
+      "criterios": [
+        "1 punto: explica que la virtud ética se forma por repetición (hábito) y que así se forma el carácter.",
+        "1 punto: ubica su ejemplo como exceso, defecto o término medio, con sentido.",
+        "1 punto: propone un paso concreto y posible, adecuado a su situación (prudencia)."
+      ]
+    },
+    {
+      "id": "amigos",
+      "texto": "Aristóteles dice que nadie elegiría vivir sin amigos aunque tuviera todos los bienes. ¿Estás de acuerdo? Justificá con un argumento y un ejemplo, usando al menos dos conceptos del texto.",
+      "lineas": 5,
+      "puntos": 3,
+      "criterios": [
+        "1 punto: toma una postura clara (de acuerdo, en desacuerdo o en parte).",
+        "1 punto: da una razón y un ejemplo que la apoya.",
+        "1 punto: usa bien dos conceptos del texto (tipos de amistad, autosuficiencia, animal político, virtud, comunidad…)."
+      ]
+    }
+  ]
+}

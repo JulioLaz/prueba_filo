@@ -292,6 +292,10 @@
   <div id="adminError" class="admin-error" style="display: none;"></div>
   <div id="adminMensaje" class="admin-mensaje" role="status" style="display: none;"></div>
 
+  <div class="admin-fin-fila" style="margin-bottom: 12px;">
+    <a class="admin-btn-violeta" href="prueba_escrita.html" style="text-decoration: none;">Pruebas escritas para imprimir</a>
+  </div>
+
   <details id="adminFinCiclo" class="admin-fin-ciclo" style="display: none;">
     <summary>Fin del ciclo lectivo: borrar alumnos de un curso</summary>
     <p>Primero se descarga el respaldo de notas (CSV para Excel) y después se borran la cuenta y todos los datos de los alumnos elegidos. No se puede deshacer.</p>
@@ -789,7 +793,8 @@ console.log("✨ Sistema de autenticación ampliado inicializado correctamente")
  * Tarjeta «Progreso de alumnos» del inicio (solo admin).
  * Lee users (role student) y progreso_temas y arma una tabla alumno × tema/actividad.
  *
- * Versión: v2.2.0 (2026-11-28) — la tabla muestra todos los temas de las unidades (antes solo los que
+ * Versión: v2.3.0 (2026-11-30) — botón «Pruebas escritas para imprimir» (prueba_escrita.html)
+ * v2.2.0 (2026-11-28) — la tabla muestra todos los temas de las unidades (antes solo los que
  *   ya tenían progreso de algún alumno), cada uno con sus actividades oficiales
  * v2.1.0 (2026-11-28) — borrar alumnos (Cloud Function adminBorrarAlumnos): botón «Borrar»
  *   en cada fila (cuentas repetidas) y «Fin del ciclo lectivo» (respaldo CSV y borrado de un curso o

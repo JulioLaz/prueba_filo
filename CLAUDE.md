@@ -52,6 +52,7 @@ Web estática (HTML/CSS/JS) para estudiar Filosofía en el secundario (alumnos d
 ```
 index.html, tema.html, quiz.html, caza_conceptos.html, crossword.html   páginas principales
 resumen_*.html, progress.html, examenes.html, dialogo/examen.html        resúmenes, paneles del docente, examen
+prueba_escrita.html  prueba escrita para imprimir (docente; js/prueba-escrita.js)
 temas_data.js      TOPICS (datos del hub), VIDEO_CONFIG, EXAMEN_CONFIG
 js/main.js         tarjetas del inicio (AVAILABLE_THEMES): unidad, título, cantidad de preguntas
 js/                motores de las actividades

@@ -465,3 +465,10 @@ const TOPICS = {
       // 2026-11-26: la orientación vocacional tiene una sola actividad (autotest + diálogo + plan)
       orientacion_vocacional: ['dialogo']
     };
+
+    // Prueba escrita para imprimir (prueba_escrita.html, solo docente): temas que la tienen y nombre en
+    // el selector. Preguntas: themes/<tema>/prueba_escrita.json; el texto sale del material (content.html).
+    // 2026-11-30: primera, Ética de Aristóteles.
+    const PRUEBAS_ESCRITAS = {
+      etica_aristoteles: 'III - Aristóteles: Lo Bueno es la Felicidad'
+    };

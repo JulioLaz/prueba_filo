@@ -28,6 +28,7 @@ Tres capas:
 | `resumen_conceptos.html`, `resumen_material.html`, `resumen_cuestionario.html` | alumno | Resúmenes para la carpeta (imprimir / PDF / copiar) de la caza, el material y el cuestionario. |
 | `resumen_tema.html?tema=<id>` | alumno | Resumen final del tema (lo que se evalúa en el examen), sale de `examen.json`. |
 | `progress.html` | admin | Tabla del curso: alumnos × actividades, columna GENERAL (promedio) y EXAMEN (nota). |
+| `prueba_escrita.html?tema=<id>` | admin | Prueba escrita para imprimir: cuadernillo A/B, hojas de respuestas A/B y clave (`js/prueba-escrita.js`; preguntas en `themes/<id>/prueba_escrita.json`, texto tomado de `content.html`). Ver `docs/ACTIVIDADES.md` §11. |
 | `examenes.html?tema=<id>` | admin | Cada intento de examen: conversación completa, rúbrica y nota. |
 | `dialogo/chat.html` | alumno | Diálogos libres con filósofos (Cloud Function `chatFilosofo`). |
 | `themes/orientacion_vocacional/content.html` → `dialogo/chat_vocacional.html` | alumno | Orientación vocacional: presentación con el mapa de opciones de Tucumán (`opciones.json`), autotest, diálogo de 10 mensajes y ficha «Mi plan» (ver `ACTIVIDADES.md` §10). |
@@ -42,6 +43,7 @@ Tres capas:
 | `temas_data.js` → `TOPICS` | Datos del hub: `icon`, `name`, `desc`, `biography`. | hub, resúmenes, paneles |
 | `temas_data.js` → `VIDEO_CONFIG` | Video del tema: `youtubeId` (11 caracteres, **sin** `&t=` ni `?si=`), `startTime`, `endTime` (segundos), `title`, `duration`. Si el tema no está acá, no tiene actividad de video. | hub (video + cloze), `progreso-tarjetas.js`, `progress.html` |
 | `temas_data.js` → `EXAMEN_CONFIG` | Temas con examen oral: `filosofo`, `icono`, `notaAprobacion` (6), `minimoActividad` (60). Estar acá activa la tarjeta del examen, el resumen final, la regla de aprobación con examen y la columna EXAMEN. | hub, `dialogo/examen.html`, `progreso-tarjetas.js`, `progress.html`, `examenes.html` |
+| `temas_data.js` → `PRUEBAS_ESCRITAS` | Temas con prueba escrita para imprimir y su nombre en el selector (`{ etica_aristoteles: 'III - …' }`). | `prueba_escrita.html`, `verificar_tema.js` |
 | `temas_data.js` → `ACTIVIDADES_TEMA` | Temas con actividades propias (hoy `linea_tiempo`: material, explorar, ordenar, simultaneo, termometro, quiz). Si un tema no está, tiene las de siempre. `examen.json` → `actividadesRequeridas` debe coincidir. Ver `docs/ACTIVIDADES.md` §9. | hub, `progreso-tarjetas.js`, `verificar_tema.js` |
 | `themes/<id>/config.json` | Metadatos del tema (cantidad de secciones, preguntas, niveles, nodos; tiempos estimados). Debe coincidir con los archivos reales (`tools/pruebas/verificar_tema.js` lo controla). | hub (información) |
 | `themes/<id>/examen.json` | Banco del examen oral y del resumen final. | Cloud Function (desde Pages), `resumen_tema.html` |

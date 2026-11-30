@@ -15,7 +15,8 @@ El orden importa: **primero el material**, porque todas las demás actividades s
 7. **Crucigrama** (`crossword_config.js`): central = concepto clave, una palabra por letra, todas del material.
 8. **Mapa** (`mapa.html`): sistema completo, 15 pares iguales en `gameData` y en «Palabras Clave».
 9. **Examen y resumen final** (si el usuario lo pide): `examen.json` (12 ejes, 8 casos, 5 reflexiones, 6 aperturas, 8 de práctica) y entrada en `EXAMEN_CONFIG`. Para Ética y Moral se eligió a Sócrates como examinador porque el tema no es de un solo autor.
-10. **Verificar y subir** (ver la lista de abajo), actualizar `docs/ESTADO_TEMAS.md` y, si cambió algo general, el `README.md`.
+10. **Prueba escrita** (si el usuario la pide): `prueba_escrita.json` (18 de opción múltiple + 2 abiertas; ver `docs/ACTIVIDADES.md` §11) y entrada en `PRUEBAS_ESCRITAS`. El texto sale solo del material. Comprobar con `node tools/pruebas/ver_prueba_escrita.mjs <tema>` que el cuadernillo entre en 4 caras.
+11. **Verificar y subir** (ver la lista de abajo), actualizar `docs/ESTADO_TEMAS.md` y, si cambió algo general, el `README.md`.
 
 ## Tema nuevo (desde cero)
 

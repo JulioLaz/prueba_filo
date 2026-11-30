@@ -18,8 +18,13 @@
  *    archivos de esas actividades; revisa hitos.js (campos, ejes, épocas, ids únicos),
  *    termometro.js (hitos existentes y del eje correcto) y que el examen pida esas actividades.
  *
+ *  - prueba escrita (si hay prueba_escrita.json): 18 de opción múltiple (4 opciones distintas,
+ *    una correcta, nivel 1-3; las de dos partes con su «porque»), 2 abiertas con criterios,
+ *    fragmentos y citas {f:…} que existan en el material, y que esté en PRUEBAS_ESCRITAS.
+ *
  * Uso:  node tools/pruebas/verificar_tema.js etica_aristoteles [otro_tema ...]
- * Versión: v1.1.0 (2026-11-26) — actividades propias por tema y línea de tiempo
+ * Versión: v1.2.0 (2026-11-30) — prueba escrita para imprimir
+ * v1.1.0 (2026-11-26) — actividades propias por tema y línea de tiempo
  * v1.0.0 (2026-11-19)
  */
 const fs = require('fs');
@@ -43,14 +48,14 @@ function cargar(archivo) {
 /** VIDEO_CONFIG y EXAMEN_CONFIG de temas_data.js (constantes del nivel superior). */
 function datosGlobales() {
   const ctx = {}; vm.createContext(ctx);
-  vm.runInContext(leer('temas_data.js') + '\n;globalThis.__d = { VIDEO_CONFIG, EXAMEN_CONFIG, TOPICS, ACTIVIDADES_TEMA: typeof ACTIVIDADES_TEMA !== "undefined" ? ACTIVIDADES_TEMA : {} };', ctx);
+  vm.runInContext(leer('temas_data.js') + '\n;globalThis.__d = { VIDEO_CONFIG, EXAMEN_CONFIG, TOPICS, ACTIVIDADES_TEMA: typeof ACTIVIDADES_TEMA !== "undefined" ? ACTIVIDADES_TEMA : {}, PRUEBAS_ESCRITAS: typeof PRUEBAS_ESCRITAS !== "undefined" ? PRUEBAS_ESCRITAS : {} };', ctx);
   return ctx.__d;
 }
 
 function main_verificar_tema() {
   const temas = process.argv.slice(2);
   if (!temas.length) { console.error('Uso: node tools/pruebas/verificar_tema.js <tema> [otro_tema ...]'); process.exit(2); }
-  const { VIDEO_CONFIG, EXAMEN_CONFIG, ACTIVIDADES_TEMA } = datosGlobales();
+  const { VIDEO_CONFIG, EXAMEN_CONFIG, ACTIVIDADES_TEMA, PRUEBAS_ESCRITAS } = datosGlobales();
   const mainJs = leer('js/main.js');
   let fallasTotales = 0;
 
@@ -217,6 +222,31 @@ function main_verificar_tema() {
         }
       }
     } else if (existe(`${dir}/examen.json`)) prob('examen: hay examen.json pero el tema no está en EXAMEN_CONFIG');
+
+    // Prueba escrita para imprimir
+    if (existe(`${dir}/prueba_escrita.json`)) {
+      const pe = JSON.parse(leer(`${dir}/prueba_escrita.json`));
+      const secciones = [...leer(`${dir}/content.html`).matchAll(/data-section="([^"]+)"/g)].map((m) => m[1]);
+      const usadas = pe.fragmentos === 'todos' ? secciones : (pe.fragmentos || []);
+      usadas.filter((f) => !secciones.includes(f)).forEach((f) => prob(`prueba escrita: el fragmento «${f}» no está en el material`));
+      const preg = pe.preguntas || [];
+      if (preg.length !== 18) prob(`prueba escrita: ${preg.length} preguntas de opción múltiple (el estándar es 18)`);
+      if ((pe.abiertas || []).length !== 2) prob(`prueba escrita: ${(pe.abiertas || []).length} preguntas abiertas (el estándar es 2)`);
+      const parteOk = (x) => Array.isArray(x.opciones) && x.opciones.length === 4 && new Set(x.opciones).size === 4 && Number.isInteger(x.correcta) && x.correcta >= 0 && x.correcta < 4;
+      const ids = new Set();
+      preg.forEach((q) => {
+        if (ids.has(q.id)) prob(`prueba escrita: id repetido «${q.id}»`); ids.add(q.id);
+        if (!parteOk(q)) prob(`prueba escrita: «${q.id}» necesita 4 opciones distintas y una correcta (0-3)`);
+        if (![1, 2, 3].includes(q.nivel)) prob(`prueba escrita: «${q.id}» sin nivel 1-3`);
+        if (q.tipo === 'dos_niveles' && !(q.porque && parteOk(q.porque))) prob(`prueba escrita: «${q.id}» es de dos partes y le falta «porque» completo`);
+        if (!['opcion', 'dos_niveles'].includes(q.tipo)) prob(`prueba escrita: «${q.id}» tipo desconocido «${q.tipo}»`);
+      });
+      (pe.abiertas || []).forEach((a) => { if (!a.texto || !a.puntos || !(a.criterios || []).length) prob(`prueba escrita: la abierta «${a.id}» necesita texto, puntos y criterios`); });
+      const citas = [...JSON.stringify(pe).matchAll(/\{f:([\w-]+)\}/g)].map((m) => m[1]);
+      citas.filter((c) => !usadas.includes(c)).forEach((c) => prob(`prueba escrita: cita {f:${c}} y ese fragmento no está en el texto`));
+      if (!PRUEBAS_ESCRITAS[t]) prob('prueba escrita: falta el tema en PRUEBAS_ESCRITAS (temas_data.js)');
+      info.push(`prueba escrita (${preg.length} + ${(pe.abiertas || []).length})`);
+    } else if (PRUEBAS_ESCRITAS[t]) prob('prueba escrita: está en PRUEBAS_ESCRITAS pero falta prueba_escrita.json');
 
     console.log(`${t}: ${info.join(' · ')}`);
     console.log(problemas.length ? '  ' + problemas.join('\n  ') : '  OK');
