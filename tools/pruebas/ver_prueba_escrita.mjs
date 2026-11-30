@@ -8,14 +8,18 @@
  *  - la clave coincide con la opción correcta de cada versión y las letras están repartidas;
  *  - páginas A4 (PDF): cuadernillo ≤ 4 caras, hojas de respuestas 1, clave ≤ 2;
  *  - letra Arial 10;
+ *  - pie «Profesor Julio A. Lazarte» y sin la dirección de la página (aunque Chrome tenga
+ *    activados sus encabezados y pies);
  *  - sin sesión de docente, la página no muestra nada.
  * Guarda los PDF en tools/pruebas/salida/prueba_escrita_<tema>_<vista>.pdf.
  *
  *   node tools/pruebas/ver_prueba_escrita.mjs [tema]     (por defecto etica_aristoteles)
  *
- * Versión: v1.0.0 (2026-11-30)
+ * Versión: v1.1.0 (2026-11-30) — pie sin la dirección de la página
+ * v1.0.0 (2026-11-30)
  */
 import fs from 'fs';
+import { spawnSync } from 'child_process';
 import path from 'path';
 import { abrirNavegador, servirRepo, controles, BASE, SALIDA, REPO, STUB_FIREBASE } from './comun.mjs';
 
@@ -86,6 +90,16 @@ async function main_ver_prueba_escrita() {
     const n = paginasPDF(pdf);
     check(`${vista}: ${n} página(s) A4 (máximo ${max})`, n >= 1 && n <= max);
   }
+  // Pie: aunque esté activada la casilla «Encabezados y pies de página» de Chrome, no se imprime la
+  // dirección de la página (llevaría al repositorio); sale «Profesor Julio A. Lazarte». Necesita pdftotext.
+  const conPie = await page.pdf({ preferCSSPageSize: true, displayHeaderFooter: true });
+  const archivoPie = path.join(SALIDA, 'prueba_escrita_pie.pdf');
+  fs.writeFileSync(archivoPie, conPie);
+  const txt = spawnSync('pdftotext', [archivoPie, '-'], { encoding: 'utf8' });
+  if (txt.error) console.log('⏭️  pie: omitido (falta pdftotext)');
+  else check('pie: «Profesor Julio A. Lazarte», sin la dirección de la página', /Profesor Julio A\. Lazarte/.test(txt.stdout) && !/https?:|localhost|github/i.test(txt.stdout));
+  fs.unlinkSync(archivoPie);
+
   // La parte 1 (texto) entra en la primera hoja
   await abrir('cuadernillo-A');
   await page.emulateMedia({ media: 'print' });

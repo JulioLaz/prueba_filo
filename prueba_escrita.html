@@ -2,14 +2,23 @@
 <!-- prueba_escrita.html — prueba escrita para imprimir (solo docente): cuadernillo A/B, hojas de
      respuestas A/B (2 por A4) y clave. A4, márgenes 1,2 cm, Arial 10, interlineado compacto.
      El armado está en js/prueba-escrita.js; las preguntas, en themes/<tema>/prueba_escrita.json.
-     Versión: v1.0.0 (2026-11-30) -->
+     Versión: v1.1.0 (2026-11-30) — pie «Profesor Julio A. Lazarte» y número de página; sin el
+     encabezado ni el pie de Chrome (fecha y dirección de la página).
+     v1.0.0 (2026-11-30) -->
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Prueba escrita</title>
   <style>
-    @page { size: A4; margin: 1.2cm; }
+    /* Pie propio: con un recuadro de margen definido, Chrome no imprime su encabezado ni su pie
+       (fecha, título y dirección de la página, que llevaría al repositorio). */
+    @page {
+      size: A4; margin: 1.2cm;
+      @top-left { content: ""; }
+      @bottom-center { content: "Profesor Julio A. Lazarte"; font-family: Arial, "Liberation Sans", sans-serif; font-size: 8pt; color: #444; }
+      @bottom-right { content: counter(page) " / " counter(pages); font-family: Arial, "Liberation Sans", sans-serif; font-size: 8pt; color: #444; }
+    }
     * { box-sizing: border-box; }
     body { margin: 0; background: #e2e8f0; font-family: Arial, "Liberation Sans", Arimo, Helvetica, sans-serif; color: #111; }
 
