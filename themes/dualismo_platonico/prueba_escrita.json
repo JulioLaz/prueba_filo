@@ -1,0 +1,293 @@
+{
+  "_info": "Prueba escrita para imprimir (prueba_escrita.html). Formato y estándar: docs/ACTIVIDADES.md §11. Sin la síntesis final del material (repite lo anterior), para que el cuadernillo entre en 4 caras. Versión 1.0 (2026-12-01).",
+  "version": "1.0",
+  "tema": "dualismo_platonico",
+  "titulo": "El Dualismo Platónico: El Alma Prisionera del Cuerpo",
+  "unidad": "II",
+  "duracionMin": 100,
+  "tiempos": "30 min de lectura · 60 min de respuestas · 10 min de revisión",
+  "fragmentos": ["introduccion", "platon", "cuerpo-alma", "dos-mundos", "participacion", "carro-alado", "anamnesis", "soma-sema", "sentidos", "necesidades", "tres-partes", "virtudes", "justicia", "aprender-a-morir", "purificacion"],
+  "glosario": [
+    { "termino": "Dualismo", "definicion": "postura que dice que el ser humano está hecho de dos realidades opuestas: cuerpo y alma." },
+    { "termino": "Inteligible", "definicion": "que solo se capta con la razón, no con los sentidos." },
+    { "termino": "Auriga", "definicion": "conductor de un carro tirado por caballos." },
+    { "termino": "Anámnesis", "definicion": "reminiscencia: aprender es recordar." },
+    { "termino": "Doxa / episteme", "definicion": "opinión (por los sentidos) / ciencia, conocimiento verdadero (por la razón)." },
+    { "termino": "Irascible", "definicion": "parte del alma del coraje, la voluntad y la indignación." },
+    { "termino": "Concupiscible", "definicion": "parte del alma de los apetitos y los placeres físicos." },
+    { "termino": "Kátharsis", "definicion": "purificación." },
+    { "termino": "Cicuta", "definicion": "veneno con el que se ejecutó a Sócrates." }
+  ],
+  "preguntas": [
+    {
+      "id": "casco", "tipo": "opcion", "nivel": 1,
+      "evalua": "Interpretar una analogía: el videojuego y el dualismo.",
+      "texto": "En el ejemplo del videojuego de {f:introduccion}, ¿qué representa la persona real que se saca el casco?",
+      "opciones": [
+        "El alma: lo que somos de verdad, distinto del cuerpo.",
+        "El cuerpo: lo que se mueve y siente frío o calor.",
+        "El Mundo Sensible: la pantalla que muestra el juego.",
+        "Los demás: los otros jugadores conectados en línea."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "rasgos_alma", "tipo": "opcion", "nivel": 1,
+      "evalua": "Comprensión: características del alma y del cuerpo.",
+      "texto": "Según {f:cuerpo-alma}, ¿qué características corresponden al alma y no al cuerpo?",
+      "opciones": [
+        "Es inmaterial, inmortal y racional.",
+        "Cambia, envejece y al final muere.",
+        "Es material y se la puede tocar.",
+        "Es imperfecta y puede enfermarse."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "flor", "tipo": "opcion", "nivel": 1,
+      "evalua": "Comprensión: rasgos del Mundo Sensible.",
+      "texto": "Una flor se marchita y una persona justa comete errores. Según {f:dos-mundos}, ¿qué muestran esos ejemplos sobre el Mundo Sensible?",
+      "opciones": [
+        "Que todo en él es imperfecto, cambia y muere.",
+        "Que las Ideas también cambian con el tiempo.",
+        "Que la justicia no existe en ninguno de los mundos.",
+        "Que los sentidos captan la Belleza en sí."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "manzana_roja", "tipo": "opcion", "nivel": 1,
+      "evalua": "Concepto: participación; las Ideas no son pensamientos.",
+      "texto": "Según {f:participacion}, ¿por qué una manzana es roja?",
+      "opciones": [
+        "Porque participa de la Idea de Rojo, que es su modelo perfecto.",
+        "Porque la pintamos de rojo con la imaginación cuando la miramos.",
+        "Porque la Idea de Rojo es un pensamiento que tenemos en la cabeza.",
+        "Porque todas las manzanas del mundo son perfectas e iguales."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "soma_sema", "tipo": "opcion", "nivel": 1,
+      "evalua": "Comprensión: soma-sema.",
+      "texto": "Según {f:soma-sema}, ¿qué significa el juego de palabras «soma - sema»?",
+      "opciones": [
+        "Que el cuerpo es la tumba o la cárcel del alma.",
+        "Que el cuerpo y el alma son una misma cosa.",
+        "Que el alma es la cárcel donde vive el cuerpo.",
+        "Que el cuerpo es el templo sagrado de los dioses."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "remo", "tipo": "opcion", "nivel": 1,
+      "evalua": "Distinguir doxa y episteme.",
+      "texto": "Un remo recto parece doblado bajo el agua. Según {f:sentidos}, ¿qué tipo de conocimiento nos da la vista en ese caso?",
+      "opciones": [
+        "Opinión (doxa): se apoya en los sentidos y puede engañar.",
+        "Ciencia (episteme): conocimiento verdadero de las Ideas.",
+        "Anámnesis: el recuerdo de lo que el alma ya sabía antes.",
+        "Templanza: la virtud de moderar lo que vemos y sentimos."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "caida", "tipo": "dos_niveles", "nivel": 2,
+      "evalua": "Comprensión de un mito y sus consecuencias: la caída y el olvido.",
+      "texto": "a) Según {f:carro-alado}, ¿por qué el alma cae al Mundo Sensible?",
+      "opciones": [
+        "Porque el caballo negro se descontrola y el carro pierde altura.",
+        "Porque el auriga decide bajar para conocer el mundo humano.",
+        "Porque los dioses la castigan por haber contemplado las Ideas.",
+        "Porque el caballo blanco se cansa de volar y deja de obedecer."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) ¿Qué le pasa al alma cuando se encarna en un cuerpo?",
+        "opciones": [
+          "Olvida lo que había contemplado, por el choque con la materia.",
+          "Recuerda con más claridad todas las Ideas que había visto.",
+          "Se divide en dos almas, una buena y otra mala, para siempre.",
+          "Pierde su inmortalidad y desde entonces muere con el cuerpo."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "clic", "tipo": "opcion", "nivel": 2,
+      "evalua": "Aplicación: anámnesis.",
+      "texto": "Valentina no entendía una fórmula hasta que la profe le hizo una pregunta y ella «hizo clic». Según {f:anamnesis}, ¿cómo lo explicaría Platón?",
+      "opciones": [
+        "Su alma recordó algo que ya sabía desde antes de nacer.",
+        "Recibió una información nueva que antes no estaba en ella.",
+        "Sus sentidos le mostraron la fórmula escrita en el pizarrón.",
+        "La profe le pasó una parte de su alma con la explicación."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "doce_horas", "tipo": "opcion", "nivel": 2,
+      "evalua": "Aplicación: esclavitud de las necesidades y distracción del alma.",
+      "texto": "Martín trabaja doce horas por día para comprarse ropa de marca y un celular nuevo, y ya no tiene tiempo para pensar qué quiere de su vida. Según {f:necesidades}, ¿qué le está pasando?",
+      "opciones": [
+        "Es esclavo de las necesidades y su alma se distrae de buscar la verdad.",
+        "Es libre, porque elige con su dinero lo que quiere comprar cada día.",
+        "Está practicando la purificación, porque se esfuerza mucho en su trabajo.",
+        "Está desarrollando la fortaleza, porque aguanta el cansancio sin quejarse."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "indignacion", "tipo": "dos_niveles", "nivel": 2,
+      "evalua": "Clasificación: partes del alma y su figura en el mito.",
+      "texto": "Un chico ve que le pegan a un compañero más chico y siente indignación y ganas de defenderlo. a) Según {f:tres-partes}, ¿qué parte del alma se activa?",
+      "opciones": [
+        "La irascible, ubicada en el pecho.",
+        "La racional, ubicada en la cabeza.",
+        "La concupiscible, en el vientre.",
+        "Ninguna: es una reacción del cuerpo."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) En el mito del carro alado, ¿qué figura le corresponde a esa parte?",
+        "opciones": [
+          "El caballo blanco, noble y dócil.",
+          "El caballo negro, rebelde y torpe.",
+          "El auriga, que conduce el carro.",
+          "Las alas, que le permiten volar."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "galletitas", "tipo": "opcion", "nivel": 2,
+      "evalua": "Aplicación: virtudes de cada parte del alma.",
+      "texto": "Lucas tiene ganas de comerse todo el paquete de galletitas, pero come dos y guarda el resto. Según {f:virtudes}, ¿qué virtud muestra?",
+      "opciones": [
+        "La templanza: modera sus apetitos sin dejarse arrastrar.",
+        "La fortaleza: sostiene con coraje una decisión arriesgada.",
+        "La sabiduría: entiende las Ideas puras del Mundo Inteligible.",
+        "La justicia: reparte las galletitas en partes iguales."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "persona_justa", "tipo": "opcion", "nivel": 2,
+      "evalua": "Concepto: la justicia como armonía interior.",
+      "texto": "Según {f:justicia}, ¿cuándo es justa una persona para Platón?",
+      "opciones": [
+        "Cuando la razón manda, la voluntad la apoya y juntas educan a los apetitos.",
+        "Cuando cumple todas las leyes de su ciudad, aunque por dentro viva en el caos.",
+        "Cuando los apetitos mandan y la razón busca la forma de satisfacerlos.",
+        "Cuando reparte sus bienes por igual entre todos los que tiene cerca."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "foto", "tipo": "opcion", "nivel": 2,
+      "evalua": "Grados de realidad: Idea, cosa sensible, copia.",
+      "texto": "Según {f:participacion}, una foto de un paisaje es copia del paisaje, y el paisaje es copia de la Belleza en sí. ¿Cuál es el orden de MÁS real a MENOS real?",
+      "opciones": [
+        "Belleza en sí → paisaje → foto.",
+        "Foto → paisaje → Belleza en sí.",
+        "Paisaje → foto → Belleza en sí.",
+        "Paisaje → Belleza en sí → foto."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "cicuta", "tipo": "dos_niveles", "nivel": 3,
+      "evalua": "Inferencia: la muerte como liberación y el sentido de «aprender a morir».",
+      "texto": "a) Según {f:aprender-a-morir}, ¿por qué Sócrates conversaba tranquilo antes de beber la cicuta?",
+      "opciones": [
+        "Porque confiaba en que su alma era inmortal y la muerte la liberaba.",
+        "Porque no sabía que la cicuta era un veneno que lo iba a matar.",
+        "Porque pensaba que después de la muerte no hay nada, y nada que temer.",
+        "Porque esperaba que sus amigos lo salvaran en el último momento."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) Entonces, «filosofar es aprender a morir» significa…",
+        "opciones": [
+          "Prepararse desde hoy, liberando al alma del dominio del cuerpo.",
+          "Desear la muerte, porque la vida en el cuerpo no vale nada.",
+          "Estudiar medicina para entender cómo muere el cuerpo humano.",
+          "Vivir con miedo, pensando a toda hora en el final de la vida."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "influencer", "tipo": "opcion", "nivel": 3,
+      "evalua": "Aplicación crítica: la purificación y el desapego de lo material.",
+      "texto": "Una influencer dice: «Para ser feliz tenés que tener más seguidores, más ropa y más viajes». Según {f:purificacion}, ¿qué le objetaría Platón?",
+      "opciones": [
+        "Que hay que desapegarse de lo material para enfocarse en la verdad y el bien.",
+        "Que tiene razón, porque el cuerpo merece todos los placeres que pueda tener.",
+        "Que la felicidad está en tener la cantidad justa de seguidores, ni más ni menos.",
+        "Que viajar es bueno porque los sentidos nos muestran la verdad del mundo."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "apuestas", "tipo": "opcion", "nivel": 3,
+      "evalua": "Aplicación: desorden del alma (falta de justicia interior).",
+      "texto": "Una persona no puede dejar de apostar en línea aunque sabe que pierde todo su dinero. Según los {f:tres-partes} y {f:justicia}, ¿qué pasa en su alma?",
+      "opciones": [
+        "El caballo negro tomó el control: los apetitos arrastran a la razón.",
+        "El auriga funciona bien: la razón eligió apostar con prudencia.",
+        "El caballo blanco se volvió rebelde y ataca a la parte racional del alma.",
+        "Hay armonía, porque cada parte del alma hace lo que quiere."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "video_ia", "tipo": "opcion", "nivel": 3,
+      "evalua": "Transferencia: doxa frente a examen racional, en un caso actual.",
+      "texto": "Ves en redes un video que parece real pero fue hecho con inteligencia artificial. Según {f:sentidos}, ¿qué diría Platón?",
+      "opciones": [
+        "Que creer solo en lo que se ve es quedarse en la opinión: hay que pensarlo con la razón.",
+        "Que si se ve real, es verdadero, porque los sentidos son la fuente de toda ciencia.",
+        "Que la inteligencia artificial es la Idea perfecta de la que el video es una copia.",
+        "Que hay que mirarlo muchas veces seguidas hasta que la vista ya no se equivoque más."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "cuidar_cuerpo", "tipo": "opcion", "nivel": 3,
+      "evalua": "Responder una objeción desde la teoría: control del cuerpo, no desprecio.",
+      "texto": "Un alumno objeta: «Si el cuerpo es una cárcel, ¿para qué cuidarlo, hacer deporte o comer sano?». Según los {f:necesidades} y {f:purificacion}, ¿qué podría responder un platónico?",
+      "opciones": [
+        "Que hay que mantener el cuerpo bajo control para que no esclavice al alma.",
+        "Que no hay que cuidarlo nada, porque cuanto antes muera, mejor para el alma.",
+        "Que hay que darle al cuerpo todo lo que pida, así deja de molestar al alma.",
+        "Que el cuerpo es lo más valioso, porque es lo que podemos ver y tocar."
+      ],
+      "correcta": 0
+    }
+  ],
+  "abiertas": [
+    {
+      "id": "mi_carro",
+      "texto": "Contá una situación de tu vida en la que «el caballo negro» quiso tomar el control. Explicá qué hizo (o qué podría haber hecho) cada parte del alma y qué virtud hacía falta, según los {f:tres-partes} y {f:virtudes}.",
+      "lineas": 5,
+      "puntos": 3,
+      "criterios": [
+        "1 punto: describe una situación concreta donde el apetito empuja.",
+        "1 punto: asigna bien el papel de la razón, la voluntad y los apetitos.",
+        "1 punto: nombra la virtud que hacía falta (templanza, fortaleza o sabiduría) y explica por qué."
+      ]
+    },
+    {
+      "id": "carcel",
+      "texto": "¿Estás de acuerdo con que el cuerpo es una cárcel del alma? Tomá posición con un argumento y un ejemplo, usando al menos dos conceptos del texto (soma-sema, doxa, anámnesis, kátharsis…).",
+      "lineas": 5,
+      "puntos": 3,
+      "criterios": [
+        "1 punto: toma una postura clara (sí, no o en parte).",
+        "1 punto: da un argumento y un ejemplo que lo apoya.",
+        "1 punto: usa bien dos conceptos del texto."
+      ]
+    }
+  ]
+}

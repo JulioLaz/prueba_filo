@@ -473,6 +473,9 @@ const TOPICS = {
       linea_tiempo: 'I - Línea del tiempo',
       origen: 'I - Origen de la Filosofía: Del Mito al Logos',
       presocraticos: 'I - Los Presocráticos: El Arché y la Naturaleza',
+      dualismo_platonico: 'II - El Dualismo Platónico: El Alma Prisionera del Cuerpo',
+      antropologia_aristoteles: 'II - Aristóteles: El Ser Humano como Unidad de Cuerpo y Alma',
+      descartes_sujeto: 'II - Descartes: Pienso, Luego Existo',
       etica: 'III - Ética y Moral',
       etica_aristoteles: 'III - Aristóteles: Lo Bueno es la Felicidad',
       hedonismo: 'III - Hedonismo: El Placer como Fin de la Vida'

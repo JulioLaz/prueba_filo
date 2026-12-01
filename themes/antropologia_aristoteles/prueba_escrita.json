@@ -1,0 +1,293 @@
+{
+  "_info": "Prueba escrita para imprimir (prueba_escrita.html). Formato y estándar: docs/ACTIVIDADES.md §11. Sin la síntesis final del material (repite lo anterior), para que el cuadernillo entre en 4 caras. Versión 1.0 (2026-12-01).",
+  "version": "1.0",
+  "tema": "antropologia_aristoteles",
+  "titulo": "Aristóteles: El Ser Humano como Unidad de Cuerpo y Alma",
+  "unidad": "II",
+  "duracionMin": 100,
+  "tiempos": "30 min de lectura · 60 min de respuestas · 10 min de revisión",
+  "fragmentos": ["platon-aristoteles", "hilemorfismo", "union-sustancial", "potencia-acto", "acto-primero", "ojo", "mortalidad", "vegetativa", "sensitiva", "racional", "conocimiento", "logos", "politico", "teleologia", "virtudes"],
+  "glosario": [
+    { "termino": "Hilemorfismo", "definicion": "teoría de que las cosas están hechas de materia (hylé) y forma (morphé)." },
+    { "termino": "Sustancia", "definicion": "lo que existe por sí mismo como un todo (una persona, un árbol)." },
+    { "termino": "Potencia / acto", "definicion": "capacidad de llegar a ser algo / esa capacidad ya realizada." },
+    { "termino": "Psyché", "definicion": "alma: lo que da vida a un cuerpo." },
+    { "termino": "Transmigración", "definicion": "creencia de que el alma pasa de un cuerpo a otro." },
+    { "termino": "Abstracción", "definicion": "separar con la mente lo común de muchos casos concretos." },
+    { "termino": "Polis", "definicion": "ciudad-estado griega; la comunidad política." },
+    { "termino": "Teleología / eudaimonía", "definicion": "explicación por el fin (telos) / felicidad, vida plena." },
+    { "termino": "Temeridad", "definicion": "exceso de audacia: arriesgarse sin medir el peligro." }
+  ],
+  "preguntas": [
+    {
+      "id": "amigo_verdad", "tipo": "opcion", "nivel": 1,
+      "evalua": "Interpretar una frase: respeto al maestro y búsqueda de la verdad.",
+      "texto": "«Soy amigo de Platón, pero más amigo de la verdad». Según {f:platon-aristoteles}, ¿qué muestra esta frase de Aristóteles?",
+      "opciones": [
+        "Que admiraba a su maestro, pero se animaba a pensar distinto de él.",
+        "Que se peleó con Platón y abandonó la Academia el primer año.",
+        "Que pensaba exactamente lo mismo que Platón sobre el alma.",
+        "Que para él la amistad valía más que cualquier verdad del mundo."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "vela", "tipo": "opcion", "nivel": 1,
+      "evalua": "Aplicación: materia y forma.",
+      "texto": "Pensá en una vela de cera con forma de corazón. Según {f:hilemorfismo}, ¿qué es la materia y qué es la forma?",
+      "opciones": [
+        "La cera es la materia; la figura de corazón es la forma.",
+        "La figura de corazón es la materia; la cera es la forma.",
+        "La llama es la materia; el humo que larga es la forma.",
+        "Las dos son materia, porque todo lo que se ve es materia."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "piloto", "tipo": "opcion", "nivel": 1,
+      "evalua": "Concepto: unión sustancial frente a unión accidental.",
+      "texto": "Según {f:union-sustancial}, ¿por qué el ser humano NO es como un piloto dentro de un avión?",
+      "opciones": [
+        "Porque cuerpo y alma no son dos cosas juntas, sino una sola sustancia.",
+        "Porque el alma maneja el cuerpo mejor que un piloto maneja un avión.",
+        "Porque el avión puede volar sin piloto y el cuerpo vive sin alma.",
+        "Porque el alma no existe y el cuerpo se maneja solo, sin que nadie lo guíe."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "primer_grado", "tipo": "opcion", "nivel": 1,
+      "evalua": "Aplicación: potencia y acto.",
+      "texto": "Según {f:potencia-acto}, un chico de primer grado que todavía no sabe leer es…",
+      "opciones": [
+        "Lector en potencia: tiene la capacidad de llegar a leer.",
+        "Lector en acto: ya tiene todo lo necesario para leer.",
+        "Un no lector: si hoy no sabe, nunca va a poder leer.",
+        "Un lector perfecto: la lectura ya está en su alma."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "lechuga", "tipo": "opcion", "nivel": 1,
+      "evalua": "Comprensión: funciones del alma vegetativa.",
+      "texto": "Según {f:vegetativa}, ¿qué funciones cumple el alma de una planta de lechuga?",
+      "opciones": [
+        "Nutrirse, crecer y reproducirse.",
+        "Percibir, desear y desplazarse.",
+        "Pensar, hablar y buscar la verdad.",
+        "Ninguna: las plantas no tienen alma."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "perro_comida", "tipo": "opcion", "nivel": 1,
+      "evalua": "Aplicación: funciones del alma sensitiva.",
+      "texto": "Un perro huele la comida, la desea y corre hacia ella. Según {f:sensitiva}, ¿qué funciones del alma aparecen en esa escena?",
+      "opciones": [
+        "Percepción, deseo y movimiento local.",
+        "Nutrición, crecimiento y reproducción.",
+        "Pensamiento, lenguaje y deliberación.",
+        "Abstracción, memoria y reminiscencia."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "cadaver", "tipo": "dos_niveles", "nivel": 2,
+      "evalua": "Inferencia: el alma como forma y acto del cuerpo, no como cosa escondida.",
+      "texto": "a) Según {f:acto-primero}, ¿qué diferencia hay entre una persona viva y su cadáver un minuto después de morir?",
+      "opciones": [
+        "El cadáver tiene la misma materia, pero perdió su forma de ser vivo.",
+        "El cadáver perdió materia: le falta una parte que se fue al morir.",
+        "Ninguna: el cadáver conserva su alma, escondida en algún lugar.",
+        "El cadáver tiene una materia distinta, porque la muerte la cambia."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) Entonces, para Aristóteles, el alma es…",
+        "opciones": [
+          "Lo que organiza y da vida al cuerpo, no una cosa escondida en él.",
+          "Un pasajero que vive dentro del cuerpo y se va cuando este muere.",
+          "Una parte material del cuerpo, como el corazón o el cerebro.",
+          "Algo que solo tienen los seres humanos, y no plantas ni animales."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "ojo_estatua", "tipo": "opcion", "nivel": 2,
+      "evalua": "Interpretar una analogía: el ojo y la vista.",
+      "texto": "Según {f:ojo}, ¿por qué el ojo de una estatua es «ojo solo de nombre»?",
+      "opciones": [
+        "Porque tiene figura de ojo, pero no la capacidad de ver, que es su forma.",
+        "Porque está hecho de piedra, y los ojos verdaderos tienen que ser de carne.",
+        "Porque nadie lo mira, y un ojo solo existe cuando alguien lo está mirando.",
+        "Porque la estatua no tiene un alma inmortal que viaje al Mundo de las Ideas."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "alma_mortal", "tipo": "dos_niveles", "nivel": 2,
+      "evalua": "Inferencia con evidencia: la mortalidad del alma.",
+      "texto": "a) Según {f:mortalidad}, ¿el alma humana sigue existiendo cuando el cuerpo muere?",
+      "opciones": [
+        "No: como es la forma del cuerpo, deja de existir con él.",
+        "Sí: viaja al Mundo de las Ideas y recuerda lo que sabía.",
+        "Sí: pasa a otro cuerpo, como enseñaban los pitagóricos.",
+        "No: porque en realidad el alma nunca existió de verdad."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) ¿Con qué comparación del texto se apoya esa respuesta?",
+        "opciones": [
+          "La vista desaparece cuando se destruye el ojo.",
+          "El bronce sigue existiendo si se funde la estatua.",
+          "La semilla tiende a ser árbol porque es su fin.",
+          "El piloto se baja del avión cuando termina el vuelo."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "tres_almas", "tipo": "opcion", "nivel": 2,
+      "evalua": "Corregir un error frecuente: una sola alma con tres funciones.",
+      "texto": "Un compañero dice: «Los humanos tenemos tres almas: una vegetal, una animal y una racional». Según {f:racional}, ¿qué error comete?",
+      "opciones": [
+        "Tenemos una sola alma racional que también cumple las funciones inferiores.",
+        "Ninguno: cada función vive en un alma distinta dentro del mismo cuerpo.",
+        "Tenemos solo dos almas, porque las plantas no tienen ninguna alma.",
+        "Las tres almas están en la cabeza, el pecho y el vientre, como en Platón."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "que_es_perro", "tipo": "opcion", "nivel": 2,
+      "evalua": "Comprensión: conocimiento por los sentidos y abstracción.",
+      "texto": "Según {f:conocimiento}, ¿cómo llega un chico a saber qué es un perro en general?",
+      "opciones": [
+        "Ve muchos perros y su intelecto abstrae lo que tienen en común.",
+        "Recuerda la Idea de Perro que su alma contempló antes de nacer.",
+        "Lo sabe desde que nace, porque la mente viene con ideas ya escritas.",
+        "Memoriza la definición del diccionario aunque nunca haya visto uno."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "voz_palabra", "tipo": "opcion", "nivel": 2,
+      "evalua": "Distinguir voz y palabra (logos).",
+      "texto": "Según {f:logos}, ¿qué puede hacer el ser humano con la palabra que un perro no puede hacer con su voz?",
+      "opciones": [
+        "Deliberar sobre lo justo y lo injusto, o lo bueno y lo malo.",
+        "Expresar que siente placer o que está sintiendo un dolor.",
+        "Comunicarse con otros miembros de su misma especie.",
+        "Hacer ruido cuando algo lo asusta o lo lastima mucho."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "bestia_dios", "tipo": "opcion", "nivel": 2,
+      "evalua": "Interpretar una frase: el ser humano como animal político.",
+      "texto": "«Quien vive fuera de la sociedad por naturaleza es una bestia o un dios». Según {f:politico}, ¿qué significa?",
+      "opciones": [
+        "Que lo humano crece en comunidad: a quien no la necesita, le falta lo humano o lo supera.",
+        "Que los que viven en el campo son bestias y los que viven en la ciudad son como los dioses.",
+        "Que los dioses griegos vivían solos y aislados, y por eso eran felices y perfectos.",
+        "Que la vida en sociedad convierte en bestias a todas las personas que forman parte de ella."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "conocer", "tipo": "dos_niveles", "nivel": 3,
+      "evalua": "Comparación Platón–Aristóteles y coherencia entre teoría del conocimiento y del alma.",
+      "texto": "a) Según {f:conocimiento}, ¿qué diferencia hay entre Platón y Aristóteles sobre cómo conocemos?",
+      "opciones": [
+        "Para Platón conocer es recordar; para Aristóteles, empieza en los sentidos.",
+        "Para Platón empieza en los sentidos; para Aristóteles, conocer es recordar.",
+        "Los dos dicen que conocer es recordar las Ideas que el alma vio antes.",
+        "Los dos dicen que los sentidos engañan y no sirven para conocer nada."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) ¿Qué idea de Aristóteles sobre el alma es coherente con su postura?",
+        "opciones": [
+          "Que el alma no existía antes del cuerpo: al nacer, la mente está en blanco.",
+          "Que el alma vivió en el Mundo de las Ideas y lo olvidó al caer al cuerpo.",
+          "Que el alma pasa de un cuerpo a otro y por eso recuerda vidas pasadas.",
+          "Que el cuerpo es la cárcel del alma y le impide conocer la verdad."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "fiestas", "tipo": "opcion", "nivel": 3,
+      "evalua": "Aplicación: la felicidad como vida conforme a la razón.",
+      "texto": "Facundo gana mucha plata vendiendo cosas robadas y la gasta toda en fiestas. Según {f:teleologia}, ¿es feliz en el sentido de Aristóteles?",
+      "opciones": [
+        "No: la felicidad es vivir conforme a la razón, no juntar placeres o riquezas.",
+        "Sí: tiene placer y dinero, que es todo lo que hace falta para ser feliz de verdad.",
+        "Sí: la felicidad es un estado de ánimo, y él está contento casi siempre.",
+        "No: la felicidad solo se alcanza después de la muerte, en la otra vida."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "pelea", "tipo": "opcion", "nivel": 3,
+      "evalua": "Aplicación: la virtud como término medio.",
+      "texto": "En una pelea en la puerta del colegio, Nico se tira solo contra cinco chicos armados «para demostrar que es valiente». Según {f:virtudes}, ¿qué muestra?",
+      "opciones": [
+        "Temeridad: un exceso, porque la valentía es el término medio.",
+        "Valentía: cuanto más riesgo se corre, más valiente se es.",
+        "Cobardía: el que se tira solo es porque en el fondo tiene miedo.",
+        "Prudencia: deliberó bien qué convenía antes de actuar."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "ia", "tipo": "opcion", "nivel": 3,
+      "evalua": "Transferencia: animal racional y político frente a una IA.",
+      "texto": "Una inteligencia artificial escribe textos y responde preguntas. Según los {f:logos} y {f:politico}, ¿qué le faltaría para ser «animal racional y político» como un humano?",
+      "opciones": [
+        "Ser un ser vivo que delibera con otros, en comunidad, sobre lo justo.",
+        "Nada: si usa palabras, ya es un animal racional y político completo.",
+        "Tener voz para expresar placer o dolor, como hacen los animales.",
+        "Saber más datos, porque la razón consiste en acumular información."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "no_tiene_remedio", "tipo": "opcion", "nivel": 3,
+      "evalua": "Transferencia: potencia, hábito y enseñanza frente a un prejuicio.",
+      "texto": "Un adulto dice de un chico: «Nunca va a aprender, no tiene remedio». Según los {f:potencia-acto} y {f:virtudes}, ¿qué le objetaría un aristotélico?",
+      "opciones": [
+        "Que aprende en potencia, y las virtudes se adquieren con hábito y enseñanza.",
+        "Que tiene razón: si hoy no sabe, ya está en acto y no puede cambiar nunca.",
+        "Que el chico ya sabe todo y solo tiene que recordarlo de su vida anterior.",
+        "Que nadie aprende nada nuevo, porque el alma racional es igual en todos."
+      ],
+      "correcta": 0
+    }
+  ],
+  "abiertas": [
+    {
+      "id": "escalera",
+      "texto": "Compará una planta, un perro y vos: ¿qué funciones del alma tiene cada uno? Explicá por qué Aristóteles habla de una escalera y por qué el ser humano tiene una sola alma, según {f:racional}.",
+      "lineas": 5,
+      "puntos": 3,
+      "criterios": [
+        "1 punto: asigna bien las funciones a cada ser vivo (vegetativa, sensitiva, racional).",
+        "1 punto: explica que cada escalón incluye a los anteriores.",
+        "1 punto: explica que el ser humano tiene una sola alma racional que cumple todas las funciones."
+      ]
+    },
+    {
+      "id": "con_quien",
+      "texto": "¿Con quién estás más de acuerdo sobre el cuerpo y el alma: con Platón (el cuerpo como cárcel del alma) o con Aristóteles (unión sustancial)? Justificá con un argumento y un ejemplo, usando al menos dos conceptos del texto.",
+      "lineas": 5,
+      "puntos": 3,
+      "criterios": [
+        "1 punto: toma una postura y explica bien la tesis elegida.",
+        "1 punto: da un argumento y un ejemplo que la apoyan.",
+        "1 punto: usa bien dos conceptos del texto (hilemorfismo, forma, acto, unión sustancial, mortalidad…)."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,293 @@
+{
+  "_info": "Prueba escrita para imprimir (prueba_escrita.html). Formato y estándar: docs/ACTIVIDADES.md §11. Sin la síntesis final del material (repite lo anterior), para que el cuadernillo entre en 4 caras. Versión 1.0 (2026-12-01).",
+  "version": "1.0",
+  "tema": "descartes_sujeto",
+  "titulo": "Descartes: Pienso, Luego Existo — El Sujeto y el Dualismo",
+  "unidad": "II",
+  "duracionMin": 100,
+  "tiempos": "30 min de lectura · 60 min de respuestas · 10 min de revisión",
+  "fragmentos": ["sujeto", "certeza", "reglas", "demoler", "sentidos", "sueno", "genio", "cogito", "res-cogitans", "ideas", "infinito", "ontologico", "garantia", "error", "res-extensa", "dualismo", "interaccion", "automata", "hoy"],
+  "glosario": [
+    { "termino": "Racionalismo", "definicion": "postura que pone en la razón la fuente del conocimiento seguro." },
+    { "termino": "Claro y distinto", "definicion": "lo que se presenta a la mente sin ninguna duda ni confusión." },
+    { "termino": "Hiperbólica", "definicion": "exagerada a propósito." },
+    { "termino": "Cogito, ergo sum", "definicion": "«pienso, luego existo»." },
+    { "termino": "Res cogitans / res extensa", "definicion": "cosa que piensa (mente) / cosa extensa (materia)." },
+    { "termino": "Innata / adventicia / facticia", "definicion": "idea que nace conmigo / que viene de afuera / que invento yo." },
+    { "termino": "Mecanicismo", "definicion": "idea de que la naturaleza y los cuerpos funcionan como máquinas." },
+    { "termino": "Autómata", "definicion": "máquina que se mueve sola imitando a un ser vivo." },
+    { "termino": "Introspección", "definicion": "mirar dentro de uno mismo." }
+  ],
+  "preguntas": [
+    {
+      "id": "giro", "tipo": "opcion", "nivel": 1,
+      "evalua": "Comprensión: el giro hacia el sujeto.",
+      "texto": "Según {f:sujeto}, ¿cuál es el «giro» que produce Descartes en la filosofía?",
+      "opciones": [
+        "Deja de partir del mundo y parte de la certeza del sujeto que piensa.",
+        "Deja de estudiar al ser humano y estudia solo los planetas y estrellas.",
+        "Deja de usar la razón y empieza a confiar solo en lo que ven los ojos.",
+        "Abandona las matemáticas para volver a los mitos de los griegos."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "matematicas", "tipo": "opcion", "nivel": 1,
+      "evalua": "Comprensión: la búsqueda de certeza y el modelo matemático.",
+      "texto": "Según {f:certeza}, ¿por qué Descartes admiraba las matemáticas?",
+      "opciones": [
+        "Porque dan resultados exactos e indudables.",
+        "Porque eran fáciles y cualquiera las entendía.",
+        "Porque los matemáticos nunca se ponían de acuerdo.",
+        "Porque sirven para ganar dinero en el comercio."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "partes", "tipo": "opcion", "nivel": 1,
+      "evalua": "Aplicación: las cuatro reglas del método.",
+      "texto": "Para resolver un problema largo de física, Carla lo separa en partes más chicas. Según {f:reglas}, ¿qué regla del método aplica?",
+      "opciones": [
+        "Análisis: dividir el problema en partes.",
+        "Evidencia: aceptar solo lo claro y distinto.",
+        "Síntesis: ir con orden de lo simple a lo complejo.",
+        "Enumeración: revisar todos los pasos dados."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "escepticos", "tipo": "opcion", "nivel": 1,
+      "evalua": "Distinguir la duda metódica de la duda escéptica.",
+      "texto": "Según {f:demoler}, ¿en qué se diferencia la duda de Descartes de la de los escépticos?",
+      "opciones": [
+        "Descartes duda para superar la duda; ellos dudaban para no afirmar nada.",
+        "Descartes duda solo de los sentidos; ellos dudaban también de los números.",
+        "Descartes no duda de nada; ellos, en cambio, dudaban de todo lo que existe.",
+        "Descartes duda por diversión; ellos dudaban para hacer una ciencia rigurosa."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "fiarse", "tipo": "opcion", "nivel": 1,
+      "evalua": "Comprensión: primer nivel de la duda (los sentidos).",
+      "texto": "Según {f:sentidos}, ¿por qué Descartes deja de confiar en los sentidos?",
+      "opciones": [
+        "Porque ya nos engañaron alguna vez, y no conviene fiarse de ellos.",
+        "Porque los sentidos nunca dan ninguna información útil sobre el mundo.",
+        "Porque un genio maligno le demostró que sus sentidos estaban rotos.",
+        "Porque Pedro y Juana lo engañaron a propósito para burlarse de él."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "sirena", "tipo": "opcion", "nivel": 1,
+      "evalua": "Clasificación: tipos de ideas.",
+      "texto": "Según {f:ideas}, la idea de una sirena es…",
+      "opciones": [
+        "Facticia: la construyo combinando otras ideas.",
+        "Innata: nació conmigo, como la de infinito.",
+        "Adventicia: viene de afuera, como la de calor.",
+        "Indudable: es tan clara y segura como el cogito."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "sueno", "tipo": "dos_niveles", "nivel": 2,
+      "evalua": "Seguir el argumento del sueño: qué pone en duda y por qué.",
+      "texto": "a) Según {f:sueno}, ¿qué queda en duda con el argumento del sueño?",
+      "opciones": [
+        "La existencia del mundo y hasta la de mi propio cuerpo.",
+        "Solo las cosas que están lejos, como Pedro o Juana.",
+        "Las verdades matemáticas, como que dos más dos son cuatro.",
+        "La existencia de Dios, que podría ser un sueño de Descartes."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) ¿Por qué?",
+        "opciones": [
+          "Porque no hay un signo seguro para distinguir la vigilia del sueño.",
+          "Porque Descartes dormía mucho y no recordaba lo que hacía de día.",
+          "Porque en los sueños siempre aparecen cosas imposibles y absurdas.",
+          "Porque el genio maligno le mandaba pesadillas todas las noches."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "para_que_genio", "tipo": "opcion", "nivel": 2,
+      "evalua": "Función argumentativa del genio maligno (duda hiperbólica).",
+      "texto": "Según {f:genio}, ¿para qué imagina Descartes un genio maligno?",
+      "opciones": [
+        "Para poder dudar también de las matemáticas, que valen despierto o dormido.",
+        "Para explicar por qué existen el mal y las desgracias en el mundo entero.",
+        "Para afirmar que existe de verdad un ser malvado que nos gobierna a todos.",
+        "Para dudar de los sentidos, que nos engañan con palos rotos en el agua."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "cogito", "tipo": "dos_niveles", "nivel": 2,
+      "evalua": "Comprensión del cogito y de su carácter de intuición.",
+      "texto": "a) Según {f:cogito}, ¿de qué no puede engañarlo el genio maligno?",
+      "opciones": [
+        "De que existe, porque para ser engañado tiene que existir.",
+        "De que dos más dos son cuatro, porque es una cuenta simple.",
+        "De que tiene cuerpo, porque lo ve y lo puede tocar con las manos.",
+        "De que el mundo existe, porque lo comparte con otras personas."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) ¿Qué tipo de verdad es el cogito?",
+        "opciones": [
+          "Una intuición inmediata, no una conclusión de otras premisas.",
+          "Una opinión, porque se apoya en lo que muestran los sentidos.",
+          "Un recuerdo de lo que el alma vio antes de nacer, en otro mundo.",
+          "Una regla que se aprende en la escuela y se repite de memoria."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "solo", "tipo": "opcion", "nivel": 2,
+      "evalua": "Inferencia: el solipsismo provisorio después del cogito.",
+      "texto": "Según {f:res-cogitans}, después del cogito, ¿de qué está seguro Descartes?",
+      "opciones": [
+        "Solo de existir como algo que piensa; del cuerpo y de los demás todavía duda.",
+        "De existir como cuerpo y como mente, y de que existen todos los demás.",
+        "De que el mundo exterior existe, porque él piensa en el mundo todo el tiempo.",
+        "De nada: el cogito no le da ninguna certeza, solo más dudas que antes."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "firma", "tipo": "opcion", "nivel": 2,
+      "evalua": "Reconstruir un argumento: la idea de infinito y su causa.",
+      "texto": "Según {f:infinito}, ¿por qué la idea de un Dios infinito no puede venir de Descartes mismo?",
+      "opciones": [
+        "Porque él es finito e imperfecto, y lo menos no puede producir lo más.",
+        "Porque la aprendió de sus padres y de los sacerdotes cuando era chico.",
+        "Porque la idea de infinito es facticia: la armó con otras ideas suyas.",
+        "Porque la inventó él mismo para ganarles una discusión a los escépticos."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "triangulo", "tipo": "opcion", "nivel": 2,
+      "evalua": "Comprender una analogía dentro de un argumento (ontológico).",
+      "texto": "En el argumento ontológico de {f:ontologico}, ¿qué papel cumple el ejemplo del triángulo?",
+      "opciones": [
+        "Como no se piensa un triángulo sin tres lados, no se piensa a Dios sin existir.",
+        "Muestra que Dios tiene forma de triángulo, así como una montaña tiene su valle.",
+        "Demuestra que las matemáticas son mucho más seguras que la idea de Dios.",
+        "Prueba que los triángulos existen fuera de la mente, igual que las montañas."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "titular", "tipo": "opcion", "nivel": 2,
+      "evalua": "Aplicación: el error como precipitación (voluntad y entendimiento).",
+      "texto": "Tomás lee un titular en redes y lo comparte enojado sin leer la nota, que decía otra cosa. Según {f:error}, ¿por qué se equivocó?",
+      "opciones": [
+        "Su voluntad juzgó antes de que su entendimiento estuviera seguro.",
+        "Su entendimiento es infinito y su voluntad es finita, como en todos.",
+        "Un genio maligno lo engañó para que compartiera una noticia falsa.",
+        "Dios lo hizo equivocarse, porque Dios es quien garantiza lo que sabemos."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "garantia", "tipo": "opcion", "nivel": 3,
+      "evalua": "Seguir una cadena de razones: Dios bueno → no engaña → vuelve la confianza.",
+      "texto": "Según {f:garantia}, ¿por qué, una vez demostrado que Dios existe, Descartes puede volver a confiar en las matemáticas?",
+      "opciones": [
+        "Porque un Dios perfecto es bueno, y un ser bueno no puede engañar.",
+        "Porque Dios le enseñó a sumar y a restar mientras él dormía y soñaba.",
+        "Porque el genio maligno se cansó de engañarlo y lo dejó en paz.",
+        "Porque los sentidos le confirman que dos más dos son cuatro."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "perro_reloj", "tipo": "dos_niveles", "nivel": 3,
+      "evalua": "Aplicación del mecanicismo y su consecuencia para la ciencia.",
+      "texto": "a) Según los {f:res-extensa} y {f:dualismo}, un perro que corre detrás de una pelota es, para Descartes…",
+      "opciones": [
+        "Una máquina, como un reloj, regida por leyes mecánicas.",
+        "Una cosa que piensa, exactamente igual que un ser humano.",
+        "Un alma inmortal encerrada en un cuerpo con forma de perro.",
+        "Una ilusión de los sentidos que en realidad no existe."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) ¿Qué consecuencia tuvo esa forma de ver la naturaleza para la ciencia?",
+        "opciones": [
+          "Permitió estudiar la naturaleza y el cuerpo como máquinas con leyes.",
+          "Prohibió estudiar a los animales, porque no tienen alma y no valen la pena.",
+          "Hizo que la ciencia dependiera de la introspección y no de la física.",
+          "Demostró que la mente se puede medir con una regla, como el largo y el ancho."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "isabel", "tipo": "opcion", "nivel": 3,
+      "evalua": "Identificar el problema de fondo de una objeción (mente-cuerpo).",
+      "texto": "La princesa Isabel de Bohemia objetó la respuesta de la glándula pineal. Según {f:interaccion}, ¿cuál era el problema de fondo?",
+      "opciones": [
+        "Cómo algo inmaterial, la mente, puede mover algo material, el cuerpo.",
+        "Cómo la glándula pineal puede estar en el cerebro y no en el corazón.",
+        "Cómo se puede dudar de todo y a la vez estar seguro de algo.",
+        "Cómo puede existir Dios si en el mundo hay errores y equivocaciones."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "chatbot", "tipo": "opcion", "nivel": 3,
+      "evalua": "Transferencia: las pruebas del autómata frente a la IA.",
+      "texto": "Un chatbot responde con fluidez a todo lo que le preguntás. Según las pruebas del autómata de {f:automata}, ¿qué habría que examinar para saber si piensa como un humano?",
+      "opciones": [
+        "Si usa el lenguaje con sentido creativo y se adapta con razón a lo nuevo.",
+        "Si escribe sin errores de ortografía y responde más rápido que un humano.",
+        "Si tiene una glándula pineal en el procesador que una mente y cuerpo.",
+        "Si puede hacer cuentas muy difíciles sin equivocarse nunca en ninguna."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "nervios", "tipo": "opcion", "nivel": 3,
+      "evalua": "Transferencia: la crítica actual al dualismo (mente encarnada).",
+      "texto": "Ana dice: «Cuando estoy nerviosa me duele la panza y no puedo pensar bien». Según {f:hoy}, ¿qué postura apoya su experiencia?",
+      "opciones": [
+        "La de la mente encarnada: unida al cuerpo y a las emociones.",
+        "La del dualismo: mente y cuerpo son dos sustancias bien separadas.",
+        "La del genio maligno: algo la engaña para que crea que le duele.",
+        "La del cerebro en una cubeta: su panza es solo una simulación más."
+      ],
+      "correcta": 0
+    }
+  ],
+  "abiertas": [
+    {
+      "id": "dudar_de_todo",
+      "texto": "Aplicá la duda de Descartes a algo que das por seguro (por ejemplo, que estás leyendo esta hoja). Recorré los tres niveles de la duda (sentidos, sueño y genio maligno) y explicá qué resiste al final y por qué, según {f:cogito}.",
+      "lineas": 5,
+      "puntos": 3,
+      "criterios": [
+        "1 punto: aplica bien al menos dos niveles de la duda al ejemplo elegido.",
+        "1 punto: explica por qué la duda va creciendo (sentidos → sueño → genio).",
+        "1 punto: llega al cogito y explica por qué resiste (para dudar o ser engañado hay que existir)."
+      ]
+    },
+    {
+      "id": "simulacion",
+      "texto": "¿Cómo podrías saber que no vivís en una simulación? Tomá posición con un argumento y usá al menos dos conceptos del texto (duda hiperbólica, cogito, Dios como garantía, mente encarnada…).",
+      "lineas": 5,
+      "puntos": 3,
+      "criterios": [
+        "1 punto: toma una postura clara (se puede saber, no se puede, o solo en parte).",
+        "1 punto: da un argumento coherente con esa postura.",
+        "1 punto: usa bien dos conceptos del texto."
+      ]
+    }
+  ]
+}
