@@ -470,6 +470,9 @@ const TOPICS = {
     // el selector. Preguntas: themes/<tema>/prueba_escrita.json; el texto sale del material (content.html).
     // 2026-11-30: Ética de Aristóteles, Ética y Moral y Hedonismo.
     const PRUEBAS_ESCRITAS = {
+      linea_tiempo: 'I - Línea del tiempo',
+      origen: 'I - Origen de la Filosofía: Del Mito al Logos',
+      presocraticos: 'I - Los Presocráticos: El Arché y la Naturaleza',
       etica: 'III - Ética y Moral',
       etica_aristoteles: 'III - Aristóteles: Lo Bueno es la Felicidad',
       hedonismo: 'III - Hedonismo: El Placer como Fin de la Vida'

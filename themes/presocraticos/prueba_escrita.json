@@ -1,0 +1,293 @@
+{
+  "_info": "Prueba escrita para imprimir (prueba_escrita.html). Formato y estándar: docs/ACTIVIDADES.md §11. Sin la síntesis final del material (repite lo anterior), para que el cuadernillo entre en 4 caras. Versión 1.0 (2026-12-01).",
+  "version": "1.0",
+  "tema": "presocraticos",
+  "titulo": "Los Presocráticos: El Arché y la Naturaleza",
+  "unidad": "I",
+  "duracionMin": 100,
+  "tiempos": "30 min de lectura · 60 min de respuestas · 10 min de revisión",
+  "fragmentos": ["introduccion", "arche-monismo", "tales", "anaximandro", "anaximenes", "pitagoricos", "jenofanes", "heraclito", "panta-rhei", "logos-heraclito", "parmenides", "zenon", "empedocles", "anaxagoras", "atomismo"],
+  "glosario": [
+    { "termino": "Arché", "definicion": "principio u origen de todas las cosas." },
+    { "termino": "Monismo / pluralismo", "definicion": "un solo principio / varios principios." },
+    { "termino": "Ápeiron", "definicion": "lo indefinido, lo ilimitado." },
+    { "termino": "Rarefacción / condensación", "definicion": "hacerse menos denso / más denso." },
+    { "termino": "Devenir", "definicion": "cambio constante." },
+    { "termino": "Logos", "definicion": "razón, palabra; en Heráclito, la ley que ordena el cambio." },
+    { "termino": "Nous", "definicion": "mente, inteligencia ordenadora." },
+    { "termino": "Paradoja", "definicion": "razonamiento que lleva a una conclusión que choca con lo que parece evidente." },
+    { "termino": "Determinista", "definicion": "que sostiene que todo ocurre por causas necesarias, nada por azar." }
+  ],
+  "preguntas": [
+    {
+      "id": "monismo", "tipo": "opcion", "nivel": 1,
+      "evalua": "Concepto: monismo.",
+      "texto": "Según {f:arche-monismo}, ¿por qué la postura de la Escuela de Mileto se llama monismo?",
+      "opciones": [
+        "Porque pensaban que había una única sustancia de la que surge todo lo demás.",
+        "Porque vivían todos en una misma ciudad, Mileto, y tenían un solo maestro.",
+        "Porque creían en un único dios, sin figura ni cuerpo humano, como Jenófanes.",
+        "Porque proponían cuatro raíces eternas que se mezclan y se separan entre sí."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "razones_tales", "tipo": "opcion", "nivel": 1,
+      "evalua": "Lectura atenta: las razones de Tales.",
+      "texto": "Según {f:tales}, ¿cuál de estas observaciones usó Tales para sostener que el arché es el agua?",
+      "opciones": [
+        "Que las semillas y el alimento de las cosas son húmedos.",
+        "Que el aire se condensa y se convierte en nubes y en agua.",
+        "Que los sonidos de una cuerda dependen de proporciones.",
+        "Que el fuego se mantiene solo consumiendo y transformando."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "bueyes", "tipo": "opcion", "nivel": 1,
+      "evalua": "Interpretar un argumento por analogía (Jenófanes).",
+      "texto": "Jenófanes dijo que si los bueyes tuvieran manos pintarían a sus dioses con forma de bueyes. Según {f:jenofanes}, ¿qué quiso mostrar?",
+      "opciones": [
+        "Que los humanos imaginan a los dioses a su propia imagen.",
+        "Que los animales también tienen religión y adoran a dioses.",
+        "Que los bueyes y los caballos eran animales sagrados en Grecia.",
+        "Que Homero describía muy bien a los dioses del Olimpo."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "cuerda", "tipo": "opcion", "nivel": 1,
+      "evalua": "Relacionar una tesis con su evidencia (pitagóricos).",
+      "texto": "Según {f:pitagoricos}, ¿qué descubrimiento de los pitagóricos apoya la idea de que el arché es el número?",
+      "opciones": [
+        "Que los sonidos armoniosos de una cuerda dependen de proporciones numéricas.",
+        "Que las almas pasan de un cuerpo a otro después de morir, una y otra vez.",
+        "Que el sur de Italia era el mejor lugar para fundar una comunidad religiosa.",
+        "Que el agua puede ser vapor, hielo o líquido según cuánto calor reciba."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "rio", "tipo": "opcion", "nivel": 1,
+      "evalua": "Comprensión: panta rhei, cambian el río y la persona.",
+      "texto": "Heráclito dijo: «Nadie se baña dos veces en el mismo río». Según {f:panta-rhei}, ¿por qué?",
+      "opciones": [
+        "Porque cambian el agua del río y también la persona que se baña.",
+        "Porque los ríos de Éfeso se secaban en verano y no se podía volver.",
+        "Porque bañarse dos veces en el mismo río lo prohibían los dioses.",
+        "Porque el río es una ilusión de los sentidos y en verdad no existe."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "aquiles", "tipo": "opcion", "nivel": 1,
+      "evalua": "Comprensión: la función de las paradojas de Zenón.",
+      "texto": "Según {f:zenon}, ¿para qué planteó Zenón la paradoja de Aquiles y la tortuga?",
+      "opciones": [
+        "Para defender a Parménides, mostrando que el movimiento lleva a absurdos.",
+        "Para demostrar que la tortuga es más rápida que el mejor corredor griego.",
+        "Para criticar a Parménides, probando que el movimiento es real y evidente.",
+        "Para enseñar matemática a los atletas que corrían en los juegos olímpicos."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "fuego_metafora", "tipo": "dos_niveles", "nivel": 2,
+      "evalua": "Distinguir sentido literal y metafórico del arché (Heráclito).",
+      "texto": "a) Según {f:heraclito}, ¿Heráclito pensaba que todo está hecho literalmente de fuego, así como Tales decía que todo es agua?",
+      "opciones": [
+        "No: el fuego es una metáfora del cambio constante.",
+        "Sí: todo está hecho de pequeñas llamas que no vemos.",
+        "Sí: el fuego es el único elemento que existe de verdad.",
+        "No: para él el arché era el aire y no el fuego."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) ¿Por qué el fuego sirve como imagen del cambio?",
+        "opciones": [
+          "Porque solo se mantiene consumiendo y transformando lo que toca.",
+          "Porque es el elemento más caliente y más peligroso de todos.",
+          "Porque los dioses de Homero lo usaban para castigar a los hombres.",
+          "Porque nunca cambia: es siempre igual a sí mismo, como el ser."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "polemos", "tipo": "opcion", "nivel": 2,
+      "evalua": "Interpretar una frase paradójica: la lucha de opuestos.",
+      "texto": "Heráclito afirmó que «la guerra es el padre de todas las cosas». Según {f:panta-rhei}, ¿qué quiso decir?",
+      "opciones": [
+        "Que el cambio nace de la tensión entre opuestos que se necesitan.",
+        "Que las guerras entre las ciudades griegas eran buenas y necesarias.",
+        "Que solo los soldados pueden entender cómo funciona el mundo.",
+        "Que los opuestos se destruyen entre sí y al final queda uno solo."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "caos", "tipo": "opcion", "nivel": 2,
+      "evalua": "Corregir una interpretación: el cambio está ordenado por el logos.",
+      "texto": "Un alumno dice: «Si para Heráclito todo cambia, el mundo es un caos sin ninguna regla». Según {f:logos-heraclito}, ¿qué le falta entender?",
+      "opciones": [
+        "Que el cambio está regido por el logos, una ley que ordena el cosmos.",
+        "Nada: para Heráclito el mundo es un caos que nadie puede comprender.",
+        "Que para Heráclito, en realidad, nada cambia y todo es una ilusión.",
+        "Que el orden del cosmos lo ponen los dioses de Homero y Hesíodo."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "esfera", "tipo": "opcion", "nivel": 2,
+      "evalua": "Relacionar una imagen con las propiedades del ser (Parménides).",
+      "texto": "Según {f:parmenides}, ¿por qué Parménides imaginó el ser como una esfera perfecta?",
+      "opciones": [
+        "Porque el ser está completo, es continuo y no le falta ni le sobra nada.",
+        "Porque sabía que la Tierra es redonda y la había medido con instrumentos.",
+        "Porque el ser gira sin parar, en un movimiento que nunca se detiene.",
+        "Porque la esfera es la forma de los átomos que componen todas las cosas."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "choque", "tipo": "dos_niveles", "nivel": 2,
+      "evalua": "Comparación: Heráclito y Parménides; razón frente a sentidos.",
+      "texto": "a) Según los {f:panta-rhei} y {f:parmenides}, ¿en qué se oponen Heráclito y Parménides?",
+      "opciones": [
+        "Uno dice que todo cambia; el otro, que el cambio es ilusión.",
+        "Uno dice que el arché es el agua; el otro, que es el aire.",
+        "Para uno hay muchos dioses; para el otro hay uno solo.",
+        "Para uno hay átomos; para el otro hay cuatro raíces."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) Para Parménides, ¿qué son la multiplicidad y el cambio que vemos?",
+        "opciones": [
+          "Opiniones de los mortales: ilusiones de los sentidos.",
+          "La verdad más segura, porque la vemos con los ojos.",
+          "Castigos de los dioses para confundir a los hombres.",
+          "El logos, la ley que ordena y equilibra el cosmos."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "torta", "tipo": "opcion", "nivel": 2,
+      "evalua": "Aplicación por analogía: las cuatro raíces de Empédocles.",
+      "texto": "Una torta se hace mezclando harina, huevos y azúcar: ningún ingrediente «nace de la nada». ¿Qué idea de {f:empedocles} ilustra mejor ese ejemplo?",
+      "opciones": [
+        "Que lo que cambia es la mezcla de raíces que no nacen ni se destruyen.",
+        "Que existe una sola sustancia de la que surgen todas las demás cosas.",
+        "Que el cambio es una ilusión de los sentidos y nada se transforma.",
+        "Que todas las cosas están hechas de números y proporciones exactas."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "pan", "tipo": "opcion", "nivel": 2,
+      "evalua": "Aplicación: «todo está en todo» (Anaxágoras).",
+      "texto": "Comemos pan y nuestro cuerpo forma carne, hueso y pelo. Según {f:anaxagoras}, ¿cómo lo explicaría Anaxágoras?",
+      "opciones": [
+        "En el pan ya hay porciones pequeñísimas de todo, aunque no las veamos.",
+        "El pan se convierte en aire por rarefacción y después se vuelve carne.",
+        "El nous crea la carne de la nada cada vez que comemos algún alimento.",
+        "Los átomos del pan son indivisibles y por eso no pueden cambiar nunca."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "pluralismo", "tipo": "opcion", "nivel": 3,
+      "evalua": "Reconstruir un problema filosófico: el pluralismo como respuesta a Heráclito y Parménides.",
+      "texto": "Según los {f:parmenides} y {f:empedocles}, ¿qué problema intentó resolver el pluralismo de Empédocles?",
+      "opciones": [
+        "Explicar el cambio sin que algo surja de la nada, conciliando a los dos.",
+        "Demostrar que Tales tenía razón y que todas las cosas están hechas de agua.",
+        "Probar que el movimiento es imposible, tal como lo había mostrado Zenón.",
+        "Explicar por qué los dioses de Homero se peleaban y se engañaban entre sí."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "sentimientos", "tipo": "dos_niveles", "nivel": 3,
+      "evalua": "Aplicación y clasificación: el materialismo atomista.",
+      "texto": "Un amigo dice: «Lo que siento por mi familia no puede ser solo átomos chocando». a) Según {f:atomismo}, ¿qué le respondería Demócrito?",
+      "opciones": [
+        "Que hasta el alma está hecha de átomos: todo es materia.",
+        "Que tiene razón: el alma es inmaterial y vive aparte.",
+        "Que los sentimientos son ilusiones, porque no hay vacío.",
+        "Que el Amor es una de las fuerzas que mueven las raíces."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) ¿Cómo se llama esa visión del mundo?",
+        "opciones": [
+          "Materialista: todo, incluso el alma, está hecho de materia.",
+          "Pluralista: cuatro raíces movidas por el Amor y el Odio.",
+          "Monista: una sola sustancia, el agua, de la que surge todo.",
+          "Pitagórica: la realidad está hecha de números y proporciones."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "casualidad", "tipo": "opcion", "nivel": 3,
+      "evalua": "Aplicación: el determinismo atomista.",
+      "texto": "Un jugador dice: «Ganamos el partido de pura casualidad». Según {f:atomismo}, ¿qué le respondería Demócrito?",
+      "opciones": [
+        "Que nada ocurre por azar: todo pasa por razón y necesidad.",
+        "Que el azar gobierna el mundo y ganaron porque tuvieron suerte.",
+        "Que ganaron porque el nous ordenó los átomos a su favor.",
+        "Que no ganaron: el movimiento es imposible, como dijo Zenón."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "orden_cosmos", "tipo": "opcion", "nivel": 3,
+      "evalua": "Comparación: principio inteligente (Anaxágoras) frente a mecanismo (atomismo).",
+      "texto": "Según los {f:anaxagoras} y {f:atomismo}, ¿qué diferencia hay entre Anaxágoras y los atomistas al explicar el orden del cosmos?",
+      "opciones": [
+        "Anaxágoras pone una mente que ordena; los atomistas, átomos que chocan.",
+        "Anaxágoras dice que todo es agua; los atomistas dicen que todo es aire.",
+        "Ninguna: los dos dicen que el orden lo pusieron los dioses de Homero.",
+        "Anaxágoras niega el movimiento; los atomistas dicen que todo se mueve."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "espiritu_jenofanes", "tipo": "opcion", "nivel": 3,
+      "evalua": "Transferencia: el espíritu crítico del logos aplicado a las creencias.",
+      "texto": "Según {f:jenofanes}, ¿qué actitud de hoy se parece más al espíritu de Jenófanes?",
+      "opciones": [
+        "Preguntarse si una creencia que nos enseñaron resiste un examen racional.",
+        "Aceptar todo lo que dicen los libros antiguos, porque son muy antiguos.",
+        "Burlarse de las creencias de los demás sin dar ninguna razón para hacerlo.",
+        "Creer en muchos dioses distintos a la vez, para no ofender a ninguno."
+      ],
+      "correcta": 0
+    }
+  ],
+  "abiertas": [
+    {
+      "id": "mi_arche",
+      "texto": "Si tuvieras que proponer hoy un arché, ¿cuál elegirías (uno del texto u otro)? Explicá por qué, como lo hacían los presocráticos: con razones y observaciones, no con relatos.",
+      "lineas": 5,
+      "puntos": 3,
+      "criterios": [
+        "1 punto: propone un arché claro.",
+        "1 punto: lo apoya con al menos una razón u observación de la naturaleza.",
+        "1 punto: lo relaciona o lo compara con algún presocrático del texto."
+      ]
+    },
+    {
+      "id": "cambio",
+      "texto": "¿Quién te parece que tiene razón sobre el cambio, Heráclito o Parménides? Justificá con un argumento y un ejemplo, y explicá cómo intentó resolver el problema Empédocles según {f:empedocles}.",
+      "lineas": 5,
+      "puntos": 3,
+      "criterios": [
+        "1 punto: toma una postura y explica bien la tesis elegida.",
+        "1 punto: da un argumento y un ejemplo que la apoyan.",
+        "1 punto: explica la solución de Empédocles (raíces que no nacen ni mueren; cambia la mezcla)."
+      ]
+    }
+  ]
+}

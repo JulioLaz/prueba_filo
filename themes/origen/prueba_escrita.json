@@ -1,0 +1,292 @@
+{
+  "_info": "Prueba escrita para imprimir (prueba_escrita.html). Formato y estándar: docs/ACTIVIDADES.md §11. Sin la síntesis final del material (repite lo anterior). Versión 1.0 (2026-12-01).",
+  "version": "1.0",
+  "tema": "origen",
+  "titulo": "Origen de la Filosofía: Del Mito al Logos",
+  "unidad": "I",
+  "duracionMin": 100,
+  "tiempos": "30 min de lectura · 60 min de respuestas · 10 min de revisión",
+  "fragmentos": ["asombro", "etimologia", "pitagoras-termino", "mileto", "sin-dogma", "mito", "logos", "mito-logos", "arche", "tales", "anaximandro", "anaximenes", "numero-fuego", "parmenides"],
+  "glosario": [
+    { "termino": "Ocio", "definicion": "tiempo libre, no ocupado en trabajar para sobrevivir." },
+    { "termino": "Cosmopolita", "definicion": "lugar donde conviven personas de muchas culturas." },
+    { "termino": "Dogma", "definicion": "afirmación que se impone como verdad y no se puede discutir." },
+    { "termino": "Mito", "definicion": "relato sobre dioses y seres sobrenaturales que explica el mundo." },
+    { "termino": "Logos", "definicion": "palabra, razón y discurso; el pensamiento racional y crítico." },
+    { "termino": "Arché", "definicion": "principio de todas las cosas: origen, sustrato y causa." },
+    { "termino": "Physis", "definicion": "la naturaleza." },
+    { "termino": "Ápeiron", "definicion": "lo indeterminado, lo ilimitado." }
+  ],
+  "preguntas": [
+    {
+      "id": "por_que_se_dice", "tipo": "opcion", "nivel": 1,
+      "evalua": "Aplicación: el asombro como actitud que cuestiona lo dado.",
+      "texto": "Sofía escuchó toda la vida que «los varones no lloran» y un día se pregunta: «¿Por qué se dice eso? ¿Tiene alguna razón?». Según {f:asombro}, ¿qué está haciendo?",
+      "opciones": [
+        "Se asombra: deja de conformarse con lo que siempre se dijo y busca razones.",
+        "Desobedece a su familia, que es lo que hace todo filósofo cuando discute.",
+        "Repite un mito, porque acepta lo que le contaron sin ponerlo en duda.",
+        "Busca una verdad revelada en un libro sagrado que nadie puede discutir."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "busca_la_verdad", "tipo": "opcion", "nivel": 1,
+      "evalua": "Inferencia desde la etimología: el filósofo busca, no posee.",
+      "texto": "Según {f:etimologia}, ¿por qué el filósofo no es alguien que posee la verdad?",
+      "opciones": [
+        "Porque filosofía es amor por la sabiduría: la busca porque sabe que no lo sabe todo.",
+        "Porque la verdad no existe y, por eso, no tiene ningún sentido salir a buscarla.",
+        "Porque la verdad solo la tienen los sacerdotes y los libros sagrados de cada pueblo.",
+        "Porque el filósofo ya sabe todo lo importante y no necesita aprender nada nuevo."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "olimpia", "tipo": "opcion", "nivel": 1,
+      "evalua": "Interpretar una analogía: los juegos de Olimpia (Pitágoras).",
+      "texto": "Pitágoras comparó la vida con los juegos de Olimpia. Según {f:pitagoras-termino}, ¿quién se parece al filósofo?",
+      "opciones": [
+        "El que va a los juegos solo para mirar y comprender lo que pasa.",
+        "El atleta que compite para ganar la corona y la gloria de todos.",
+        "El comerciante que va a vender a la multitud que llega a los juegos.",
+        "El juez que decide quién ganó cada una de las pruebas del día."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "ocio", "tipo": "opcion", "nivel": 1,
+      "evalua": "Causa: la prosperidad de Mileto y el ocio.",
+      "texto": "Según {f:mileto}, ¿qué tuvo que ver la riqueza comercial de Mileto con el nacimiento de la filosofía?",
+      "opciones": [
+        "Le dio a una parte de la población ocio, es decir, tiempo libre para pensar.",
+        "Permitió pagar sacerdotes que enseñaban a todos la verdad revelada por los dioses.",
+        "Hizo que todos trabajaran más horas y ya no quedara tiempo para los mitos.",
+        "Le permitió comprar en Babilonia libros de filosofía ya escritos por otros."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "trueno", "tipo": "opcion", "nivel": 1,
+      "evalua": "Reconocer los rasgos del mito.",
+      "texto": "Según {f:mito}, ¿qué rasgo del mito muestra la frase «el trueno es el enojo de Zeus»?",
+      "opciones": [
+        "Explica un fenómeno natural con un relato sobre dioses.",
+        "Explica el fenómeno con causas naturales observables.",
+        "Es una explicación que se corrige si aparece otra mejor.",
+        "Usa números para describir la estructura del universo."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "primer_filosofo", "tipo": "opcion", "nivel": 1,
+      "evalua": "Comprensión: por qué Tales es el primer filósofo.",
+      "texto": "Según {f:tales}, ¿por qué Tales de Mileto es considerado el primer filósofo de la historia?",
+      "opciones": [
+        "Porque fue el primero en dar una respuesta racional a la pregunta por el arché.",
+        "Porque fue el primero en escribir poemas sobre el origen de los dioses griegos.",
+        "Porque descubrió que el agua puede estar en estado sólido, líquido o gaseoso.",
+        "Porque fue el primero en usar la palabra «filósofo» para presentarse a sí mismo."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "ciudad_sacerdotes", "tipo": "dos_niveles", "nivel": 2,
+      "evalua": "Razonamiento contrafáctico: la ausencia de dogma como condición de la filosofía.",
+      "texto": "Imaginá una ciudad donde un grupo de sacerdotes decide qué es verdad y prohíbe discutirlo. a) Según {f:sin-dogma}, ¿habría sido fácil que naciera allí la filosofía?",
+      "opciones": [
+        "No, porque la filosofía necesita libertad para especular y discutir.",
+        "Sí, porque los sacerdotes enseñarían a pensar con mucho orden.",
+        "Sí, porque tener una verdad fija ayuda a investigar con más calma.",
+        "No, porque en esa ciudad no habría puerto, comercio ni riqueza."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) ¿Qué condición de Grecia muestra el texto?",
+        "opciones": [
+          "Que su religión no tenía una casta sacerdotal que impusiera dogmas.",
+          "Que su religión tenía un libro sagrado que todos podían leer y aprender.",
+          "Que sus sacerdotes eran, al mismo tiempo, los primeros filósofos.",
+          "Que sus dioses prohibían preguntar por el origen del mundo."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "dato_nuevo", "tipo": "opcion", "nivel": 2,
+      "evalua": "Aplicación: una explicación racional se somete a crítica y se corrige.",
+      "texto": "Alguien explica por qué llueve y otra persona muestra un dato que contradice esa explicación. Según {f:logos}, ¿qué debería pasar si la explicación es racional?",
+      "opciones": [
+        "Se corrige o se cambia por otra mejor, porque se somete a crítica.",
+        "Se mantiene igual, porque la tradición vale más que un dato nuevo.",
+        "Se reta al que la criticó, porque le faltó el respeto al que sabe.",
+        "Se vuelve un mito, porque ya no se puede demostrar con razones."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "gradual", "tipo": "opcion", "nivel": 2,
+      "evalua": "Comprensión: el paso del mito al logos fue gradual.",
+      "texto": "Según {f:mito-logos}, ¿cómo fue el paso del mito al logos?",
+      "opciones": [
+        "Gradual: al principio se mezclaban imágenes del mito con la búsqueda de causas.",
+        "Repentino: un día los griegos dejaron de creer en sus dioses y empezaron a razonar.",
+        "Impuesto: los gobernantes de Mileto prohibieron por ley contar mitos en público.",
+        "Al revés: primero se pensó con razones y mucho después se inventaron los mitos."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "semilla", "tipo": "opcion", "nivel": 2,
+      "evalua": "Concepto: el triple sentido del arché (origen, sustrato, causa).",
+      "texto": "Un alumno dice: «El arché es solo aquello de lo que surgió el mundo al principio, como una semilla que ya no está». Según {f:arche}, ¿qué le falta a su idea?",
+      "opciones": [
+        "Que el arché es también el sustrato de todo y la causa del cambio.",
+        "Nada: el arché es solo el origen y después desaparece para siempre.",
+        "Que el arché es el nombre del primer dios que creó todo el mundo.",
+        "Que el arché es una palabra griega que significa amor por la sabiduría."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "apeiron", "tipo": "dos_niveles", "nivel": 2,
+      "evalua": "Seguir un argumento: de los elementos opuestos al ápeiron.",
+      "texto": "a) Según {f:anaximandro}, ¿por qué el arché no puede ser el agua ni el fuego?",
+      "opciones": [
+        "Porque los elementos son opuestos y se anulan entre sí.",
+        "Porque el agua y el fuego no son necesarios para la vida.",
+        "Porque Tales ya había elegido el agua y había que innovar.",
+        "Porque son elementos que nadie puede ver ni observar."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) ¿Qué propone entonces Anaximandro?",
+        "opciones": [
+          "Un principio indeterminado e ilimitado, que contiene todas las posibilidades.",
+          "Un principio concreto, el aire, que respiramos todo el tiempo aunque no se vea.",
+          "Un principio matemático: los números están realmente dentro de todas las cosas.",
+          "Un principio divino: Zeus, que manda sobre el agua, el fuego y todos los demás."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "nubes", "tipo": "opcion", "nivel": 2,
+      "evalua": "Aplicación: condensación y rarefacción (Anaxímenes).",
+      "texto": "Según {f:anaximenes}, ¿cómo explicaría Anaxímenes que se formen las nubes?",
+      "opciones": [
+        "El aire se condensa: se hace más denso y se vuelve nube.",
+        "El aire se enrarece: se hace menos denso y se vuelve nube.",
+        "El ápeiron se separa en sus opuestos, lo frío y lo caliente.",
+        "Zeus junta el vapor del mar para anunciar que va a llover."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "concreto_abstracto", "tipo": "opcion", "nivel": 2,
+      "evalua": "Comparación: arché concreto (Tales) y abstracto (Anaximandro).",
+      "texto": "Según los {f:tales} y {f:anaximandro}, ¿en qué se diferencia el arché de Tales del de Anaximandro?",
+      "opciones": [
+        "El de Tales es concreto y se puede observar; el de Anaximandro es abstracto y no se ve.",
+        "El de Tales es el aire que respiramos y el de Anaximandro es el agua que da la vida.",
+        "El de Tales es un dios del mar y el de Anaximandro es un elemento natural cualquiera.",
+        "No se diferencian: los dos dicen que el arché es el fuego que transforma todas las cosas."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "hermanito", "tipo": "dos_niveles", "nivel": 3,
+      "evalua": "Comparación y aplicación: Heráclito (devenir) frente a Parménides (el ser).",
+      "texto": "Ves crecer a tu hermanito año tras año. a) Según los {f:numero-fuego} y {f:parmenides}, ¿quién diría que ese cambio es real y quién que es una ilusión de los sentidos?",
+      "opciones": [
+        "Heráclito: es real; Parménides: es una ilusión.",
+        "Parménides: es real; Heráclito: es una ilusión.",
+        "Los dos dirían que el cambio es real y constante.",
+        "Los dos dirían que el cambio es solo una ilusión."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) ¿En qué se apoya Parménides para negar el cambio?",
+        "opciones": [
+          "En la razón: si algo cambiara, pasaría de ser a no ser, y eso es imposible.",
+          "En los sentidos: miraba el río todos los días y veía que era siempre el mismo.",
+          "En un mito: los dioses de Elea le habían revelado que nada se mueve en el mundo.",
+          "En los números: todo lo que cambia rompe la estructura matemática del universo."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "todo_numeros", "tipo": "opcion", "nivel": 3,
+      "evalua": "Transferencia: relacionar una idea presocrática con el mundo actual.",
+      "texto": "Hoy los celulares, la música digital y los mapas del GPS funcionan con números. ¿Con qué idea del texto se relaciona mejor ese hecho?",
+      "opciones": [
+        "Con la de los pitagóricos: el universo tiene una estructura matemática.",
+        "Con la de Heráclito: todo cambia y nadie se baña dos veces en el mismo río.",
+        "Con la de Tales: todo lo vivo parece nacer de lo húmedo, como el agua.",
+        "Con la de Parménides: el cambio y el movimiento son ilusiones de los sentidos."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "pulsera", "tipo": "opcion", "nivel": 3,
+      "evalua": "Transferencia: reconocer la forma del mito en un caso actual.",
+      "texto": "Un video viral dice: «Esta pulsera trae suerte; lo dice mucha gente y siempre fue así, no hace falta probarlo». Según los {f:mito} y {f:logos}, ¿qué tiene en común con el mito?",
+      "opciones": [
+        "Pide que se crea y se repita, sin dar razones que se puedan discutir.",
+        "Usa causas naturales observables, como hacían los primeros filósofos.",
+        "Somete su explicación a la crítica y la corrige si aparece otra mejor.",
+        "Habla de dioses y héroes sobrenaturales, como los poemas de Homero."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "no_sirven", "tipo": "opcion", "nivel": 3,
+      "evalua": "Evaluar un argumento: el valor del método racional más allá de la respuesta.",
+      "texto": "Una alumna dice: «Los presocráticos no sirven: hoy sabemos que el mundo no está hecho de agua». Según los {f:mito-logos} y {f:tales}, ¿qué se le puede responder?",
+      "opciones": [
+        "Que lo valioso fue el método: buscar causas naturales y discutirlas en público.",
+        "Que tiene razón: si la respuesta era falsa, todo su trabajo resultó inútil.",
+        "Que Tales acertó, porque el agua es de verdad el principio de todas las cosas.",
+        "Que los presocráticos no buscaban explicaciones: solo repetían los mitos."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "escuela_mileto", "tipo": "opcion", "nivel": 3,
+      "evalua": "Transferencia: condiciones sociales del pensamiento crítico.",
+      "texto": "Según los {f:mileto} y {f:sin-dogma}, ¿qué escuela se parece más a las condiciones que tenía Mileto para que naciera la filosofía?",
+      "opciones": [
+        "Una con alumnos de muchos orígenes, tiempo para debatir y sin verdades impuestas.",
+        "Una donde todos piensan igual y el director decide qué es verdad, sin discutirlo.",
+        "Una con mucha tecnología y dinero, aunque los alumnos no tengan tiempo libre.",
+        "Una aislada, sin contacto con otras culturas, para que nadie se distraiga en clase."
+      ],
+      "correcta": 0
+    }
+  ],
+  "abiertas": [
+    {
+      "id": "dos_explicaciones",
+      "texto": "Elegí un fenómeno (la lluvia, un terremoto, una enfermedad) y explicalo de dos maneras: como lo haría un mito y como lo haría el logos. Después señalá dos diferencias entre las dos explicaciones, usando {f:mito-logos}.",
+      "lineas": 5,
+      "puntos": 3,
+      "criterios": [
+        "1 punto: da una explicación con forma de mito (dioses, relato, no se discute).",
+        "1 punto: da una explicación racional (causas naturales, se puede discutir).",
+        "1 punto: señala dos diferencias correctas (sobrenatural/natural, se cree/se argumenta, no se corrige/se corrige)."
+      ]
+    },
+    {
+      "id": "mi_asombro",
+      "texto": "¿Qué cosa de tu vida cotidiana te asombra o te gustaría cuestionar? Formulá la pregunta y explicá por qué es una pregunta filosófica, usando al menos dos conceptos del texto (asombro, logos, dogma, arché…).",
+      "lineas": 5,
+      "puntos": 3,
+      "criterios": [
+        "1 punto: formula una pregunta clara sobre algo que se suele dar por sentado.",
+        "1 punto: explica por qué es filosófica (busca razones o principios, no solo un dato).",
+        "1 punto: usa bien dos conceptos del texto."
+      ]
+    }
+  ]
+}

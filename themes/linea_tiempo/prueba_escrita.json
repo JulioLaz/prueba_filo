@@ -1,0 +1,291 @@
+{
+  "_info": "Prueba escrita para imprimir (prueba_escrita.html). Formato y estándar: docs/ACTIVIDADES.md §11. Sin la síntesis final del material (repite lo anterior), para que el cuadernillo entre en 4 caras. Versión 1.0 (2026-12-01).",
+  "version": "1.0",
+  "tema": "linea_tiempo",
+  "titulo": "Línea del tiempo: ¿progresa la humanidad?",
+  "unidad": "I",
+  "duracionMin": 100,
+  "tiempos": "30 min de lectura · 60 min de respuestas · 10 min de revisión",
+  "fragmentos": ["linea", "neolitico", "epocas", "ejes", "tecnica", "reloj", "pensamiento", "poder", "violencia", "emancipacion", "simultaneidad", "independencia", "democracia", "optimismo", "benjamin", "adorno", "progreso"],
+  "glosario": [
+    { "termino": "Cronológico", "definicion": "ordenado según el tiempo: lo que pasó antes y lo que pasó después." },
+    { "termino": "Excedente", "definicion": "lo que sobra después de cubrir lo necesario (por ejemplo, comida guardada)." },
+    { "termino": "Legitimidad", "definicion": "justificación aceptada de por qué alguien tiene derecho a mandar." },
+    { "termino": "Soberanía popular", "definicion": "idea de que el poder viene del pueblo." },
+    { "termino": "Emancipación", "definicion": "liberación; lucha por la libertad y la dignidad." },
+    { "termino": "Ilustración", "definicion": "movimiento del siglo XVIII que confiaba en la razón y en el progreso." },
+    { "termino": "Barbarie", "definicion": "crueldad y violencia contra la dignidad humana." }
+  ],
+  "preguntas": [
+    {
+      "id": "duracion", "tipo": "opcion", "nivel": 1,
+      "evalua": "Comprensión: orden, duración y simultaneidad.",
+      "texto": "Una docente anota en el pizarrón «1810: Revolución de Mayo» y «1816: Independencia», y pregunta: «¿Cuántos años pasaron entre una y otra?». De las tres cosas que muestra una línea de tiempo según {f:linea}, ¿cuál pide mirar?",
+      "opciones": [
+        "La duración: cuánto tiempo pasó entre un hecho y el otro.",
+        "La simultaneidad: qué pasaba al mismo tiempo en otros lugares.",
+        "El orden: cuál de los dos hechos ocurrió antes y cuál después.",
+        "El punto de vista: desde qué lugar del mundo se cuenta la historia."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "desigualdad", "tipo": "opcion", "nivel": 1,
+      "evalua": "Inferencia: excedente, propiedad y desigualdad en el Neolítico.",
+      "texto": "Según {f:neolitico}, ¿por qué la agricultura pudo dar origen a las primeras desigualdades?",
+      "opciones": [
+        "Porque al sobrar comida aparecieron la propiedad y quienes la acumulaban.",
+        "Porque los sumerios inventaron la escritura y solo algunos sabían leer.",
+        "Porque los cazadores nómades dominaban por la fuerza a los agricultores.",
+        "Porque con la agricultura terminó la prehistoria y empezó la historia."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "punto_de_vista", "tipo": "opcion", "nivel": 1,
+      "evalua": "Inferencia: toda periodización elige un punto de vista.",
+      "texto": "Para los pueblos originarios de América, 1492 no fue un «descubrimiento», sino el comienzo de la conquista. ¿Qué enseña ese ejemplo de {f:epocas} sobre cualquier línea de tiempo?",
+      "opciones": [
+        "Que elige un punto de vista desde donde mira la historia.",
+        "Que las fechas de los libros europeos suelen estar mal calculadas.",
+        "Que la historia de América recién empieza con la llegada de Colón.",
+        "Que cada docente decide en su clase dónde empieza y termina cada época."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "para_que_ejes", "tipo": "opcion", "nivel": 1,
+      "evalua": "Comprensión: para qué sirve mirar la historia por ejes.",
+      "texto": "Según {f:ejes}, ¿para qué sirve separar la historia en cinco ejes (pensamiento, poder, técnica, violencia y emancipación)?",
+      "opciones": [
+        "Para comparar: la humanidad pudo avanzar mucho en un eje y poco o nada en otro.",
+        "Para memorizar más fácil las fechas, agrupándolas de a cinco en cada siglo.",
+        "Para demostrar que la humanidad avanzó lo mismo en todos los aspectos de la vida.",
+        "Para separar la historia de Europa de la historia de América y de la de Asia."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "reloj", "tipo": "opcion", "nivel": 1,
+      "evalua": "Lectura de datos: el reloj de la humanidad y la aceleración técnica.",
+      "texto": "En el «reloj de la humanidad» de {f:reloj}, la imprenta llega a las 22:51 y la web a las 23:56. ¿Qué quiere mostrar esa comparación?",
+      "opciones": [
+        "Que casi toda la técnica que usamos apareció en muy poco tiempo, al final.",
+        "Que la escritura y la imprenta fueron inventos casi simultáneos en la historia.",
+        "Que Sócrates dialogaba en Atenas después de que se inventara la imprenta.",
+        "Que el día de la humanidad está por terminar y ya no habrá más inventos."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "seguimos_leyendo", "tipo": "opcion", "nivel": 1,
+      "evalua": "Distinguir progreso técnico (acumulativo) y pensamiento (preguntas que vuelven).",
+      "texto": "Nadie usa hoy una imprenta de Gutenberg, pero seguimos leyendo a Platón. Según {f:pensamiento}, ¿por qué?",
+      "opciones": [
+        "Porque sus preguntas vuelven en cada época y una respuesta nueva no vuelve obsoleta a la anterior.",
+        "Porque Platón escribió mejor que todos los filósofos que vinieron después y nadie lo pudo superar.",
+        "Porque la filosofía no cambió nada desde Grecia y se siguen dando siempre las mismas respuestas.",
+        "Porque las imprentas antiguas eran muy caras y, en cambio, los libros de Platón son baratos."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "fuente_poder", "tipo": "opcion", "nivel": 2,
+      "evalua": "Comparación: cambio en la fuente de legitimidad del poder.",
+      "texto": "En el antiguo Egipto el faraón mandaba como un dios viviente; con la Revolución Francesa se impuso la soberanía popular. Según {f:poder}, ¿qué cambió de una idea a la otra?",
+      "opciones": [
+        "La fuente de la legitimidad: el poder dejó de justificarse en lo sagrado y pasó a apoyarse en el pueblo.",
+        "La cantidad de leyes escritas: los faraones no tenían leyes y los revolucionarios sí las tenían.",
+        "La técnica de la guerra: de los carros de combate egipcios a los cañones y fusiles modernos.",
+        "Nada importante: en los dos casos el poder venía del pueblo, aunque se lo llamara de otra forma distinta."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "mas_tecnica", "tipo": "dos_niveles", "nivel": 2,
+      "evalua": "Inferencia con evidencia: la técnica no redujo la violencia, la multiplicó.",
+      "texto": "a) Según {f:violencia}, ¿la violencia disminuyó a medida que avanzó la técnica?",
+      "opciones": [
+        "No: la técnica hizo que la violencia fuera más destructiva.",
+        "Sí: las guerras modernas son más cortas y mueren menos personas.",
+        "Sí: después de 1945 la humanidad abandonó las armas para siempre.",
+        "No se sabe: el texto no relaciona las guerras con los inventos."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) ¿Qué dato del texto lo muestra mejor?",
+        "opciones": [
+          "Que en 1945 la humanidad pudo por primera vez destruirse a sí misma.",
+          "Que los sumerios inventaron la escritura hacia el año 3500 antes de Cristo.",
+          "Que la Magna Carta puso por primera vez límites al poder del rey en 1215.",
+          "Que entre la web y la inteligencia artificial pasaron apenas treinta años."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "haiti", "tipo": "opcion", "nivel": 2,
+      "evalua": "Aplicación: los derechos se conquistan y alcanzan primero a pocos.",
+      "texto": "La Revolución Francesa proclamó la igualdad en 1789, pero los esclavos de Haití tuvieron que liberarse por sí mismos en 1791. ¿Qué idea de {f:emancipacion} muestra este caso?",
+      "opciones": [
+        "Que los derechos no se regalan: se conquistan y al principio alcanzan a pocos.",
+        "Que la Revolución Francesa liberó enseguida a todos los esclavos del mundo entero.",
+        "Que Haití fue más importante que Francia para la historia de la filosofía.",
+        "Que la emancipación avanza siempre rápido y una vez lograda nunca retrocede."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "kant_haiti", "tipo": "opcion", "nivel": 2,
+      "evalua": "Comprensión: para qué sirve pensar la simultaneidad.",
+      "texto": "Mientras Kant escribía sobre la libertad y la razón, en Haití los esclavos se rebelaban para ser libres. Según {f:simultaneidad}, ¿para qué sirve mirar juntos esos dos hechos?",
+      "opciones": [
+        "Para ver que el progreso y la barbarie conviven en una misma época.",
+        "Para probar que Kant organizó desde Europa la rebelión de Haití.",
+        "Para estudiar cada tema en su carril, sin mezclar ideas y guerras.",
+        "Para mostrar que en el siglo XVIII ya no había esclavitud en Europa."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "moreno", "tipo": "opcion", "nivel": 2,
+      "evalua": "Lectura atenta: la Ilustración en la Revolución de Mayo; fechas y lugares.",
+      "texto": "Según {f:independencia}, Mariano Moreno había traducido «El contrato social» de Rousseau. ¿Qué muestra ese dato?",
+      "opciones": [
+        "Que las ideas de la Ilustración se volvían acción política en el Río de la Plata.",
+        "Que la independencia se declaró en Buenos Aires en el cabildo de mayo de 1810.",
+        "Que Rousseau viajó a Buenos Aires para participar de la Primera Junta de gobierno.",
+        "Que la libertad política alcanzó enseguida a todos los habitantes del territorio."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "derechos_argentina", "tipo": "dos_niveles", "nivel": 2,
+      "evalua": "Inferencia con evidencia: los derechos se ganan, se pierden y se recuperan.",
+      "texto": "a) Según {f:democracia}, ¿qué muestra la historia argentina sobre los derechos?",
+      "opciones": [
+        "Que se ganan, se pueden perder y se pueden recuperar.",
+        "Que una vez conquistados ya no se pierden nunca más.",
+        "Que los dio el Estado sin que nadie los reclamara.",
+        "Que recién existieron cuando volvió la democracia."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) ¿Qué hechos del texto lo prueban?",
+        "opciones": [
+          "La dictadura de 1976 y, después, la democracia de 1983 y el Juicio a las Juntas.",
+          "La Reforma Universitaria de 1918 y el voto femenino de 1947, sin ningún retroceso.",
+          "La Primera Junta de 1810 y la declaración de la independencia en Tucumán en 1816.",
+          "La Revolución Francesa de 1789 y la Declaración Universal de Derechos Humanos."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "hegel", "tipo": "opcion", "nivel": 2,
+      "evalua": "Comprensión: la historia como progreso de la libertad (Hegel).",
+      "texto": "Según {f:optimismo}, para Hegel primero era libre uno solo, después algunos y finalmente todos. ¿Qué idea de la historia expresa?",
+      "opciones": [
+        "Que la historia tiene una dirección y avanza hacia más libertad.",
+        "Que la historia es una sola catástrofe que va acumulando ruinas.",
+        "Que la historia se repite en ciclos y vuelve siempre al mismo punto.",
+        "Que la libertad de uno solo, el rey, es el gobierno más justo de todos."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "angel", "tipo": "opcion", "nivel": 3,
+      "evalua": "Comparación crítica: Benjamin frente al optimismo de Hegel.",
+      "texto": "El ángel de la historia de {f:benjamin} mira el pasado y ve ruinas, mientras una tormenta («lo que llamamos progreso») lo empuja al futuro. ¿Qué le objeta esta imagen a la idea de Hegel de {f:optimismo}?",
+      "opciones": [
+        "Que el llamado progreso también deja ruinas y víctimas que no se pueden olvidar.",
+        "Que el progreso no existe en ningún eje, ni siquiera en la técnica o la ciencia.",
+        "Que hay que volver al pasado y abandonar para siempre los inventos modernos.",
+        "Nada: el ángel muestra, igual que Hegel, que la historia avanza hacia algo mejor."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "cultura_barbarie", "tipo": "dos_niveles", "nivel": 3,
+      "evalua": "Aplicación de una tesis a un caso nuevo: cultura y barbarie (Benjamin).",
+      "texto": "Según {f:benjamin}, Benjamin escribió que no hay documento de cultura que no sea, a la vez, documento de barbarie. a) ¿Qué ejemplo encaja mejor con esa frase?",
+      "opciones": [
+        "Un palacio admirado por su belleza, levantado con trabajo esclavo.",
+        "Un museo que exhibe obras de arte donadas por sus propios autores.",
+        "Una biblioteca que los vecinos de un barrio levantaron con sus ahorros.",
+        "Un poema que un estudiante escribió para el día de la primavera."
+      ],
+      "correcta": 0,
+      "porque": {
+        "texto": "b) ¿Por qué?",
+        "opciones": [
+          "Porque una obra valiosa puede esconder la violencia con que fue producida.",
+          "Porque toda obra de arte es mala en sí misma y debería ser destruida o prohibida.",
+          "Porque la belleza de una obra borra la injusticia con que fue construida.",
+          "Porque solo los documentos escritos cuentan como cultura, y no los edificios."
+        ],
+        "correcta": 0
+      }
+    },
+    {
+      "id": "trenes", "tipo": "opcion", "nivel": 3,
+      "evalua": "Inferencia: la técnica es ambivalente (Adorno).",
+      "texto": "Según {f:adorno}, los campos de exterminio nazis fueron organizados con trenes, planillas y fábricas. ¿Qué conclusión saca Adorno de ese hecho?",
+      "opciones": [
+        "Que la técnica puede servir tanto a la vida como a la barbarie.",
+        "Que la técnica es mala en sí misma y hay que dejar de usarla.",
+        "Que los nazis perdieron porque tenían menos técnica que los demás.",
+        "Que la razón técnica siempre trabaja al servicio de la humanidad."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "celulares", "tipo": "opcion", "nivel": 3,
+      "evalua": "Detectar una generalización indebida: progreso técnico ≠ progreso en todo.",
+      "texto": "Un compañero dice: «Hoy tenemos celulares e inteligencia artificial, así que la humanidad es mejor que nunca». Según {f:progreso}, ¿qué error comete?",
+      "opciones": [
+        "Toma el progreso de un solo eje, la técnica, como si fuera progreso en todo.",
+        "Ninguno: el progreso técnico prueba que también hubo progreso moral y político.",
+        "Se equivoca de fecha: la inteligencia artificial apareció antes que la web.",
+        "Confunde la técnica con el pensamiento, que avanza todavía más rápido que ella."
+      ],
+      "correcta": 0
+    },
+    {
+      "id": "autopista", "tipo": "opcion", "nivel": 3,
+      "evalua": "Aplicación: «¿progreso en qué y para quiénes?».",
+      "texto": "Una ciudad construye una autopista que acorta los viajes, pero para hacerla desaloja un barrio humilde sin darle otra vivienda. ¿Qué pregunta de {f:progreso} conviene hacerse?",
+      "opciones": [
+        "¿Progreso en qué y para quiénes? Unos ganan tiempo y otros pierden su casa.",
+        "¿Cuánto más rápido se va a viajar? Eso es lo único que mide el progreso.",
+        "¿Qué invento anterior la hizo posible? Toda técnica se apoya en otra anterior.",
+        "¿En qué época estamos? Antes de juzgar hay que ubicar el hecho en la línea."
+      ],
+      "correcta": 0
+    }
+  ],
+  "abiertas": [
+    {
+      "id": "mi_hito",
+      "texto": "Elegí un hecho del texto, ubicalo en uno de los cinco ejes de {f:ejes} y respondé: ¿fue un progreso? ¿Para quiénes sí y para quiénes no? Justificá.",
+      "lineas": 5,
+      "puntos": 3,
+      "criterios": [
+        "1 punto: elige un hecho del texto y lo ubica bien en un eje.",
+        "1 punto: distingue para quiénes fue un progreso y para quiénes no (o explica por qué fue para todos).",
+        "1 punto: justifica con información o ideas del texto."
+      ]
+    },
+    {
+      "id": "progresa",
+      "texto": "¿Progresa la humanidad? Tomá posición frente a la mirada de Kant y Hegel y la de Benjamin y Adorno, con un argumento y un ejemplo de la línea de tiempo.",
+      "lineas": 5,
+      "puntos": 3,
+      "criterios": [
+        "1 punto: toma una postura clara (sí, no o depende del eje).",
+        "1 punto: da un argumento y un ejemplo de la línea que lo apoya.",
+        "1 punto: usa bien la idea de al menos un autor de cada mirada (optimismo / crítica del progreso)."
+      ]
+    }
+  ]
+}
