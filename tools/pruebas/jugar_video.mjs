@@ -12,7 +12,8 @@
  *  - sin errores JS.
  *
  * Uso:  node tools/pruebas/jugar_video.mjs <tema>
- * Versión: v1.2.0 (2026-12-02) — sin falla intermitente: después de abrir el video espera a que el ejercicio
+ * Versión: v1.3.0 (2026-12-02) — botón violeta «Cómo se juega» vuelve a abrir el tutorial.
+ * v1.2.0 (2026-12-02) — sin falla intermitente: después de abrir el video espera a que el ejercicio
  *   esté dibujado (cloze_test.js se carga con tiempo real, no con el reloj simulado; antes a veces respondía
  *   con 0 frases en pantalla y fallaba en videos largos como Descartes o Kant).
  * v1.1.0 (2026-12-02) — tutorial de la primera vez: aparece, el video espera en pausa, se cierra con
@@ -84,6 +85,13 @@ async function main_jugar_video() {
   // 1) Abre con el ejercicio desplegado (y ya sin tutorial)
   await abrirVideo();
   check('al reabrir no vuelve el tutorial y el video arranca solo', (await page.locator('#tutoVideo').count()) === 0 && (await autoplay()) === '1');
+  const fondoVer = await page.evaluate(() => getComputedStyle(document.getElementById('tutoVerBtn')).backgroundColor);
+  check('botón «Cómo se juega» violeta en el encabezado del ejercicio', fondoVer === 'rgb(128, 90, 213)', fondoVer);
+  await page.click('#tutoVerBtn'); await page.clock.runFor(300);
+  check('«Cómo se juega» vuelve a mostrar el tutorial', await page.locator('#tutoVideo').isVisible());
+  await page.screenshot({ path: `${SALIDA}/video_comojugar_${T}.png` });
+  await page.click('#tutoJugar'); await page.clock.runFor(300);
+  check('y se vuelve a cerrar', (await page.locator('#tutoVideo').count()) === 0);
   let s = await estado();
   check('abre con el ejercicio desplegado', s.visible && s.items > 0, `${s.items} ítems`);
   check('botón violeta "Ocultar ejercicio"', s.texto === 'Ocultar ejercicio' && s.fondo === 'rgb(128, 90, 213)', `${s.texto} ${s.fondo}`);

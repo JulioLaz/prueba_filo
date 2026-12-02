@@ -87,6 +87,7 @@ Referencias: ✅ revisado y completo · 🟡 existe pero falta revisar o corregi
 
 ## Historial reciente
 
+- 2026-12-02: **Video de todos los temas**: botón violeta «Cómo se juega» al lado del título «Ejercicio de comprensión» para volver a ver el tutorial (`tema.html` v2.6; pausa el video mientras se lee).
 - 2026-12-02: `jugar_video.mjs` v1.2.0 sin falla intermitente: después de abrir el video espera a que el ejercicio esté dibujado (el archivo del cloze se carga con tiempo real y el reloj simulado a veces respondía con 0 frases en pantalla; pasaba en videos largos como Descartes y Kant). Kant y Descartes pasan 5 veces seguidas. No era un error de la app.
 - 2026-12-02: **Video de todos los temas**: tutorial de la primera vez (`tema.html` v2.5), una ventana tipo juego que explica cómo completar las frases y qué ayudas hay, con el video en pausa hasta «¡A jugar!». `jugar_video.mjs` v1.1.0 lo controla; pasa en los 20 temas con video.
 - 2026-12-02: **Línea del tiempo**, video: el ejercicio no tenía la función de pistas (`getHintForItem`), así que los botones «Pista» de cada frase no mostraban nada. Se agregó, igual que en los demás temas; «Ver video» salta al tramo de cada frase. `verificar_tema.js` v1.3.0 ahora controla que el cloze tenga pistas. Como el ejercicio se carga recién al abrir el video y el navegador seguía usando la copia vieja, `tema.html` v2.4 lo pide con `?v=` para traer siempre la versión actual.
