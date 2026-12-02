@@ -5,7 +5,7 @@
 // v3.3 (2026-12-02): el panel grande de progreso pasa a una barra compacta tipo juego en una línea: MAPA y JUEGO
 //   con bloques (el juego con candado hasta completar el mapa) y una medalla con el % (gris, bronce 60,
 //   plata 80, oro 100) y el récord.
-// v3.4 (2026-12-02): sin sesión iniciada, el mapa queda tapado por el cartel «Iniciá sesión» (js/requiere-sesion.js)
+// v3.4 (2026-12-02): sin sesión, aviso «Iniciá sesión» / «Seguir sin guardar» y franja roja (js/requiere-sesion.js)
 // ========================================
 
 import "/prueba_filo/js/requiere-sesion.js";

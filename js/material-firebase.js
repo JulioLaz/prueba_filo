@@ -16,6 +16,8 @@
  *   (abre resumen_material.html: preguntas y respuestas para la carpeta).
  */
 import { saveProgress, auth } from '/prueba_filo/firebase.js';
+// v3.2.0 (2026-12-02): sin sesión, aviso «Iniciá sesión» / «Seguir sin guardar» y franja roja
+import '/prueba_filo/js/requiere-sesion.js';
 
 const AUTOSAVE_MS = 60000;
 

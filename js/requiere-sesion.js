@@ -1,33 +1,39 @@
 /*
- * js/requiere-sesion.js — las actividades con puntaje se hacen solo con la sesión iniciada.
+ * js/requiere-sesion.js — aviso de sesión al entrar a un tema o a una actividad.
  *
- * Si el alumno abre una actividad sin haber iniciado sesión, aparece un cartel que tapa
- * la actividad: «Para que tu trabajo cuente, iniciá sesión», con el botón violeta
- * «Iniciar sesión» (lleva al inicio con el ingreso abierto y, al entrar, vuelve a esta
- * misma actividad) y «Volver». No hay opción de seguir sin guardar.
- * El material de lectura queda libre (no carga este archivo).
+ * Si el alumno entra sin haber iniciado sesión, aparece un cartel que tapa la página:
+ * «Iniciá sesión para que tu trabajo cuente», con dos opciones:
+ *   - «Iniciar sesión» (violeta): lleva al inicio con el ingreso abierto y, al entrar,
+ *     vuelve a esta misma página (index.html?login=1&volver=...).
+ *   - «Seguir sin guardar»: deja usar todo (material y actividades) sabiendo que nada se
+ *     guarda. Desde ahí queda arriba una franja roja fija: «Sin sesión: tu avance no se guarda».
+ * La elección vale para ese tema mientras no se vuelva al inicio: index.html borra las
+ * elecciones, así que en cada ingreso a un tema se vuelve a preguntar.
  *
- * Uso:
+ * Lo cargan tema.html, el material (js/material-firebase.js), el mapa
+ * (js/mapa-system-score.js) y las páginas de las actividades:
  *   <script type="module" src="/prueba_filo/js/requiere-sesion.js"></script>
- *     → bloquea la página si no hay sesión (cuestionario, caza, crucigrama, mapa, ...).
- *   <script type="module" src="/prueba_filo/js/requiere-sesion.js" data-modo="manual"></script>
- *     → no bloquea la página; deja window.exigirSesion() para llamarlo antes de abrir
- *       una actividad con puntaje dentro de la página (el video de tema.html).
- *       Devuelve true si se puede seguir; si no hay sesión muestra el cartel y devuelve false.
+ * window.exigirSesion() (lo usa el video de tema.html): true si se puede seguir.
  *
- * Mientras Firebase todavía no respondió si hay sesión, no se bloquea (evita el parpadeo
- * del cartel para quien ya está dentro). Si inicia sesión en otra pestaña, el cartel se va.
+ * Mientras Firebase todavía no respondió si hay sesión, no se muestra nada (evita el
+ * parpadeo para quien ya está dentro). Si inicia sesión en otra pestaña, todo se quita.
  *
- * Versión: v1.0.0 (2026-12-02)
+ * Versión: v2.0.0 (2026-12-02) — aviso al entrar a cualquier tema (también el material),
+ *   con «Seguir sin guardar» y franja roja fija (una sola: el material dentro del tema no la
+ *   repite). (v1.0.0: bloqueaba las actividades.)
  */
 import { auth, onAuthStateChanged } from '/prueba_filo/firebase.js';
 
-const MODO = document.currentScript?.dataset.modo
-  || document.querySelector('script[src*="requiere-sesion.js"]')?.dataset.modo
-  || 'pagina';
+const TEMA = new URLSearchParams(location.search).get('tema')
+  || (location.pathname.match(/\/themes\/([^/]+)\//) || [])[1] || 'general';
+const CLAVE = `sinSesion.${TEMA}`;
+const ALTO_FRANJA = 26;
 
 let respondio = false;   // Firebase ya dijo si hay sesión
 let usuario = null;
+
+const aceptoSinGuardar = () => { try { return sessionStorage.getItem(CLAVE) === '1'; } catch { return false; } };
+const guardarAceptacion = () => { try { sessionStorage.setItem(CLAVE, '1'); } catch {} };
 
 function estilos() {
   if (document.getElementById('reqSesionCss')) return;
@@ -47,11 +53,18 @@ function estilos() {
     .req-sesion-card h2 { margin: 0 0 10px; font-size: 1.3rem; color: #fff; }
     .req-sesion-card p { margin: 0 0 18px; font-size: .98rem; line-height: 1.5; color: #d6d3e6; }
     .req-sesion-btn { display: block; width: 100%; box-sizing: border-box; padding: 13px 16px;
-      border: none; border-radius: 12px; background: #805ad5; color: #fff; font-size: 1.05rem;
-      font-weight: 700; cursor: pointer; text-decoration: none; }
-    .req-sesion-btn:hover { background: #6b46c1; }
-    .req-sesion-volver { display: inline-block; margin-top: 14px; background: none; border: none;
-      color: #b9a6ec; font-size: .92rem; cursor: pointer; text-decoration: underline; }
+      border: 2px solid #805ad5; border-radius: 12px; background: #805ad5; color: #fff; font-size: 1.05rem;
+      font-weight: 700; cursor: pointer; text-decoration: none; font-family: inherit; }
+    .req-sesion-btn:hover { background: #6b46c1; border-color: #6b46c1; }
+    .req-sesion-btn.secundario { margin-top: 10px; background: transparent; color: #c9b8f5;
+      font-size: .95rem; font-weight: 600; padding: 10px 16px; }
+    .req-sesion-btn.secundario:hover { background: rgba(128, 90, 213, .18); }
+    .req-sesion-franja { position: fixed; top: 0; left: 0; right: 0; height: ${ALTO_FRANJA}px;
+      z-index: 2147482999; display: flex; align-items: center; justify-content: center; gap: 10px;
+      background: #c53030; color: #fff; font: 600 13px/1 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      box-shadow: 0 2px 6px rgba(0,0,0,.3); white-space: nowrap; overflow: hidden; padding: 0 8px; }
+    .req-sesion-franja a { color: #fff; text-decoration: underline; }
+    body.req-sesion-con-franja { padding-top: ${ALTO_FRANJA}px !important; }
   `;
   document.head.appendChild(st);
 }
@@ -61,16 +74,10 @@ function urlIngreso() {
   return `/prueba_filo/index.html?login=1&volver=${encodeURIComponent(volver)}`;
 }
 
-function volverAtras() {
-  const tema = new URLSearchParams(location.search).get('tema');
-  if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) {
-    history.back();
-  } else {
-    location.href = tema ? `/prueba_filo/tema.html?tema=${encodeURIComponent(tema)}` : '/prueba_filo/index.html';
-  }
-}
+// Dentro del material (iframe de tema.html), «Iniciar sesión» abre el inicio en la pestaña entera
+const destino = () => (window.top !== window ? '_top' : '_self');
 
-function mostrarCartel({ puedeCerrar = false } = {}) {
+function mostrarCartel() {
   if (document.getElementById('reqSesion')) return;
   estilos();
   const caja = document.createElement('div');
@@ -78,40 +85,83 @@ function mostrarCartel({ puedeCerrar = false } = {}) {
   caja.className = 'req-sesion';
   caja.setAttribute('role', 'dialog');
   caja.setAttribute('aria-modal', 'true');
+  const volver = window.top !== window ? window.top.location.pathname + window.top.location.search : null;
   caja.innerHTML = `
     <div class="req-sesion-card">
       <div class="req-sesion-candado" aria-hidden="true">🔒</div>
-      <h2>Para que tu trabajo cuente, iniciá sesión</h2>
-      <p>Esta actividad suma puntaje. Sin sesión, lo que hagas <strong>no se guarda</strong>
-        y no cuenta para tu avance ni para el examen.</p>
-      <a class="req-sesion-btn" id="reqSesionIngresar" href="${urlIngreso()}">Iniciar sesión</a>
-      <button type="button" class="req-sesion-volver" id="reqSesionVolver">Volver</button>
+      <h2>Iniciá sesión para que tu trabajo cuente</h2>
+      <p>No iniciaste sesión. Si seguís así, <strong>no se guarda nada</strong>: ni tu lectura
+        ni tus puntajes cuentan para tu avance ni para el examen.</p>
+      <a class="req-sesion-btn" id="reqSesionIngresar" target="${destino()}"
+        href="${volver ? `/prueba_filo/index.html?login=1&volver=${encodeURIComponent(volver)}` : urlIngreso()}">Iniciar sesión</a>
+      <button type="button" class="req-sesion-btn secundario" id="reqSesionSeguir">Seguir sin guardar</button>
     </div>`;
   document.body.appendChild(caja);
-  caja.querySelector('#reqSesionVolver').addEventListener('click', () => {
-    if (puedeCerrar) caja.remove();
-    else volverAtras();
+  caja.querySelector('#reqSesionSeguir').addEventListener('click', () => {
+    guardarAceptacion();
+    caja.remove();
+    mostrarFranja();
   });
-  // Escape solo cierra el cartel de una actividad dentro de la página (no el de la página entera)
-  caja.addEventListener('keydown', (e) => { if (e.key === 'Escape' && puedeCerrar) caja.remove(); });
   caja.querySelector('#reqSesionIngresar').focus({ preventScroll: true });
 }
 
-function quitarCartel() {
-  document.getElementById('reqSesion')?.remove();
+// Lo que está fijo arriba (barras de título) baja lo que mide la franja, para no quedar tapado
+function correrFijosArriba() {
+  for (const el of document.body.querySelectorAll('*')) {
+    if (el.id === 'reqSesionFranja' || el.id === 'reqSesion' || el.dataset.reqCorrido) continue;
+    const cs = getComputedStyle(el);
+    if (cs.position !== 'fixed' && cs.position !== 'sticky') continue;
+    const top = parseFloat(cs.top);
+    if (!(top >= 0 && top < ALTO_FRANJA)) continue;
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height || r.height > innerHeight * 0.4) continue;  // ocultas o capas grandes (ventanas)
+    el.dataset.reqCorrido = '1';
+    el.style.top = `${top + ALTO_FRANJA}px`;
+  }
 }
 
-/** Para actividades dentro de una página (modo manual): true si se puede seguir. */
+function mostrarFranja() {
+  // El material abierto dentro de tema.html (iframe) no repite la franja: ya está en el tema
+  let franjaArriba = false;
+  try { franjaArriba = window.top !== window && !!window.top.document.getElementById('reqSesionFranja'); } catch {}
+  if (franjaArriba) return;
+  if (document.getElementById('reqSesionFranja')) return;
+  estilos();
+  const f = document.createElement('div');
+  f.id = 'reqSesionFranja';
+  f.className = 'req-sesion-franja';
+  f.setAttribute('role', 'status');
+  const volver = window.top !== window ? window.top.location.pathname + window.top.location.search : null;
+  f.innerHTML = `<span>Sin sesión: tu avance no se guarda</span>
+    <a target="${destino()}" href="${volver ? `/prueba_filo/index.html?login=1&volver=${encodeURIComponent(volver)}` : urlIngreso()}">Iniciar sesión</a>`;
+  document.body.appendChild(f);
+  document.body.classList.add('req-sesion-con-franja');
+  correrFijosArriba();
+  setTimeout(correrFijosArriba, 1500);   // barras que se dibujan después
+}
+
+function quitarTodo() {
+  document.getElementById('reqSesion')?.remove();
+  document.getElementById('reqSesionFranja')?.remove();
+  document.body.classList.remove('req-sesion-con-franja');
+  document.querySelectorAll('[data-req-corrido]').forEach((el) => {
+    el.style.top = '';
+    delete el.dataset.reqCorrido;
+  });
+}
+
+/** true si se puede seguir (con sesión, o si aceptó seguir sin guardar); si no, muestra el cartel. */
 window.exigirSesion = function exigirSesion() {
   usuario = auth.currentUser || usuario;
-  if (usuario || !respondio) return true;
-  mostrarCartel({ puedeCerrar: true });
+  if (usuario || !respondio || aceptoSinGuardar()) return true;
+  mostrarCartel();
   return false;
 };
 
 onAuthStateChanged(auth, (u) => {
   respondio = true;
   usuario = u || null;
-  if (usuario) { quitarCartel(); return; }
-  if (MODO !== 'manual') mostrarCartel();
+  if (usuario) { quitarTodo(); return; }
+  if (aceptoSinGuardar()) mostrarFranja();
+  else mostrarCartel();
 });

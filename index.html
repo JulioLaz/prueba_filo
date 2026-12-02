@@ -529,6 +529,10 @@ document.addEventListener("keydown", (e) => {
 // 2026-12-02: index.html?login=1&volver=<actividad> (lo usa js/requiere-sesion.js):
 // abre el ingreso y, al entrar, vuelve a la actividad. Solo se vuelve a páginas de la app.
 const paramsIngreso = new URLSearchParams(location.search);
+// Al volver al inicio se olvida «Seguir sin guardar»: en cada ingreso a un tema se vuelve a preguntar
+try {
+  Object.keys(sessionStorage).filter((k) => k.startsWith("sinSesion.")).forEach((k) => sessionStorage.removeItem(k));
+} catch {}
 const volverA = (() => {
   const v = paramsIngreso.get("volver") || "";
   return v.startsWith("/prueba_filo/") && !v.includes("//") && !v.includes(":") ? v : "";
