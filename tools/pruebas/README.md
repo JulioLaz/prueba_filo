@@ -8,7 +8,7 @@ Todos se corren **desde la raíz del repo**. Las capturas y PDF quedan en `tools
 
 | Script | Necesita | Qué comprueba |
 |---|---|---|
-| `verificar_tema.js <tema> [...]` | Node | Lo estructural, sin navegador: archivos, cantidades reales contra `config.json` y la tarjeta de `js/main.js`, que el material vuelva al tema correcto, una sola correcta por pregunta, cruces del crucigrama, mapa con el sistema completo y 15 pares, `youtubeId` válido y video que no corte antes del último hueco del cloze, banco del examen completo. **Correr siempre primero.** |
+| `verificar_tema.js <tema> [...]` | Node | Lo estructural, sin navegador: archivos, cantidades reales contra `config.json` y la tarjeta de `js/main.js`, que el material vuelva al tema correcto, una sola correcta por pregunta, cruces del crucigrama, mapa con el sistema completo y 15 pares, `youtubeId` válido, video que no corte antes del último hueco del cloze y pistas del cloze (`getHintForItem` y `videoHints` en cada frase), banco del examen completo. **Correr siempre primero.** |
 | `verificar_caza.js [tema ...]` | Node | El texto de la caza: términos literales en su nivel, sin negritas, sin repetidos, pista y corolarios. Sin temas, revisa todos. |
 | `jugar_caza.mjs <tema>` | Node + Playwright | Juega todos los niveles; resumen final al 100%, guardado (`caza`), avance para el hub, botón «Resumen para la carpeta». |
 | `retomar_caza.mjs <tema>` | Node + Playwright | Retomar la caza: recargar abre en el párrafo donde quedó con los conceptos marcados (◀ muestra los anteriores completos); con avance solo en Firebase (otro dispositivo) abre en el párrafo correcto; todo completo abre el resumen. |

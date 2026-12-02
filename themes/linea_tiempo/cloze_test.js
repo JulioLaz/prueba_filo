@@ -5,6 +5,8 @@
 // Armado con la transcripción (Whisper); se corrigieron errores del reconocimiento de voz:
 // «técnica cinética» → «técnica sin ética», «parcéit» → «apartheid», «barbaria» → «barbarie».
 // Versión 1.0 (2026-11-27)
+// Versión 1.1 (2026-12-02): agrega getHintForItem, getVideoLink y parseHintOptions; sin ellas no
+//   andaban los botones «Pista» y «Ver video» de cada frase.
 window.CLOZE_TEST = {
   title: "Cloze — ¿Progresa la humanidad? (0:00—1:23)",
   items: [
@@ -122,4 +124,34 @@ window.CLOZE_TEST = {
       videoSegment: { start: 75, end: 83 } // 1:15 - 1:23
     }
   ]
+};
+
+// Pistas escalonadas: una por hueco, con opciones para elegir
+window.CLOZE_TEST.getHintForItem = function(itemId, hintLevel = 0) {
+  const item = this.items.find(i => i.id === itemId);
+  if (!item || !item.videoHints) return null;
+  const maxHints = item.videoHints.length;
+  if (hintLevel >= maxHints) return null;
+  return {
+    hint: item.videoHints[hintLevel],
+    hasMore: hintLevel < maxHints - 1,
+    videoSegment: item.videoSegment
+  };
+};
+
+// Link directo al momento del video
+window.CLOZE_TEST.getVideoLink = function(itemId) {
+  const item = this.items.find(i => i.id === itemId);
+  if (!item || !item.videoSegment) return null;
+  const config = window.VIDEO_CONFIG?.linea_tiempo;
+  if (!config) return null;
+  const actualStart = config.startTime + item.videoSegment.start;
+  return `https://www.youtube.com/watch?v=${config.youtubeId}&t=${actualStart}s`;
+};
+
+// Extrae las opciones del formato "💡 Opciones: a | b | ..."
+window.CLOZE_TEST.parseHintOptions = function(hintText) {
+  const match = hintText.match(/💡 Opciones: (.+)/);
+  if (!match) return null;
+  return match[1].split('|').map(opt => opt.trim());
 };

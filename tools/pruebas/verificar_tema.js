@@ -10,7 +10,8 @@
  *    y que coincida con la tarjeta de main.js y config.json;
  *  - crucigrama: cada palabra contiene la letra de la central donde cruza;
  *  - mapa: sistema completo (mapa-system-score.js) y juego de 15 pares;
- *  - video: youtubeId válido (11 caracteres) y endTime que alcance al último hueco del cloze;
+ *  - video: youtubeId válido (11 caracteres), endTime que alcance al último hueco del cloze y pistas
+ *    (getHintForItem y videoHints en cada frase);
  *  - examen: si el tema está en EXAMEN_CONFIG, examen.json completo (12 ejes, 8 casos,
  *    5 reflexiones, 6 aperturas, 8 de práctica) y con el mismo filósofo.
  *
@@ -23,7 +24,8 @@
  *    fragmentos y citas {f:…} que existan en el material, y que esté en PRUEBAS_ESCRITAS.
  *
  * Uso:  node tools/pruebas/verificar_tema.js etica_aristoteles [otro_tema ...]
- * Versión: v1.2.0 (2026-11-30) — prueba escrita para imprimir
+ * Versión: v1.3.0 (2026-12-02) — el cloze tiene que tener getHintForItem y pistas en cada frase
+ * v1.2.0 (2026-11-30) — prueba escrita para imprimir
  * v1.1.0 (2026-11-26) — actividades propias por tema y línea de tiempo
  * v1.0.0 (2026-11-19)
  */
@@ -193,7 +195,8 @@ function main_verificar_tema() {
     // Video + cloze
     const v = VIDEO_CONFIG[t];
     if (v && existe(`${dir}/cloze_test.js`)) {
-      const items = cargar(`${dir}/cloze_test.js`).CLOZE_TEST?.items || [];
+      const cloze = cargar(`${dir}/cloze_test.js`).CLOZE_TEST || {};
+      const items = cloze.items || [];
       const ultimo = Math.max(0, ...items.map((i) => i.videoSegment?.end || 0));
       const alcanza = v.startTime + ultimo;
       info.push(`video+cloze ${items.length} huecos`);
@@ -203,6 +206,8 @@ function main_verificar_tema() {
         prob(`video: corta en ${v.endTime}s y el cloze llega a ${alcanza}s (${fuera} huecos sin video)`);
       }
       if (items.some((i) => !i.videoSegment)) prob('cloze: hay huecos sin videoSegment');
+      if (typeof cloze.getHintForItem !== 'function') prob('cloze: falta getHintForItem (el botón «Pista» no anda)');
+      if (items.some((i) => !i.videoHints?.length)) prob('cloze: hay frases sin videoHints');
     } else if (!v) info.push('sin video');
 
     // Examen oral + resumen final
