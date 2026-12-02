@@ -12,7 +12,10 @@
  *  - sin errores JS.
  *
  * Uso:  node tools/pruebas/jugar_video.mjs <tema>
- * Versión: v1.1.0 (2026-12-02) — tutorial de la primera vez: aparece, el video espera en pausa, se cierra con
+ * Versión: v1.2.0 (2026-12-02) — sin falla intermitente: después de abrir el video espera a que el ejercicio
+ *   esté dibujado (cloze_test.js se carga con tiempo real, no con el reloj simulado; antes a veces respondía
+ *   con 0 frases en pantalla y fallaba en videos largos como Descartes o Kant).
+ * v1.1.0 (2026-12-02) — tutorial de la primera vez: aparece, el video espera en pausa, se cierra con
  *   «¡A jugar!» (botón violeta) y no vuelve a salir al reabrir.
  * v1.0.0 (2026-11-25)
  */
@@ -49,8 +52,20 @@ async function main_jugar_video() {
       progreso: document.getElementById('cloze-progress-text')?.innerText || '' };
   });
 
+  // Abre el video y espera a que el ejercicio esté dibujado: cloze_test.js se carga con tiempo real
+  // (red), no con el reloj simulado, así que un runFor fijo a veces no alcanza.
+  const abrirVideo = async (ms = 3000) => {
+    await page.click('#goVideo');
+    await page.clock.runFor(ms);
+    for (let i = 0; i < 100 && (await page.locator('#clozeSection .cloze-item').count()) === 0; i++) {
+      await new Promise((r) => setTimeout(r, 50));
+      await page.clock.runFor(100);
+    }
+    await page.clock.runFor(300);
+  };
+
   // 0) Primera vez: tutorial con el video en pausa
-  await page.click('#goVideo'); await page.clock.runFor(3000);
+  await abrirVideo();
   const autoplay = () => page.evaluate(() => document.querySelector('#videoFrameSlot iframe').src.match(/autoplay=(\d)/)[1]);
   const tuto = await page.evaluate(() => {
     const t = document.getElementById('tutoVideo');
@@ -67,7 +82,7 @@ async function main_jugar_video() {
   await page.click('#videoClose'); await page.clock.runFor(1000);
 
   // 1) Abre con el ejercicio desplegado (y ya sin tutorial)
-  await page.click('#goVideo'); await page.clock.runFor(3000);
+  await abrirVideo();
   check('al reabrir no vuelve el tutorial y el video arranca solo', (await page.locator('#tutoVideo').count()) === 0 && (await autoplay()) === '1');
   let s = await estado();
   check('abre con el ejercicio desplegado', s.visible && s.items > 0, `${s.items} ítems`);
@@ -88,9 +103,9 @@ async function main_jugar_video() {
   check('ejercicio incompleto guarda menos de 100%', parcial < 100, `${parcial}%`);
 
   // 3) Ver el video entero, cerrar, reabrir y completar rápido: 100%
-  await page.click('#goVideo'); await page.clock.runFor(1200000);
+  await abrirVideo(1200000);
   await page.click('#videoClose'); await page.clock.runFor(3000);
-  await page.click('#goVideo'); await page.clock.runFor(3000);
+  await abrirVideo();
   await responder(); await page.clock.runFor(3000);
   s = await estado();
   check('ejercicio completo', s.progreso.startsWith(`${s.items}/${s.items}`), s.progreso);
