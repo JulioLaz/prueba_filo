@@ -6,7 +6,8 @@
  * que se guardaría en Firebase (moduleId = tema, lessonId = 'mapa', score 100).
  *
  * Uso:  node tools/pruebas/jugar_mapa.mjs <tema>
- * Versión: v1.1.0 (2026-12-02) — tutorial de la primera vez (aparece con los cuadros y pares reales, «¡A jugar!»
+ * Versión: v1.2.0 (2026-12-02) — un solo botón Expandir/Colapsar Todo que cambia según el estado.
+ * v1.1.0 (2026-12-02) — tutorial de la primera vez (aparece con los cuadros y pares reales, «¡A jugar!»
  *   lo cierra) y botón violeta «Cómo se juega» al lado de Colapsar Todo que lo vuelve a abrir.
  * v1.0.0 (2026-11-19)
  */
@@ -40,7 +41,8 @@ async function main_jugar_mapa() {
     return { visible: !!t, texto: t?.innerText || '', nodos: document.querySelectorAll('.tree .node[data-title]').length,
       pares: (window.MapaSystemConfig?.gameData || []).length,
       jugar: t ? getComputedStyle(document.getElementById('tutoMapaJugar')).backgroundColor : '',
-      boton: btn ? getComputedStyle(btn).backgroundColor : '', alLado: document.getElementById('collapseAll')?.nextElementSibling === btn };
+      boton: btn ? getComputedStyle(btn).backgroundColor : '', alLado: document.getElementById('expandAll')?.nextElementSibling === btn,
+      margen: btn ? parseFloat(getComputedStyle(btn).marginLeft) : 0, colapsarOculto: getComputedStyle(document.getElementById('collapseAll')).display === 'none' };
   });
   check('la primera vez aparece el tutorial', tuto.visible);
   check('el tutorial dice los cuadros y pares reales', tuto.texto.includes(`${tuto.nodos} cuadros`) && tuto.texto.includes(`Son ${tuto.pares} pares`), `${tuto.nodos} cuadros, ${tuto.pares} pares`);
@@ -48,7 +50,15 @@ async function main_jugar_mapa() {
   await page.screenshot({ path: `${SALIDA}/mapa_tutorial_${T}.png` });
   await page.click('#tutoMapaJugar'); await page.waitForTimeout(300);
   check('«¡A jugar!» cierra el tutorial', (await page.locator('#tutoMapa').count()) === 0);
-  check('botón «Cómo se juega» violeta al lado de Colapsar Todo', tuto.boton === 'rgb(128, 90, 213)' && tuto.alLado, tuto.boton);
+  check('botón «Cómo se juega» violeta, al lado de Expandir Todo y con espacio', tuto.boton === 'rgb(128, 90, 213)' && tuto.alLado && tuto.margen >= 8, `${tuto.boton} margen ${tuto.margen}px`);
+  check('un solo botón Expandir/Colapsar (Colapsar Todo oculto)', tuto.colapsarOculto);
+  const textoExp = () => page.locator('#expandAll').innerText();
+  const t0 = await textoExp();
+  await page.click('#expandAll'); await page.waitForTimeout(300);
+  const t1 = await textoExp();
+  await page.click('#expandAll'); await page.waitForTimeout(300);
+  const t2 = await textoExp();
+  check('el botón cambia: Expandir Todo → Colapsar Todo → Expandir Todo', t0 === 'Expandir Todo' && t1 === 'Colapsar Todo' && t2 === 'Expandir Todo', `${t0} → ${t1} → ${t2}`);
   await page.click('#tutoMapaBtn'); await page.waitForTimeout(300);
   check('«Cómo se juega» vuelve a mostrar el tutorial', (await page.locator('#tutoMapa').count()) === 1);
   await page.click('#tutoMapaJugar'); await page.waitForTimeout(300);

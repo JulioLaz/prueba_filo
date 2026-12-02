@@ -4,6 +4,8 @@
  * v2.0 (2026-12-02): tutorial tipo juego la primera vez que se abre un mapa (cómo recorrerlo y cómo
  *   ganar el juego de pares; una sola vez por dispositivo, localStorage 'tutorialMapa.visto') y botón
  *   violeta «Cómo se juega» al lado de Expandir/Colapsar Todo para volver a verlo.
+ * v2.1 (2026-12-02): un solo botón Expandir/Colapsar Todo que cambia según el estado del árbol (el de
+ *   #collapseAll queda oculto) y espacio entre ese botón y «Cómo se juega».
  * ======================================== */
 
 (function() {
@@ -175,6 +177,7 @@
             const isNowCollapsed = parentLi.classList.contains('collapsed');
 
             toggle.setAttribute('aria-expanded', !isNowCollapsed);
+            this.actualizarBotonExpandir();
 
             if (isNowCollapsed) {
                 this.playSound('collapse');
@@ -325,16 +328,17 @@
                 });
             }
 
+            // Un solo botón (v2.1): «Expandir Todo» si queda alguna rama cerrada, si no «Colapsar Todo»
             const expandButton = document.getElementById('expandAll');
+            const collapseButton = document.getElementById('collapseAll');
+            if (collapseButton) collapseButton.style.display = 'none';
             if (expandButton) {
                 expandButton.style.display = 'inline-block';
-                expandButton.addEventListener('click', () => this.expandAll());
-            }
-
-            const collapseButton = document.getElementById('collapseAll');
-            if (collapseButton) {
-                collapseButton.style.display = 'inline-block';
-                collapseButton.addEventListener('click', () => this.collapseAll());
+                expandButton.addEventListener('click', () => {
+                    if (this.hayRamasCerradas()) this.expandAll();
+                    else this.collapseAll();
+                });
+                this.actualizarBotonExpandir();
             }
 
             // Botón «Cómo se juega» (v2.0): vuelve a mostrar el tutorial
@@ -346,7 +350,7 @@
                 tutoBtn.textContent = 'Cómo se juega';
                 tutoBtn.title = 'Volver a ver cómo se completa el mapa y el juego';
                 tutoBtn.addEventListener('click', () => this.mostrarTutorial());
-                const ancla = collapseButton || expandButton;
+                const ancla = expandButton || collapseButton;
                 if (ancla) ancla.insertAdjacentElement('afterend', tutoBtn);
                 else document.querySelector('.appbar .bar')?.appendChild(tutoBtn);
             }
@@ -362,7 +366,7 @@
             const css = document.createElement('style');
             css.id = 'tutoMapaCss';
             css.textContent = `
-                .tuto-mapa-btn { background: #805ad5 !important; color: #fff !important; border-color: #805ad5 !important;
+                .tuto-mapa-btn { margin-left: 12px; background: #805ad5 !important; color: #fff !important; border-color: #805ad5 !important;
                   box-shadow: 0 0 10px rgba(128,90,213,.45); }
                 .tuto-mapa-btn:hover { background: #6b46c1 !important; }
                 .tuto-backdrop { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center;
@@ -418,7 +422,7 @@
                       <div class="tuto-fase-tit"><span class="tuto-num">1</span>Recorré el mapa<span class="tuto-pts">30%</span></div>
                       <ul>
                         <li><b>Tocá cada cuadro</b> para leerlo: queda marcado como visitado.</li>
-                        <li>La flechita <b>▶</b> abre las ramas de un cuadro. Con <span class="tuto-chip">Expandir Todo</span> y <span class="tuto-chip">Colapsar Todo</span> se abren o cierran todas de una vez.</li>
+                        <li>La flechita <b>▶</b> abre las ramas de un cuadro. Con <span class="tuto-chip">Expandir Todo</span> se abren todas de una vez, y el mismo botón (<span class="tuto-chip">Colapsar Todo</span>) las vuelve a cerrar.</li>
                         <li>Cuando visitás los <b>${nodos} cuadros</b> del mapa, se desbloquea el juego.</li>
                       </ul>
                     </div>
@@ -665,6 +669,15 @@
         }
 
         // === API PÚBLICA ===
+        hayRamasCerradas() {
+            return !!document.querySelector('.tree li.collapsed');
+        }
+
+        actualizarBotonExpandir() {
+            const btn = document.getElementById('expandAll');
+            if (btn) btn.textContent = this.hayRamasCerradas() ? 'Expandir Todo' : 'Colapsar Todo';
+        }
+
         expandAll() {
             const collapsedItems = document.querySelectorAll('.tree li.collapsed');
             collapsedItems.forEach(li => {
@@ -675,10 +688,12 @@
                 }
             });
             this.debugLog(`Expandidos ${collapsedItems.length} nodos`);
+            this.actualizarBotonExpandir();
         }
 
         collapseAll() {
             this.collapseAllNodesImproved();
+            this.actualizarBotonExpandir();
         }
 
         getProgress() {
