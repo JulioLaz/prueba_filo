@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1, user-scalable=no" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <!-- v1.1 (2026-12-02): sin zoom del celular (la ventana de lectura se agrandaba y se corría) y botón X para cerrarla -->
   <title>🔎 Caza de Conceptos - Versión Firebase</title>
   <link rel="stylesheet" href="css/quiz.css" />
   <link rel="stylesheet" href="css/caza.css" />
@@ -71,6 +72,7 @@
   <!-- Modal de significado con lectura obligatoria -->
   <section id="meaning-sheet" class="meaning-sheet" role="dialog" aria-modal="true" aria-live="polite">
     <div class="sheet-handle"></div>
+    <button id="meaning-x" class="sheet-x" type="button" aria-label="Cerrar y volver al texto" title="Volver al texto">&times;</button>
     <div class="meaning-title" id="meaning-title">Concepto</div>
     <div class="meaning-body" id="meaning-body">Definición contextual…</div>
     <div class="sheet-actions">

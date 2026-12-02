@@ -11,6 +11,8 @@
 // v1.4 (2026-11-26): retomar donde se dejó: al entrar junta los conceptos ya
 //   encontrados (pestaña + Firebase), abre en el primer párrafo incompleto y muestra
 //   marcados los ya encontrados (también al volver con ◀). Si ya estaba todo, abre el resumen.
+// v1.5 (2026-12-02): botón X del cartel (vuelve al texto sin leer) y, si el celular
+//   quedó con zoom, se quita al abrir el cartel o al tocar «Comenzar Lectura»
 // ========================================
 
 (function () {
@@ -61,6 +63,7 @@
   const meaningTitle = document.getElementById("meaning-title");
   const meaningBody = document.getElementById("meaning-body");
   const closeMeaning = document.getElementById("close-meaning");
+  const meaningX = document.getElementById("meaning-x");
   const cooldown = document.getElementById("cooldown");
   const muteBtn = document.getElementById("mute-btn");
   const livesEls = Array.from(document.querySelectorAll(".life"));
@@ -525,8 +528,21 @@
     });
   }
 
+  // Si el celular quedó con zoom, el cartel (fijo abajo) se ve agrandado y corrido:
+  // reescribir el viewport hace que el navegador vuelva a la escala 1
+  function quitarZoom() {
+    const vv = window.visualViewport;
+    if (!vv || vv.scale <= 1.01) return;
+    const meta = document.querySelector('meta[name="viewport"]');
+    if (!meta) return;
+    const original = meta.content;
+    meta.content = 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no';
+    setTimeout(() => { meta.content = original; }, 300);
+  }
+
   // === SISTEMA DE MODAL CON LECTURA ===
   function showMeaningWithReadAloud(concept) {
+    quitarZoom();
     if (!window.ReadAloudModalSystem) {
       console.error('[CazaFirebase] Sistema ReadAloudModal no encontrado');
       showMeaningFallback(concept.term, concept.meaning);
@@ -628,6 +644,14 @@ function onConceptReadingComplete(concept) {
   closeMeaning.addEventListener("click", () => {
     closeMeaningModal();
   });
+
+  // X del cartel: siempre activa, vuelve al texto sin leer
+  if (meaningX) meaningX.addEventListener("click", () => closeMeaningModal());
+
+  // «Comenzar Lectura»: quitar el zoom antes de que aparezca el aviso del micrófono
+  meaningSheet.addEventListener("click", (e) => {
+    if (e.target.closest("#modal-mic-button")) quitarZoom();
+  }, true);
 
   // "Volver al texto" (y cualquier otro cierre del cartel) quita la clase "open" sin pasar
   // por closeMeaningModal(): eso dejaba el fondo bloqueado y el párrafo sin completar

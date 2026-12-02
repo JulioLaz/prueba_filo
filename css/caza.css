@@ -1,3 +1,7 @@
+/* css/caza.css — estilos de la caza de conceptos
+ * v1.1 (2026-12-02): la ventana de lectura no se sale de la pantalla en el celular
+ *   (sin zoom por doble toque, ancho fijo al de la pantalla, alto con dvh) y botón X violeta
+ */
 /* Estilos existentes mantenidos */
     .hunt-header { display:flex;flex-direction:column; align-items:center; justify-content:space-between; gap:8px; padding:10px 14px; }
     .meta { display:flex; gap:10px; flex-wrap:wrap; }
@@ -183,3 +187,24 @@ body.modal-open > *:not(#meaning-sheet):not(.modal-overlay) {
     user-select: none;
     transition: filter 0.3s ease;
 }
+/* v1.1: en el celular, un doble toque no amplía la página (la ventana fija se veía
+   el doble de ancha y corrida hacia abajo) */
+html { touch-action: manipulation; }
+.meaning-sheet, .meaning-sheet.open {
+    left: 8px; right: 8px; margin: 0 !important;
+    width: auto; max-width: calc(100vw - 16px); box-sizing: border-box;
+    overflow-x: hidden; overflow-wrap: anywhere;
+    max-height: 80vh; max-height: 80dvh;
+}
+@media (min-width: 641px) {
+    .meaning-sheet, .meaning-sheet.open { left: 16px; right: 16px; max-width: calc(100vw - 32px); }
+}
+.meaning-title { padding-right: 44px; }
+.sheet-x {
+    position: absolute; top: 10px; right: 10px; z-index: 2;
+    width: 34px; height: 34px; border-radius: 50%; border: none;
+    background: #805ad5; color: #fff; font-size: 1.5rem; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.25); padding: 0;
+}
+.sheet-x:hover { background: #6b46c1; }

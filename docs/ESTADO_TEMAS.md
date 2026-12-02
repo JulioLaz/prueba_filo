@@ -87,6 +87,7 @@ Referencias: ✅ revisado y completo · 🟡 existe pero falta revisar o corregi
 
 ## Historial reciente
 
+- 2026-12-02: **Caza de conceptos (todos los temas)**: en el celular la ventana de lectura a veces se veía el doble de ancha y corrida hacia abajo (la página quedaba con zoom). Ahora no hay zoom por doble toque, se quita si quedó al abrir el cartel o al tocar «Comenzar Lectura», y la ventana tiene el ancho de la pantalla. Nueva X violeta para volver al texto sin leer (`caza_conceptos.html` v1.1, `css/caza.css` v1.1, motor v1.5).
 - 2026-12-02: **Mapa conceptual**: el panel grande de progreso pasa a una barra compacta tipo juego de una línea (MAPA y JUEGO con bloques, candado, medalla gris/bronce/plata/oro y récord; `mapa-system-score.js` v3.3). El botón «Cómo se juega» ya no queda blanco al volver a entrar (`mapa-system-fixed.js` v2.2). `jugar_mapa.mjs` v1.3.0 lo controla.
 - 2026-12-02: **Mapa conceptual**: un solo botón Expandir/Colapsar Todo que cambia según el estado, con espacio antes de «Cómo se juega» (`js/mapa-system-fixed.js` v2.1, `jugar_mapa.mjs` v1.2.0).
 - 2026-12-02: **Mapa conceptual de todos los temas**: tutorial tipo juego la primera vez (cómo recorrer el mapa y ganar el juego de pares) y botón violeta «Cómo se juega» al lado de «Colapsar Todo» para volver a verlo (`js/mapa-system-fixed.js` v2.0). `jugar_mapa.mjs` v1.1.0 lo controla.
