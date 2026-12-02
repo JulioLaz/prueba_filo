@@ -1,4 +1,6 @@
 <!-- tema.html — hub del tema: tarjetas de actividades, material, video + ejercicio (cloze) y examen.
+     v2.4 (2026-12-02): el ejercicio del video (cloze_test.js) se pide con ?v= para que el navegador no use una
+       copia vieja de la caché (pasó con las pistas de linea_tiempo).
      v2.3 (2026-11-27): videos verticales (VIDEO_CONFIG type 'short', p. ej. linea_tiempo): el video se ve en 9:16
        al costado del ejercicio en compu y arriba, más chico, en el celular.
      v2.2 (2026-11-26): textos de las tarjetas del cuestionario y la caza sin «undefined/undefined» ni «0/0»:
@@ -1265,8 +1267,10 @@ function openVideoModal() {
       sessionStorage.setItem(clozeKey, JSON.stringify(st)); 
     }
 
+    const CLOZE_VERSION = Date.now();
     async function loadClozeModule(){
-      const url = `themes/${tema}/cloze_test.js`;
+      // ?v=: pide siempre la versión actual del ejercicio (se carga recién al abrir el video y Ctrl+F5 no la renueva)
+      const url = `themes/${tema}/cloze_test.js?v=${CLOZE_VERSION}`;
       try {
         const mod = await import(/* @vite-ignore */ url);
         if (mod?.default)   return mod.default;
