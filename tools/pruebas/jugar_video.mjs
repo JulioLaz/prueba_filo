@@ -8,10 +8,13 @@
  *  - ejercicio incompleto: guarda menos de 100%;
  *  - ver el video entero, cerrar, reabrir y completar el ejercicio rápido: guarda 100%
  *    (antes quedaba en 79% porque reabrir borraba el "video visto");
+ *  - la primera vez aparece el tutorial (video en pausa) y al reabrir ya no;
  *  - sin errores JS.
  *
  * Uso:  node tools/pruebas/jugar_video.mjs <tema>
- * Versión: v1.0.0 (2026-11-25)
+ * Versión: v1.1.0 (2026-12-02) — tutorial de la primera vez: aparece, el video espera en pausa, se cierra con
+ *   «¡A jugar!» (botón violeta) y no vuelve a salir al reabrir.
+ * v1.0.0 (2026-11-25)
  */
 import { abrirNavegador, servirRepo, controles, temaDeArgs, BASE, SALIDA } from './comun.mjs';
 
@@ -46,8 +49,26 @@ async function main_jugar_video() {
       progreso: document.getElementById('cloze-progress-text')?.innerText || '' };
   });
 
-  // 1) Abre con el ejercicio desplegado
+  // 0) Primera vez: tutorial con el video en pausa
   await page.click('#goVideo'); await page.clock.runFor(3000);
+  const autoplay = () => page.evaluate(() => document.querySelector('#videoFrameSlot iframe').src.match(/autoplay=(\d)/)[1]);
+  const tuto = await page.evaluate(() => {
+    const t = document.getElementById('tutoVideo');
+    const btn = document.getElementById('tutoJugar');
+    return { visible: !!t && getComputedStyle(t).display !== 'none', titulo: t?.querySelector('h2')?.innerText || '',
+      ayudas: t?.querySelectorAll('.tuto-chip').length || 0, fondo: btn ? getComputedStyle(btn).backgroundColor : '' };
+  });
+  check('la primera vez aparece el tutorial', tuto.visible && /\d+ frases/.test(tuto.titulo) && tuto.ayudas === 3, tuto.titulo);
+  check('el video espera en pausa', (await autoplay()) === '0');
+  check('botón «¡A jugar!» violeta', tuto.fondo === 'rgb(128, 90, 213)', tuto.fondo);
+  await page.screenshot({ path: `${SALIDA}/video_tutorial_${T}.png` });
+  await page.click('#tutoJugar'); await page.clock.runFor(300);
+  check('«¡A jugar!» cierra el tutorial', (await page.locator('#tutoVideo').count()) === 0);
+  await page.click('#videoClose'); await page.clock.runFor(1000);
+
+  // 1) Abre con el ejercicio desplegado (y ya sin tutorial)
+  await page.click('#goVideo'); await page.clock.runFor(3000);
+  check('al reabrir no vuelve el tutorial y el video arranca solo', (await page.locator('#tutoVideo').count()) === 0 && (await autoplay()) === '1');
   let s = await estado();
   check('abre con el ejercicio desplegado', s.visible && s.items > 0, `${s.items} ítems`);
   check('botón violeta "Ocultar ejercicio"', s.texto === 'Ocultar ejercicio' && s.fondo === 'rgb(128, 90, 213)', `${s.texto} ${s.fondo}`);
