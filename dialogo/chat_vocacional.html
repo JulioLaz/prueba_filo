@@ -588,5 +588,7 @@
     onAuthStateChanged(auth, (u) => { if (u) arrancar(u); });
     setTimeout(() => arrancar(auth.currentUser), 4000);
   </script>
+  <!-- v2026-12-02: sin sesión iniciada, la actividad queda tapada por el cartel «Iniciá sesión» -->
+  <script type="module" src="/prueba_filo/js/requiere-sesion.js"></script>
 </body>
 </html>

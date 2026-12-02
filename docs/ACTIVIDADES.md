@@ -24,6 +24,8 @@ Números de los temas ya revisados (salen de `node tools/pruebas/verificar_tema.
 | sartre (Unidad II) | 16 | 13 | 8 / 46 | LIBERTAD + 8 | 30 / 15 | 11 | Jean-Paul Sartre |
 | simbolo_tecnica_muerte (Unidad II) | 18 | 13 | 8 / 53 | SIMBOLO + 7 | 33 / 15 | — (sin video) | Ernst Cassirer |
 
+**Sesión obligatoria (2026-12-02):** todas las actividades con puntaje (cuestionario, caza, crucigrama, mapa, video, línea del tiempo, diálogos y examen) se hacen solo con la sesión iniciada; sin sesión aparece el cartel «Iniciá sesión» (`js/requiere-sesion.js`) y, al ingresar, se vuelve a la actividad. El material de lectura sigue libre. Una actividad nueva con puntaje tiene que cargar ese archivo.
+
 **Regla general de contenido:** todo lo que se pregunta o se busca en una actividad (cuestionario, caza, crucigrama, mapa, examen) **tiene que estar en el material del tema**. Es el error que más apareció: palabras de crucigrama que el tema no trabaja, material copiado de otro tema, preguntas «según el texto» sin texto.
 
 ---

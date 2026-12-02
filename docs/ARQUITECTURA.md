@@ -52,7 +52,7 @@ Tres capas:
 ## 4. Firebase
 
 ### Autenticación
-Email y contraseña (`firebase.js`: `login`, `registerStudent`, `resetPassword`, `logout`). El **admin** es el docente: `isCurrentUserAdmin()` en el cliente y `ADMIN_EMAIL` (con email verificado) en `functions/index.js`. Sin sesión, las actividades se pueden ver pero no guardan.
+Email y contraseña (`firebase.js`: `login`, `registerStudent`, `resetPassword`, `logout`). El **admin** es el docente: `isCurrentUserAdmin()` en el cliente y `ADMIN_EMAIL` (con email verificado) en `functions/index.js`. Sin sesión, **el material de lectura es libre**, pero las actividades con puntaje no se pueden hacer (desde 2026-12-02): `js/requiere-sesion.js` tapa la actividad con el cartel «Para que tu trabajo cuente, iniciá sesión» y el botón violeta «Iniciar sesión», que lleva a `index.html?login=1&volver=<actividad>`; el inicio abre el ingreso y, al entrar, vuelve a la actividad (solo a páginas de `/prueba_filo/`). Lo cargan `quiz.html`, `caza_conceptos.html`, `crossword.html`, `linea.html`, `dialogo/chat.html`, `dialogo/chat_vocacional.html`, `dialogo/examen.html` y los mapas (desde `js/mapa-system-score.js`); en `tema.html` va en modo manual y solo frena el video (`window.exigirSesion()`). El docente nunca lo ve porque tiene sesión.
 
 ### Firestore (colecciones)
 | Colección / documento | Contenido | Quién escribe |

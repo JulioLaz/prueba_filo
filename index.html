@@ -526,6 +526,23 @@ document.addEventListener("keydown", (e) => {
 // ========================================
 // LOGIN
 // ========================================
+// 2026-12-02: index.html?login=1&volver=<actividad> (lo usa js/requiere-sesion.js):
+// abre el ingreso y, al entrar, vuelve a la actividad. Solo se vuelve a páginas de la app.
+const paramsIngreso = new URLSearchParams(location.search);
+const volverA = (() => {
+  const v = paramsIngreso.get("volver") || "";
+  return v.startsWith("/prueba_filo/") && !v.includes("//") && !v.includes(":") ? v : "";
+})();
+if (paramsIngreso.get("login") === "1") {
+  let primeraVez = true;
+  auth.onAuthStateChanged((user) => {
+    if (!primeraVez) return;
+    primeraVez = false;
+    if (user && volverA) { location.replace(volverA); return; }   // ya tenía sesión
+    if (!user) { show($("#loginModal")); hide($("#registerModal")); $("#loginEmail")?.focus(); }
+  });
+}
+
 $("#loginForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const btn = $("#loginSubmitBtn");
@@ -538,6 +555,8 @@ $("#loginForm")?.addEventListener("submit", async (e) => {
     await login(email, pass);
     hide($("#loginModal"));
     console.log("✅ Login exitoso");
+    // Vino desde una actividad (cartel «Iniciá sesión»): vuelve a esa actividad
+    if (volverA) { location.href = volverA; return; }
   } catch (err) { 
     console.error("Error en login:", err);
     toast(authErrorMessage(err, "No se pudo iniciar sesión. Volvé a intentar.")); 
