@@ -92,6 +92,7 @@ Números de los temas ya revisados (salen de `node tools/pruebas/verificar_tema.
   - El árbol en `<section class="tree">` con `<ul>/<li>` anidados. Cada nodo es `<div class="node" data-title="...">` con `toggle`, `title`, `desc` y, si corresponde, un `badge`.
   - Panel «Palabras Clave» con **los mismos 15 pares** que `gameData`, ventana del juego (`#gameOverlay`) y un panel de «Guía rápida».
   - Copiar la estructura completa de `themes/etica_aristoteles/mapa.html`.
+- **Tutorial de la primera vez** (`js/mapa-system-fixed.js` v2.0, vale para todos los mapas): ventana tipo juego («Misión: recorré el mapa y ganá el juego de pares») con las dos fases (recorrer los N cuadros, 30%; juego de pares, 70%) y la meta. Se cierra con «¡A jugar!» (violeta) o Escape y se ve una sola vez por dispositivo (`localStorage` → `tutorialMapa.visto`). El botón violeta «Cómo se juega», que el motor agrega al lado de «Colapsar Todo», lo vuelve a abrir. No hay que tocar el `mapa.html` de cada tema.
 - **Puntaje (`mapa`):** 30% nodos recorridos + 70% juego de pares; el juego se habilita al recorrer todo el mapa.
 - **Estándar (Aristóteles):** 28 nodos o más (concepto raíz → ramas por eje del tema → hojas con ejemplos), descripciones de una o dos líneas con `<strong>` en lo central, 15 pares que coinciden con los conceptos del material.
 - **Errores ya vistos:** mapas del sistema viejo (`js/mapa-firebase-simple.js`), que puntúan solo el recorrido y no tienen juego que sume (Origen y Sartre siguen así).

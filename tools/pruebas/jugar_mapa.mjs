@@ -6,7 +6,9 @@
  * que se guardaría en Firebase (moduleId = tema, lessonId = 'mapa', score 100).
  *
  * Uso:  node tools/pruebas/jugar_mapa.mjs <tema>
- * Versión: v1.0.0 (2026-11-19)
+ * Versión: v1.1.0 (2026-12-02) — tutorial de la primera vez (aparece con los cuadros y pares reales, «¡A jugar!»
+ *   lo cierra) y botón violeta «Cómo se juega» al lado de Colapsar Todo que lo vuelve a abrir.
+ * v1.0.0 (2026-11-19)
  */
 import { abrirNavegador, servirRepo, controles, temaDeArgs, BASE, SALIDA } from './comun.mjs';
 
@@ -30,6 +32,26 @@ async function main_jugar_mapa() {
     }
   };
   check('usa el sistema completo (mapaSystemInstance)', await page.evaluate(() => !!window.mapaSystemInstance));
+
+  // Tutorial de la primera vez y botón «Cómo se juega»
+  const tuto = await page.evaluate(() => {
+    const t = document.getElementById('tutoMapa');
+    const btn = document.getElementById('tutoMapaBtn');
+    return { visible: !!t, texto: t?.innerText || '', nodos: document.querySelectorAll('.tree .node[data-title]').length,
+      pares: (window.MapaSystemConfig?.gameData || []).length,
+      jugar: t ? getComputedStyle(document.getElementById('tutoMapaJugar')).backgroundColor : '',
+      boton: btn ? getComputedStyle(btn).backgroundColor : '', alLado: document.getElementById('collapseAll')?.nextElementSibling === btn };
+  });
+  check('la primera vez aparece el tutorial', tuto.visible);
+  check('el tutorial dice los cuadros y pares reales', tuto.texto.includes(`${tuto.nodos} cuadros`) && tuto.texto.includes(`Son ${tuto.pares} pares`), `${tuto.nodos} cuadros, ${tuto.pares} pares`);
+  check('«¡A jugar!» violeta', tuto.jugar === 'rgb(128, 90, 213)', tuto.jugar);
+  await page.screenshot({ path: `${SALIDA}/mapa_tutorial_${T}.png` });
+  await page.click('#tutoMapaJugar'); await page.waitForTimeout(300);
+  check('«¡A jugar!» cierra el tutorial', (await page.locator('#tutoMapa').count()) === 0);
+  check('botón «Cómo se juega» violeta al lado de Colapsar Todo', tuto.boton === 'rgb(128, 90, 213)' && tuto.alLado, tuto.boton);
+  await page.click('#tutoMapaBtn'); await page.waitForTimeout(300);
+  check('«Cómo se juega» vuelve a mostrar el tutorial', (await page.locator('#tutoMapa').count()) === 1);
+  await page.click('#tutoMapaJugar'); await page.waitForTimeout(300);
   await page.evaluate(() => window.mapaSystemInstance?.expandAll?.());
   await page.waitForTimeout(500);
   const total = await page.locator('.tree .node[data-title]').count();
