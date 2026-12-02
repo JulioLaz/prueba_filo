@@ -12,6 +12,7 @@
 //   (linea_tiempo, actividades propias en ACTIVIDADES_TEMA). «Ramas clásicas» queda oculto (comentado).
 // 2026-11-26: Orientación Vocacional v2.0: nueva descripción (autotest, diálogo y plan)
 // 2026-11-27: el inicio recuerda el último filtro elegido (Unidad 1, 2, 3...) en el dispositivo
+// 2026-12-02: se quita el buscador «Buscar temas» (no se usaba: se elige por categoría)
 //   y, al volver, baja hasta la tarjeta del último tema abierto (localStorage, ver «MEMORIA»)
 // ========================================
 // ⏱️ Tiempo inicio: ${new Date().toLocaleTimeString()}
@@ -567,7 +568,6 @@ AVAILABLE_THEMES.forEach(theme => {
 // ========================================
 
 const themesGrid = document.getElementById('themes-grid');
-const searchInput = document.getElementById('search-input');
 const filterButtons = document.querySelectorAll('.filter-btn');
 const statsContainer = document.getElementById('stats-container');
 const aboutModal = document.getElementById('about-modal');
@@ -849,7 +849,6 @@ function renderThemes(themes = AVAILABLE_THEMES) {
 // ========================================
 
 let currentFilter = 'all';
-let currentSearch = '';
 
 // ---------- MEMORIA del inicio (2026-11-27) ----------
 // Último filtro elegido y último tema abierto, en este dispositivo (sobreviven a otro día).
@@ -892,15 +891,6 @@ function getFilteredThemes() {
         filtered = filtered.filter(theme => theme.difficulty === currentFilter);
     }
     
-    // Filtro por búsqueda
-    if (currentSearch) {
-        const searchLower = currentSearch.toLowerCase();
-        filtered = filtered.filter(theme => 
-            theme.title.toLowerCase().includes(searchLower) ||
-            theme.description.toLowerCase().includes(searchLower)
-        );
-    }
-    
     console.log(`🔍 Filtros aplicados: ${filtered.length}/${AVAILABLE_THEMES.length} temas`);
     return filtered;
 }
@@ -918,7 +908,7 @@ function updateThemeDisplay() {
             <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: var(--text-secondary);">
                 <div style="font-size: 3em; margin-bottom: 20px;">🔍</div>
                 <h3>No se encontraron temas</h3>
-                <p>Intenta con otros términos de búsqueda o cambia los filtros.</p>
+                <p>Probá con otra categoría.</p>
             </div>
         `;
     }
@@ -933,13 +923,6 @@ function updateThemeDisplay() {
  */
 function setupEventListeners() {
     console.log('🎧 Configurando event listeners...');
-    
-    // Búsqueda en tiempo real
-    searchInput.addEventListener('input', (e) => {
-        currentSearch = e.target.value.trim();
-        console.log(`🔍 Búsqueda: "${currentSearch}"`);
-        updateThemeDisplay();
-    });
     
     // Filtros de dificultad
     filterButtons.forEach(button => {
@@ -986,17 +969,9 @@ function setupEventListeners() {
         });
     }
     
-    // Atajo de teclado para búsqueda
+    // Escape cierra el modal de información
     document.addEventListener('keydown', (e) => {
-        if (e.ctrlKey && e.key === 'f') {
-            e.preventDefault();
-            searchInput.focus();
-        }
-        
-        if (e.key === 'Escape') {
-            aboutModal.style.display = 'none';
-            searchInput.blur();
-        }
+        if (e.key === 'Escape') aboutModal.style.display = 'none';
     });
     
     console.log('✅ Event listeners configurados');

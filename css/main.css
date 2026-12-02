@@ -142,34 +142,11 @@ body::before {
 }
 
 /* ========================================
-   🔍 BÚSQUEDA Y FILTROS
+   FILTROS POR CATEGORÍA (2026-12-02: sin buscador)
    ======================================== */
 
 .search-container {
     margin-bottom: 20px !important;
-}
-
-.search-input {
-    width: 100%;
-    padding: 18px 25px;
-    font-size: 1.1em;
-    background: var(--surface-color);
-    backdrop-filter: blur(20px);
-    border: 2px solid var(--border-color);
-    border-radius: var(--border-radius);
-    color: var(--text-primary);
-    transition: var(--transition);
-    margin-bottom: 20px;
-}
-
-.search-input:focus {
-    outline: none;
-    border-color: rgba(102, 126, 234, 0.8);
-    box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
-}
-
-.search-input::placeholder {
-    color: var(--text-secondary);
 }
 
 .filter-buttons {
