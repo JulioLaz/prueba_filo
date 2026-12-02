@@ -6,7 +6,9 @@
  * que se guardaría en Firebase (moduleId = tema, lessonId = 'mapa', score 100).
  *
  * Uso:  node tools/pruebas/jugar_mapa.mjs <tema>
- * Versión: v1.2.0 (2026-12-02) — un solo botón Expandir/Colapsar Todo que cambia según el estado.
+ * Versión: v1.3.0 (2026-12-02) — barra de progreso compacta (una línea, bloques, medalla) y botón «Cómo se juega»
+ *   violeta también al volver a entrar con el tutorial ya visto.
+ * v1.2.0 (2026-12-02) — un solo botón Expandir/Colapsar Todo que cambia según el estado.
  * v1.1.0 (2026-12-02) — tutorial de la primera vez (aparece con los cuadros y pares reales, «¡A jugar!»
  *   lo cierra) y botón violeta «Cómo se juega» al lado de Colapsar Todo que lo vuelve a abrir.
  * v1.0.0 (2026-11-19)
@@ -95,6 +97,21 @@ async function main_jugar_mapa() {
   const saves = await page.evaluate(() => window.__saves || []);
   const ultimo = saves.at(-1) || {};
   check('se guarda en Firebase: tema, mapa, 100%', ultimo.moduleId === T && ultimo.lessonId === 'mapa' && ultimo.score === 100, JSON.stringify({ guardados: saves.length, score: ultimo.score }));
+  // Barra de progreso compacta y botón al volver a entrar (tutorial ya visto)
+  const hud = await page.evaluate(() => {
+    const p = document.getElementById('scoring-panel');
+    return { alto: p ? Math.round(p.getBoundingClientRect().height) : 0, mapa: document.getElementById('map-count')?.innerText,
+      juego: document.getElementById('game-count')?.innerText, medalla: document.getElementById('final-score')?.className };
+  });
+  check('barra de progreso compacta (una línea) con mapa y juego completos y medalla de oro',
+    hud.alto > 0 && hud.alto <= 64 && /^(\d+)\/\1$/.test(hud.mapa) && /^(\d+)\/\1$/.test(hud.juego) && /oro/.test(hud.medalla), JSON.stringify(hud));
+  await page.reload(); await page.waitForTimeout(2500);
+  const vuelta = await page.evaluate(() => {
+    const b = document.getElementById('tutoMapaBtn');
+    return { tuto: !!document.getElementById('tutoMapa'), color: getComputedStyle(b).backgroundColor, margen: parseFloat(getComputedStyle(b).marginLeft),
+      mapa: document.getElementById('map-count')?.innerText };
+  });
+  check('al volver a entrar no hay tutorial y «Cómo se juega» sigue violeta con espacio', !vuelta.tuto && vuelta.color === 'rgb(128, 90, 213)' && vuelta.margen >= 8, JSON.stringify(vuelta));
   check('sin errores JS', errores.length === 0, JSON.stringify(errores.slice(0, 3)));
   console.log('Carteles cerrados:', JSON.stringify(carteles));
   await page.screenshot({ path: `${SALIDA}/mapa_${T}.png` });

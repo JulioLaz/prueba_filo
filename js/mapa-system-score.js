@@ -2,6 +2,9 @@
 // 🗺️ MAPA-SYSTEM-SCORE.JS v3.2
 // Con protección de score máximo histórico
 // v3.2 (2026-10-28): estado "completed" solo con el 100% (antes, con el juego al 80%)
+// v3.3 (2026-12-02): el panel grande de progreso pasa a una barra compacta tipo juego en una línea: MAPA y JUEGO
+//   con bloques (el juego con candado hasta completar el mapa) y una medalla con el % (gris, bronce 60,
+//   plata 80, oro 100) y el récord.
 // ========================================
 
 import { saveProgress } from "/prueba_filo/firebase.js";
@@ -551,137 +554,117 @@ function showExcellentCelebration(isNewRecord) {
 
 function createProgressUI() {
   if (document.getElementById('scoring-panel')) return;
-  
+
+  // v3.3: barra compacta tipo juego (HUD) en una sola línea, en lugar del panel grande
+  if (!document.getElementById('hud-css')) {
+    const css = document.createElement('style');
+    css.id = 'hud-css';
+    css.textContent = `
+      #scoring-panel.hud { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 900px; margin: 8px auto 6px;
+        padding: 6px 8px 6px 12px; box-sizing: border-box; border-radius: 12px; color: #e6ecff;
+        background: linear-gradient(135deg, #1a1440, #0d1430); border: 1px solid #805ad5;
+        box-shadow: 0 0 12px rgba(128,90,213,.35); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .hud-item { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; cursor: help; }
+      .hud-lbl { flex: 0 0 auto; font-size: 11px; font-weight: 800; letter-spacing: .1em; color: #b7c8f2; }
+      .hud-seg { flex: 1 1 auto; min-width: 0; display: flex; gap: 2px; height: 12px; }
+      .hud-seg i { flex: 1 1 0; min-width: 2px; border-radius: 2px; background: #2a3358; transition: background .3s, box-shadow .3s; }
+      #hud-map-seg i.on { background: #22c55e; box-shadow: 0 0 6px rgba(34,197,94,.8); }
+      #hud-game-seg i.on { background: #f59e0b; box-shadow: 0 0 6px rgba(245,158,11,.8); }
+      .hud-num { flex: 0 0 auto; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
+      .hud-lock { flex: 1 1 auto; font-size: 12px; font-weight: 700; color: #8b95b8; white-space: nowrap; }
+      .hud-medal { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; cursor: help; }
+      .hud-medal-disco { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        font-size: 13px; font-weight: 900; color: #1a1440; background: #9aa3bd; border: 3px solid rgba(255,255,255,.35);
+        box-shadow: 0 0 10px rgba(154,163,189,.5); transition: background .4s, box-shadow .4s; }
+      .hud-medal-disco.bronce { background: #cd7f32; box-shadow: 0 0 12px rgba(205,127,50,.7); }
+      .hud-medal-disco.plata { background: #d7dce6; box-shadow: 0 0 12px rgba(215,220,230,.8); }
+      .hud-medal-disco.oro { background: #f6c453; box-shadow: 0 0 16px rgba(246,196,83,.95); }
+      .hud-record { display: none; font-size: 11px; font-weight: 700; line-height: 1.15; color: #f6c453; text-align: center; }
+      @media (max-width: 600px) {
+        #scoring-panel.hud { gap: 8px; padding: 5px 6px 5px 8px; }
+        .hud-item { gap: 5px; }
+        .hud-lbl { font-size: 9.5px; letter-spacing: .05em; }
+        .hud-num, .hud-lock { font-size: 11px; }
+        .hud-seg { height: 10px; gap: 1px; }
+        .hud-medal-disco { width: 38px; height: 38px; font-size: 11.5px; }
+        .hud-seg i { min-width: 1px; }
+        .hud-record { display: none !important; }   /* en el celular el récord queda en el globito de la medalla */
+      }`;
+    document.head.appendChild(css);
+  }
+
   const panel = document.createElement('div');
   panel.id = 'scoring-panel';
+  panel.className = 'hud';
   panel.innerHTML = `
-    <div style="
-      position: relative;
-      top: 15px;
-      background: rgba(255, 255, 255, 0.98);
-      padding: 5px;
-      border-radius: 12px;
-      box-shadow: 0 4px 20px rgba(234, 172, 55, 0.15);
-      border-left: 4px solid #667eea;
-      z-index: 100;
-      min-width: 300px;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      font-size: 14px;
-    ">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-        <div style="font-weight: 600; color: #333;">📊 Progreso</div>
-        <button id="minimize-panel" style="background: none; border: none; font-size: 18px; cursor: pointer; padding: 0; color: #d28d15ff">▼</button>
-      </div>
-      
-      <div id="panel-content">
-        <div style="margin-bottom: 10px;">
-          <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-            <span style="font-size: 13px;">📖 Mapa</span>
-            <span id="map-percent" style="font-weight: 600;">0%</span>
-          </div>
-          <div style="background: #e0e0e0; height: 8px; border-radius: 4px; overflow: hidden;">
-            <div id="map-bar" style="background: linear-gradient(90deg, #4CAF50, #45a049); height: 100%; width: 0%; transition: width 0.4s;"></div>
-          </div>
-          <div style="font-size: 11px; color: #666; margin-top: 3px;">Completa 100% para jugar</div>
-        </div>
-        
-        <div style="margin-bottom: 10px;">
-          <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-            <span style="font-size: 13px;">🎮 Juego</span>
-            <span id="game-percent" style="font-weight: 600;">0%</span>
-          </div>
-          <div style="background: #e0e0e0; height: 8px; border-radius: 4px; overflow: hidden;">
-            <div id="game-bar" style="background: linear-gradient(90deg, #FF9800, #F57C00); height: 100%; width: 0%; transition: width 0.4s;"></div>
-          </div>
-          <div style="font-size: 11px; color: #666; margin-top: 3px;">Mínimo 80% para aprobar</div>
-        </div>
-        
-        <div style="border-top: 2px solid #e0e0e0; padding-top: 10px; margin-top: 10px;">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <span style="font-weight: 600;">🎯 Actual</span>
-            <span id="final-score" style="font-size: 18px; font-weight: 700; color: #667eea;">0%</span>
-          </div>
-          <div id="historical-score-display" style="
-            font-size: 11px;
-            margin-top: 4px;
-            padding: 4px 8px;
-            background: #FFF9E6;
-            border: 1px solid #FFD700;
-            border-radius: 4px;
-            text-align: center;
-            color: #333;
-            display: none;
-          ">
-            🏆 Tu récord: <span id="historical-score-value" style="font-weight: 600;">0%</span>
-          </div>
-          <div id="status-text" style="font-size: 11px; margin-top: 4px; padding: 4px 8px; border-radius: 4px; text-align: center; font-weight: 500;"></div>
-        </div>
-      </div>
+    <div class="hud-item" id="hud-map" title="Tocá cada cuadro del mapa. Completá el 100% para desbloquear el juego.">
+      <span class="hud-lbl">MAPA</span>
+      <div class="hud-seg" id="hud-map-seg"></div>
+      <span class="hud-num" id="map-count">0/0</span>
+    </div>
+    <div class="hud-item" id="hud-game" title="Se desbloquea con el mapa completo. Mínimo 80% de los pares para aprobar.">
+      <span class="hud-lbl">JUEGO</span>
+      <span class="hud-lock" id="hud-game-lock">🔒 Bloqueado</span>
+      <div class="hud-seg" id="hud-game-seg" style="display:none"></div>
+      <span class="hud-num" id="game-count" style="display:none">0/0</span>
+    </div>
+    <div class="hud-medal" id="hud-medal" title="Puntaje de la actividad">
+      <div class="hud-medal-disco" id="final-score">0%</div>
+      <div class="hud-record" id="historical-score-display">Récord<br><span id="historical-score-value">0%</span></div>
     </div>
   `;
-  
-//   document.body.appendChild(panel);
+
   const subtitle = document.querySelector('.sub');
-if (subtitle) {
-  subtitle.insertAdjacentElement('afterend', panel);
-} else {
-  document.body.appendChild(panel); // fallback
+  if (subtitle) {
+    subtitle.insertAdjacentElement('afterend', panel);
+  } else {
+    document.body.appendChild(panel); // fallback
+  }
 }
-  
-  const minimizeBtn = panel.querySelector('#minimize-panel');
-  const content = panel.querySelector('#panel-content');
-  let isMinimized = false;
-  
-  minimizeBtn.addEventListener('click', () => {
-    isMinimized = !isMinimized;
-    content.style.display = isMinimized ? 'none' : 'block';
-    minimizeBtn.textContent = isMinimized ? '▲' : '▼';
-  });
+
+// Dibuja n bloques y enciende los primeros "llenos" (si hay más de 30, agrupa para que entren)
+function pintarSegmentos(cont, llenos, total) {
+  if (!cont) return;
+  const n = Math.max(1, Math.min(total || 1, 30));
+  if (cont.children.length !== n) cont.innerHTML = '<i></i>'.repeat(n);
+  const on = total > 0 ? Math.round((llenos / total) * n) : 0;
+  [...cont.children].forEach((seg, i) => seg.classList.toggle('on', i < on));
 }
 
 function updateProgressUI() {
-  const elements = {
-    mapBar: document.getElementById('map-bar'),
-    gameBar: document.getElementById('game-bar'),
-    mapPercent: document.getElementById('map-percent'),
-    gamePercent: document.getElementById('game-percent'),
-    finalScore: document.getElementById('final-score'),
-    statusText: document.getElementById('status-text')
-  };
-  
-  if (!elements.mapBar) return;
-  
-  elements.mapBar.style.width = `${systemState.map.percentage * 100}%`;
-  elements.gameBar.style.width = `${systemState.game.percentage * 100}%`;
-  elements.mapPercent.textContent = `${Math.round(systemState.map.percentage * 100)}%`;
-  elements.gamePercent.textContent = `${Math.round(systemState.game.percentage * 100)}%`;
-  elements.finalScore.textContent = `${systemState.finalScore}%`;
-  
-  let statusMessage, statusColor;
+  const finalScore = document.getElementById('final-score');
+  if (!finalScore) return;
+
+  const mapTotal = systemState.map.total || document.querySelectorAll('.tree .node[data-title]').length;
+  const mapVis = systemState.map.visited || Math.round(systemState.map.percentage * mapTotal);
+  pintarSegmentos(document.getElementById('hud-map-seg'), mapVis, mapTotal);
+  document.getElementById('map-count').textContent = `${mapVis}/${mapTotal}`;
+
+  const pares = systemState.game.total || (window.MapaSystemConfig?.gameData || []).length;
+  const aciertos = systemState.game.correct || Math.round(systemState.game.percentage * pares);
+  const desbloqueado = isGameUnlocked() || systemState.game.percentage > 0;
+  document.getElementById('hud-game-lock').style.display = desbloqueado ? 'none' : '';
+  document.getElementById('hud-game-seg').style.display = desbloqueado ? '' : 'none';
+  document.getElementById('game-count').style.display = desbloqueado ? '' : 'none';
+  pintarSegmentos(document.getElementById('hud-game-seg'), aciertos, pares);
+  document.getElementById('game-count').textContent = `${aciertos}/${pares}`;
+
+  const pct = systemState.finalScore;
+  finalScore.textContent = `${pct}%`;
+  finalScore.classList.toggle('bronce', pct >= 60 && pct < 80);
+  finalScore.classList.toggle('plata', pct >= 80 && pct < 100);
+  finalScore.classList.toggle('oro', pct >= 100);
+
+  let estado = '';
   switch (systemState.overallStatus) {
-    case SCORING_CONFIG.states.LOCKED:
-      statusMessage = '🔒 Completa el mapa';
-      statusColor = '#ff6b6b';
-      break;
-    case SCORING_CONFIG.states.UNLOCKED:
-      statusMessage = '🎮 Jugá para aprobar';
-      statusColor = '#FF9800';
-      break;
-    case SCORING_CONFIG.states.APPROVED:
-      statusMessage = '✅ Aprobado';
-      statusColor = '#4CAF50';
-      break;
-    case SCORING_CONFIG.states.EXCELLENT:
-      statusMessage = '🏆 Excelente';
-      statusColor = '#667eea';
-      break;
+    case SCORING_CONFIG.states.LOCKED: estado = 'Completá el mapa'; break;
+    case SCORING_CONFIG.states.UNLOCKED: estado = 'Jugá para aprobar'; break;
+    case SCORING_CONFIG.states.APPROVED: estado = 'Aprobado'; break;
+    case SCORING_CONFIG.states.EXCELLENT: estado = 'Excelente'; break;
   }
-  
-  elements.statusText.textContent = statusMessage;
-  elements.statusText.style.background = statusColor + '22';
-  elements.statusText.style.color = statusColor;
-  elements.statusText.style.border = `1px solid ${statusColor}`;
-  
+  const medal = document.getElementById('hud-medal');
+  if (medal) medal.title = `Puntaje: ${pct}% · ${estado}` + (systemState.historicalMaxScore > 0 ? ` · Récord: ${systemState.historicalMaxScore}%` : '');
+
   updateGameButtonState();
 }
 
@@ -923,6 +906,8 @@ async function initializeScoringSystem() {
   createProgressUI();
   loadFromSession();
   integrateWithMapSystem();
+  updateProgressUI();            // la barra arranca con los cuadros reales (0/28), no 0/0
+  setTimeout(updateProgressUI, 600);
   
   // Mostrar récord si existe
   updateHistoricalScoreDisplay();

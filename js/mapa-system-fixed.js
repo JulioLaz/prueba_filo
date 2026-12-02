@@ -4,6 +4,8 @@
  * v2.0 (2026-12-02): tutorial tipo juego la primera vez que se abre un mapa (cómo recorrerlo y cómo
  *   ganar el juego de pares; una sola vez por dispositivo, localStorage 'tutorialMapa.visto') y botón
  *   violeta «Cómo se juega» al lado de Expandir/Colapsar Todo para volver a verlo.
+ * v2.2 (2026-12-02): el botón «Cómo se juega» carga sus estilos aunque el tutorial ya se haya visto (antes
+ *   quedaba blanco y sin espacio); el tutorial menciona el 80% para aprobar y la barra de progreso compacta.
  * v2.1 (2026-12-02): un solo botón Expandir/Colapsar Todo que cambia según el estado del árbol (el de
  *   #collapseAll queda oculto) y espacio entre ese botón y «Cómo se juega».
  * ======================================== */
@@ -343,6 +345,7 @@
 
             // Botón «Cómo se juega» (v2.0): vuelve a mostrar el tutorial
             if (!document.getElementById('tutoMapaBtn')) {
+                this.estilosTutorial();   // estilos del botón aunque el tutorial ya se haya visto
                 const tutoBtn = document.createElement('button');
                 tutoBtn.type = 'button';
                 tutoBtn.className = 'btn tuto-mapa-btn';
@@ -423,7 +426,7 @@
                       <ul>
                         <li><b>Tocá cada cuadro</b> para leerlo: queda marcado como visitado.</li>
                         <li>La flechita <b>▶</b> abre las ramas de un cuadro. Con <span class="tuto-chip">Expandir Todo</span> se abren todas de una vez, y el mismo botón (<span class="tuto-chip">Colapsar Todo</span>) las vuelve a cerrar.</li>
-                        <li>Cuando visitás los <b>${nodos} cuadros</b> del mapa, se desbloquea el juego.</li>
+                        <li>Cuando visitás los <b>${nodos} cuadros</b> del mapa, se desbloquea el juego. Tu avance se ve arriba, en la barra <b>MAPA · JUEGO</b> y la medalla.</li>
                       </ul>
                     </div>
                     <div class="tuto-fase">
@@ -431,7 +434,7 @@
                       <ul>
                         <li>Leé las <b>Palabras Clave</b> y tocá <span class="tuto-chip">Jugar</span>.</li>
                         <li>Elegí un <b>término</b> y después su <b>definición</b>. Son ${pares} pares.</li>
-                        <li>Equivocarse no resta puntos.</li>
+                        <li>Para aprobar necesitás unir al menos el <b>80%</b> de los pares. Equivocarse no resta puntos.</li>
                       </ul>
                     </div>
                   </div>
