@@ -35,6 +35,8 @@ Tres capas:
 | `planes_vocacionales.html` | admin | Fichas «Mi plan» de la orientación vocacional, por curso. |
 | `projects/project_t3.html`, `projects/guia.html` | alumno | Proyecto final del trimestre 3 (guías de trabajo; no registran avance). |
 
+**Derechos de autor (2026-12-05).** La obra es de Julio Alberto Lazarte, con todos los derechos reservados: el archivo `LICENSE` de la raíz lo dice (Ley 11.723; nada de copiar, modificar, redistribuir ni usar para entrenar IA sin permiso escrito). Cada página tiene las metas `author` y `copyright`, y carga `<script src="/prueba_filo/js/derechos.js" defer></script>` antes de `</body>`, que agrega al final el pie «© 2023–<año> Julio Alberto Lazarte. Todos los derechos reservados.». Si la página entra justo en la pantalla, el pie queda chico, fijo abajo a la derecha y sin recibir clics. El inicio usa su propio pie (`#app-footer`). La prueba escrita lleva el © en el pie impreso de cada hoja (`@page @bottom-center`) y oculta el de `derechos.js` al imprimir. Toda página nueva tiene que incluir las metas y el script.
+
 ## 3. Archivos de configuración (dónde se «da de alta» un tema)
 
 | Archivo | Qué define | Lo leen |

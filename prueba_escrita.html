@@ -2,12 +2,16 @@
 <!-- prueba_escrita.html — prueba escrita para imprimir (solo docente): cuadernillo A/B, hojas de
      respuestas A/B (2 por A4) y clave. A4, márgenes 1,2 cm, Arial 10, interlineado compacto.
      El armado está en js/prueba-escrita.js; las preguntas, en themes/<tema>/prueba_escrita.json.
-     Versión: v1.1.0 (2026-11-30) — pie «Profesor Julio A. Lazarte» y número de página; sin el
+     Versión: v1.2.0 (2026-12-05) — pie impreso «© 2023–2026 Profesor Julio A. Lazarte. Todos los
+     derechos reservados.» en cada hoja (el pie de js/derechos.js no se imprime acá: sumaría una hoja).
+     v1.1.0 (2026-11-30) — pie «Profesor Julio A. Lazarte» y número de página; sin el
      encabezado ni el pie de Chrome (fecha y dirección de la página).
      v1.0.0 (2026-11-30) -->
 <html lang="es">
 <head>
   <meta charset="UTF-8">
+    <meta name="author" content="Julio Alberto Lazarte">
+    <meta name="copyright" content="© 2023–2026 Julio Alberto Lazarte. Todos los derechos reservados.">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Prueba escrita</title>
   <style>
@@ -16,7 +20,7 @@
     @page {
       size: A4; margin: 1.2cm;
       @top-left { content: ""; }
-      @bottom-center { content: "Profesor Julio A. Lazarte"; font-family: Arial, "Liberation Sans", sans-serif; font-size: 8pt; color: #444; }
+      @bottom-center { content: "© 2023–2026 Profesor Julio A. Lazarte. Todos los derechos reservados."; font-family: Arial, "Liberation Sans", sans-serif; font-size: 8pt; color: #444; }
       @bottom-right { content: counter(page) " / " counter(pages); font-family: Arial, "Liberation Sans", sans-serif; font-size: 8pt; color: #444; }
     }
     * { box-sizing: border-box; }
@@ -83,6 +87,7 @@
     @media print {
       body { background: #fff; }
       .no-print { display: none !important; }
+      body .derechos-pie[data-derechos] { display: none !important; }
       #peHoja { width: auto; margin: 0; padding: 0; box-shadow: none; }
     }
   </style>
@@ -103,5 +108,6 @@
 
   <script src="temas_data.js"></script>
   <script type="module" src="js/prueba-escrita.js"></script>
+<script src="/prueba_filo/js/derechos.js" defer></script>
 </body>
 </html>

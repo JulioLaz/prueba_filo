@@ -37,6 +37,7 @@ Un tema está terminado cuando:
 - [ ] Si tiene examen: pasan `hub_examen.mjs`, `resumen_final.mjs` y `examen_funciones.cjs` (con el emulador).
 - [ ] Cada pregunta del cuestionario, término de la caza, palabra del crucigrama, par del mapa y eje del examen aparece en el material.
 - [ ] Ningún archivo menciona otro tema por error (copias, redirecciones, comentarios como «Unidad IV»).
+- [ ] `content.html` y `mapa.html` tienen las metas `author`/`copyright` y cargan `js/derechos.js` (vienen con la copia de la carpeta; ver `ARQUITECTURA.md` §2).
 - [ ] Comentario de versión actualizado en cada archivo tocado.
 - [ ] `docs/ESTADO_TEMAS.md` actualizado.
 - [ ] Commit y push a `main`; avisarle al usuario que recargue con Ctrl+F5 y qué tiene que mirar a mano: el cloze contra el video, la lectura en voz alta y el examen con la IA real.

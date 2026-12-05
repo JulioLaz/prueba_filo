@@ -143,6 +143,10 @@ Y abrí en Chrome: http://localhost:8000/prueba_filo/index.html
 
 El estado de cada tema (qué está revisado y qué falta) y los pendientes de Firebase están en [`docs/ESTADO_TEMAS.md`](docs/ESTADO_TEMAS.md).
 
+## ©️ Derechos de autor
+
+© 2023–2026 Julio Alberto Lazarte. Todos los derechos reservados. Que el código esté a la vista no da permiso para copiarlo, modificarlo ni publicarlo en otro lado: ver [`LICENSE`](LICENSE).
+
 ## 📐 Documentación técnica y pruebas
 
 - [`CLAUDE.md`](CLAUDE.md): guía para continuar el desarrollo con Claude Code (preferencias, reglas, mapa de documentos).
