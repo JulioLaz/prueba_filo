@@ -5,6 +5,7 @@
 // Cuestionario de 13 preguntas de 5 opciones; cada una se responde con el material
 // (themes/etica_kant/content.html).
 // Versión 2.0 (2026-11-25): 13 preguntas alineadas con el material v2.0 (antes 12).
+// 2026-12-14: 13 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
 
 const themeLoadStart = performance.now();
 
@@ -49,7 +50,7 @@ questions: [
       { text: "Que la moral depende de la fama.", correct: false,
         explanation: "No tiene que ver con la fama." }
     ],
-    hint: "Miran el resultado.",
+    hint: "«Consecuencia» es lo que viene después de algo; «telos», en griego, es el fin. Si una ética se fija en lo que se consigue al final, ¿qué mira para decir si una acción es buena?",
     difficulty: 'basico',
     topic: 'Consecuencias'
   },
@@ -68,7 +69,7 @@ questions: [
       { text: "Que el Estado decide las consecuencias.", correct: false,
         explanation: "No es su argumento." }
     ],
-    hint: "¿Podemos saber todo lo que va a pasar?",
+    hint: "Le prestás plata a un amigo para ayudarlo y él la usa para algo malo. ¿Podías saberlo? Si nunca sabemos todo lo que va a pasar, ¿sirven los resultados para juzgar una acción?",
     difficulty: 'intermedio',
     topic: 'Consecuencias'
   },
@@ -87,7 +88,7 @@ questions: [
       { text: "Porque son universales y necesarias.", correct: false,
         explanation: "Eso es lo que Kant busca para su ética formal." }
     ],
-    hint: "Felicidad, placer, utilidad.",
+    hint: "Aristóteles, Epicuro y los utilitaristas proponen una meta distinta para la vida. Pensá en qué busca cada uno. Para Kant, ¿qué tienen en común todas esas éticas a la hora de valorar una acción?",
     difficulty: 'intermedio',
     topic: 'Éticas materiales'
   },
@@ -106,7 +107,7 @@ questions: [
       { text: "Que solo vale en la escuela.", correct: false,
         explanation: "Vale para todo ser racional." }
     ],
-    hint: "No dice qué, sino cómo.",
+    hint: "Kant no da una lista de cosas para hacer, como «ayudá al vecino». Da una prueba que cualquier acción tiene que pasar. ¿Se fija en el contenido o en la manera de actuar?",
     difficulty: 'intermedio',
     topic: 'Ética formal'
   },
@@ -125,7 +126,7 @@ questions: [
       { text: "Porque todos nacen con ella y no se puede perder.", correct: false,
         explanation: "No es lo que dice Kant." }
     ],
-    hint: "Brilla como una joya.",
+    hint: "Pensá en alguien muy inteligente o muy rico que usa eso para estafar a otros. Esas cualidades, ¿son buenas siempre? ¿Hay algo que sea bueno sin importar en qué se use?",
     difficulty: 'basico',
     topic: 'Buena voluntad'
   },
@@ -144,7 +145,7 @@ questions: [
       { text: "Heroica.", correct: false,
         explanation: "No hay heroísmo en cuidar la fama." }
     ],
-    hint: "Lo correcto, pero ¿por qué?",
+    hint: "El comerciante hace lo correcto: no engaña al niño. Pero, ¿por qué lo hace? ¿Por respeto al deber o para cuidar su negocio? Para Kant, ¿qué le da valor moral a una acción?",
     difficulty: 'intermedio',
     topic: 'Por deber'
   },
@@ -163,7 +164,7 @@ questions: [
       { text: "Porque la felicidad es lo único bueno sin restricción.", correct: false,
         explanation: "Lo único bueno sin restricción es la buena voluntad." }
     ],
-    hint: "Lo natural no es un deber.",
+    hint: "Nadie necesita que le ordenen comer cuando tiene hambre: lo hace igual. ¿Hace falta mandar algo que todos ya buscamos por naturaleza? ¿Cuándo aparece el deber, entonces?",
     difficulty: 'intermedio',
     topic: 'Deber'
   },
@@ -182,7 +183,7 @@ questions: [
       { text: "El hipotético es condicional («si querés X, hacé Y»); el categórico manda sin condiciones.", correct: true,
         explanation: "Correcto." }
     ],
-    hint: "Con «si» o sin «si».",
+    hint: "«Si querés aprobar, estudiá» depende de lo que quieras. «No mientas» no tiene ningún «si». Fijate en la forma de cada orden: ¿cuál depende de una condición y cuál no?",
     difficulty: 'basico',
     topic: 'Imperativos'
   },
@@ -201,7 +202,7 @@ questions: [
       { text: "Que las promesas no tienen valor.", correct: false,
         explanation: "Al contrario: la mentira las destruiría." }
     ],
-    hint: "¿Y si todos lo hicieran?",
+    hint: "Imaginá que todos piden plata prestada prometiendo devolverla sin pensar hacerlo. ¿Alguien volvería a creer en una promesa? ¿Qué le pasa a esa regla cuando se aplica a todos?",
     difficulty: 'avanzado',
     topic: 'Ley universal'
   },
@@ -220,7 +221,7 @@ questions: [
       { text: "Trabajar para otra persona.", correct: false,
         explanation: "No, si se respeta su dignidad." }
     ],
-    hint: "Personas, no herramientas.",
+    hint: "Pedirle al colectivero que te lleve está bien, porque él también elige y cobra su trabajo. ¿Qué cambia cuando usamos a alguien como si fuera una cosa, sin importar lo que quiere?",
     difficulty: 'intermedio',
     topic: 'Humanidad como fin'
   },
@@ -239,7 +240,7 @@ questions: [
       { text: "Solo algunas personas tienen dignidad.", correct: false,
         explanation: "Todos somos igual de dignos." }
     ],
-    hint: "Lo que no tiene equivalente.",
+    hint: "Un celular se puede cambiar por otro igual o por plata. ¿Se puede cambiar a tu mejor amigo por otro igual? ¿Qué tienen las personas que las cosas no tienen?",
     difficulty: 'intermedio',
     topic: 'Dignidad'
   },
@@ -258,7 +259,7 @@ questions: [
       { text: "Darse a uno mismo la ley moral con la propia razón.", correct: true,
         explanation: "Correcto. Autós (uno mismo) y nómos (ley)." }
     ],
-    hint: "Autós y nómos.",
+    hint: "En griego, «autós» es uno mismo y «nómos», la ley. No es hacer lo que uno tiene ganas: es otra cosa. ¿Quién pone la ley en una persona moralmente madura?",
     difficulty: 'basico',
     topic: 'Autonomía'
   },
@@ -277,7 +278,7 @@ questions: [
       { text: "Que no habla de la verdad.", correct: false,
         explanation: "Habla justamente de la verdad." }
     ],
-    hint: "Rigorismo.",
+    hint: "Un asesino golpea tu puerta y pregunta dónde está tu amigo. Para Kant, mentir nunca está permitido. ¿Qué problema muestra este caso sobre las reglas sin excepciones?",
     difficulty: 'avanzado',
     topic: 'Críticas'
   }

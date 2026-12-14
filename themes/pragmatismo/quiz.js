@@ -5,6 +5,7 @@
 // Cuestionario de 13 preguntas de 5 opciones; cada una se responde con el material
 // (themes/pragmatismo/content.html).
 // Versión 2.0 (2026-11-25): 13 preguntas alineadas con el material v2.0 (antes 12).
+// 2026-12-14: 13 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
 
 const themeLoadStart = performance.now();
 
@@ -49,7 +50,7 @@ questions: [
       { text: "Placer.", correct: false,
         explanation: "Eso sería «hedoné»." }
     ],
-    hint: "Acción.",
+    hint: "Pensá en una persona «práctica»: no se queda en las ideas, se pone a hacer. La palabra griega está emparentada con esa. ¿A qué se refiere: a lo que se piensa o a lo que se hace?",
     difficulty: 'basico',
     topic: 'Pragma'
   },
@@ -68,7 +69,7 @@ questions: [
       { text: "Descartes, Spinoza y Leibniz.", correct: false,
         explanation: "Son racionalistas." }
     ],
-    hint: "El Club Metafísico.",
+    hint: "Recordá el Club Metafísico de Cambridge, en Estados Unidos, a fines del siglo XIX: un lógico, un psicólogo y, después, un pedagogo que pensó la escuela. ¿Quiénes eran?",
     difficulty: 'basico',
     topic: 'Origen'
   },
@@ -87,7 +88,7 @@ questions: [
       { text: "Nada: la dureza no se puede definir.", correct: false,
         explanation: "Sí se puede, por sus efectos." }
     ],
-    hint: "Pensá en los efectos.",
+    hint: "Para Peirce, una palabra significa lo que pasaría si probáramos con el objeto. Si intentás rayar un diamante con un cuchillo, ¿qué pasa? Eso es lo que quiere decir «duro».",
     difficulty: 'intermedio',
     topic: 'Máxima pragmática'
   },
@@ -106,7 +107,7 @@ questions: [
       { text: "Las creencias no tienen que ver con la acción.", correct: false,
         explanation: "Son hábitos de acción." }
     ],
-    hint: "Un estado incómodo y uno tranquilo.",
+    hint: "Pensá en cuando no sabés si dejaste la puerta abierta: no podés estar tranquilo hasta que lo averiguás. ¿Qué nos empuja a investigar? ¿Y qué conseguimos cuando por fin creemos algo?",
     difficulty: 'intermedio',
     topic: 'Duda y creencia'
   },
@@ -125,7 +126,7 @@ questions: [
       { text: "Que todo da lo mismo.", correct: false,
         explanation: "No: algunas ideas funcionan mejor que otras." }
     ],
-    hint: "Las ideas evolucionan.",
+    hint: "La ciencia cambió muchas veces lo que creía seguro, como cuando se pensaba que la Tierra era el centro. Si cualquier idea puede ser superada, ¿hay verdades que nunca se puedan discutir?",
     difficulty: 'intermedio',
     topic: 'Falibilismo'
   },
@@ -144,7 +145,7 @@ questions: [
       { text: "Que los bancos deciden la verdad.", correct: false,
         explanation: "No." }
     ],
-    hint: "Como un billete.",
+    hint: "Un billete vale porque lo podés cambiar por algo en el kiosco. James aplica eso a las ideas: ¿cuándo vale una idea? ¿Qué tiene que pasar cuando la probamos en la vida?",
     difficulty: 'intermedio',
     topic: 'Verdad'
   },
@@ -163,7 +164,7 @@ questions: [
       { text: "Ninguna.", correct: false,
         explanation: "Critica la correspondencia." }
     ],
-    hint: "La copia.",
+    hint: "Revisá las opciones: casi todas describen la verdad como la entienden los pragmatistas, algo que se prueba y se corrige. ¿Cuál es la idea tradicional, de Aristóteles, que ellos discuten?",
     difficulty: 'avanzado',
     topic: 'Verdad'
   },
@@ -182,7 +183,7 @@ questions: [
       { text: "Que no hay que discutir nunca.", correct: false,
         explanation: "Hay que discutir lo que hace diferencia." }
     ],
-    hint: "Dar vueltas, ¿en qué sentido?",
+    hint: "Un hombre da vueltas al árbol y la ardilla gira para quedar siempre del otro lado. ¿El hombre «da vueltas» alrededor de ella? Pensá en qué quiere decir esa expresión para cada uno.",
     difficulty: 'intermedio',
     topic: 'Método pragmático'
   },
@@ -201,7 +202,7 @@ questions: [
       { text: "El rechazo de la educación.", correct: false,
         explanation: "Fue un gran pedagogo." }
     ],
-    hint: "Martillos y brújulas.",
+    hint: "Un martillo sirve para clavar, una brújula para orientarse. Dewey piensa que las ideas también son algo parecido. ¿Para qué sirven, entonces, nuestras ideas?",
     difficulty: 'basico',
     topic: 'Instrumentalismo'
   },
@@ -220,7 +221,7 @@ questions: [
       { text: "Alumnos activos que aprenden haciendo, con un docente guía, en una comunidad democrática.", correct: true,
         explanation: "Correcto. La escuela laboratorio." }
     ],
-    hint: "Aprender haciendo.",
+    hint: "Pensá en una clase donde armás un experimento o un proyecto con tus compañeros, en lugar de copiar del pizarrón. ¿Qué hace el alumno ahí? ¿Y qué papel tiene el docente?",
     difficulty: 'basico',
     topic: 'Educación'
   },
@@ -239,7 +240,7 @@ questions: [
       { text: "Que no hay que comer carne.", correct: false,
         explanation: "Es al revés." }
     ],
-    hint: "Supervivencia e ideales.",
+    hint: "Esta persona tenía un ideal firme, pero frente a la muerte decidió otra cosa. ¿Qué pesó más en ese momento: el principio o lo que pasaba si no comía? ¿Qué actitud es esa?",
     difficulty: 'intermedio',
     topic: 'Ser pragmático'
   },
@@ -258,7 +259,7 @@ questions: [
       { text: "Obedecer a los científicos sin preguntar.", correct: false,
         explanation: "No." }
     ],
-    hint: "Conversación.",
+    hint: "Rorty piensa que nunca vamos a tener una verdad final que cierre todas las discusiones. Entonces, ¿qué es lo que vale la pena cuidar entre personas y culturas distintas?",
     difficulty: 'avanzado',
     topic: 'Neopragmatismo'
   },
@@ -277,7 +278,7 @@ questions: [
       { text: "Que puede caer en el relativismo y confundir lo útil con lo verdadero.", correct: true,
         explanation: "Correcto. Es la objeción de Russell." }
     ],
-    hint: "¿Útil para quién?",
+    hint: "Algo puede servirle a una persona y perjudicar a otra; una mentira puede ser cómoda. Si la verdad depende de que algo funcione, ¿para quién funciona? ¿Quién decide qué es verdad?",
     difficulty: 'avanzado',
     topic: 'Críticas'
   }

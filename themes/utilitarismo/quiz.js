@@ -5,6 +5,7 @@
 // Cuestionario de 13 preguntas de 5 opciones; cada una se responde con el material
 // (themes/utilitarismo/content.html).
 // Versión 2.0 (2026-11-25): 13 preguntas alineadas con el material v2.0 (antes 12).
+// 2026-12-14: 13 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
 
 const themeLoadStart = performance.now();
 
@@ -49,7 +50,7 @@ questions: [
       { text: "La fe.", correct: false,
         explanation: "No." }
     ],
-    hint: "Lo útil.",
+    hint: "Fijate en el nombre de la corriente: viene de una palabra que usamos para lo que sirve. Para esta ética, ¿qué es lo que hace valiosa a una cosa o a una acción?",
     difficulty: 'basico',
     topic: 'Concepto'
   },
@@ -68,7 +69,7 @@ questions: [
       { text: "Que el dolor es bueno.", correct: false,
         explanation: "No." }
     ],
-    hint: "Una mirada cuantitativa.",
+    hint: "Bentham quería que la moral fuera tan exacta como una balanza. ¿Qué tendríamos que medir de un placer para compararlo con otro? Pensá en cuánto dura, cuán fuerte es y a cuántos llega.",
     difficulty: 'intermedio',
     topic: 'Bentham'
   },
@@ -87,7 +88,7 @@ questions: [
       { text: "Que la mayoría siempre tiene razón.", correct: false,
         explanation: "No es lo que dice." }
     ],
-    hint: "Nadie vale más que nadie.",
+    hint: "Si en una votación de tu curso el voto del delegado valiera por diez, ¿sería justo? Aplicalo a la felicidad: ¿la alegría de una persona importante vale más que la de cualquier otra?",
     difficulty: 'basico',
     topic: 'Imparcialidad'
   },
@@ -106,7 +107,7 @@ questions: [
       { text: "No los incluyó.", correct: false,
         explanation: "Sí los incluyó." }
     ],
-    hint: "¿Pueden sufrir?",
+    hint: "Un perro no puede razonar ni hablar. Pero si lo pateás, ¿qué siente? Para Bentham, la pregunta no es si piensan, sino otra. ¿Cuál?",
     difficulty: 'intermedio',
     topic: 'Imparcialidad'
   },
@@ -125,7 +126,7 @@ questions: [
       { text: "Busca el poder, la fama y el dinero.", correct: false,
         explanation: "No." }
     ],
-    hint: "Felicidad, placer, todos.",
+    hint: "Mirá las raíces: «eudaimonía» en griego, «hedoné» que es placer, y «universal», que alcanza a todos. ¿Qué busca, con qué la identifica y para quién?",
     difficulty: 'intermedio',
     topic: 'Mill'
   },
@@ -144,7 +145,7 @@ questions: [
       { text: "Bentham rechazaba el placer.", correct: false,
         explanation: "No." }
     ],
-    hint: "Cantidad y calidad.",
+    hint: "Comer una pizza y leer un buen libro dan placer. Bentham los compararía midiendo cuánto placer dan. Mill diría que no son del mismo tipo. ¿Qué agrega Mill a la medición?",
     difficulty: 'intermedio',
     topic: 'Placeres'
   },
@@ -163,7 +164,7 @@ questions: [
       { text: "Los que no exigen esfuerzo.", correct: false,
         explanation: "No necesariamente." }
     ],
-    hint: "Pensar, amar, crear.",
+    hint: "Pensá en lo que un animal no puede disfrutar: entender una idea, emocionarse con una canción, tener un amigo, hacer lo correcto. ¿Qué tipo de placeres son esos?",
     difficulty: 'basico',
     topic: 'Placeres'
   },
@@ -182,7 +183,7 @@ questions: [
       { text: "Que los necios son más dignos.", correct: false,
         explanation: "No." }
     ],
-    hint: "Facultades superiores.",
+    hint: "Sócrates se hacía preguntas sin parar y nunca quedaba conforme; un necio está contento con poco. Si ya conocés el placer de pensar, ¿lo cambiarías por una vida sin preocupaciones?",
     difficulty: 'intermedio',
     topic: 'Placeres'
   },
@@ -201,7 +202,7 @@ questions: [
       { text: "Porque depende de la religión.", correct: false,
         explanation: "No." }
     ],
-    hint: "Resultados.",
+    hint: "Si ayudás a alguien con buena intención y el resultado es un desastre, ¿qué diría un utilitarista sobre tu acción? ¿Qué mira para juzgarla: lo que querías o lo que pasó?",
     difficulty: 'basico',
     topic: 'Consecuencialismo'
   },
@@ -220,7 +221,7 @@ questions: [
       { text: "El del acto evalúa cada acción concreta; el de la regla sigue las normas que, cumplidas por todos, dan más felicidad.", correct: true,
         explanation: "Correcto." }
     ],
-    hint: "¿Este caso o la norma?",
+    hint: "Uno pregunta qué conviene hacer en esta situación concreta; el otro, qué regla conviene que todos cumplan siempre. ¿Cuál mira el caso suelto y cuál la norma general?",
     difficulty: 'avanzado',
     topic: 'Acto y regla'
   },
@@ -239,7 +240,7 @@ questions: [
       { text: "Nunca, ni siquiera si daña a otros.", correct: false,
         explanation: "Sí, si daña a otros." }
     ],
-    hint: "Daño a otros.",
+    hint: "Mill defiende la libertad de cada uno sobre su propia vida, aunque se equivoque. ¿Cuál es el único motivo que justifica frenar a alguien? Pensá en los demás.",
     difficulty: 'intermedio',
     topic: 'Libertad'
   },
@@ -258,7 +259,7 @@ questions: [
       { text: "Que las intenciones son lo único importante.", correct: false,
         explanation: "No." }
     ],
-    hint: "Uno o cinco.",
+    hint: "Un tranvía va a atropellar a cinco personas y podés desviarlo hacia donde hay una sola. El cálculo es fácil, pero ¿te queda tranquila la conciencia? ¿Qué pone en duda este caso?",
     difficulty: 'avanzado',
     topic: 'Dilema'
   },
@@ -277,7 +278,7 @@ questions: [
       { text: "Que olvida la dignidad y los derechos de cada persona, que no se negocian.", correct: true,
         explanation: "Correcto. Podría sacrificar a una minoría." }
     ],
-    hint: "Dignidad.",
+    hint: "Imaginá que sacrificar a un inocente haría felices a muchos. El cálculo cierra, pero ¿está bien? Recordá a Kant: ¿qué tiene cada persona que no se puede canjear?",
     difficulty: 'avanzado',
     topic: 'Críticas'
   }

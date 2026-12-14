@@ -5,6 +5,7 @@
 // Cuestionario de 13 preguntas de 5 opciones; cada una se responde con el material
 // (themes/antropocentrismo/content.html).
 // Versión 2.0 (2026-11-25): 13 preguntas alineadas con el material v2.0 (antes 12).
+// 2026-12-14: 13 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
 
 const themeLoadStart = performance.now();
 
@@ -49,7 +50,7 @@ questions: [
       { text: "De «oikos» (casa) y «lógos» (estudio).", correct: false,
         explanation: "Eso sería ecología." }
     ],
-    hint: "Ser humano + centro.",
+    hint: "Pensá en palabras que ya conocés: «antropología» estudia a los seres humanos y el «centro» de una ciudad es su punto medio. ¿Qué dos raíces griegas se juntan en la palabra?",
     difficulty: 'basico',
     topic: 'Concepto'
   },
@@ -68,7 +69,7 @@ questions: [
       { text: "Porque es más antiguo que el ser humano.", correct: false,
         explanation: "No es el argumento." }
     ],
-    hint: "Útil para nosotros.",
+    hint: "Si un bosque vale por la madera que da, un río por el agua que usamos y un animal por la carne, ¿a quién termina sirviendo la naturaleza en esta mirada?",
     difficulty: 'basico',
     topic: 'Concepto'
   },
@@ -87,7 +88,7 @@ questions: [
       { text: "Epicuro.", correct: false,
         explanation: "Habló del placer." }
     ],
-    hint: "Un sofista.",
+    hint: "Recordá a los maestros que cobraban por enseñar a hablar bien en la asamblea de Atenas y que decían que la verdad depende de cada uno. ¿Quién era el más famoso de ellos?",
     difficulty: 'basico',
     topic: 'Raíces griegas'
   },
@@ -106,7 +107,7 @@ questions: [
       { text: "Podía elegir libremente su lugar.", correct: false,
         explanation: "Eso es lo que dirá Pico en el Renacimiento." }
     ],
-    hint: "Imagen de Dios.",
+    hint: "En la Edad Media, Dios ocupaba el centro de todo. Pero recordá el relato del Génesis: ¿cómo fue creado el ser humano? ¿Qué lugar le daba eso entre las demás criaturas?",
     difficulty: 'intermedio',
     topic: 'Teocentrismo'
   },
@@ -125,7 +126,7 @@ questions: [
       { text: "El fortalecimiento del orden feudal fijo.", correct: true,
         explanation: "Correcto: ese orden es el que se debilitó." }
     ],
-    hint: "¿Qué se debilitó?",
+    hint: "El paso al Renacimiento vino con cambios: libros más baratos, comerciantes con poder, viajes a tierras nuevas. Buscá la opción que, en lugar de cambiar el mundo medieval, lo dejaba igual.",
     difficulty: 'intermedio',
     topic: 'El cambio'
   },
@@ -144,7 +145,7 @@ questions: [
       { text: "Que el arte debe ser anónimo.", correct: false,
         explanation: "Los artistas empezaron a firmar." }
     ],
-    hint: "El punto de vista.",
+    hint: "En las pinturas medievales las figuras flotan en un fondo dorado. En el Renacimiento, las líneas se alejan hacia un punto, como cuando mirás una calle larga. ¿Desde dónde se ordena todo?",
     difficulty: 'intermedio',
     topic: 'Renacimiento'
   },
@@ -163,7 +164,7 @@ questions: [
       { text: "Un animal mitológico.", correct: false,
         explanation: "No." }
     ],
-    hint: "Círculo y cuadrado.",
+    hint: "Leonardo dibujó un hombre con los brazos abiertos dentro de un círculo y un cuadrado, figuras de la perfección. ¿Qué quería mostrar sobre el cuerpo humano?",
     difficulty: 'basico',
     topic: 'Leonardo'
   },
@@ -182,7 +183,7 @@ questions: [
       { text: "Un árbol con raíces fijas.", correct: false,
         explanation: "No: no tiene lugar fijo." }
     ],
-    hint: "Cambia de color.",
+    hint: "Pico dice que los demás seres tienen una naturaleza fija, pero el ser humano puede volverse bestia o ángel según lo que elija. ¿Qué animal cambia de aspecto según dónde está?",
     difficulty: 'intermedio',
     topic: 'Pico della Mirandola'
   },
@@ -201,7 +202,7 @@ questions: [
       { text: "Que no cambió nada.", correct: false,
         explanation: "Cambió mucho." }
     ],
-    hint: "Sale la Tierra, entra la razón.",
+    hint: "Copérnico mostró que la Tierra gira alrededor del Sol: perdimos el lugar central en el cosmos. Pero, ¿quién descubrió eso? ¿Qué pasó a ocupar el centro, entonces?",
     difficulty: 'avanzado',
     topic: 'Revolución científica'
   },
@@ -220,7 +221,7 @@ questions: [
       { text: "Que los animales saben más que los humanos.", correct: false,
         explanation: "No." }
     ],
-    hint: "Amos y poseedores.",
+    hint: "Si sabés cómo funciona un río, podés construir una represa. Bacon y Descartes querían volvernos «amos y poseedores» de la naturaleza. ¿Para qué servía conocerla?",
     difficulty: 'intermedio',
     topic: 'Dominar la naturaleza'
   },
@@ -239,7 +240,7 @@ questions: [
       { text: "El débil no pone al ser humano en el centro.", correct: false,
         explanation: "Lo sigue poniendo." }
     ],
-    hint: "Explotar o cuidar... por nosotros.",
+    hint: "Las dos versiones ponen al ser humano en el centro. Pero una no se pone límites y la otra piensa en el aire que respiramos y en nuestros nietos. ¿Cuál es cuál?",
     difficulty: 'avanzado',
     topic: 'Ética'
   },
@@ -258,7 +259,7 @@ questions: [
       { text: "Que la ciencia no avanzó.", correct: false,
         explanation: "No." }
     ],
-    hint: "Universal solo en palabras.",
+    hint: "Se hablaba del «Hombre» con mayúscula, pero, ¿quiénes votaban, estudiaban y escribían esos libros? ¿Quiénes quedaban afuera de esa idea de ser humano?",
     difficulty: 'intermedio',
     topic: 'Exclusiones'
   },
@@ -277,7 +278,7 @@ questions: [
       { text: "Abandonar toda ética.", correct: false,
         explanation: "Proponen otra ética." }
     ],
-    hint: "Valor intrínseco y reciprocidad.",
+    hint: "Los pueblos andinos hablan de la Pachamama: no es un depósito de recursos, sino una madre con la que se convive y a la que se le devuelve lo que se recibe. ¿Qué valor tiene la vida en esa mirada?",
     difficulty: 'avanzado',
     topic: 'Alternativas'
   }

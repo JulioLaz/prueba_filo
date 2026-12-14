@@ -2,6 +2,7 @@
 // 🧭 TEMA: ÉTICA Y MORAL (versión ampliada 8 opciones)
 // ========================================
 // 📚 Unidad III: ¿Cómo debe comportarse el ser humano?
+// 2026-12-14: 12 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
 
 console.log('🧭 Cargando tema: Ética y Moral (v2, 8 opciones)...');
 const themeLoadStart = performance.now();
@@ -61,7 +62,7 @@ const ETICA_THEME = {
         { text: "La moral es teoría y la ética es la práctica social compartida.", correct: false,
           explanation: "Otra inversión de roles. Moral = práctica; Ética = teoría/justificación." }
       ],
-      hint: "Recordá: moral = práctica vivida; ética = reflexión y justificación de esa práctica.",
+      hint: "Pensá en las costumbres de tu familia sobre cómo tratar a los mayores: las vivís todos los días. Otra cosa es preguntarse si están bien y por qué. ¿Cuál de las dos es la ética?",
       difficulty: 'basico',
       topic: 'Ética vs Moral'
     },
@@ -88,7 +89,7 @@ const ETICA_THEME = {
         { text: "Que haya consenso científico sobre su efecto.", correct: false,
           explanation: "La ciencia puede informar, pero el juicio moral es normativo." }
       ],
-      hint: "Una condición pertenece al agente; la otra, al impacto en otros.",
+      hint: "Si un árbol se cae y rompe un auto, nadie dice que el árbol actuó mal. ¿Qué le falta al árbol para que su acción se pueda juzgar? ¿Y qué pasa si lo que hago no afecta a nadie?",
       difficulty: 'basico',
       topic: 'Condiciones del juicio moral'
     },
@@ -115,7 +116,7 @@ const ETICA_THEME = {
         { text: "Juzga el acto sólo por su efecto emocional en el agente.", correct: false,
           explanation: "Kant juzga por la máxima y el deber, no por emociones." }
       ],
-      hint: "Pensá en el '¿y si todos hicieran lo mismo?'.",
+      hint: "Antes de mentir para salir de un apuro, Kant te pediría imaginar que todos hicieran lo mismo. ¿Qué pasaría con la confianza? ¿Qué mira entonces Kant para juzgar una acción?",
       difficulty: 'intermedio',
       topic: 'Corrientes éticas'
     },
@@ -142,7 +143,7 @@ const ETICA_THEME = {
         { text: "Definir lo correcto por lo que hace la mayoría.", correct: false,
           explanation: "La mayoría no es el criterio; es el bienestar total." }
       ],
-      hint: "Clave: efectos globales en todos los involucrados.",
+      hint: "Imaginá que tenés que decidir dónde construir un hospital: no mirás solo lo que te conviene a vos, sino a cuántos ayuda y a cuántos perjudica. ¿Qué busca un utilitarista al decidir?",
       difficulty: 'intermedio',
       topic: 'Corrientes éticas'
     },
@@ -169,7 +170,7 @@ const ETICA_THEME = {
         { text: "Que la prudencia es prescindible si hay reglas claras.", correct: false,
           explanation: "La prudencia es central para aplicar virtudes al caso." }
       ],
-      hint: "Pensá en hábitos, excelencia y 'término medio' prudente.",
+      hint: "Nadie nace siendo valiente o generoso: se aprende, como un deporte, practicando. Para Aristóteles, ¿qué hay que formar en una persona? ¿Y qué la ayuda a elegir bien en cada caso?",
       difficulty: 'basico',
       topic: 'Corrientes éticas'
     },
@@ -196,7 +197,7 @@ const ETICA_THEME = {
         { text: "Definir el bien por mayoría de votos.", correct: false,
           explanation: "No es una ética de votación, sino de atención y respuesta." }
       ],
-      hint: "Foco: relaciones y respuesta responsable a vulnerabilidad.",
+      hint: "Pensá en alguien que cuida a un abuelo enfermo o a un hermano chico: no aplica una regla general, sino que mira a esa persona concreta. ¿A qué presta atención esta ética?",
       difficulty: 'basico',
       topic: 'Corrientes éticas'
     },
@@ -223,7 +224,7 @@ const ETICA_THEME = {
         { text: "Definir virtudes personales sin reglas de distribución.", correct: false,
           explanation: "Rawls se ocupa de principios de justicia distributiva." }
       ],
-      hint: "Imaginá diseñar reglas sin saber si serás rico/pobre, mayoría/minoría.",
+      hint: "Imaginá que tenés que armar las reglas de un país sin saber si vas a nacer rico o pobre, sano o enfermo. ¿Qué reglas elegirías? ¿Cómo se llama ese «velo» que propone Rawls?",
       difficulty: 'intermedio',
       topic: 'Corrientes éticas'
     },
@@ -250,7 +251,7 @@ const ETICA_THEME = {
         { text: "“¿Trata imparcialmente a todos los afectados?” (justicia)", correct: false,
           explanation: "Sí, la imparcialidad/justicia está contemplada." }
       ],
-      hint: "Buscá la que introduce interés personal cortoplacista.",
+      hint: "Repasá las preguntas: todas piensan en los demás, en la dignidad o en qué pasaría si todos hicieran lo mismo. ¿Cuál mira solo el beneficio propio y de ahora?",
       difficulty: 'basico',
       topic: 'Criterios de decisión'
     },
@@ -277,7 +278,7 @@ const ETICA_THEME = {
         { text: "Buscar una máxima conveniente → Declararla universal sin examen.", correct: false,
           explanation: "La universalización exige prueba seria, no conveniencia." }
       ],
-      hint: "Primero entendé los hechos y valores; recién después decidí y justificá.",
+      hint: "Un médico no receta antes de saber qué le pasa al paciente. Pensá igual: ¿qué conviene hacer primero ante un problema ético, y qué al final, después de decidir?",
       difficulty: 'basico',
       topic: 'Método de decisión'
     },
@@ -304,7 +305,7 @@ const ETICA_THEME = {
         { text: "“Me conviene; por eso es correcto.”", correct: false,
           explanation: "Egoísmo; no tradición." }
       ],
-      hint: "Buscá la que confunde ‘antiguo’ con ‘correcto’.",
+      hint: "Hay costumbres que se repitieron durante siglos y después supimos que eran injustas. ¿Alcanza con que algo sea antiguo para que sea correcto? Buscá la frase que razona así.",
       difficulty: 'basico',
       topic: 'Falacias/errores'
     },
@@ -331,7 +332,7 @@ const ETICA_THEME = {
         { text: "Relativismo total: cualquier decisión es igualmente válida.", correct: false,
           explanation: "Se justifica normativamente la ayuda por deber y dignidad." }
       ],
-      hint: "Pensá en deberes hacia el vulnerable y dignidad de las personas.",
+      hint: "Juan podría haber seguido de largo sin problemas. Pero hay un niño herido. ¿Lo ayuda porque le conviene, porque lo manda la ley o porque hay cosas que se deben hacer aunque cuesten?",
       difficulty: 'intermedio',
       topic: 'Dilemas morales'
     },
@@ -358,7 +359,7 @@ const ETICA_THEME = {
         { text: "La intención es irrelevante para juzgar actos humanos.", correct: false,
           explanation: "La intención importa en múltiples marcos (deber, virtud, etc.)." }
       ],
-      hint: "En Sartre, hasta la omisión es elección.",
+      hint: "Recordá a Sartre: aunque no hagas nada, ya elegiste no hacer nada. Si no hay un libro que diga qué está bien, ¿de dónde sale lo que valoramos? ¿Y a quién se le piden cuentas?",
       difficulty: 'intermedio',
       topic: 'Filosofías de la libertad'
     }
