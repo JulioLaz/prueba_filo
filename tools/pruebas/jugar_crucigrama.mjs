@@ -2,6 +2,7 @@
  * tools/pruebas/jugar_crucigrama.mjs — juega el crucigrama completo de un tema (como alumno).
  *
  * Comprueba el uso del motor (js/crossword_engine.js v3.2) y el guardado:
+ *  - el cartel de inicio no muestra ninguna respuesta; el final muestra el cierre del tema;
  *  - tablero armado (se muestra: * = letra de la palabra central) y lista de definiciones;
  *  - mientras se escribe NO dice si la respuesta es correcta;
  *  - una respuesta equivocada del largo justo se puede verificar: cuenta el intento y
@@ -12,7 +13,8 @@
  *  - al terminar: cartel final y guardado en Firebase (moduleId = tema, lessonId = 'cruci', 100%).
  *
  * Uso:  node tools/pruebas/jugar_crucigrama.mjs <tema>
- * Versión: v2.1.0 (2026-11-19) — prueba las pistas
+ * Versión: v2.2.0 (2026-12-14) — el cartel de inicio no muestra respuestas; el final, el cierre del tema
+ * v2.1.0 (2026-11-19) — prueba las pistas
  */
 import { abrirNavegador, servirRepo, controles, temaDeArgs, BASE, SALIDA } from './comun.mjs';
 
@@ -41,6 +43,18 @@ async function main_jugar_crucigrama() {
     await page.click('#verifyBtn');
     await page.waitForTimeout(900);
   };
+
+  // Cartel de inicio: sin respuestas (antes «Conceptos clave» y el «Objetivo» las mostraban)
+  await page.goto(`${BASE}/crossword.html?tema=${T}&theme=${T}`);
+  await page.waitForTimeout(3500);
+  const inicio = await page.evaluate(() => {
+    const n = (t) => String(t).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const txt = n(['keywordsContainer', 'conclusionSection'].map((id) => document.getElementById(id)?.innerText || '').join(' '));
+    const c = window.CROSSWORD_CONFIG;
+    return { abierto: !!document.querySelector('#educationalModal.show'),
+      vistas: c.entries.map((e) => n(e.answer)).filter((a) => new RegExp(`\\b${a}\\b`).test(txt)) };
+  });
+  check('el cartel de inicio no muestra las respuestas en «Conceptos clave» ni en «Objetivo»', inicio.abierto && inicio.vistas.length === 0, JSON.stringify(inicio));
 
   await abrir();
   const tablero = await page.evaluate(() => {
@@ -121,10 +135,12 @@ async function main_jugar_crucigrama() {
   const f = await page.evaluate(() => ({
     cartel: document.getElementById('completionModal')?.classList.contains('show'),
     precision: document.getElementById('finalAccuracy')?.innerText,
+    cierre: !window.CROSSWORD_CONFIG.educational?.conclusion || (!document.getElementById('finalConclusion').hidden && document.getElementById('finalConclusion').innerText === window.CROSSWORD_CONFIG.educational.conclusion),
     saves: window.__saves || [],
   }));
   const ultimo = f.saves.at(-1) || {};
   check('aparece el cartel de crucigrama completo', f.cartel, `precisión ${f.precision}`);
+  check('el cartel final muestra el cierre del tema', f.cierre);
   check('se guarda en Firebase: tema, cruci, 100%', ultimo.moduleId === T && ultimo.lessonId === 'cruci' && ultimo.score === 100, JSON.stringify({ guardados: f.saves.length, score: ultimo.score }));
   check('sin errores JS', errores.length === 0, JSON.stringify(errores.slice(0, 3)));
   await page.screenshot({ path: `${SALIDA}/crucigrama_${T}.png`, fullPage: true });

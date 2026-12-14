@@ -1,4 +1,8 @@
 // educational-modal.js - Sistema genérico para todos los temas
+// Cartel de inicio del crucigrama (introducción, conceptos clave, datos y objetivo).
+// Versión v1.1.0 (2026-12-14): «Conceptos clave» ya no muestra las respuestas del crucigrama
+//   (en 14 temas las mostraba todas) y el «Objetivo» es propio: el texto `conclusion` del tema
+//   («¡Razonaste como…! Repasaste…», que nombra las respuestas) pasa al cartel final.
 console.log('📚 Cargando sistema de modal educativo...');
 
 (function() {
@@ -219,9 +223,14 @@ console.log('📚 Cargando sistema de modal educativo...');
     const keywordsContainer = document.getElementById('keywordsContainer');
     const keywordsContent = document.getElementById('keywordsContent');
     
-    if (educational.keyWords && educational.keyWords.length > 0) {
+    // Las respuestas (y la palabra central) no se muestran antes de jugar
+    const norm = (t) => ' ' + String(t || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z]+/g, ' ').trim() + ' ';
+    const respuestas = [config.central, ...(config.entries || []).map(e => e.answer)].map(norm);
+    const clave = (educational.keyWords || []).filter(k => !respuestas.some(r => norm(k).includes(r)));
+    keywordsContainer.style.display = 'none';
+    if (clave.length > 0) {
       keywordsContent.innerHTML = '';
-      educational.keyWords.forEach(keyword => {
+      clave.forEach(keyword => {
         const span = document.createElement('span');
         span.className = 'keyword';
         span.textContent = keyword;
@@ -244,14 +253,10 @@ console.log('📚 Cargando sistema de modal educativo...');
     const conclusionSection = document.getElementById('conclusionSection');
     const conclusionText = document.getElementById('conclusionText');
     
-    if (educational.conclusion) {
-      conclusionText.textContent = educational.conclusion;
-      conclusionSection.style.display = 'block';
-    } else {
-      // Objetivo genérico
-      conclusionText.textContent = `Al completar este crucigrama, comprenderás mejor los conceptos de ${config.title?.split(' - ')[0] || 'este tema'} y su relevancia en la filosofía.`;
-      conclusionSection.style.display = 'block';
-    }
+    // Objetivo propio (la `conclusion` del tema se muestra al terminar, en el cartel final)
+    const nPal = config.entries?.length || totalWords;
+    conclusionText.textContent = `Descubrí las ${nPal} palabras con lo que leíste en el material: cada una cruza la palabra central. Si te trabás, pedí una pista.`;
+    conclusionSection.style.display = 'block';
 
     createParticles();
     console.log('✅ Modal educativo poblado con datos del tema');

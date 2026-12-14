@@ -763,9 +763,10 @@
 //    Se sacan solas de themes/<tema>/content.html; cada entrada del crucigrama puede
 //    fijarlas a mano con "seccion" y "frase". Cada pista resta 3 puntos de juego a esa
 //    palabra (10 → 7 → 4 → 1); el % guardado (palabras resueltas) no cambia.
+// v3.4 (2026-12-14) — el cartel final muestra el cierre del tema (educational.conclusion).
 // v3.1: integración con Firebase (crossword-score.js).
 
-console.log('🎯 Iniciando Crossword Engine v3.3 con Firebase');
+console.log('🎯 Iniciando Crossword Engine v3.4 con Firebase');
 const startTime = performance.now();
 
 // Protección contra errores de extensiones
@@ -1268,6 +1269,10 @@ if (!window.__EXT_ERR_GUARD__) {
     if (uiElements.finalAccuracy) uiElements.finalAccuracy.textContent = `${accuracy}%`;
     const finalHints = document.getElementById('finalHints');
     if (finalHints) finalHints.textContent = gameState.pistasUsadas || 0;
+    // v3.4: el cierre del tema (antes se mostraba al empezar, con las respuestas)
+    const cierre = document.getElementById('finalConclusion');
+    const textoCierre = window.CROSSWORD_CONFIG?.educational?.conclusion;
+    if (cierre && textoCierre) { cierre.textContent = textoCierre; cierre.hidden = false; }
 
     uiElements.completionModal.classList.add('show');
     playSound(SOUNDS.COMPLETE);

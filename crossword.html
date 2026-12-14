@@ -6,6 +6,7 @@
     lista de definiciones numeradas, botón "Otra palabra", textos en voseo.
   v2.1 (2026-11-19) — botón "Pista" (hasta 3 por palabra) y pistas usadas en el cartel final.
   v2.2 (2026-12-14) — «Verificar» ya no se corre 1 px con el mouse encima (temblaba en el borde).
+    El cartel final muestra el cierre del tema (CROSSWORD_CONFIG.educational.conclusion).
 -->
 <html lang="es">
 <head>
@@ -193,6 +194,7 @@
     }
     .modal-icon{font-size:48px;margin-bottom:10px}
     .modal-title{font-size:24px;font-weight:800;margin-bottom:8px;color:#eaf0ff}
+    .modal-cierre{color:#cfd8ff;font-size:15px;line-height:1.5;margin:6px 0 0}
     .modal-stats{
       background:#0e162b;border-radius:12px;padding:16px;margin:16px 0;
       display:grid;grid-template-columns:1fr 1fr;gap:16px;
@@ -297,6 +299,7 @@
     <div class="modal-content">
       <div class="modal-icon">🏆</div>
       <div class="modal-title">¡Crucigrama completado!</div>
+      <p class="modal-cierre" id="finalConclusion" hidden></p>
       <div class="modal-stats">
         <div class="stat">
           <div class="stat-value" id="finalScore">0</div>
