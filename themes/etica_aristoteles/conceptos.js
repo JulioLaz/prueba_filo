@@ -7,6 +7,9 @@
 // v2.1 (2026-10-21): hay que encontrar todos los conceptos del párrafo para avanzar.
 // v2.2 (2026-11-19): sin ocultos muy generales: «fin último» en vez de «bueno»;
 //   «carácter» y «actuar bien» en vez de «bien» y «práctica».
+// v2.3 (2026-12-14): sin términos que se pisan: «caso concreto» en vez de «justicia»
+//   (estaba dentro de «justicia distributiva/correctiva») y «respeto espontáneo» en vez
+//   de «amistad» (estaba dentro de «amistad por utilidad/placer/virtud»).
 
 window.CONCEPT_HUNT_CONFIG = {
   author: "Aristóteles",
@@ -106,11 +109,11 @@ window.CONCEPT_HUNT_CONFIG = {
       `,
       hint: "Explora los tipos de justicia y su aplicación.",
       concepts: [
-        { term: "justicia", meaning: "Virtud que regula nuestras relaciones con los demás, buscando el bien común." },
         { term: "virtud perfecta", meaning: "Virtud que implica a todas las demás, porque se ejerce en relación con otros." },
         { term: "justicia distributiva", meaning: "Reparto de bienes, honores y cargas según el mérito de cada uno, de forma proporcional." },
         { term: "justicia correctiva", meaning: "Restaura la igualdad en intercambios o daños entre particulares." },
-        { term: "equidad", meaning: "Aplicación flexible de la ley para lograr justicia en casos particulares." }
+        { term: "equidad", meaning: "Aplicación flexible de la ley para lograr justicia en casos particulares." },
+        { term: "caso concreto", meaning: "La situación particular a la que se aplica una ley; la equidad la tiene en cuenta cuando la norma general no alcanza." }
       ],
       corollary: [
         "La justicia es la virtud que perfecciona la vida en comunidad.",
@@ -126,11 +129,11 @@ window.CONCEPT_HUNT_CONFIG = {
       `,
       hint: "Identifica los tipos de amistad y su valor ético.",
       concepts: [
-        { term: "amistad", meaning: "Vínculo de afecto y bien compartido; para Aristóteles, necesaria para vivir bien." },
         { term: "amistad por utilidad", meaning: "Vínculo basado en el beneficio mutuo; dura mientras dura la ventaja." },
         { term: "amistad por placer", meaning: "Vínculo basado en el disfrute de la compañía; cambia con los gustos." },
         { term: "amistad por virtud", meaning: "La amistad perfecta: entre personas virtuosas que quieren el bien del otro por sí mismo." },
-        { term: "cohesión social", meaning: "Unidad y armonía dentro de una comunidad." }
+        { term: "cohesión social", meaning: "Unidad y armonía dentro de una comunidad." },
+        { term: "respeto espontáneo", meaning: "El trato justo que surge solo entre amigos, sin que haga falta una ley que lo imponga." }
       ],
       corollary: [
         "La amistad por virtud es la más estable y valiosa.",
