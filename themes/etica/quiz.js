@@ -3,6 +3,7 @@
 // ========================================
 // 📚 Unidad III: ¿Cómo debe comportarse el ser humano?
 // 2026-12-14: 12 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
+// 2026-12-14: contentFile apunta al material actual (themes/etica/content.html); antes abría el viejo de content/.
 
 console.log('🧭 Cargando tema: Ética y Moral (v2, 8 opciones)...');
 const themeLoadStart = performance.now();
@@ -18,7 +19,7 @@ const ETICA_THEME = {
   gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
   difficulty: 'basico',
   timeLimit: 90,
-  contentFile: 'content/etica.html',
+  contentFile: 'themes/etica/content.html',
 
   // Metadata del tema
   metadata: {

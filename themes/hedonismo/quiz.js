@@ -2,6 +2,8 @@
 // 🌸 TEMA: HEDONISMO - EL PLACER COMO FIN Y FUNDAMENTO DE LA VIDA
 // ========================================
 // 📚 Unidad III: Ética - ¿Cómo debe comportarse el hombre?
+// 2026-12-14: 14 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
+// 2026-12-14: contentFile apunta al material actual (themes/hedonismo/content.html); antes abría el viejo de content/.
 
 console.log('🌸 Cargando tema: Hedonismo - El placer como fin y fundamento de la vida...');
 const themeLoadStart = performance.now();
@@ -17,7 +19,7 @@ const HEDONISMO_THEME = {
     gradient: 'linear-gradient(135deg, #ff6b6b 0%, #ffa500 100%)',
     difficulty: 'intermedio',
     timeLimit: 50,
-    contentFile: 'content/hedonismo.html',
+    contentFile: 'themes/hedonismo/content.html',
     
     // Metadata del tema
     metadata: {
@@ -67,7 +69,7 @@ const HEDONISMO_THEME = {
                     explanation: "Esta sería una posición idealista en metafísica, no una teoría ética hedonista."
                 }
             ],
-            hint: "Piensa en la relación entre placer, dolor y felicidad. ¿Qué busca eliminar el hedonismo y qué busca maximizar?",
+            hint: "«Hedoné» en griego es placer. Pensá en alguien que organiza toda su vida para estar bien y no sufrir. ¿Qué busca como meta final? ¿Y de qué quiere escapar?",
             difficulty: 'basico',
             topic: 'Definición del hedonismo'
         },
@@ -102,7 +104,7 @@ const HEDONISMO_THEME = {
                     explanation: "Esta no es la razón de la ambigüedad del término en el contexto hedonista."
                 }
             ],
-            hint: "¿Qué problema surge cuando una palabra clave puede significar cosas diferentes? ¿Cómo afecta esto a la clasificación de las doctrinas?",
+            hint: "Para uno, placer es una fiesta; para otro, una charla tranquila con amigos. Si la palabra cambia tanto según quién la use, ¿qué pasa al decidir si una filosofía es hedonista o no?",
             difficulty: 'basico',
             topic: 'Ambigüedad del placer'
         },
@@ -137,7 +139,7 @@ const HEDONISMO_THEME = {
                     explanation: "Esta no es una clasificación filosófica reconocida del hedonismo."
                 }
             ],
-            hint: "La clasificación se basa en dos tipos diferentes de placer. Piensa en la distinción entre lo sensible/inferior y lo espiritual/superior.",
+            hint: "No es lo mismo el placer de comer un helado que el de leer un buen libro. Si una forma busca lo que sienten los sentidos y otra lo del espíritu, ¿qué nombre recibe cada una?",
             difficulty: 'intermedio',
             topic: 'Tipos de hedonismo'
         },
@@ -172,7 +174,7 @@ const HEDONISMO_THEME = {
                     explanation: "Zenón fue el fundador del estoicismo, que se opone en muchos aspectos al hedonismo."
                 }
             ],
-            hint: "Este filósofo griego enseñó en Atenas y fundó una escuela llamada 'el Jardín'. Su visión del placer es más compleja de lo que comúnmente se entiende.",
+            hint: "Recordá la escuela que funcionaba en un jardín de Atenas, donde se reunían amigos, mujeres y hasta esclavos a filosofar. ¿Quién era su maestro?",
             difficulty: 'basico',
             topic: 'Epicuro fundador'
         },
@@ -207,7 +209,7 @@ const HEDONISMO_THEME = {
                     explanation: "Esto contradice la filosofía epicúrea, que busca la serenidad, no la búsqueda constante."
                 }
             ],
-            hint: "Es una palabra griega que describe un estado mental de tranquilidad. Piensa en el concepto de 'imperturbabilidad' y en un límite máximo de experiencia placentera.",
+            hint: "Pensá en el mar sin olas: quieto, sin que nada lo agite. Epicuro usa una palabra griega para un alma así. ¿Se trata de un placer cada vez más intenso o de un punto donde ya no falta nada?",
             difficulty: 'intermedio',
             topic: 'Ataraxia epicúrea'
         },
@@ -242,7 +244,7 @@ const HEDONISMO_THEME = {
                     explanation: "Esta posición no corresponde a la filosofía epicúrea."
                 }
             ],
-            hint: "¿Qué relación existe entre 'presencia' de una cosa y 'ausencia' de otra según Epicuro? Piensa en términos de estados opuestos.",
+            hint: "Cuando se te pasa un dolor de muelas, sentís un alivio enorme sin que pase nada más. Para Epicuro, ¿estar bien es sumar emociones fuertes o es que no haya nada que nos haga sufrir?",
             difficulty: 'intermedio',
             topic: 'Placer y ausencia de dolor'
         },
@@ -277,7 +279,7 @@ const HEDONISMO_THEME = {
                     explanation: "La aprobación social no es criterio epicúreo para la validez de los placeres."
                 }
             ],
-            hint: "Epicuro escribió sobre no eliminar los placeres del gusto, amor, etc., pero ¿cuál es su función en relación con un objetivo mayor? ¿Son medios o fines?",
+            hint: "Epicuro no rechaza un buen asado ni la música. Pero, ¿son lo que buscamos al final o un camino para llegar a otra cosa? ¿Qué lugar ocupan en una vida feliz?",
             difficulty: 'intermedio',
             topic: 'Placeres sensuales como medios'
         },
@@ -312,7 +314,7 @@ const HEDONISMO_THEME = {
                     explanation: "Esto contradice la filosofía epicúrea que busca el placer y valora cierto tipo de conocimiento."
                 }
             ],
-            hint: "Piensa en los dos grandes misterios que han atormentado a la humanidad: ¿qué pasa después de la vida? y ¿cómo se relacionan los seres superiores con nosotros?",
+            hint: "Pensá en las dos preguntas que más angustian a la gente desde siempre: ¿qué pasa cuando morimos? y ¿nos castigarán los poderes del cielo? ¿Qué miedos quería curar Epicuro?",
             difficulty: 'basico',
             topic: 'Temores fundamentales'
         },
@@ -347,7 +349,7 @@ const HEDONISMO_THEME = {
                     explanation: "Esta no es la posición epicúrea sobre la divinidad."
                 }
             ],
-            hint: "Los dioses existen según Epicuro, pero ¿cuál es su relación con el mundo humano? ¿Intervienen en nuestras vidas o son...?",
+            hint: "Epicuro no niega que existan los dioses. Pero imaginalos felices, perfectos y muy lejos. ¿Tendrían ganas de meterse en nuestros problemas o de castigarnos?",
             difficulty: 'intermedio',
             topic: 'Solución al temor a los dioses'
         },
@@ -382,7 +384,7 @@ const HEDONISMO_THEME = {
                     explanation: "Esta posición sería contraria a toda la filosofía epicúrea."
                 }
             ],
-            hint: "¿Cuándo experimentamos la muerte? ¿Mientras estamos vivos o después de morir? ¿Qué implica esto sobre su capacidad de causarnos sufrimiento?",
+            hint: "Mientras estás vivo, la muerte todavía no llegó. Cuando llega, vos ya no estás para sentir nada. Entonces, ¿en qué momento nos puede hacer sufrir la muerte?",
             difficulty: 'intermedio',
             topic: 'Solución al temor a la muerte'
         },
@@ -417,7 +419,7 @@ const HEDONISMO_THEME = {
                     explanation: "Esta búsqueda constante contradiría la serenidad epicúrea."
                 }
             ],
-            hint: "¿Qué significa ser 'autárquico'? ¿Cómo se relaciona la independencia personal con alcanzar un estado de imperturbabilidad?",
+            hint: "Pensá en alguien que no necesita mucho para estar bien: no depende del último celular ni de lo que digan los demás. Recordá el significado de «autós». ¿Qué gana esa persona?",
             difficulty: 'intermedio',
             topic: 'Autarquía y ataraxia'
         },
@@ -452,7 +454,7 @@ const HEDONISMO_THEME = {
                     explanation: "Esta distinción no corresponde al criterio epicúreo."
                 }
             ],
-            hint: "¿Cuál es el criterio epicúreo para evaluar cualquier cosa? ¿Qué importa más: el valor tradicional de algo o su efecto en nuestro estado mental?",
+            hint: "Para Epicuro, todo se mide con una sola vara: si nos da paz o nos la quita. Aplicá esa vara a la belleza y a la virtud. ¿Qué haría con ellas en cada caso?",
             difficulty: 'intermedio',
             topic: 'Criterio pragmático epicúreo'
         },
@@ -487,7 +489,7 @@ const HEDONISMO_THEME = {
                     explanation: "Esto sería más bien una posición ascética extrema, no epicúrea."
                 }
             ],
-            hint: "¿Cuál es el estado mental ideal que busca el epicureísmo? ¿Qué acompaña a este estado en términos físicos e intelectuales?",
+            hint: "Pensá en el estado del alma que Epicuro buscaba por encima de todo, sin miedos ni sobresaltos. ¿Alcanza con eso? ¿Qué más necesita una vida feliz, del lado del cuerpo y del lado de la mente?",
             difficulty: 'basico',
             topic: 'Meta última epicúrea'
         },
@@ -522,7 +524,7 @@ const HEDONISMO_THEME = {
                     explanation: "Existe una diferencia fundamental entre el hedonismo refinado y el vulgar."
                 }
             ],
-            hint: "¿Qué tipo de placer busca el epicureísmo auténtico? ¿Es material o espiritual? ¿Es pasajero o duradero?",
+            hint: "Hoy se llama «epicúreo» a quien come y toma mucho. Pero Epicuro vivía con pan, agua y amigos. ¿Qué placer buscaba él: el que se termina rápido o el que dura?",
             difficulty: 'intermedio',
             topic: 'Hedonismo refinado vs vulgar'
         }

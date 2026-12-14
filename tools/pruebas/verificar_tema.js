@@ -7,7 +7,7 @@
  *  - material: secciones reales ≠ ReadAloudSystemConfig.sections / contador / config.json,
  *    o que al terminar redirija a otro tema;
  *  - cuestionario: variable <ID>_THEME, cantidad de preguntas, una sola correcta por pregunta,
- *    y que coincida con la tarjeta de main.js y config.json;
+ *    contentFile = themes/<id>/content.html, y que coincida con la tarjeta de main.js y config.json;
  *  - crucigrama: cada palabra contiene la letra de la central donde cruza;
  *  - mapa: sistema completo (mapa-system-score.js) y juego de 15 pares;
  *  - video: youtubeId válido (11 caracteres), endTime que alcance al último hueco del cloze y pistas
@@ -24,7 +24,8 @@
  *    fragmentos y citas {f:…} que existan en el material, y que esté en PRUEBAS_ESCRITAS.
  *
  * Uso:  node tools/pruebas/verificar_tema.js etica_aristoteles [otro_tema ...]
- * Versión: v1.4.0 (2026-12-14) — el tema tiene que estar en TOPICS (cabecera del hub)
+ * Versión: v1.5.0 (2026-12-14) — el material del cuestionario (contentFile) tiene que ser el del tema
+ * v1.4.0 (2026-12-14) — el tema tiene que estar en TOPICS (cabecera del hub)
  * v1.3.0 (2026-12-02) — el cloze tiene que tener getHintForItem y pistas en cada frase
  * v1.2.0 (2026-11-30) — prueba escrita para imprimir
  * v1.1.0 (2026-11-26) — actividades propias por tema y línea de tiempo
@@ -157,6 +158,9 @@ function main_verificar_tema() {
         if (enCfg !== undefined && enCfg !== n) prob(`quiz: config.json dice ${enCfg} preguntas y hay ${n}`);
         const enTarjeta = Number((tarjeta?.[0].match(/questions:\s*(\d+)/) || [])[1]);
         if (tarjeta && enTarjeta !== n) prob(`quiz: la tarjeta de main.js dice ${enTarjeta} preguntas y hay ${n}`);
+        // El botón «Material» del cuestionario tiene que abrir el material actual del tema
+        if (existe(`${dir}/content.html`) && tema.contentFile !== `themes/${t}/content.html`)
+          prob(`quiz: contentFile es «${tema.contentFile}» y debería ser themes/${t}/content.html`);
       }
     }
 
