@@ -6,7 +6,6 @@
 // (themes/linea_tiempo/content.html).
 // Versión 1.0 (2026-11-26): 13 preguntas, tema nuevo (en parte adaptadas del Chronos Quiz del docente).
 // 2026-12-14: 13 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
-// 2026-12-14: 1 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
 
 const themeLoadStart = performance.now();
 

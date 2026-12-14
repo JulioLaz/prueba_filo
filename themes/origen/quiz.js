@@ -5,8 +5,7 @@
 // Cuestionario de 13 preguntas de 5 opciones; cada una se responde con el material
 // (themes/origen/content.html).
 // Versión 2.0 (2026-11-24): 13 preguntas alineadas con el material v2.0; variable ORIGEN_THEME (antes ORIGEN_FILOSOFIA_THEME, que el motor no encontraba).
-// 2026-12-14: 10 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
-// 2026-12-14: 2 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
+// 2026-12-14: 12 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
 
 const themeLoadStart = performance.now();
 
