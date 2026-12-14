@@ -5,6 +5,7 @@
 // Cuestionario de 13 preguntas de 5 opciones; cada una se responde con el material
 // (themes/marx_alienacion/content.html).
 // Versión 1.0 (2026-11-25): tema nuevo.
+// 2026-12-14: 13 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
 
 const themeLoadStart = performance.now();
 
@@ -49,7 +50,7 @@ questions: [
       { text: "Que la filosofía debe estudiar solo a Dios.", correct: false,
         explanation: "No es su propuesta." }
     ],
-    hint: "Interpretar y transformar.",
+    hint: "Durante siglos los filósofos explicaron cómo es el mundo. Marx pensaba que eso no alcanza frente a la injusticia. Después de entender el mundo, ¿qué faltaba hacer con él?",
     difficulty: 'basico',
     topic: 'Marx'
   },
@@ -68,7 +69,7 @@ questions: [
       { text: "Estar distraído.", correct: false,
         explanation: "No es eso." }
     ],
-    hint: "Lo que hacemos nos domina.",
+    hint: "Pensá en algo que creamos para servirnos, como el dinero o el celular, y que termina manejándonos a nosotros. ¿Qué pasa cuando lo que hacemos se nos escapa de las manos?",
     difficulty: 'basico',
     topic: 'Alienación'
   },
@@ -87,7 +88,7 @@ questions: [
       { text: "Porque trabaja solo de noche.", correct: false,
         explanation: "No tiene relación." }
     ],
-    hint: "La abeja y el ser humano.",
+    hint: "Recordá el ejemplo de la abeja: construye panales perfectos, pero siempre iguales y solo por necesidad. ¿Qué puede hacer el ser humano que la abeja no puede?",
     difficulty: 'intermedio',
     topic: 'Trabajo'
   },
@@ -106,7 +107,7 @@ questions: [
       { text: "Opio del pueblo.", correct: false,
         explanation: "No se trata de la religión." }
     ],
-    hint: "El producto como espejo.",
+    hint: "Cuando terminás un dibujo o un mueble y decís «esto lo hice yo», ves en el objeto tus propias capacidades, como en un espejo. ¿Cómo llama Marx a ese proceso sano?",
     difficulty: 'intermedio',
     topic: 'Objetivación'
   },
@@ -125,7 +126,7 @@ questions: [
       { text: "Ser un animal sin conciencia.", correct: false,
         explanation: "Es lo que nos distingue de los animales." }
     ],
-    hint: "Especie que coopera y crea.",
+    hint: "Gattung, en alemán, es el género o la clase de seres a la que pertenecemos. Pensá en lo que la humanidad logra junta y no podría lograr una persona sola. ¿Qué nos hace humanos para Marx?",
     difficulty: 'avanzado',
     topic: 'Ser genérico'
   },
@@ -144,7 +145,7 @@ questions: [
       { text: "Las iglesias.", correct: false,
         explanation: "No es lo que plantea." }
     ],
-    hint: "Propiedad privada.",
+    hint: "Pensá en una fábrica: alguien es dueño de las máquinas y del edificio, y otros solo tienen sus brazos para trabajar a cambio de un sueldo. ¿Quiénes son los dueños?",
     difficulty: 'basico',
     topic: 'Capitalismo'
   },
@@ -163,7 +164,7 @@ questions: [
       { text: "Ninguna: es justo así.", correct: false,
         explanation: "Para Marx es alienación." }
     ],
-    hint: "Lo que hago no es mío.",
+    hint: "El obrero pone su esfuerzo en cada auto, pero cuando está terminado, el auto no es suyo y ni siquiera puede comprarlo. ¿Con qué se rompe su relación: con el trabajo o con lo que fabrica?",
     difficulty: 'intermedio',
     topic: 'Alienación del producto'
   },
@@ -182,7 +183,7 @@ questions: [
       { text: "Ninguna.", correct: false,
         explanation: "Es la segunda alienación." }
     ],
-    hint: "Trabajar como obligación.",
+    hint: "Esta persona no habla de lo que fabrica, sino de cómo se siente mientras trabaja: como si no fuera ella misma. ¿En qué parte del trabajo está la alienación?",
     difficulty: 'intermedio',
     topic: 'Alienación de la actividad'
   },
@@ -201,7 +202,7 @@ questions: [
       { text: "Porque elimina las clases sociales.", correct: false,
         explanation: "Es al revés." }
     ],
-    hint: "Del compañero al competidor.",
+    hint: "Si lo que producís es de otro y tu puesto depende de rendir más que el de al lado, ¿cómo ves a tus compañeros? ¿Y cómo es tu relación con quien te contrata?",
     difficulty: 'intermedio',
     topic: 'Alienación de los otros'
   },
@@ -220,7 +221,7 @@ questions: [
       { text: "Usar dos nombres.", correct: false,
         explanation: "No tiene relación." }
     ],
-    hint: "Iguales en la ley, desiguales en la vida.",
+    hint: "Ante la ley, todos votamos igual y tenemos los mismos derechos. Pero en el barrio, en el trabajo y en el bolsillo, ¿somos todos iguales? ¿Qué dos vidas lleva entonces cada uno?",
     difficulty: 'avanzado',
     topic: 'Alienación política'
   },
@@ -239,7 +240,7 @@ questions: [
       { text: "Que los creyentes no piensan.", correct: false,
         explanation: "No es su argumento." }
     ],
-    hint: "Analgésico, no cura.",
+    hint: "Un calmante quita el dolor de muelas, pero no arregla la muela. Marx compara la religión con una droga que calma. ¿Qué hace con el sufrimiento y qué no hace?",
     difficulty: 'intermedio',
     topic: 'Alienación religiosa'
   },
@@ -258,7 +259,7 @@ questions: [
       { text: "Regalar cosas.", correct: false,
         explanation: "No tiene relación." }
     ],
-    hint: "Cosas que ocultan personas.",
+    hint: "Cuando comprás unas zapatillas de marca, pensás en el precio y el logo, no en quiénes las cosieron ni en qué condiciones. ¿Qué queda escondido detrás de las cosas?",
     difficulty: 'avanzado',
     topic: 'Fetichismo'
   },
@@ -277,7 +278,7 @@ questions: [
       { text: "Alguien que no trabaja.", correct: false,
         explanation: "Trabaja de más." }
     ],
-    hint: "Explotarse a uno mismo.",
+    hint: "Hoy nadie necesita un patrón que lo obligue: uno mismo se exige rendir más, publicar más, mejorar siempre. ¿Quién es el que explota y quién el explotado en ese caso?",
     difficulty: 'intermedio',
     topic: 'Alienación hoy'
   }

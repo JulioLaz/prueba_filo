@@ -6,6 +6,7 @@
 // (themes/descartes_sujeto/content.html).
 // Versión 1.0 (2026-11-25): tema nuevo.
 // 2026-12-14: pistas de descartes_006 reescritas (repetían la respuesta correcta).
+// 2026-12-14: 12 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
 
 const themeLoadStart = performance.now();
 
@@ -50,7 +51,7 @@ questions: [
       { text: "Niega que exista el conocimiento.", correct: false,
         explanation: "Busca fundarlo." }
     ],
-    hint: "Del mundo al sujeto.",
+    hint: "Los filósofos anteriores empezaban preguntando cómo es el mundo. Descartes busca primero algo de lo que no se pueda dudar. ¿Dónde encuentra ese primer punto firme: afuera o en sí mismo?",
     difficulty: 'basico',
     topic: 'Giro hacia el sujeto'
   },
@@ -69,7 +70,7 @@ questions: [
       { text: "Solo duda de los sentidos.", correct: false,
         explanation: "Llega hasta las matemáticas." }
     ],
-    hint: "Un medio, no un fin.",
+    hint: "Descartes no duda por gusto ni para quedarse dudando: duda de todo, aun de lo más seguro, y lo lleva al extremo. ¿Qué nombre tiene cada uno de esos rasgos?",
     difficulty: 'intermedio',
     topic: 'Duda'
   },
@@ -88,7 +89,7 @@ questions: [
       { text: "Cogito, sentidos, sueño.", correct: false,
         explanation: "El cogito aparece después, en la segunda meditación." }
     ],
-    hint: "Del más simple al más extremo.",
+    hint: "Pensá en una escalera de dudas que va subiendo: primero lo que más fácil nos engaña, después algo que no podemos distinguir de la realidad y al final la sospecha más exagerada. ¿En qué orden van?",
     difficulty: 'intermedio',
     topic: 'Niveles de la duda'
   },
@@ -107,7 +108,7 @@ questions: [
       { text: "Porque es un silogismo con premisa mayor.", correct: false,
         explanation: "No es un silogismo: es una intuición." }
     ],
-    hint: "Si dudo, existo.",
+    hint: "Imaginá que un genio poderoso te engaña en todo. Para que te engañe, ¿qué tenés que estar haciendo? ¿Puede alguien hacer eso sin existir?",
     difficulty: 'basico',
     topic: 'Cogito'
   },
@@ -126,7 +127,7 @@ questions: [
       { text: "Una máquina.", correct: false,
         explanation: "Las máquinas son res extensa." }
     ],
-    hint: "Solo una mente.",
+    hint: "Descartes todavía duda de que tenga cuerpo, porque los sentidos pueden engañarlo. Lo único seguro es que duda, entiende, quiere, imagina. ¿Qué es, entonces, lo único que sabe de sí?",
     difficulty: 'intermedio',
     topic: 'Res cogitans'
   },
@@ -164,7 +165,7 @@ questions: [
       { text: "Porque los sentidos la muestran.", correct: false,
         explanation: "No viene de los sentidos." }
     ],
-    hint: "La firma del artista.",
+    hint: "Nosotros somos limitados: nos equivocamos, dudamos, morimos. ¿Podríamos inventar solos la idea de algo sin ningún límite? Pensá en el cuadro que lleva la firma de su pintor.",
     difficulty: 'avanzado',
     topic: 'Existencia de Dios'
   },
@@ -183,7 +184,7 @@ questions: [
       { text: "Dios con el palo en el agua.", correct: false,
         explanation: "Ese es el ejemplo de los sentidos." }
     ],
-    hint: "Montaña y valle.",
+    hint: "Pensá en una montaña: no la podés imaginar sin un valle al lado. Descartes dice que pasa algo parecido con la idea de un ser perfecto. ¿Qué no le puede faltar a un ser perfecto?",
     difficulty: 'avanzado',
     topic: 'Argumento ontológico'
   },
@@ -202,7 +203,7 @@ questions: [
       { text: "Porque nunca existió esa hipótesis.", correct: false,
         explanation: "Fue una hipótesis metódica." }
     ],
-    hint: "Un Dios bueno no engaña.",
+    hint: "Ya demostró que existe un ser con todas las perfecciones. Mentir, ¿es una perfección o un defecto? Con eso, ¿qué queda de la sospecha del genio que nos confunde en todo?",
     difficulty: 'intermedio',
     topic: 'Dios como garantía'
   },
@@ -221,7 +222,7 @@ questions: [
       { text: "Fue culpa del genio maligno.", correct: false,
         explanation: "El genio ya fue descartado." }
     ],
-    hint: "Brazo y manga.",
+    hint: "Recordá la imagen de la manga más larga que el brazo: una de nuestras facultades llega más lejos que la otra. ¿Qué pasa cuando afirmamos algo antes de verlo con claridad?",
     difficulty: 'intermedio',
     topic: 'Error'
   },
@@ -240,7 +241,7 @@ questions: [
       { text: "Rechazar la ciencia.", correct: false,
         explanation: "Impulsó la ciencia moderna." }
     ],
-    hint: "Como un reloj.",
+    hint: "Pensá en un reloj: cada pieza mueve a la otra y no hace falta ningún alma para que funcione. Para Descartes, ¿cómo funciona todo lo que no es la mente?",
     difficulty: 'intermedio',
     topic: 'Mecanicismo'
   },
@@ -259,7 +260,7 @@ questions: [
       { text: "Que el cogito era un silogismo.", correct: false,
         explanation: "No fue su crítica." }
     ],
-    hint: "El problema de la interacción.",
+    hint: "Si la mente no ocupa lugar ni pesa, ¿cómo puede empujar el brazo para que se mueva? Isabel no quedó conforme con la respuesta de la glándula. ¿Qué le faltaba explicar a Descartes?",
     difficulty: 'avanzado',
     topic: 'Dualismo'
   },
@@ -278,7 +279,7 @@ questions: [
       { text: "Si sabe matemáticas.", correct: false,
         explanation: "No alcanza con eso." }
     ],
-    hint: "¿Habla o piensa?",
+    hint: "Para Descartes, un autómata podría decir palabras, pero no responder con sentido a cualquier cosa. Frente a un chatbot, ¿qué dudaría: si contesta bien o si entiende lo que dice?",
     difficulty: 'avanzado',
     topic: 'IA y autómatas'
   }

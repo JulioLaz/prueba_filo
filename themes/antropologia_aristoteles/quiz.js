@@ -5,6 +5,7 @@
 // Cuestionario de 13 preguntas de 5 opciones; cada una se responde con el material
 // (themes/antropologia_aristoteles/content.html).
 // Versión 1.0 (2026-11-24): tema nuevo.
+// 2026-12-14: 13 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
 
 const themeLoadStart = performance.now();
 
@@ -50,7 +51,7 @@ questions: [
       { text: "Que las cosas cambian al azar, sin ningún principio que las organice ni les dé figura.", correct: false,
         explanation: "Para Aristóteles la forma organiza la materia; nada cambia sin un principio." }
     ],
-    hint: "Separá la palabra en dos: hylé + morphé. ¿Qué significa cada parte?",
+    hint: "Pensá en una estatua de bronce: tiene un material y una figura que lo organiza. Ahora mirá las dos palabras griegas del nombre de la teoría: ¿qué significa cada una?",
     difficulty: 'basico',
     topic: 'Hilemorfismo'
   },
@@ -69,7 +70,7 @@ questions: [
       { text: "Unión imposible: cuerpo y alma no tienen ninguna relación y funcionan por separado.", correct: false,
         explanation: "Para Aristóteles no hay cuerpo vivo sin alma ni alma sin cuerpo." }
     ],
-    hint: "¿Somos un piloto dentro de un avión o una sola realidad?",
+    hint: "¿Somos como un piloto dentro de un avión, que puede bajarse cuando quiere? ¿O cuerpo y alma son como la cera y la forma del sello, que no se pueden separar?",
     difficulty: 'basico',
     topic: 'Unión sustancial'
   },
@@ -88,7 +89,7 @@ questions: [
       { text: "Que el alma es una representación teatral: un acto en el que el cuerpo actúa un papel.", correct: false,
         explanation: "«Acto» aquí significa realización de una capacidad, no una obra de teatro." }
     ],
-    hint: "Recordá la semilla y el árbol: ¿qué es la capacidad y qué es lo realizado?",
+    hint: "Recordá la semilla y el árbol: la semilla puede llegar a ser árbol, pero todavía no lo es. Si el cuerpo puede vivir, ¿qué hace falta para que esa vida se haga real?",
     difficulty: 'intermedio',
     topic: 'Potencia y acto'
   },
@@ -107,7 +108,7 @@ questions: [
       { text: "Que los animales tienen alma y los seres humanos, en cambio, solo tienen ojos y cuerpo.", correct: false,
         explanation: "Todos los seres vivos tienen alma; el ejemplo explica qué es el alma." }
     ],
-    hint: "Un ojo que no ve, como el de una estatua, ¿sigue siendo un ojo de verdad?",
+    hint: "Un ojo de vidrio tiene la forma de un ojo, pero no ve. ¿Qué le falta? ¿Se puede sacar la vista del ojo y ponerla aparte? Pensá lo mismo del alma y el cuerpo.",
     difficulty: 'intermedio',
     topic: 'El alma como forma'
   },
@@ -126,7 +127,7 @@ questions: [
       { text: "Porque el alma es inmortal, pero se queda para siempre encerrada en el mismo cadáver.", correct: false,
         explanation: "Para Aristóteles el alma no es inmortal y un cadáver ya no tiene alma." }
     ],
-    hint: "¿Qué pasa con la vista cuando el ojo se destruye?",
+    hint: "Si el alma es al cuerpo lo que la vista al ojo, ¿qué pasa con la vista cuando el ojo se destruye? ¿Podría la vista de un ojo pasar a otro ojo?",
     difficulty: 'intermedio',
     topic: 'Mortalidad del alma'
   },
@@ -145,7 +146,7 @@ questions: [
       { text: "La semilla es acto y el árbol es potencia, porque el árbol todavía puede crecer más.", correct: false,
         explanation: "Es al revés: la semilla es potencia y el árbol es acto." }
     ],
-    hint: "¿Cuál es la capacidad y cuál la capacidad ya realizada?",
+    hint: "Pensá en un chico que puede llegar a ser músico pero todavía no aprendió a tocar. Aristóteles tiene dos palabras para lo que algo puede ser y lo que ya es. ¿Cuáles son?",
     difficulty: 'basico',
     topic: 'Potencia y acto'
   },
@@ -164,7 +165,7 @@ questions: [
       { text: "El perro tiene alma racional porque obedece órdenes y aprende trucos con su dueño.", correct: false,
         explanation: "Aprender trucos es percepción y deseo (sensitiva), no pensamiento abstracto ni logos." }
     ],
-    hint: "Pensá en los escalones: nutrirse, percibir y moverse, pensar.",
+    hint: "Una lechuga crece y se alimenta; un perro, además, siente y se mueve; una persona, además, piensa. ¿Cómo se llama cada tipo de alma? Recordá los escalones.",
     difficulty: 'basico',
     topic: 'Escala de las almas'
   },
@@ -183,7 +184,7 @@ questions: [
       { text: "Una sola alma racional, que también cumple las funciones vegetativas y sensitivas.", correct: true,
         explanation: "Correcto. Como en una escalera, el nivel superior incluye a los anteriores." }
     ],
-    hint: "Una sola escalera con tres escalones, no tres escaleras.",
+    hint: "Pensá en una escalera de tres escalones: quien está arriba no tiene tres escaleras distintas. ¿Cuántas almas tiene una persona que se alimenta, siente y piensa?",
     difficulty: 'intermedio',
     topic: 'Alma racional'
   },
@@ -202,7 +203,7 @@ questions: [
       { text: "Memorizando definiciones sin necesidad de experiencia ni de observar nada.", correct: false,
         explanation: "Sin experiencia de los sentidos no hay nada que abstraer." }
     ],
-    hint: "Al ver muchos perros distintos, ¿cómo llegamos a saber qué es un perro?",
+    hint: "Nadie nace sabiendo qué es un perro. Al ver muchos perros distintos, ¿por dónde empezamos a conocer? ¿Y qué hace después la mente con lo que tienen en común?",
     difficulty: 'intermedio',
     topic: 'Conocimiento y abstracción'
   },
@@ -221,7 +222,7 @@ questions: [
       { text: "Que vive en grupo, como las abejas y las hormigas, y por eso es racional.", correct: false,
         explanation: "Vivir en grupo no alcanza: lo propio es el logos." }
     ],
-    hint: "¿Qué puede hacer una persona con las palabras que no puede hacer un perro con su aullido?",
+    hint: "Un perro puede ladrar de dolor o de alegría. ¿Puede discutir si algo es justo o injusto? ¿Qué tiene la persona que le permite hacerlo? Recordá el significado de «logos».",
     difficulty: 'intermedio',
     topic: 'Animal racional'
   },
@@ -240,7 +241,7 @@ questions: [
       { text: "Que solo los reyes y los sabios pueden vivir en la ciudad; el resto debe vivir afuera.", correct: false,
         explanation: "Aristóteles habla de todos los seres humanos, no de un grupo privilegiado." }
     ],
-    hint: "¿Qué le falta a una bestia y qué no necesita un dios?",
+    hint: "Una bestia no puede vivir en comunidad; un dios no lo necesita. ¿Y nosotros? ¿Dónde aprendemos a hablar, a convivir y a ser buenas personas?",
     difficulty: 'intermedio',
     topic: 'Animal político'
   },
@@ -259,7 +260,7 @@ questions: [
       { text: "La fama: ser reconocido por muchos y que el nombre quede en la historia.", correct: false,
         explanation: "La fama depende de otros y no es el fin propio del ser humano." }
     ],
-    hint: "Un buen músico es el que toca bien. ¿Qué hace bien una buena vida humana?",
+    hint: "Un buen cuchillo es el que corta bien. Si cada cosa tiene una función propia, ¿cuál es la del ser humano y qué pasa cuando la cumple bien?",
     difficulty: 'basico',
     topic: 'Teleología y felicidad'
   },
@@ -278,7 +279,7 @@ questions: [
       { text: "Las éticas buscan el exceso y las dianoéticas el defecto, para compensarse entre sí.", correct: false,
         explanation: "La virtud ética es el término medio entre exceso y defecto." }
     ],
-    hint: "Pensá en cómo se aprende a ser valiente y cómo se aprende geometría.",
+    hint: "Algunas virtudes se ganan practicando, como un deporte; otras, estudiando, como la matemática. Pensá en la valentía y en la sabiduría: ¿cómo se consigue cada una?",
     difficulty: 'avanzado',
     topic: 'Virtudes'
   }

@@ -5,6 +5,7 @@
 // Cuestionario de 13 preguntas de 5 opciones; cada una se responde con el material
 // (themes/dualismo_platonico/content.html).
 // Versión 1.0 (2026-11-24): tema nuevo.
+// 2026-12-14: 13 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
 
 const themeLoadStart = performance.now();
 
@@ -50,7 +51,7 @@ questions: [
       { text: "Como un cuerpo que crea el alma con el paso del tiempo, a medida que la persona va creciendo.", correct: false,
         explanation: "El alma existía antes de nacer, en el Mundo de las Ideas; no la produce el cuerpo." }
     ],
-    hint: "Recordá el ejemplo del videojuego: el avatar y el jugador real no son lo mismo.",
+    hint: "Recordá el ejemplo del videojuego: el jugador maneja un avatar, pero no es el avatar, y cuando se apaga la consola el jugador sigue. ¿Quién sería el alma y quién el cuerpo?",
     difficulty: 'basico',
     topic: 'Dualismo'
   },
@@ -69,7 +70,7 @@ questions: [
       { text: "El mundo que captamos con los cinco sentidos, donde todas las cosas cambian, envejecen y mueren.", correct: false,
         explanation: "Eso describe al Mundo Sensible, no al Mundo Inteligible." }
     ],
-    hint: "Hay un mundo que se ve y se toca, y otro que solo se piensa. ¿Cuál es el de las Ideas?",
+    hint: "Pensá en un círculo perfecto: ningún dibujo lo logra, pero lo entendés igual. ¿Dónde está ese círculo para Platón? ¿Se ve con los ojos o se capta de otra manera?",
     difficulty: 'basico',
     topic: 'Dos mundos'
   },
@@ -88,7 +89,7 @@ questions: [
       { text: "Obedecer al profesor sin pensar, porque solo él tiene en su cabeza el conocimiento verdadero.", correct: false,
         explanation: "El profesor ayuda a recordar con preguntas, como Sócrates en el Menón, pero el saber ya está en el alma del alumno." }
     ],
-    hint: "Cuando algo te «hace clic», ¿lo estás descubriendo o lo estás recordando?",
+    hint: "¿Te pasó entender algo de golpe, como si ya lo supieras? Para Platón, el alma vivió antes de nacer en otro mundo. ¿Qué hace entonces cuando aprende?",
     difficulty: 'basico',
     topic: 'Anámnesis'
   },
@@ -107,7 +108,7 @@ questions: [
       { text: "El cuerpo, porque es el que siente hambre, sed y frío, y sabe mejor qué hay que hacer.", correct: false,
         explanation: "El cuerpo no es una parte del alma: es su cárcel, y sus necesidades distraen al alma." }
     ],
-    hint: "En el carro alado, ¿quién lleva las riendas?",
+    hint: "En el mito del carro alado hay un auriga y dos caballos, uno dócil y otro rebelde. Si el carro tiene que llegar a destino, ¿quién tiene que llevar las riendas?",
     difficulty: 'basico',
     topic: 'Tres partes del alma'
   },
@@ -126,7 +127,7 @@ questions: [
       { text: "Tener miedo a la muerte todo el tiempo, para vivir con cuidado y no correr ningún riesgo.", correct: false,
         explanation: "Para Platón la muerte no es una tragedia: es la liberación del alma." }
     ],
-    hint: "El filósofo «ensaya» la muerte en vida. ¿Qué entrena?",
+    hint: "La muerte, para Platón, es la separación del alma y el cuerpo. Si el filósofo «ensaya» esa separación mientras vive, ¿de qué se va alejando día a día?",
     difficulty: 'intermedio',
     topic: 'Aprender a morir'
   },
@@ -145,7 +146,7 @@ questions: [
       { text: "Porque los sentidos nunca se equivocan y nos muestran la esencia verdadera de las cosas.", correct: false,
         explanation: "Los sentidos muestran apariencias y pueden engañar." }
     ],
-    hint: "Pensá en la foto de Instagram: copia de un paisaje, que a su vez es copia de la Belleza en sí.",
+    hint: "Pensá en una foto de Instagram de un atardecer: es copia de un paisaje, que a su vez imita algo más perfecto. ¿Qué tiene que ver una cosa concreta con su Idea?",
     difficulty: 'intermedio',
     topic: 'Participación'
   },
@@ -164,7 +165,7 @@ questions: [
       { text: "Que el auriga y los dos caballos son tres personas distintas que viajan juntas al Mundo de las Ideas.", correct: false,
         explanation: "Son una imagen de las tres partes de una misma alma: razón, voluntad y apetitos." }
     ],
-    hint: "Contempla, cae, se encarna... ¿y qué le pasa con lo que sabía?",
+    hint: "Recordá el viaje del alma: contemplaba las Ideas desde el cielo, el caballo rebelde la tiró abajo y quedó atrapada en un cuerpo. Con el golpe, ¿qué le pasó a lo que sabía?",
     difficulty: 'intermedio',
     topic: 'Carro alado'
   },
@@ -183,7 +184,7 @@ questions: [
       { text: "Que el cuerpo (soma) y el alma (sema) son la misma cosa con dos nombres diferentes.", correct: false,
         explanation: "El dualismo afirma justamente que son dos realidades opuestas." }
     ],
-    hint: "Un prisionero en su celda: ¿quién es el prisionero y cuál es la celda?",
+    hint: "En griego, dos palabras casi iguales: una nombra el cuerpo y la otra, una tumba o señal. Pensá en un prisionero y su celda: ¿quién está encerrado y dónde?",
     difficulty: 'basico',
     topic: 'Soma-sema'
   },
@@ -202,7 +203,7 @@ questions: [
       { text: "Que nada se puede conocer, ni con los sentidos ni con la razón, y es mejor no intentarlo.", correct: false,
         explanation: "Platón no renuncia al conocimiento: lo busca en las Ideas, por medio de la razón." }
     ],
-    hint: "Distinguí doxa (opinión) y episteme (ciencia). ¿Cuál se apoya en los sentidos?",
+    hint: "El remo no se dobló, pero los ojos dicen que sí. Si los sentidos nos pueden engañar así, ¿en qué tenemos que confiar para conocer de verdad, según Platón?",
     difficulty: 'intermedio',
     topic: 'Engaño de los sentidos'
   },
@@ -221,7 +222,7 @@ questions: [
       { text: "Porque los antojos vienen de la parte racional del alma, que siempre se equivoca.", correct: false,
         explanation: "Los antojos vienen de la parte concupiscible; la racional es la que debe gobernarlos." }
     ],
-    hint: "Quien obedece siempre a sus impulsos, ¿es dueño de sí o esclavo?",
+    hint: "Pensá en alguien que no puede dejar el celular aunque quiera. ¿Quién manda ahí: la persona o el deseo? ¿Es libre alguien que siempre hace lo que le pide el cuerpo?",
     difficulty: 'intermedio',
     topic: 'Esclavitud del cuerpo'
   },
@@ -240,7 +241,7 @@ questions: [
       { text: "Racional: sabiduría o prudencia; irascible: fortaleza o valor; concupiscible: templanza o autocontrol.", correct: true,
         explanation: "Correcto. Cada parte bien orientada desarrolla su virtud." }
     ],
-    hint: "Pensá qué necesita cada parte: la cabeza, saber; el pecho, coraje; el vientre, moderación.",
+    hint: "Cada parte del alma tiene una tarea: una piensa, otra se anima a enfrentar, otra desea. ¿Qué necesita cada una para hacer bien su tarea? Recordá las virtudes que vimos.",
     difficulty: 'intermedio',
     topic: 'Virtudes del alma'
   },
@@ -259,7 +260,7 @@ questions: [
       { text: "Que el cuerpo mande sobre el alma, porque es lo que vemos y tocamos todos los días.", correct: false,
         explanation: "Para Platón el cuerpo es la cárcel del alma: no puede ser quien gobierne." }
     ],
-    hint: "¿Qué pasa con el carro cuando el auriga lleva bien las riendas de los dos caballos?",
+    hint: "Pensá en una orquesta: cuando cada músico toca su parte y el director guía, suena bien. En el carro alado, ¿qué pasa cuando cada uno cumple su función?",
     difficulty: 'intermedio',
     topic: 'Justicia interior'
   },
@@ -278,7 +279,7 @@ questions: [
       { text: "Que los sentidos son la única fuente del conocimiento matemático.", correct: false,
         explanation: "Para Platón el conocimiento verdadero no viene de los sentidos, sino del recuerdo de las Ideas." }
     ],
-    hint: "Si nadie le enseñó, ¿de dónde salió ese saber?",
+    hint: "El esclavo nunca fue a la escuela, y Sócrates solo le hizo preguntas, sin darle respuestas. Si nadie le enseñó, ¿de dónde salió lo que sabía? Recordá la teoría de la anámnesis.",
     difficulty: 'avanzado',
     topic: 'Anámnesis'
   }

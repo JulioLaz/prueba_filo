@@ -6,6 +6,7 @@
 // (themes/nietzsche_superhombre/content.html).
 // Versión 1.0 (2026-11-25): tema nuevo.
 // 2026-12-14: pistas de nietzsche_007 reescritas (repetían la respuesta correcta).
+// 2026-12-14: 12 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
 
 const themeLoadStart = performance.now();
 
@@ -50,7 +51,7 @@ questions: [
       { text: "Que solo los filósofos dejaron de creer.", correct: false,
         explanation: "Habla de la cultura entera." }
     ],
-    hint: "Un diagnóstico.",
+    hint: "Nietzsche no dice que Dios haya muerto como muere una persona. Pensá en un edificio cuyas bases se quiebran: ¿qué pasa con todo lo que se apoyaba en ellas, como la verdad y la moral?",
     difficulty: 'basico',
     topic: 'Muerte de Dios'
   },
@@ -69,7 +70,7 @@ questions: [
       { text: "Porque así lo quiso Zaratustra.", correct: false,
         explanation: "Es una metáfora de la cultura." }
     ],
-    hint: "Dejamos de creer.",
+    hint: "Nadie lo mató con un arma. Pensá en los últimos siglos: los rayos se explican con la física y la enfermedad con la medicina. ¿Quién dejó a Dios sin lugar en la vida diaria?",
     difficulty: 'intermedio',
     topic: 'Muerte de Dios'
   },
@@ -88,7 +89,7 @@ questions: [
       { text: "El pasivo es propio de los niños.", correct: false,
         explanation: "El niño es símbolo de creación." }
     ],
-    hint: "Resignarse o crear.",
+    hint: "Ante el vacío que deja la caída de los viejos valores, hay dos caminos: quedarse quieto o buscar un consuelo fácil, o derribar lo viejo para inventar algo nuevo. ¿Cuál es cuál?",
     difficulty: 'intermedio',
     topic: 'Nihilismo'
   },
@@ -107,7 +108,7 @@ questions: [
       { text: "Eterno retorno.", correct: false,
         explanation: "No tiene relación." }
     ],
-    hint: "Un nuevo ídolo.",
+    hint: "Esta persona dejó de creer en Dios, pero puso a un famoso en su lugar y lo sigue sin pensar. ¿Se animó a crear sus propios valores o solo cambió de ídolo?",
     difficulty: 'avanzado',
     topic: 'Nihilismo'
   },
@@ -126,7 +127,7 @@ questions: [
       { text: "Que la moral es una ciencia exacta.", correct: false,
         explanation: "No es su conclusión." }
     ],
-    hint: "Los valores tienen historia.",
+    hint: "Una genealogía es un árbol familiar: busca de dónde viene alguien. Si investigamos de dónde vienen el bien y el mal, ¿qué descubrimos? ¿Son eternos o tienen un origen?",
     difficulty: 'intermedio',
     topic: 'Genealogía'
   },
@@ -145,7 +146,7 @@ questions: [
       { text: "Lo que no molesta.", correct: false,
         explanation: "No es el sentido noble." }
     ],
-    hint: "Bueno = fuerte.",
+    hint: "Antes de la moral que hoy conocemos, un «buen» pico era el que rompía la piedra y un «buen» guerrero, el que vencía. ¿Qué valoraban los nobles al llamar «bueno» a alguien?",
     difficulty: 'basico',
     topic: 'Moral noble'
   },
@@ -183,7 +184,7 @@ questions: [
       { text: "Que no tiene reglas.", correct: false,
         explanation: "Tiene muchas reglas para domesticar." }
     ],
-    hint: "Que nadie sobresalga.",
+    hint: "Pensá en un rebaño de ovejas: todas iguales, siguiendo al grupo. ¿Qué le pasa a la oveja que quiere ir por otro lado? ¿Qué hace esa moral con los que se destacan?",
     difficulty: 'intermedio',
     topic: 'Moral del rebaño'
   },
@@ -202,7 +203,7 @@ questions: [
       { text: "El deseo de acumular dinero.", correct: false,
         explanation: "No es acumulación material." }
     ],
-    hint: "La vida quiere ser más.",
+    hint: "Una planta crece buscando la luz aunque tenga que romper el asfalto. Para Nietzsche, la vida no se conforma con sobrevivir. ¿Qué busca entonces toda vida?",
     difficulty: 'intermedio',
     topic: 'Voluntad de poder'
   },
@@ -221,7 +222,7 @@ questions: [
       { text: "¿Qué mandan las tradiciones?", correct: false,
         explanation: "Es lo que critica." }
     ],
-    hint: "¿Repetirías tu vida?",
+    hint: "Imaginá que un demonio te dice que vas a vivir esta misma vida, igual, una y otra vez para siempre. ¿Qué tendrías que preguntarte para saber si la estás viviendo bien?",
     difficulty: 'basico',
     topic: 'Eterno retorno'
   },
@@ -240,7 +241,7 @@ questions: [
       { text: "Un guerrero que domina a otros.", correct: false,
         explanation: "No es eso." }
     ],
-    hint: "Comodidad sin pasión.",
+    hint: "Zaratustra describe a alguien que no arriesga nada, que no quiere sufrir ni esforzarse, y que dice muy satisfecho haber encontrado la felicidad. ¿Qué es lo único que busca?",
     difficulty: 'intermedio',
     topic: 'Último hombre'
   },
@@ -259,7 +260,7 @@ questions: [
       { text: "La moral del rebaño.", correct: false,
         explanation: "Es lo contrario." }
     ],
-    hint: "Juego y creación.",
+    hint: "El camello carga deberes, el león dice «no» a lo que le mandan. ¿Qué le falta al león para crear algo nuevo? Pensá en cómo juega un chico: sin miedo, empezando de cero.",
     difficulty: 'basico',
     topic: 'Tres transformaciones'
   },
@@ -278,7 +279,7 @@ questions: [
       { text: "Porque obedece al Estado.", correct: false,
         explanation: "Crea sus propios valores." }
     ],
-    hint: "Ni raza ni tirano.",
+    hint: "Los nazis usaron mal la palabra para hablar de una raza superior. Pero para Nietzsche, ¿el superhombre es alguien con más fuerza física o alguien que se crea a sí mismo?",
     difficulty: 'avanzado',
     topic: 'Superhombre'
   }

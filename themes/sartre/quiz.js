@@ -6,6 +6,7 @@
 // (themes/sartre/content.html).
 // Versión 2.0 (2026-11-25): 13 preguntas alineadas con el material v2.0 (antes 10).
 // 2026-12-14: pistas de sartre_001, sartre_007, sartre_009 reescritas (repetían la respuesta correcta).
+// 2026-12-14: 10 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
 
 const themeLoadStart = performance.now();
 
@@ -69,7 +70,7 @@ questions: [
       { text: "Para mostrar que los objetos son libres.", correct: false,
         explanation: "Los objetos ya están definidos." }
     ],
-    hint: "Primero el plan, después el objeto.",
+    hint: "Antes de fabricar un cortapapeles, el artesano ya sabe para qué sirve y cómo va a ser. ¿Qué viene primero en ese objeto: su definición o su existencia? ¿Y en nosotros?",
     difficulty: 'intermedio',
     topic: 'Cortapapeles'
   },
@@ -88,7 +89,7 @@ questions: [
       { text: "Porque la libertad no existe.", correct: false,
         explanation: "Es lo contrario." }
     ],
-    hint: "No elegir también es elegir.",
+    hint: "Nadie te preguntó si querías nacer. Pero ya que estás acá, ¿podés dejar de elegir? Aun quedarte quieto es una decisión. ¿Por qué Sartre habla de una «condena»?",
     difficulty: 'intermedio',
     topic: 'Libertad'
   },
@@ -107,7 +108,7 @@ questions: [
       { text: "Que hay que hacer siempre lo que dicen los demás.", correct: false,
         explanation: "Sería huir de la libertad." }
     ],
-    hint: "No elegir es elegir.",
+    hint: "Tu compañero pudo haber dicho que no, aunque le costara. Para Sartre, ¿hay algún momento en que dejamos de elegir? ¿Alcanza con culpar a quien dio la orden?",
     difficulty: 'avanzado',
     topic: 'Libertad y responsabilidad'
   },
@@ -126,7 +127,7 @@ questions: [
       { text: "Porque elegir no tiene consecuencias.", correct: false,
         explanation: "Tiene consecuencias para todos." }
     ],
-    hint: "Responsables de todos.",
+    hint: "Si decidís casarte, estudiar o ser honesto, ¿lo hacés solo para vos o estás mostrando cómo te parece que debería vivir cualquier persona? ¿Qué imagen dejan tus actos?",
     difficulty: 'intermedio',
     topic: 'Responsabilidad'
   },
@@ -145,7 +146,7 @@ questions: [
       { text: "La alegría de ser libres.", correct: false,
         explanation: "Es más bien un vértigo." }
     ],
-    hint: "El vértigo de elegir.",
+    hint: "No es miedo a un perro o a un examen. Pensá en el vértigo al borde de un precipicio: lo que asusta es que podrías tirarte. ¿Qué sentimos al darnos cuenta de que todo depende de nosotros?",
     difficulty: 'basico',
     topic: 'Angustia'
   },
@@ -183,7 +184,7 @@ questions: [
       { text: "Que los valores están escritos en el cielo.", correct: false,
         explanation: "Es lo contrario." }
     ],
-    hint: "Sin valores escritos.",
+    hint: "Si Dios no existe, no hay ninguna lista de valores escrita en el cielo que nos diga qué hacer. ¿Con quién contamos, entonces, a la hora de elegir?",
     difficulty: 'intermedio',
     topic: 'Desamparo'
   },
@@ -221,7 +222,7 @@ questions: [
       { text: "«Mi decisión afecta a otros y lo tengo en cuenta».", correct: false,
         explanation: "Es responsabilidad." }
     ],
-    hint: "Excusas para no elegir.",
+    hint: "Revisá las frases: algunas se hacen cargo de lo que eligieron y otra le echa la culpa a algo de afuera. ¿Cuál se engaña a sí misma para no asumir su libertad?",
     difficulty: 'basico',
     topic: 'Mala fe'
   },
@@ -240,7 +241,7 @@ questions: [
       { text: "El en-sí es Dios.", correct: false,
         explanation: "No es eso." }
     ],
-    hint: "Cosas y conciencia.",
+    hint: "Una piedra es lo que es y no puede ser otra cosa. Vos, en cambio, siempre podés cambiar, proyectarte, elegir. ¿Qué nombre le da Sartre a cada forma de ser?",
     difficulty: 'avanzado',
     topic: 'En-sí y para-sí'
   },
@@ -259,7 +260,7 @@ questions: [
       { text: "Que los otros no nos importan.", correct: false,
         explanation: "Nos importan demasiado." }
     ],
-    hint: "La mirada del otro.",
+    hint: "Pensá en alguien que no se anima a hacer nada sin preguntarse qué van a decir los demás. ¿Quién lo tiene encerrado? ¿Qué pasa cuando vivimos para la mirada ajena?",
     difficulty: 'intermedio',
     topic: 'Mirada del otro'
   },
@@ -278,7 +279,7 @@ questions: [
       { text: "Porque dice que el ser humano ya está terminado.", correct: false,
         explanation: "Siempre está por hacerse." }
     ],
-    hint: "Todo está por hacer.",
+    hint: "Si no hay destino ni naturaleza fija que nos marque el camino, nada está decidido de antemano. ¿Eso es una mala noticia o una posibilidad? ¿En manos de quién queda nuestra vida?",
     difficulty: 'intermedio',
     topic: 'Humanismo'
   }

@@ -6,6 +6,7 @@
 // (themes/simbolo_tecnica_muerte/content.html).
 // Versión 1.0 (2026-11-24): tema nuevo.
 // 2026-12-14: pistas de simbolo_011 reescritas (repetían la respuesta correcta).
+// 2026-12-14: 12 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
 
 const themeLoadStart = performance.now();
 
@@ -50,7 +51,7 @@ questions: [
       { text: "Porque la razón es un símbolo religioso.", correct: false,
         explanation: "No es lo que sostiene." }
     ],
-    hint: "Verdadera, pero estrecha.",
+    hint: "Cassirer no dice que la definición sea falsa: dice que se queda corta. Pensá en un rito, una canción o una leyenda. ¿Entran en lo que llamamos «razón»? ¿Y no son también algo humano?",
     difficulty: 'basico',
     topic: 'Cassirer'
   },
@@ -69,7 +70,7 @@ questions: [
       { text: "Recuerda el pasado.", correct: false,
         explanation: "No es su función." }
     ],
-    hint: "Estímulo → respuesta.",
+    hint: "Recordá la garrapata de Uexküll: un sistema capta el olor del animal que pasa y otro hace que se deje caer. ¿Cuál de los dos actúa? ¿Qué hace con lo que recibió?",
     difficulty: 'intermedio',
     topic: 'Círculo funcional'
   },
@@ -88,7 +89,7 @@ questions: [
       { text: "Se vuelve igual a la garrapata.", correct: false,
         explanation: "La garrapata es el ejemplo de lo contrario." }
     ],
-    hint: "Un tercer eslabón.",
+    hint: "El animal recibe un estímulo y responde enseguida. Entre una cosa y la otra, nosotros agregamos algo: lo nombramos, lo imaginamos, lo contamos. ¿Qué cambia eso en nuestra forma de vivir?",
     difficulty: 'intermedio',
     topic: 'Sistema simbólico'
   },
@@ -107,7 +108,7 @@ questions: [
       { text: "Ninguna de las dos significa nada.", correct: false,
         explanation: "Las dos remiten a algo, pero de modo distinto." }
     ],
-    hint: "Fijo o móvil.",
+    hint: "El humo aparece solo si hay fuego ahí mismo. La palabra «fuego» la podés decir en un poema aunque no haya ninguno cerca. ¿Cuál está atada a lo presente y cuál se mueve libre?",
     difficulty: 'avanzado',
     topic: 'Señal y símbolo'
   },
@@ -126,7 +127,7 @@ questions: [
       { text: "La ciencia.", correct: false,
         explanation: "Sí es una forma simbólica." }
     ],
-    hint: "Lentes para interpretar.",
+    hint: "Las formas simbólicas son como lentes que nos ayudan a interpretar el mundo: la lengua, el arte, la ciencia… Buscá en las opciones algo que hacemos sin pensar ni interpretar nada.",
     difficulty: 'basico',
     topic: 'Formas simbólicas'
   },
@@ -145,7 +146,7 @@ questions: [
       { text: "Que los animales nos liberan.", correct: false,
         explanation: "No tiene relación." }
     ],
-    hint: "Construir el propio mundo.",
+    hint: "Un animal vive pegado a lo que tiene delante. Nosotros, con palabras, arte y ciencia, podemos imaginar otro mundo y construirlo. ¿De qué nos liberamos con los símbolos?",
     difficulty: 'intermedio',
     topic: 'Cultura'
   },
@@ -164,7 +165,7 @@ questions: [
       { text: "Porque no puede usar símbolos.", correct: false,
         explanation: "No es la idea." }
     ],
-    hint: "Nacemos incompletos.",
+    hint: "Un potrillo camina a las pocas horas de nacer; un bebé necesita años de cuidado. ¿Con qué viene equipado cada animal para sobrevivir? ¿Y nosotros, con qué venimos?",
     difficulty: 'basico',
     topic: 'Ser carencial'
   },
@@ -183,7 +184,7 @@ questions: [
       { text: "Que la técnica es siempre peligrosa.", correct: false,
         explanation: "Es ambivalente, no siempre mala." }
     ],
-    hint: "Extensión del cuerpo.",
+    hint: "Pensá en unos anteojos, una bicicleta o el celular: ¿qué hacen con tus ojos, tus piernas o tu memoria? ¿Por qué se compara la técnica con una pierna ortopédica?",
     difficulty: 'intermedio',
     topic: 'Técnica'
   },
@@ -202,7 +203,7 @@ questions: [
       { text: "Porque la muerte es inevitable.", correct: false,
         explanation: "Esa es la idea de Savater." }
     ],
-    hint: "Fundamentar y criticar.",
+    hint: "La razón hace dos cosas que tiran para lados opuestos: busca dar bases firmes y, a la vez, cuestiona todo. Las dos son necesarias. ¿Por qué eso hace que el conflicto no se pueda evitar?",
     difficulty: 'avanzado',
     topic: 'Razón conflictiva'
   },
@@ -221,7 +222,7 @@ questions: [
       { text: "Ninguna: si se puede hacer, se debe hacer.", correct: false,
         explanation: "Eso es dejar que la técnica decida sola." }
     ],
-    hint: "Cómo y si debemos.",
+    hint: "El equipo sabe cómo hacerlo: tiene la parte técnica resuelta. Pero falta otra pregunta, que no es «¿cómo?» sino «¿está bien?». ¿Qué tipo de razón se encarga de esa pregunta?",
     difficulty: 'intermedio',
     topic: 'Ambivalencia de la técnica'
   },
@@ -259,7 +260,7 @@ questions: [
       { text: "Que el ser humano puede morir en lugar de otro.", correct: false,
         explanation: "La muerte es intransferible." }
     ],
-    hint: "Saber que vamos a morir.",
+    hint: "Un perro no sabe que algún día va a morir; vive cada día sin pensar en eso. ¿Qué sabemos nosotros que él no sabe? ¿Cómo cambia eso nuestra forma de vivir?",
     difficulty: 'basico',
     topic: 'Savater'
   },
@@ -278,7 +279,7 @@ questions: [
       { text: "Porque hay que vivir sin pensar en el tiempo.", correct: false,
         explanation: "Pensar en el tiempo nos hace libres." }
     ],
-    hint: "El tiempo limitado da valor.",
+    hint: "Si tuvieras tiempo infinito, ¿apurarías alguna decisión? Pensá en un examen con fecha: ¿cuándo empezás a organizarte? ¿Qué le da peso a cada elección que hacemos?",
     difficulty: 'avanzado',
     topic: 'Finitud y libertad'
   }
