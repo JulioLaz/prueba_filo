@@ -23,7 +23,7 @@ El orden importa: **primero el material**, porque todas las demás actividades s
 1. Copiar la carpeta `themes/etica_aristoteles` a `themes/<id>` y reemplazar todo el contenido (no dejar nada del original: ni textos, ni `tema`/`redirectTo`, ni la variable del cuestionario).
 2. En `quiz.js`, renombrar la variable a `<ID_EN_MAYÚSCULAS>_THEME`.
 3. Alta en `js/main.js` (`AVAILABLE_THEMES`: `id`, `title`, `description`, `icon`, `gradient`, `difficulty` = unidad, `questions`, `timeEstimate`, `contentFile`).
-4. Alta en `temas_data.js`: `TOPICS[<id>]` y, si tiene video, `VIDEO_CONFIG[<id>]`; si tiene examen, `EXAMEN_CONFIG[<id>]`.
+4. Alta en `temas_data.js`: `TOPICS[<id>]` (sin esto el hub muestra el id en mayúsculas y una descripción genérica; `verificar_tema.js` lo controla) y, si tiene video, `VIDEO_CONFIG[<id>]`; si tiene examen, `EXAMEN_CONFIG[<id>]`.
 5. Nombre legible en `index.html` (`formatThemeName`) y, si hace falta, ícono en `js/educational-modal.js`.
 6. Seguir el «Orden de trabajo» desde el paso 2.
 

@@ -24,7 +24,8 @@
  *    fragmentos y citas {f:…} que existan en el material, y que esté en PRUEBAS_ESCRITAS.
  *
  * Uso:  node tools/pruebas/verificar_tema.js etica_aristoteles [otro_tema ...]
- * Versión: v1.3.0 (2026-12-02) — el cloze tiene que tener getHintForItem y pistas en cada frase
+ * Versión: v1.4.0 (2026-12-14) — el tema tiene que estar en TOPICS (cabecera del hub)
+ * v1.3.0 (2026-12-02) — el cloze tiene que tener getHintForItem y pistas en cada frase
  * v1.2.0 (2026-11-30) — prueba escrita para imprimir
  * v1.1.0 (2026-11-26) — actividades propias por tema y línea de tiempo
  * v1.0.0 (2026-11-19)
@@ -57,7 +58,7 @@ function datosGlobales() {
 function main_verificar_tema() {
   const temas = process.argv.slice(2);
   if (!temas.length) { console.error('Uso: node tools/pruebas/verificar_tema.js <tema> [otro_tema ...]'); process.exit(2); }
-  const { VIDEO_CONFIG, EXAMEN_CONFIG, ACTIVIDADES_TEMA, PRUEBAS_ESCRITAS } = datosGlobales();
+  const { VIDEO_CONFIG, EXAMEN_CONFIG, ACTIVIDADES_TEMA, PRUEBAS_ESCRITAS, TOPICS } = datosGlobales();
   const mainJs = leer('js/main.js');
   let fallasTotales = 0;
 
@@ -70,6 +71,9 @@ function main_verificar_tema() {
     const cfg = existe(`${dir}/config.json`) ? JSON.parse(leer(`${dir}/config.json`)) : null;
     const act = cfg?.activities || {};
     if (!cfg) prob('falta config.json');
+    // Cabecera del hub (tema.html) y subtítulo del examen: nombre, descripción y biografía
+    const tp = TOPICS[t];
+    if (!tp?.name || !tp?.desc || !tp?.icon) prob('falta el tema en TOPICS (temas_data.js): el hub muestra el id en mayúsculas');
 
     // Archivos que necesita cada actividad del tema
     const ACTS = ACTIVIDADES_TEMA[t] || null;

@@ -6,6 +6,50 @@ const TOPICS = {
     biography: 'Walter Benjamin (1892–1940), filósofo alemán de la Escuela de Frankfurt. En sus Tesis sobre la filosofía de la historia criticó la idea de un progreso automático: el «ángel de la historia» mira hacia atrás y ve una catástrofe que acumula ruinas, mientras la tormenta del progreso lo empuja hacia el futuro.'
   },
 
+  // v2026-12-14: faltaban los temas de la Unidad 1; sin entrada, el hub mostraba el id en
+  // mayúsculas («PLATON») con una descripción genérica, y el examen no mostraba el nombre.
+  origen: {
+    icon: '📜',
+    name: 'Origen de la Filosofía',
+    desc: 'Del mito al logos: el asombro, la palabra filosofía, Mileto como cuna de la razón y el primer gran problema, el arché, en Tales, Anaximandro y Anaxímenes.',
+    biography: 'Tales de Mileto (c. 624–546 a. C.), considerado el primer filósofo: dejó de explicar la naturaleza con mitos y buscó con la razón el arché, el principio de todas las cosas, que para él era el agua. Según la tradición, predijo un eclipse y midió las pirámides por su sombra.'
+  },
+
+  presocraticos: {
+    icon: '🌊',
+    name: 'Los Presocráticos',
+    desc: 'El arché y la naturaleza: de los milesios a Pitágoras, Heráclito y Parménides, Zenón, Empédocles, Anaxágoras y los atomistas. El nacimiento de la metafísica.',
+    biography: 'Heráclito de Éfeso (c. 540–480 a. C.), llamado «el Oscuro». Para él todo fluye (panta rhei): nadie se baña dos veces en el mismo río. El fuego es el arché y un logos, una razón común, ordena la lucha de los contrarios.'
+  },
+
+  socrates: {
+    icon: '🧠',
+    name: 'Sócrates',
+    desc: 'El giro antropológico: del cosmos al ser humano. Los sofistas, «solo sé que no sé nada», la ironía y la mayéutica, las definiciones universales y el intelectualismo moral.',
+    biography: 'Filósofo ateniense (470–399 a. C.). No escribió nada: lo conocemos por Platón y Jenofonte. Dialogaba en el ágora para que cada uno examinara su vida y buscara definiciones universales. Acusado de corromper a los jóvenes y de no creer en los dioses de la ciudad, fue condenado a beber la cicuta.'
+  },
+
+  platon: {
+    icon: '🌌',
+    name: 'Platón',
+    desc: 'La teoría de las Ideas, la Idea del Bien y el símil del Sol, la línea dividida, la alegoría de la caverna, la dialéctica y el rey filósofo. (Ej. República)',
+    biography: 'Filósofo ateniense (427–347 a. C.), discípulo de Sócrates y maestro de Aristóteles. Fundó la Academia. Distinguió el mundo sensible, cambiante, del mundo inteligible de las Ideas, eternas e inmutables, y pensó una ciudad justa gobernada por filósofos. Obra clave: República.'
+  },
+
+  aristoteles: {
+    icon: '📐',
+    name: 'Aristóteles',
+    desc: 'La lógica (Órganon), el silogismo, la clasificación de las ciencias, la sustancia (materia y forma), acto y potencia y las cuatro causas. (Ej. Órganon, Metafísica)',
+    biography: 'Filósofo griego (384–322 a. C.), nacido en Estagira, discípulo de Platón durante veinte años y fundador del Liceo. Ordenó el saber de su tiempo: creó la lógica formal, clasificó las ciencias y explicó la realidad y el cambio con la sustancia, la materia y la forma, el acto y la potencia y las cuatro causas.'
+  },
+
+  metodo: {
+    icon: '🔎',
+    name: 'El Método Filosófico',
+    desc: 'Las herramientas de la filosofía: el asombro, la duda metódica de Descartes, el diálogo con buenos argumentos (sin falacias) y la crítica: atreverse a pensar. (Ej. Discurso del método)',
+    biography: 'René Descartes (1596–1650), filósofo y matemático francés, padre de la filosofía moderna. Dudó de todo lo que se podía dudar para encontrar una verdad segura: «pienso, luego existo». Propuso cuatro reglas del método: evidencia, análisis, síntesis y enumeración. Obra clave: Discurso del método.'
+  },
+
   dualismo_platonico: {
     icon: '🕊️',
     name: 'Platón',
