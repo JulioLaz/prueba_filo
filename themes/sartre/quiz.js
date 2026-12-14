@@ -5,6 +5,7 @@
 // Cuestionario de 13 preguntas de 5 opciones; cada una se responde con el material
 // (themes/sartre/content.html).
 // Versión 2.0 (2026-11-25): 13 preguntas alineadas con el material v2.0 (antes 10).
+// 2026-12-14: pistas de sartre_001, sartre_007, sartre_009 reescritas (repetían la respuesta correcta).
 
 const themeLoadStart = performance.now();
 
@@ -49,7 +50,7 @@ questions: [
       { text: "Que existir y ser son lo mismo.", correct: false,
         explanation: "La frase marca un orden: primero existir, después ser algo." }
     ],
-    hint: "Primero existimos.",
+    hint: "Pensá en el cortapapeles: ¿hay un «molde» humano antes de que nazcamos, o nos hacemos con lo que hacemos?",
     difficulty: 'basico',
     topic: 'Existencia y esencia'
   },
@@ -163,7 +164,7 @@ questions: [
       { text: "Que esperara a que otro eligiera.", correct: false,
         explanation: "Esperar también es elegir." }
     ],
-    hint: "Inventá.",
+    hint: "Para Sartre, ningún libro ni moral previa trae la respuesta hecha: ¿quién tiene que decidir, entonces?",
     difficulty: 'avanzado',
     topic: 'Desamparo'
   },
@@ -201,7 +202,7 @@ questions: [
       { text: "Confiar en el destino.", correct: false,
         explanation: "No hay destino escrito." }
     ],
-    hint: "Sin garantías.",
+    hint: "«Sin esperanza» no quiere decir rendirse ni deprimirse: pensá en alguien que hace su parte aunque no sepa cómo va a terminar todo.",
     difficulty: 'intermedio',
     topic: 'Desesperación'
   },

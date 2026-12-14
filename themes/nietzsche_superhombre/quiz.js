@@ -5,6 +5,7 @@
 // Cuestionario de 13 preguntas de 5 opciones; cada una se responde con el material
 // (themes/nietzsche_superhombre/content.html).
 // Versión 1.0 (2026-11-25): tema nuevo.
+// 2026-12-14: pistas de nietzsche_007 reescritas (repetían la respuesta correcta).
 
 const themeLoadStart = performance.now();
 
@@ -163,7 +164,7 @@ questions: [
       { text: "De la voluntad de poder creadora.", correct: false,
         explanation: "Es una fuerza reactiva, no creadora." }
     ],
-    hint: "Resentimiento.",
+    hint: "Pensá en qué sienten los débiles frente a los fuertes cuando no pueden vencerlos, y qué hacen entonces con los valores.",
     difficulty: 'intermedio',
     topic: 'Moral de esclavos'
   },

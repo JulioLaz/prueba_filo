@@ -5,6 +5,7 @@
 // Cuestionario de 13 preguntas de 5 opciones; cada una se responde con el material
 // (themes/simbolo_tecnica_muerte/content.html).
 // Versión 1.0 (2026-11-24): tema nuevo.
+// 2026-12-14: pistas de simbolo_011 reescritas (repetían la respuesta correcta).
 
 const themeLoadStart = performance.now();
 
@@ -239,7 +240,7 @@ questions: [
       { text: "Porque la técnica ya no tiene riesgos.", correct: false,
         explanation: "Es al revés." }
     ],
-    hint: "Generaciones futuras.",
+    hint: "Pensá en el alcance de la técnica actual: ¿a cuánta gente y a cuánto tiempo pueden llegar sus efectos?",
     difficulty: 'intermedio',
     topic: 'Responsabilidad'
   },

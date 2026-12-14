@@ -5,6 +5,7 @@
 // Cuestionario de 13 preguntas de 5 opciones; cada una se responde con el material
 // (themes/descartes_sujeto/content.html).
 // Versión 1.0 (2026-11-25): tema nuevo.
+// 2026-12-14: pistas de descartes_006 reescritas (repetían la respuesta correcta).
 
 const themeLoadStart = performance.now();
 
@@ -144,7 +145,7 @@ questions: [
       { text: "divina.", correct: false,
         explanation: "No viene de Dios." }
     ],
-    hint: "Inventada.",
+    hint: "Repasá los tres tipos de ideas: las que nacen con nosotros, las que llegan de afuera por los sentidos y las que armamos nosotros. ¿Viste alguna vez un dragón así?",
     difficulty: 'basico',
     topic: 'Tipos de ideas'
   },
