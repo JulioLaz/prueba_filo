@@ -10,6 +10,7 @@ Todos se corren **desde la raíz del repo**. Las capturas y PDF quedan en `tools
 |---|---|---|
 | `verificar_tema.js <tema> [...]` | Node | Lo estructural, sin navegador: archivos, cantidades reales contra `config.json` y la tarjeta de `js/main.js`, que el material vuelva al tema correcto, una sola correcta por pregunta, cruces del crucigrama, mapa con el sistema completo y 15 pares, `youtubeId` válido, video que no corte antes del último hueco del cloze y pistas del cloze (`getHintForItem` y `videoHints` en cada frase), banco del examen completo. **Correr siempre primero.** |
 | `verificar_caza.js [tema ...]` | Node | El texto de la caza: términos literales en su nivel, sin negritas, sin repetidos, pista y corolarios. Sin temas, revisa todos. |
+| `jugar_quiz.mjs <tema>` | Node + Playwright | Cuestionario con reloj simulado: carga sin error, contador 1/N, una pista en cada pregunta, opciones distintas, al errar en el intento 1 no revela la correcta, tiempo agotado cuenta como incorrecta, resultados y revisión, guardado (`quiz`) con el % final, el material de la ventana con todas las secciones como texto (sin micrófono ni verificaciones), «Reintentar» (intento 2), «Volver» al tema y sin desborde en el celular. |
 | `jugar_caza.mjs <tema>` | Node + Playwright | Juega todos los niveles; resumen final al 100%, guardado (`caza`), avance para el hub, botón «Resumen para la carpeta». |
 | `retomar_caza.mjs <tema>` | Node + Playwright | Retomar la caza: recargar abre en el párrafo donde quedó con los conceptos marcados (◀ muestra los anteriores completos); con avance solo en Firebase (otro dispositivo) abre en el párrafo correcto; todo completo abre el resumen. |
 | `jugar_crucigrama.mjs <tema>` | Node + Playwright | Muestra el tablero, resuelve todas las palabras, cartel final y guardado (`cruci`). |
@@ -69,6 +70,7 @@ Para probar también el acceso del admin, definir antes la variable `EXAMEN_ADMI
 node tools/pruebas/verificar_tema.js <tema>
 node tools/pruebas/verificar_caza.js <tema>
 node tools/pruebas/ver_material.mjs <tema>
+node tools/pruebas/jugar_quiz.mjs <tema>
 node tools/pruebas/jugar_caza.mjs <tema>
 node tools/pruebas/jugar_crucigrama.mjs <tema>
 node tools/pruebas/jugar_mapa.mjs <tema>

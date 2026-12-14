@@ -5,6 +5,7 @@
 // Cuestionario de 13 preguntas de 5 opciones; cada una se responde con el material
 // (themes/aristoteles/content.html).
 // Versión 1.0 (2026-11-24): tema nuevo en el cuestionario, alineado con el material v2.0.
+// Versión 1.1 (2026-12-14): pista de aristoteles_013 que repetía la respuesta («Para qué.») reemplazada por una que guía.
 
 const themeLoadStart = performance.now();
 
@@ -277,7 +278,7 @@ questions: [
       { text: "Ninguna: los celulares no tienen causas.", correct: false,
         explanation: "Toda cosa tiene cuatro causas." }
     ],
-    hint: "Para qué.",
+    hint: "Cada causa responde a una pregunta: ¿de qué está hecho?, ¿qué forma tiene?, ¿quién lo hizo?, ¿para qué existe?",
     difficulty: 'basico',
     topic: 'Cuatro causas'
   }

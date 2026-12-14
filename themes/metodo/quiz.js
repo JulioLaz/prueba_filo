@@ -5,6 +5,7 @@
 // Cuestionario de 13 preguntas de 5 opciones; cada una se responde con el material
 // (themes/metodo/content.html).
 // Versión 1.0 (2026-11-24): tema nuevo en el cuestionario, alineado con el material v2.0.
+// Versión 1.1 (2026-12-14): pista de metodo_008 que repetía la pregunta («Dividir.») reemplazada por las cuatro reglas.
 
 const themeLoadStart = performance.now();
 
@@ -182,7 +183,7 @@ questions: [
       { text: "Ninguna.", correct: false,
         explanation: "Es una de sus cuatro reglas." }
     ],
-    hint: "Dividir.",
+    hint: "Repasá las cuatro reglas: aceptar solo lo evidente, separar en partes, ordenar de lo simple a lo complejo y revisar todo.",
     difficulty: 'intermedio',
     topic: 'Reglas del método'
   },

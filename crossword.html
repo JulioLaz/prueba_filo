@@ -5,6 +5,7 @@
   Versión: v2.0 (2026-11-19) — campo de texto encima de las casillas (teclado en el celular),
     lista de definiciones numeradas, botón "Otra palabra", textos en voseo.
   v2.1 (2026-11-19) — botón "Pista" (hasta 3 por palabra) y pistas usadas en el cartel final.
+  v2.2 (2026-12-14) — «Verificar» ya no se corre 1 px con el mouse encima (temblaba en el borde).
 -->
 <html lang="es">
 <head>
@@ -168,8 +169,9 @@
       background:linear-gradient(90deg,var(--brand),var(--brand2));
       color:#fff;
     }
+    /* v2026-12-14: sin translateY al pasar el mouse: con el puntero en el borde, el botón
+       entraba y salía del hover y temblaba (y no se podía tocar bien) */
     .btn-primary:hover:not(:disabled){
-      transform:translateY(-1px);
       box-shadow:0 4px 12px rgba(124,58,237,.3);
     }
     .btn-primary:disabled{

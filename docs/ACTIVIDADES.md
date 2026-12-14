@@ -56,6 +56,8 @@ Números de los temas ya revisados (salen de `node tools/pruebas/verificar_tema.
 - **Puntaje (`quiz`):** correctas ÷ total.
 - **Estándar (Aristóteles):** 13 preguntas de 5 opciones; distractores verosímiles (errores típicos de los alumnos, no absurdos); cada pregunta se responde con el material; la cantidad coincide con `questions` de la tarjeta en `js/main.js` y con `config.json`. (Ética y Moral usa 8 opciones por pregunta: también funciona.)
 - **Resumen para la carpeta:** `resumen_cuestionario.html` (las respuestas se ven al aprobar con 80%).
+- **Material en la ventana (botón «Material»):** el motor (v2.1) toma `content.html` y muestra solo el texto: todas las secciones, sin micrófono, barras ni verificaciones. Las pistas no deben repetir la respuesta ni la pregunta («Para qué.», «Dividir.»): tienen que orientar.
+- **Prueba:** `jugar_quiz.mjs`.
 
 ## 3. Caza de conceptos — `conceptos.js`
 

@@ -84,6 +84,11 @@
 
     /* Responsive */
     @media (max-width:600px){ .material-dark{ padding:16px; } .material-dark h1{ font-size:24px; } .highlight-box{ padding:16px; } }
+    /* v2026-12-14: la barra de progreso se estira hasta el borde con márgenes iguales al
+       relleno real de .material-dark (readaloud.css: 16px; 12px hasta 400px). Con -22px
+       se salía de la pantalla del celular y la página se movía de costado. */
+    @media (max-width:767px){ .progress-header{ margin-left:-16px; margin-right:-16px; margin-top:-16px; padding:14px 16px; } }
+    @media (max-width:400px){ .progress-header{ margin-left:-12px; margin-right:-12px; margin-top:-12px; padding:12px; } }
 
     /* Tablas responsivas */
     .comparison-table{ width:100%; border-collapse:collapse; margin:20px 0; }

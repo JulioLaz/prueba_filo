@@ -1,6 +1,8 @@
 // ========================================
 // ⚙️ MOTOR DEL CUESTIONARIO - FILOSOFÍA
 // ========================================
+// Versión v2.1.0 (2026-12-14): el material de la ventana muestra todas las secciones
+// como texto (antes solo la primera, con el micrófono y la barra de lectura).
 // ⏱️ Tiempo inicio: ${new Date().toLocaleTimeString()}
 
 console.log('⚙️ Iniciando motor del cuestionario...');
@@ -403,6 +405,32 @@ function updateProgress() {
 }
 
 /**
+ * v2.1.0 (2026-12-14): el material es una página de lectura en voz alta (una sección
+ * por vez, micrófono, verificaciones). Para consultarlo en la ventana del cuestionario
+ * se deja solo el texto: todas las secciones visibles, sin scripts, hojas de estilo,
+ * micrófono, barras de progreso ni verificaciones (que tienen las respuestas marcadas).
+ * Las imágenes y enlaces relativos se resuelven contra la ruta del material.
+ */
+function limpiarMaterialParaModal(html, baseUrl) {
+  try {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const raiz = doc.querySelector('main') || doc.body;
+    raiz.querySelectorAll('script, link, style, .progress-header, .reading-controls, .reading-progress, .comprehension-check, .mic-button, [data-derechos]')
+      .forEach((n) => n.remove());
+    raiz.querySelectorAll('[src]').forEach((n) => n.setAttribute('src', new URL(n.getAttribute('src'), baseUrl).href));
+    raiz.querySelectorAll('a[href]').forEach((n) => {
+      const h = n.getAttribute('href');
+      if (!h.startsWith('#')) { n.setAttribute('href', new URL(h, baseUrl).href); n.target = '_blank'; n.rel = 'noopener'; }
+    });
+    raiz.querySelectorAll('.study-section').forEach((s) => { s.classList.remove('active'); s.style.display = 'block'; s.style.marginBottom = '18px'; });
+    return `<div class="material-en-quiz">${raiz.innerHTML}</div>`;
+  } catch (e) {
+    console.warn('⚠️ No se pudo limpiar el material:', e);
+    return html;
+  }
+}
+
+/**
  * Carga el material de estudio del tema
  * @param {string} contentFile - Ruta del archivo de contenido
  * @returns {Promise<string>} Contenido HTML del material
@@ -419,7 +447,7 @@ async function loadStudyMaterial(contentFile) {
       throw new Error(`HTTP ${res.status}: ${res.statusText}`);
     }
 
-    const html = await res.text();
+    const html = limpiarMaterialParaModal(await res.text(), url);
     const loadEnd = performance.now();
     console.log(`✅ Material cargado en ${(loadEnd - loadStart).toFixed(2)}ms`);
     return html;
