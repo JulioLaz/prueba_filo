@@ -150,11 +150,13 @@
         }
 
         /* Estados de las palabras durante la lectura */
+        /* v2026-12-14: sin relleno lateral; con 2px a cada lado, una coma o un punto
+           pegados a una palabra en cursiva o negrita quedaban separados («Zaratustra ,») */
         .rl-word {
             position: relative;
             transition: all 0.3s ease;
             border-radius: 3px;
-            padding: 1px 2px;
+            padding: 1px 0;
         }
 
         .rl-word.rl-pending {
@@ -165,13 +167,13 @@
         .rl-word.rl-current {
             background: rgba(255, 193, 7, 0.3);
             color: #fff;
-            box-shadow: 0 0 8px rgba(255, 193, 7, 0.4);
+            box-shadow: 0 0 0 2px rgba(255, 193, 7, 0.3), 0 0 8px rgba(255, 193, 7, 0.4);
         }
 
         .rl-word.rl-done {
             background: rgba(76, 175, 80, 0.3);
             color: #fff;
-            box-shadow: 0 0 4px rgba(76, 175, 80, 0.2);
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.3), 0 0 4px rgba(76, 175, 80, 0.2);
         }
 
         /* Controles de lectura */

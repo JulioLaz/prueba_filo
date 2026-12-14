@@ -183,7 +183,7 @@
 
 
 /* No cambies el flujo: cada palabra sigue inline */
-.rl-word { display: inline; padding: 1px 2px; border-radius: 6px; }
+.rl-word { display: inline; padding: 1px 0; border-radius: 6px; } /* v2026-12-14: sin relleno lateral (separaba la puntuación) */
 
 /* Estados de lectura */
 .rl-done    { background: rgba(125,241,168,.22); }

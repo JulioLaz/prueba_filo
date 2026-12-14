@@ -13,6 +13,8 @@
 //   marcados los ya encontrados (también al volver con ◀). Si ya estaba todo, abre el resumen.
 // v1.5 (2026-12-02): botón X del cartel (vuelve al texto sin leer) y, si el celular
 //   quedó con zoom, se quita al abrir el cartel o al tocar «Comenzar Lectura»
+// v1.6 (2026-12-14): conceptos resaltados sin relleno lateral (el color se extiende con
+//   box-shadow): la coma o el punto pegados ya no quedan separados («Platón ,»)
 // ========================================
 
 (function () {
@@ -956,11 +958,11 @@ function onConceptReadingComplete(concept) {
     styles.textContent = `
       .highlighted-concept {
         background: linear-gradient(120deg, #fef3c7 0%, #fcd34d 100%);
-        padding: 2px 4px; border-radius: 4px; transition: all 0.3s ease; cursor: pointer;
+        padding: 2px 1px; box-shadow: 0 0 0 1px #fcd34d; border-radius: 4px; transition: all 0.3s ease; cursor: pointer;
       }
       .highlighted-concept:hover {
         background: linear-gradient(120deg, #fbbf24 0%, #f59e0b 100%);
-        transform: scale(1.05);
+        box-shadow: 0 0 0 1px #f59e0b; transform: scale(1.05);
       }
       .hidden-concept { cursor: pointer; transition: background 0.3s ease; }
       .hidden-concept:hover { background: rgba(251, 191, 36, 0.2); border-radius: 3px; }
@@ -971,7 +973,7 @@ function onConceptReadingComplete(concept) {
       }
       .token.correct {
         background: linear-gradient(120deg, #dcfce7 0%, #bbf7d0 100%) !important;
-        color: #166534 !important; font-weight: bold;
+        color: #166534 !important; font-weight: bold; box-shadow: 0 0 0 2px #bbf7d0;
       }
       .corollary-box {
         background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin: 16px 0;
