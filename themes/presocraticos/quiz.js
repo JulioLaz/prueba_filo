@@ -5,6 +5,8 @@
 // Cuestionario de 13 preguntas de 5 opciones; cada una se responde con el material
 // (themes/presocraticos/content.html).
 // Versión 1.0 (2026-11-24): tema nuevo en el cuestionario, alineado con el material v2.0.
+// 2026-12-14: 13 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
+// 2026-12-14: 2 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
 
 const themeLoadStart = performance.now();
 
@@ -48,7 +50,7 @@ questions: [
       { text: "El modo de ganar discusiones en la plaza pública.", correct: false,
         explanation: "Eso interesaba a los sofistas, que llegaron después." }
     ],
-    hint: "Arché: principio u origen.",
+    hint: "Recordá la palabra griega arché y el paso del mito al logos. ¿Los presocráticos preguntaban por los dioses, por la política o por aquello de lo que están hechas todas las cosas? ¿Y con qué lo explicaban?",
     difficulty: 'basico',
     topic: 'Arché'
   },
@@ -67,7 +69,7 @@ questions: [
       { text: "Que solo existe el ser y nada cambia.", correct: false,
         explanation: "Esa es la tesis de Parménides." }
     ],
-    hint: "Monos = uno.",
+    hint: "La palabra viene del griego «mónos», como en «monólogo» o «monopatín». Tales, Anaximandro y Anaxímenes eligieron cada uno un principio. ¿Cuántos principios proponía cada uno?",
     difficulty: 'basico',
     topic: 'Monismo'
   },
@@ -86,7 +88,7 @@ questions: [
       { text: "Que es esencial para la vida.", correct: false,
         explanation: "Sí la usó." }
     ],
-    hint: "Una de estas ideas es de otro filósofo de Mileto.",
+    hint: "Repasá los argumentos de Tales: el alimento, las semillas, los estados del agua, la vida. Una de las opciones no habla del agua concreta, sino de algo sin límites. ¿De qué filósofo es esa idea?",
     difficulty: 'intermedio',
     topic: 'Tales'
   },
@@ -105,7 +107,7 @@ questions: [
       { text: "Porque el ápeiron es el elemento más fácil de ver.", correct: false,
         explanation: "Al contrario: no se puede ver; es abstracto." }
     ],
-    hint: "Fuego contra agua, aire contra tierra...",
+    hint: "Pensá en qué pasaría si el fuego fuera el principio de todo: ¿no terminaría con el agua? Y si fuera el agua, ¿no apagaría al fuego? ¿Podría el principio ser uno de esos elementos enfrentados?",
     difficulty: 'intermedio',
     topic: 'Anaximandro'
   },
@@ -124,7 +126,7 @@ questions: [
       { text: "Por la acción del nous, una mente ordenadora.", correct: false,
         explanation: "El nous es de Anaxágoras." }
     ],
-    hint: "Menos denso, más denso.",
+    hint: "Pensá en qué le pasa al aire cuando se calienta y se expande, y cuando se enfría y se aprieta. ¿Qué se forma en cada caso, según Anaxímenes?",
     difficulty: 'basico',
     topic: 'Anaxímenes'
   },
@@ -143,7 +145,7 @@ questions: [
       { text: "Que son las semillas infinitas que están en todo.", correct: false,
         explanation: "Eso es de Anaxágoras." }
     ],
-    hint: "Pitágoras, matemático.",
+    hint: "Pitágoras descubrió que la música depende de proporciones entre las cuerdas. ¿Qué pasaría si todo en la naturaleza tuviera ese tipo de orden? ¿Qué sería entonces el arché?",
     difficulty: 'basico',
     topic: 'Pitagóricos'
   },
@@ -162,7 +164,7 @@ questions: [
       { text: "Que la gente usara números para contar.", correct: false,
         explanation: "No criticó la matemática." }
     ],
-    hint: "Bueyes y caballos con manos...",
+    hint: "Jenófanes dijo que si los bueyes y los caballos tuvieran manos, harían imágenes de lo divino con su propia forma. ¿Qué estaba criticando con esa comparación?",
     difficulty: 'intermedio',
     topic: 'Jenófanes'
   },
@@ -181,7 +183,7 @@ questions: [
       { text: "Porque es una de las cuatro raíces de Empédocles.", correct: false,
         explanation: "Empédocles es posterior y propone cuatro raíces." }
     ],
-    hint: "¿Qué hace el fuego todo el tiempo?",
+    hint: "Mirá una fogata: ¿la llama se queda quieta o vive transformando la leña en humo y ceniza? ¿Qué idea de Heráclito representa mejor el fuego?",
     difficulty: 'intermedio',
     topic: 'Heráclito'
   },
@@ -200,7 +202,7 @@ questions: [
       { text: "Que los átomos chocan en el vacío.", correct: false,
         explanation: "Eso es del atomismo." }
     ],
-    hint: "Pensá en los opuestos.",
+    hint: "Heráclito no habla de guerras entre ciudades. Pensá en el día y la noche, el frío y el calor, la vida y la muerte: ¿podría existir uno sin el otro? ¿Qué produce esa tensión?",
     difficulty: 'avanzado',
     topic: 'Heráclito'
   },
@@ -219,7 +221,7 @@ questions: [
       { text: "El nombre de la escuela que fundó en Éfeso.", correct: false,
         explanation: "No es una escuela." }
     ],
-    hint: "El cambio tiene un orden.",
+    hint: "Si todo cambia, ¿el mundo es un caos? Pensá en el día que siempre sigue a la noche y en las estaciones que vuelven. Para Heráclito, ¿qué hay detrás del cambio?",
     difficulty: 'intermedio',
     topic: 'Logos'
   },
@@ -238,7 +240,7 @@ questions: [
       { text: "Que son causados por el nous.", correct: false,
         explanation: "Eso es de Anaxágoras." }
     ],
-    hint: "El ser es; el no ser no es.",
+    hint: "Parménides confiaba en la razón y desconfiaba de lo que vemos. Recordá la paradoja de Aquiles y la tortuga: ¿qué quería demostrar Zenón sobre el movimiento?",
     difficulty: 'intermedio',
     topic: 'Eléatas'
   },
@@ -257,7 +259,7 @@ questions: [
       { text: "Con infinitas semillas ordenadas por una mente.", correct: false,
         explanation: "Eso es de Anaxágoras." }
     ],
-    hint: "Cuatro raíces y dos fuerzas.",
+    hint: "Empédocles quiso conciliar a Heráclito y a Parménides: nada nace de la nada, pero las cosas cambian. ¿Cuántos elementos combinó y qué fuerzas los juntan y los separan?",
     difficulty: 'intermedio',
     topic: 'Empédocles'
   },
@@ -276,7 +278,7 @@ questions: [
       { text: "El nous es el fuego de Heráclito con otro nombre.", correct: false,
         explanation: "Son conceptos distintos de autores distintos." }
     ],
-    hint: "Una mente frente a partículas.",
+    hint: "Para Anaxágoras, algo con inteligencia pone en orden el mundo; para los atomistas, todo se explica con piezas diminutas que se mueven sin plan. ¿Cuál es cada uno?",
     difficulty: 'avanzado',
     topic: 'Pluralistas'
   }

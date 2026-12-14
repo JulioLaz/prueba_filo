@@ -6,6 +6,7 @@
 // (themes/aristoteles/content.html).
 // Versión 1.0 (2026-11-24): tema nuevo en el cuestionario, alineado con el material v2.0.
 // Versión 1.1 (2026-12-14): pista de aristoteles_013 que repetía la respuesta («Para qué.») reemplazada por una que guía.
+// 2026-12-14: 12 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
 
 const themeLoadStart = performance.now();
 
@@ -50,7 +51,7 @@ questions: [
       { text: "Porque vivió siempre en una isla llamada Estagira.", correct: false,
         explanation: "Vivió muchos años en Atenas." }
     ],
-    hint: "Su ciudad natal.",
+    hint: "Los griegos solían llamar a las personas por su lugar de origen. Aristóteles nació en el norte de Grecia, cerca de Macedonia. ¿Qué indica entonces ese apodo?",
     difficulty: 'basico',
     topic: 'Vida'
   },
@@ -69,7 +70,7 @@ questions: [
       { text: "Que Platón era su único amigo.", correct: false,
         explanation: "La frase habla de la verdad, no de la amistad." }
     ],
-    hint: "Respetar no es repetir.",
+    hint: "Aristóteles estudió veinte años con Platón y lo admiraba. Pensá en un buen alumno: ¿respetar a un maestro obliga a darle siempre la razón, o se lo puede discutir cuando parece equivocado?",
     difficulty: 'intermedio',
     topic: 'Crítica a Platón'
   },
@@ -88,7 +89,7 @@ questions: [
       { text: "Nada: solo la cocinera sabe.", correct: false,
         explanation: "Los dos saben algo, pero en grados distintos." }
     ],
-    hint: "Conocer el porqué.",
+    hint: "Recordá los grados del saber: sensación, memoria, experiencia, técnica... La cocinera sabe «qué» funciona; el médico sabe además «por qué». ¿Cómo se llama el grado más alto?",
     difficulty: 'intermedio',
     topic: 'Grados del saber'
   },
@@ -107,7 +108,7 @@ questions: [
       { text: "Biológicas: estudian a los animales.", correct: false,
         explanation: "La biología es parte de la física, una ciencia teórica." }
     ],
-    hint: "Guían la acción.",
+    hint: "Aristóteles distingue saberes para conocer, para fabricar y para actuar bien. La ética y la política nos dicen cómo vivir y cómo organizar la ciudad. ¿A cuál de los tres grupos pertenecen?",
     difficulty: 'basico',
     topic: 'Clasificación de las ciencias'
   },
@@ -126,7 +127,7 @@ questions: [
       { text: "Usar un microscopio.", correct: false,
         explanation: "No existía en su época." }
     ],
-    hint: "Observar y clasificar.",
+    hint: "Aristóteles describió cientos de especies sin microscopio, como un biólogo de campo. ¿Qué hacía con cada animal: lo imaginaba o lo miraba de cerca y lo agrupaba con otros parecidos?",
     difficulty: 'basico',
     topic: 'Biología'
   },
@@ -145,7 +146,7 @@ questions: [
       { text: "Porque solo sirve para los debates políticos.", correct: false,
         explanation: "Sirve para todas las ciencias." }
     ],
-    hint: "Instrumento.",
+    hint: "«Órganon» en griego es la herramienta, como un martillo para el carpintero. ¿Para qué le sirve la lógica a cualquier ciencia?",
     difficulty: 'basico',
     topic: 'Lógica'
   },
@@ -164,7 +165,7 @@ questions: [
       { text: "una categoría.", correct: false,
         explanation: "Las categorías son maneras de decir el ser." }
     ],
-    hint: "Afirmar o negar.",
+    hint: "Un concepto solo nombra algo («hombre», «mortal»). ¿Qué pasa cuando unimos dos conceptos con «es»: podemos decir si es cierto o falso? ¿Cómo se llama ese paso?",
     difficulty: 'intermedio',
     topic: 'Concepto, juicio y razonamiento'
   },
@@ -183,7 +184,7 @@ questions: [
       { text: "todos.", correct: false,
         explanation: "Es un cuantificador, no un término." }
     ],
-    hint: "El puente entre las premisas.",
+    hint: "El término medio aparece en las dos premisas y desaparece en la conclusión: une los otros dos. ¿Qué palabra está en las dos primeras frases pero no en la última?",
     difficulty: 'avanzado',
     topic: 'Silogismo'
   },
@@ -202,7 +203,7 @@ questions: [
       { text: "Demuestra que los tiburones vuelan.", correct: false,
         explanation: "Con una premisa falsa no se demuestra nada." }
     ],
-    hint: "Válido no es verdadero.",
+    hint: "Separá dos preguntas: ¿la conclusión se sigue de las premisas por la forma del razonamiento? ¿Y las premisas son verdaderas? Un razonamiento puede estar bien armado con datos falsos.",
     difficulty: 'avanzado',
     topic: 'Validez y verdad'
   },
@@ -221,7 +222,7 @@ questions: [
       { text: "Porque los dioses los dictaron.", correct: false,
         explanation: "Aristóteles no los funda en los dioses." }
     ],
-    hint: "No todo se demuestra.",
+    hint: "Si para demostrar algo siempre necesitás otra demostración, y para esa otra más, ¿cuándo terminás? ¿Desde dónde arranca entonces una ciencia que demuestra?",
     difficulty: 'intermedio',
     topic: 'Primeros principios'
   },
@@ -240,7 +241,7 @@ questions: [
       { text: "La causa final de Sócrates.", correct: false,
         explanation: "Cambió solo su color." }
     ],
-    hint: "Lo que existe en otro.",
+    hint: "Sócrates sigue siendo Sócrates aunque tome sol. ¿Qué cambió: lo que él es, o una cualidad que tiene? Recordá la diferencia entre lo que existe por sí y lo que existe en otro.",
     difficulty: 'intermedio',
     topic: 'Sustancia y accidentes'
   },
@@ -259,7 +260,7 @@ questions: [
       { text: "Con el principio de no contradicción, que prohíbe el cambio.", correct: false,
         explanation: "El principio no prohíbe el cambio." }
     ],
-    hint: "Lo que es y lo que puede ser.",
+    hint: "Parménides decía que algo no puede venir de lo que no es. Pensá en un chico: todavía no es adulto, pero tampoco es «nada» de adulto. ¿Qué distinción usa Aristóteles para explicar eso?",
     difficulty: 'avanzado',
     topic: 'Acto y potencia'
   },

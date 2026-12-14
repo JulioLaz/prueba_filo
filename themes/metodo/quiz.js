@@ -6,6 +6,7 @@
 // (themes/metodo/content.html).
 // Versión 1.0 (2026-11-24): tema nuevo en el cuestionario, alineado con el material v2.0.
 // Versión 1.1 (2026-12-14): pista de metodo_008 que repetía la pregunta («Dividir.») reemplazada por las cuatro reglas.
+// 2026-12-14: 12 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
 
 const themeLoadStart = performance.now();
 
@@ -50,7 +51,7 @@ questions: [
       { text: "La retórica, la fama y el dinero.", correct: false,
         explanation: "Eso es lo que buscaban los sofistas." }
     ],
-    hint: "Un camino con tres herramientas.",
+    hint: "Pensá en tres actitudes: poner en cuestión lo que creemos, conversar con otros para comparar razones y examinar si algo tiene fundamento. ¿Qué nombre recibe cada una?",
     difficulty: 'basico',
     topic: 'Método'
   },
@@ -69,7 +70,7 @@ questions: [
       { text: "Buscar un dato en internet.", correct: false,
         explanation: "Una pregunta filosófica no se responde con un dato." }
     ],
-    hint: "De lo obvio a la pregunta.",
+    hint: "Todos sabemos qué es un amigo… hasta que alguien pregunta «¿y qué es, en el fondo, la amistad?». ¿Qué pasa con algo que parecía obvio cuando lo convertimos en una pregunta?",
     difficulty: 'basico',
     topic: 'Problematizar'
   },
@@ -88,7 +89,7 @@ questions: [
       { text: "Puede referirse a la justicia o la libertad.", correct: false,
         explanation: "Son temas filosóficos típicos." }
     ],
-    hint: "No se resuelve con un dato.",
+    hint: "«¿Qué es la justicia?» no se contesta midiendo ni pesando nada. Revisá las opciones: ¿cuál describe una forma de responder propia de las ciencias y no de la filosofía?",
     difficulty: 'intermedio',
     topic: 'Pregunta filosófica'
   },
@@ -107,7 +108,7 @@ questions: [
       { text: "La metódica solo duda de los demás.", correct: false,
         explanation: "Descartes duda de sus propias creencias." }
     ],
-    hint: "Dudar para construir.",
+    hint: "Un escéptico duda y se queda en la duda. Descartes duda como quien saca las manzanas podridas de un cajón: ¿para qué lo hace? ¿Qué busca encontrar al final?",
     difficulty: 'intermedio',
     topic: 'Duda'
   },
@@ -126,7 +127,7 @@ questions: [
       { text: "Porque servía para ganar dinero.", correct: false,
         explanation: "No es el motivo." }
     ],
-    hint: "Claridad y seguridad.",
+    hint: "En la matemática, una vez demostrado algo, nadie lo discute. En la filosofía de su época, en cambio, los sabios no se ponían de acuerdo. ¿Qué quiso llevar Descartes de una a la otra?",
     difficulty: 'basico',
     topic: 'Descartes'
   },
@@ -145,7 +146,7 @@ questions: [
       { text: "Que Dios se lo reveló.", correct: false,
         explanation: "No es su argumento." }
     ],
-    hint: "Vigilia y sueño.",
+    hint: "¿Alguna vez soñaste algo tan real que al despertar dudaste de lo que había pasado? Mientras soñás, ¿sabés que estás soñando? ¿Qué prueba tenés ahora de que estás despierto?",
     difficulty: 'intermedio',
     topic: 'Motivos para dudar'
   },
@@ -164,7 +165,7 @@ questions: [
       { text: "Porque lo dice la Biblia.", correct: false,
         explanation: "No es su argumento." }
     ],
-    hint: "Cogito, ergo sum.",
+    hint: "Supongamos que un genio me engaña en todo. Para que me engañe, ¿qué tengo que estar haciendo yo? ¿Puede alguien hacer eso sin existir?",
     difficulty: 'avanzado',
     topic: 'Cogito'
   },
@@ -202,7 +203,7 @@ questions: [
       { text: "El sapere aude.", correct: false,
         explanation: "Es el lema de Kant." }
     ],
-    hint: "Interpretar bien al otro.",
+    hint: "Si alguien dice algo que se puede entender de dos maneras, ¿lo justo es elegir la versión más débil para ganar o la más razonable para discutir en serio? ¿Cómo se llama esa regla?",
     difficulty: 'intermedio',
     topic: 'Reglas del diálogo'
   },
@@ -221,7 +222,7 @@ questions: [
       { text: "No le creas, es un vago.", correct: false,
         explanation: "Es una falacia." }
     ],
-    hint: "De los casos a lo general.",
+    hint: "Fijate en la dirección del razonamiento: ¿va de una regla general a un caso, o junta varios casos observados y saca de ellos una regla para todos?",
     difficulty: 'avanzado',
     topic: 'Deducción e inducción'
   },
@@ -240,7 +241,7 @@ questions: [
       { text: "No es una falacia: es una deducción.", correct: false,
         explanation: "Es una trampa del razonamiento." }
     ],
-    hint: "De un caso a todos.",
+    hint: "Una sola experiencia, ¿alcanza para decir algo de todos? Fijate cuántos casos se observaron y a cuántos se aplica la conclusión. ¿Qué error se comete al saltar tan rápido?",
     difficulty: 'intermedio',
     topic: 'Falacias'
   },
@@ -259,7 +260,7 @@ questions: [
       { text: "Copiar lo que dicen los demás.", correct: false,
         explanation: "Eso sería quedarse en la minoría de edad." }
     ],
-    hint: "Kríno: separar.",
+    hint: "En la vida diaria, «criticar» suele ser hablar mal. Pero la palabra griega se usaba para distinguir el trigo de la paja. En filosofía, ¿qué se distingue cuando se examina una idea?",
     difficulty: 'basico',
     topic: 'Crítica'
   },
@@ -278,7 +279,7 @@ questions: [
       { text: "Dejar de estudiar filosofía.", correct: false,
         explanation: "Al contrario: pensar es filosofar." }
     ],
-    hint: "Sapere aude.",
+    hint: "Kant no habla de cumplir años. Pensá en alguien que siempre hace lo que dice un libro, un líder o un experto, sin preguntarse nada. ¿Qué le falta? Recordá su lema: «Sapere aude».",
     difficulty: 'intermedio',
     topic: 'Kant y la Ilustración'
   }

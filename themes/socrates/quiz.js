@@ -5,6 +5,7 @@
 // Cuestionario de 13 preguntas de 5 opciones; cada una se responde con el material
 // (themes/socrates/content.html).
 // Versión 1.0 (2026-11-24): tema nuevo en el cuestionario, alineado con el material v2.0.
+// 2026-12-14: 13 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
 
 const themeLoadStart = performance.now();
 
@@ -49,7 +50,7 @@ questions: [
       { text: "En fundar la primera escuela de astronomía de Atenas.", correct: false,
         explanation: "Es lo contrario: deja de lado el estudio del cosmos." }
     ],
-    hint: "Del cosmos al ánthropos.",
+    hint: "Los presocráticos preguntaban por la naturaleza y el arché. Sócrates bajó la filosofía «del cielo a la tierra». ¿Sobre qué empezó a preguntar en la plaza de Atenas?",
     difficulty: 'basico',
     topic: 'Giro antropológico'
   },
@@ -68,7 +69,7 @@ questions: [
       { text: "Porque era un personaje inventado por los poetas.", correct: false,
         explanation: "Fue una persona real de Atenas." }
     ],
-    hint: "Prefería la plaza a la escritura.",
+    hint: "Sócrates pasaba el día dialogando en el ágora y desconfiaba de los textos escritos, que no pueden responder preguntas. ¿Qué dejó escrito, entonces, y quién contó sus diálogos?",
     difficulty: 'basico',
     topic: 'Vida y fuentes'
   },
@@ -87,7 +88,7 @@ questions: [
       { text: "Defendían que solo existe el ser y nada cambia.", correct: false,
         explanation: "Esa es la tesis de Parménides." }
     ],
-    hint: "Retórica, dinero y relativismo.",
+    hint: "Los sofistas eran maestros que iban de ciudad en ciudad. Pensá en qué enseñaban, si lo hacían gratis y qué pensaban de la verdad: ¿había una sola para todos?",
     difficulty: 'basico',
     topic: 'Sofistas'
   },
@@ -106,7 +107,7 @@ questions: [
       { text: "No había diferencias importantes entre ellos.", correct: false,
         explanation: "Sus filosofías eran opuestas." }
     ],
-    hint: "Verdad o persuasión.",
+    hint: "Compará los objetivos: ¿qué buscaba Sócrates al dialogar y qué buscaban los sofistas al enseñar a hablar en público? ¿Les importaba lo mismo la verdad?",
     difficulty: 'intermedio',
     topic: 'Sócrates y los sofistas'
   },
@@ -125,7 +126,7 @@ questions: [
       { text: "Que solo los filósofos merecen vivir.", correct: false,
         explanation: "Es una invitación a todos." }
     ],
-    hint: "Gnóthi seautón.",
+    hint: "Recordá la inscripción del templo de Delfos que Sócrates hizo suya. ¿Qué significa «examinar» la propia vida? ¿Tiene que ver con exámenes escolares o con algo más profundo?",
     difficulty: 'intermedio',
     topic: 'Autoconocimiento'
   },
@@ -144,7 +145,7 @@ questions: [
       { text: "No existe; por eso solo hay que cuidar el cuerpo.", correct: false,
         explanation: "Para Sócrates el alma es lo más importante." }
     ],
-    hint: "Primero el alma, después el cuerpo.",
+    hint: "Para Sócrates, el alma no es un fantasma: es lo que en nosotros piensa y distingue el bien del mal. ¿Qué vale más, eso o el cuerpo y el dinero? ¿Dónde está la felicidad?",
     difficulty: 'intermedio',
     topic: 'Cuidado del alma'
   },
@@ -163,7 +164,7 @@ questions: [
       { text: "Convencer con discursos largos y hermosos.", correct: false,
         explanation: "Eso es retórica sofista." }
     ],
-    hint: "Fingir ignorancia.",
+    hint: "Sócrates se hacía el ignorante y preguntaba hasta que el otro se contradecía. ¿Lo hacía para humillarlo o para que algo cambiara en el que respondía?",
     difficulty: 'basico',
     topic: 'Ironía'
   },
@@ -182,7 +183,7 @@ questions: [
       { text: "Porque era sacerdote del templo de Apolo.", correct: false,
         explanation: "No lo era." }
     ],
-    hint: "Solo sé que no sé nada.",
+    hint: "Sócrates se sorprendió con la respuesta del oráculo y fue a hablar con los que tenían fama de sabios. ¿Qué descubrió que ellos no sabían de sí mismos y él sí?",
     difficulty: 'intermedio',
     topic: 'Solo sé que no sé nada'
   },
@@ -201,7 +202,7 @@ questions: [
       { text: "Porque enseñaba medicina a los jóvenes.", correct: false,
         explanation: "La comparación es con el parto de ideas, no con la medicina." }
     ],
-    hint: "Partera de ideas.",
+    hint: "Recordá a qué se dedicaba Fenarete, la madre de Sócrates. ¿Qué hace esa persona en un nacimiento? ¿Y qué hacía Sócrates con sus preguntas?",
     difficulty: 'basico',
     topic: 'Mayéutica'
   },
@@ -220,7 +221,7 @@ questions: [
       { text: "Un mito que explicara el origen de la justicia.", correct: false,
         explanation: "Buscaba un concepto, no un relato." }
     ],
-    hint: "Qué es algo en sí.",
+    hint: "Si alguien responde «justicia es devolver lo prestado», Sócrates diría que eso es un ejemplo. ¿Qué buscaba en cambio: un caso, una opinión o lo que vale para todos los casos?",
     difficulty: 'avanzado',
     topic: 'Definiciones universales'
   },
@@ -239,7 +240,7 @@ questions: [
       { text: "Que el placer es el único bien.", correct: false,
         explanation: "La felicidad es la plenitud del alma, no el placer pasajero." }
     ],
-    hint: "Virtud = conocimiento.",
+    hint: "Para Sócrates, ¿se puede saber de verdad qué es bueno y, aun así, hacer lo contrario? ¿Qué relación hay entre saber y obrar bien?",
     difficulty: 'basico',
     topic: 'Intelectualismo moral'
   },
@@ -258,7 +259,7 @@ questions: [
       { text: "Está bien, porque cada uno tiene su verdad.", correct: false,
         explanation: "Eso es relativismo sofista." }
     ],
-    hint: "Nadie hace el mal a sabiendas.",
+    hint: "Para Sócrates, nadie elige el mal sabiendo que es mal. ¿Qué le falta al estafador: maldad de nacimiento o saber qué le hace bien a su alma? ¿Qué habría que hacer con él?",
     difficulty: 'intermedio',
     topic: 'Nadie hace el mal a sabiendas'
   },
@@ -277,7 +278,7 @@ questions: [
       { text: "Porque quería que lo recordaran como un sofista.", correct: false,
         explanation: "Se oponía a los sofistas." }
     ],
-    hint: "Coherencia y respeto a la ley.",
+    hint: "Sus amigos le ofrecieron escapar. Pensá en lo que Sócrates había enseñado toda su vida sobre las leyes y sobre cometer injusticias. ¿Qué habría significado huir?",
     difficulty: 'intermedio',
     topic: 'Muerte de Sócrates'
   }

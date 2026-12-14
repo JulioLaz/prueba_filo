@@ -5,6 +5,7 @@
 // Cuestionario de 13 preguntas de 5 opciones; cada una se responde con el material
 // (themes/platon/content.html).
 // Versión 1.0 (2026-11-24): tema nuevo en el cuestionario, alineado con el material v2.0.
+// 2026-12-14: 13 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
 
 const themeLoadStart = performance.now();
 
@@ -49,7 +50,7 @@ questions: [
       { text: "Porque lo obligó a hacerse sofista para ganar dinero.", correct: false,
         explanation: "Platón criticaba a los sofistas." }
     ],
-    hint: "Su maestro condenado por la ciudad.",
+    hint: "Platón quería dedicarse a la política, pero Atenas condenó a muerte a su maestro, el hombre más justo que conocía. ¿Qué pensó entonces de los gobernantes de su ciudad y qué decidió hacer?",
     difficulty: 'basico',
     topic: 'Vida de Platón'
   },
@@ -68,7 +69,7 @@ questions: [
       { text: "No tomó nada: nunca los leyó.", correct: false,
         explanation: "Su teoría responde justamente a esa discusión." }
     ],
-    hint: "Lo que cambia y lo que permanece.",
+    hint: "Heráclito decía que todo fluye; Parménides, que lo verdadero no cambia. Platón aceptó una parte de cada uno: ¿qué vale para las cosas que vemos y qué hace falta para que haya conocimiento seguro?",
     difficulty: 'intermedio',
     topic: 'Heráclito y Parménides'
   },
@@ -87,7 +88,7 @@ questions: [
       { text: "Lo que está de moda en cada época.", correct: false,
         explanation: "La moda cambia; la Idea no." }
     ],
-    hint: "Lo común a muchas cosas.",
+    hint: "Pensá en una flor, una canción y una persona que te parecen bellas. Son muy distintas, pero las llamamos igual. ¿Qué tienen en común, y eso se ve con los ojos o se piensa?",
     difficulty: 'basico',
     topic: 'Teoría de las Ideas'
   },
@@ -106,7 +107,7 @@ questions: [
       { text: "Porque reemplazaba a la filosofía.", correct: false,
         explanation: "Es una preparación para la dialéctica." }
     ],
-    hint: "«Que no entre nadie que no sepa geometría».",
+    hint: "En la puerta de la Academia decía «Que no entre nadie que no sepa geometría». Las figuras que dibujamos siempre tienen fallas: ¿de dónde sacamos entonces la seguridad de lo que demuestra la matemática?",
     difficulty: 'intermedio',
     topic: 'Matemática'
   },
@@ -125,7 +126,7 @@ questions: [
       { text: "Un lugar lejano al que se viaja en barco.", correct: false,
         explanation: "No es un lugar físico, sino un grado de realidad." }
     ],
-    hint: "Lo que no cambia.",
+    hint: "Platón separa dos niveles de realidad: lo que vemos y tocamos, y lo que solo se piensa. ¿Cómo son las cosas del nivel que no se ve: cambian, nacen y mueren, o permanecen?",
     difficulty: 'basico',
     topic: 'Dos niveles de realidad'
   },
@@ -144,7 +145,7 @@ questions: [
       { text: "Porque así lo establecen las leyes de cada ciudad.", correct: false,
         explanation: "Las leyes cambian; la Justicia en sí no." }
     ],
-    hint: "Copia y modelo.",
+    hint: "Pensá en una foto tuya: se parece a vos, pero no es vos. Para Platón, ¿qué relación tiene un acto justo concreto con la Justicia en sí?",
     difficulty: 'intermedio',
     topic: 'Participación'
   },
@@ -163,7 +164,7 @@ questions: [
       { text: "Decide quién gana las guerras.", correct: false,
         explanation: "No es una divinidad guerrera." }
     ],
-    hint: "Luz y vida.",
+    hint: "Sin el Sol, los ojos no ven nada y las plantas no crecen. Platón compara la Idea del Bien con el Sol. ¿Qué hace entonces el Bien con la razón y con las demás Ideas?",
     difficulty: 'intermedio',
     topic: 'Idea del Bien'
   },
@@ -182,7 +183,7 @@ questions: [
       { text: "Todos están al mismo nivel.", correct: false,
         explanation: "La línea muestra un ascenso." }
     ],
-    hint: "De las sombras a las Ideas.",
+    hint: "Pensá en una escalera que sube desde lo más oscuro: primero las imágenes y reflejos, después las cosas que vemos, luego la matemática y por último las Ideas. ¿Qué nombre tiene cada escalón?",
     difficulty: 'avanzado',
     topic: 'Línea dividida'
   },
@@ -201,7 +202,7 @@ questions: [
       { text: "La doxa es para los filósofos y la episteme para la mayoría.", correct: false,
         explanation: "Es al revés: la mayoría vive en la doxa." }
     ],
-    hint: "Opinión y ciencia.",
+    hint: "Una es saber «de oídas» sobre lo que cambia; la otra, un conocimiento firme sobre lo que no cambia. Recordá las palabras griegas que aparecen en «ortodoxo» y en «epistemología».",
     difficulty: 'basico',
     topic: 'Doxa y episteme'
   },
@@ -220,7 +221,7 @@ questions: [
       { text: "Los dioses del Olimpo.", correct: false,
         explanation: "No tienen que ver con la alegoría." }
     ],
-    hint: "Lo que ven los prisioneros.",
+    hint: "Los prisioneros nunca vieron otra cosa y creen que lo que ven en la pared es todo lo que existe. ¿Qué representa eso en nuestra vida cuando no pensamos ni preguntamos?",
     difficulty: 'basico',
     topic: 'Alegoría de la caverna'
   },
@@ -239,7 +240,7 @@ questions: [
       { text: "Porque nunca llega a ver el Sol.", correct: false,
         explanation: "Al final sí lo ve." }
     ],
-    hint: "La luz duele.",
+    hint: "Pensá en cuando salís de una pieza oscura a pleno día: los ojos te arden. ¿Qué nos pasa cuando una idea nueva desarma lo que siempre creímos? ¿Es fácil cambiar?",
     difficulty: 'intermedio',
     topic: 'Alegoría de la caverna'
   },
@@ -258,7 +259,7 @@ questions: [
       { text: "aprender un oficio para ganar dinero.", correct: false,
         explanation: "No es el sentido de la educación filosófica." }
     ],
-    hint: "Periagogé.",
+    hint: "Platón dice que el alma ya tiene ojos para ver; el problema es hacia dónde mira. Entonces, ¿educar es meter información o cambiar la dirección de la mirada?",
     difficulty: 'intermedio',
     topic: 'Educación'
   },
@@ -277,7 +278,7 @@ questions: [
       { text: "Porque los productores no quieren trabajar.", correct: false,
         explanation: "Cada grupo cumple su función." }
     ],
-    hint: "El que conoce el Bien.",
+    hint: "Recordá al prisionero que salió y vio el Sol. ¿Qué sabe él que los demás ignoran? ¿Y por qué no puede quedarse afuera tranquilo, sin ocuparse de los que siguen encadenados?",
     difficulty: 'avanzado',
     topic: 'La República'
   }

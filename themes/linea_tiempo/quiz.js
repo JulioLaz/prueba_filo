@@ -5,6 +5,8 @@
 // Cuestionario de 13 preguntas de 5 opciones; cada una se responde con el material
 // (themes/linea_tiempo/content.html).
 // Versión 1.0 (2026-11-26): 13 preguntas, tema nuevo (en parte adaptadas del Chronos Quiz del docente).
+// 2026-12-14: 13 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
+// 2026-12-14: 1 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
 
 const themeLoadStart = performance.now();
 
@@ -49,7 +51,7 @@ questions: [
       { text: "Solo las guerras.", correct: false,
         explanation: "Hay cinco ejes, no solo la violencia." }
     ],
-    hint: "Antes, durante, al mismo tiempo.",
+    hint: "Pensá en lo que muestra una línea dibujada: qué vino antes y qué después, cuánto tiempo ocupa cada hecho y qué pasaba a la vez en distintos lugares. ¿Cómo se llaman esas tres miradas?",
     difficulty: 'basico',
     topic: 'Línea de tiempo'
   },
@@ -68,7 +70,7 @@ questions: [
       { text: "La unificación de Egipto.", correct: false,
         explanation: "Fue hacia el 3000 a.C." }
     ],
-    hint: "Cultivar la tierra.",
+    hint: "Antes de esa revolución, los grupos humanos se trasladaban buscando qué comer. ¿Qué empezaron a producir ellos mismos que les permitió quedarse a vivir en un lugar?",
     difficulty: 'basico',
     topic: 'Prehistoria'
   },
@@ -87,7 +89,7 @@ questions: [
       { text: "Porque todos los pueblos los viven igual.", correct: false,
         explanation: "No: para los pueblos originarios, 1492 fue el comienzo de la conquista." }
     ],
-    hint: "Acuerdos para orientarnos.",
+    hint: "¿El año 476 o el 1492 cambiaron de golpe la vida de todos los pueblos del mundo, o alguien eligió esas fechas para dividir el tiempo en partes? Pensá también desde qué lugar del mundo se eligieron.",
     difficulty: 'intermedio',
     topic: 'Épocas'
   },
@@ -106,7 +108,7 @@ questions: [
       { text: "Reyes, papas, generales, científicos y artistas.", correct: false,
         explanation: "No." }
     ],
-    hint: "Cinco miradas sobre la historia.",
+    hint: "Los ejes no son épocas ni continentes, sino temas que atraviesan toda la historia. ¿Desde qué miradas se puede medir si la humanidad avanza: las ideas, quién manda, los inventos…?",
     difficulty: 'basico',
     topic: 'Ejes'
   },
@@ -125,7 +127,7 @@ questions: [
       { text: "Porque solo inventan los filósofos.", correct: false,
         explanation: "No." }
     ],
-    hint: "Uno sobre otro.",
+    hint: "Pensá en el celular: ¿se podría haber inventado sin la electricidad, la radio y la computadora? ¿Qué relación tiene cada invento con los que vinieron antes?",
     difficulty: 'basico',
     topic: 'Técnica'
   },
@@ -144,7 +146,7 @@ questions: [
       { text: "A las 23:56.", correct: true,
         explanation: "Correcto. Casi toda la técnica actual apareció en la última hora." }
     ],
-    hint: "En los últimos minutos.",
+    hint: "Doce mil años en 24 horas: cada hora equivale a 500 años. La web tiene unos 35 años. ¿Cuántos minutos son 35 años en ese reloj, y cuánto falta entonces para la medianoche?",
     difficulty: 'intermedio',
     topic: 'Aceleración'
   },
@@ -163,7 +165,7 @@ questions: [
       { text: "Adorno.", correct: false,
         explanation: "No." }
     ],
-    hint: "Un filósofo alemán del siglo XX.",
+    hint: "Es un filósofo y psiquiatra alemán del siglo XX que estudió por qué en Grecia, la India y China surgieron grandes pensadores casi al mismo tiempo. No es de la Escuela de Frankfurt ni vivió antes de 1900.",
     difficulty: 'avanzado',
     topic: 'Pensamiento'
   },
@@ -182,7 +184,7 @@ questions: [
       { text: "Porque las ideas no cambian nunca.", correct: false,
         explanation: "Cambian, pero no vuelven obsoletas a las anteriores." }
     ],
-    hint: "Las preguntas vuelven.",
+    hint: "Un celular nuevo reemplaza al viejo, pero ¿la pregunta por la justicia o por la felicidad quedó resuelta para siempre con los griegos? ¿Qué pasa con esos problemas en cada siglo?",
     difficulty: 'intermedio',
     topic: 'Pensamiento'
   },
@@ -201,7 +203,7 @@ questions: [
       { text: "Que terminó en 1989.", correct: false,
         explanation: "No." }
     ],
-    hint: "Armas cada vez más poderosas.",
+    hint: "Adorno pensó la historia a partir de las armas: desde la más simple, que se lanza con la mano, hasta la más destructiva del siglo XX. ¿Cuál es el punto de partida y cuál el de llegada?",
     difficulty: 'intermedio',
     topic: 'Violencia'
   },
@@ -220,7 +222,7 @@ questions: [
       { text: "Se declaraba la independencia argentina.", correct: false,
         explanation: "Fue en 1816, en Tucumán." }
     ],
-    hint: "Fines del siglo XVIII.",
+    hint: "A fines del siglo XVIII, en una colonia francesa del Caribe, quienes no tenían ningún derecho tomaron en serio las palabras «libertad» e «igualdad». ¿Cuál de las opciones ocurrió en esos años?",
     difficulty: 'intermedio',
     topic: 'Simultaneidad'
   },
@@ -239,7 +241,7 @@ questions: [
       { text: "Volvió la democracia.", correct: false,
         explanation: "Fue en 1983." }
     ],
-    hint: "Independencia.",
+    hint: "Pensá en por qué el 9 de julio es feriado nacional y en quiénes se reunieron en la Casa Histórica de Tucumán. ¿Qué decidieron sobre la relación con España?",
     difficulty: 'basico',
     topic: 'Argentina'
   },
@@ -258,7 +260,7 @@ questions: [
       { text: "El ángel de la historia, que ve ruinas mientras la tormenta del progreso lo empuja.", correct: true,
         explanation: "Correcto. Está inspirado en un cuadro de Paul Klee." }
     ],
-    hint: "Un cuadro de Paul Klee.",
+    hint: "Benjamin no imagina el progreso como un avance seguro hacia algo mejor, y se inspiró en un cuadro de Paul Klee. ¿Cuál de las imágenes muestra el pasado como una catástrofe y no como una subida?",
     difficulty: 'intermedio',
     topic: 'Benjamin'
   },
@@ -277,7 +279,7 @@ questions: [
       { text: "La historia no se puede estudiar.", correct: false,
         explanation: "Sí se puede, y eso hicimos." }
     ],
-    hint: "Progreso en qué y para quiénes.",
+    hint: "Compará los ejes entre sí: ¿avanzaron igual los inventos que la justicia o la paz? Antes de elegir, preguntate «progreso en qué y para quiénes» y si alguna opción exagera.",
     difficulty: 'avanzado',
     topic: 'Progreso'
   }

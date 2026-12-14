@@ -5,6 +5,8 @@
 // Cuestionario de 13 preguntas de 5 opciones; cada una se responde con el material
 // (themes/origen/content.html).
 // Versión 2.0 (2026-11-24): 13 preguntas alineadas con el material v2.0; variable ORIGEN_THEME (antes ORIGEN_FILOSOFIA_THEME, que el motor no encontraba).
+// 2026-12-14: 10 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
+// 2026-12-14: 2 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
 
 const themeLoadStart = performance.now();
 
@@ -67,7 +69,7 @@ questions: [
       { text: "Del griego philo (amor) y logos (razón): el amor a la razón.", correct: false,
         explanation: "La segunda parte es sophía (sabiduría), no logos." }
     ],
-    hint: "Philo + sophía.",
+    hint: "La palabra une dos términos griegos. Pensá en «filántropo» o «cinéfilo»: ¿qué indica «filo»? ¿Y qué es la «sophía» que busca el filósofo?",
     difficulty: 'basico',
     topic: 'Etimología'
   },
@@ -86,7 +88,7 @@ questions: [
       { text: "Porque no le interesaba el conocimiento sino solo la gloria de los juegos.", correct: false,
         explanation: "En su comparación, los filósofos van a los juegos a comprender, no por gloria." }
     ],
-    hint: "¿Quiénes son los únicos verdaderamente sabios para Pitágoras?",
+    hint: "Pitágoras distinguía entre tener la sabiduría completa y desearla. ¿A quiénes reservaba la sabiduría completa, y qué le quedaba entonces al ser humano?",
     difficulty: 'basico',
     topic: 'Pitágoras'
   },
@@ -105,7 +107,7 @@ questions: [
       { text: "Los que se quedan en su casa porque no les interesan los juegos.", correct: false,
         explanation: "Los filósofos sí van: para observar y comprender." }
     ],
-    hint: "Unos van por gloria, otros por ganancias... ¿y los demás?",
+    hint: "En los juegos de Olimpia unos van por la gloria y otros por las ganancias. ¿Qué hacen los demás, los que no compiten ni venden? ¿En qué se parecen a alguien que quiere entender el mundo?",
     difficulty: 'intermedio',
     topic: 'Pitágoras'
   },
@@ -124,7 +126,7 @@ questions: [
       { text: "Porque allí vivía Sócrates, que fundó la filosofía.", correct: false,
         explanation: "Sócrates vivió después, en Atenas." }
     ],
-    hint: "Pensá en el puerto, el tiempo libre y la religión griega.",
+    hint: "Pensá en cómo vivía una ciudad portuaria que comerciaba con otros pueblos: ¿quiénes tenían tiempo para pensar, qué ideas distintas circulaban y si había sacerdotes que impusieran qué creer?",
     difficulty: 'intermedio',
     topic: 'Contexto histórico'
   },
@@ -143,7 +145,7 @@ questions: [
       { text: "Una casta sacerdotal poderosa que imponía dogmas.", correct: true,
         explanation: "Correcto. No existía: su ausencia es la que favoreció la filosofía." }
     ],
-    hint: "Buscá lo que habría frenado la libertad de pensar.",
+    hint: "Pensá en las condiciones que hacen falta para discutir libremente. ¿Cuál de las opciones habría obligado a todos a creer lo mismo sin preguntar?",
     difficulty: 'intermedio',
     topic: 'Contexto histórico'
   },
@@ -162,7 +164,7 @@ questions: [
       { text: "Un cálculo matemático sobre los astros y las estaciones.", correct: false,
         explanation: "El mito narra; no calcula." }
     ],
-    hint: "Pensá en Homero y Hesíodo.",
+    hint: "Recordá los relatos de Homero y Hesíodo sobre Zeus o Poseidón: ¿explicaban los rayos y las tormentas con razones que se podían discutir, o con historias que se aceptaban por tradición?",
     difficulty: 'basico',
     topic: 'Mito'
   },
@@ -181,7 +183,7 @@ questions: [
       { text: "La vuelta a las tradiciones antiguas frente a las ideas nuevas.", correct: false,
         explanation: "Es al revés: es una ruptura con la tradición." }
     ],
-    hint: "Mito: relato con dioses. Logos: razón.",
+    hint: "Pensá en cómo se explicaba un terremoto antes (el enojo de Poseidón) y cómo lo explicaron los primeros filósofos. ¿Qué tipo de explicación quedó atrás y cuál empezó?",
     difficulty: 'basico',
     topic: 'Del mito al logos'
   },
@@ -200,7 +202,7 @@ questions: [
       { text: "Un regreso al mito después de fracasar con la razón.", correct: false,
         explanation: "Es el camino inverso al que describe el material." }
     ],
-    hint: "¿Fue un salto o un camino?",
+    hint: "¿Los griegos dejaron los mitos de un día para el otro? Pensá si los primeros filósofos todavía conservaban rasgos del mito y dónde discutían sus ideas.",
     difficulty: 'intermedio',
     topic: 'Del mito al logos'
   },
@@ -219,7 +221,7 @@ questions: [
       { text: "Pasado, presente y futuro del universo.", correct: false,
         explanation: "El arché no es una división del tiempo." }
     ],
-    hint: "De dónde surge, de qué está hecho y qué lo mueve.",
+    hint: "El arché responde a tres preguntas sobre las cosas: ¿de dónde vienen?, ¿qué permanece debajo de todos sus cambios? y ¿qué las produce? ¿Qué palabra corresponde a cada pregunta?",
     difficulty: 'basico',
     topic: 'Arché'
   },
@@ -238,7 +240,7 @@ questions: [
       { text: "Porque descubrió el ápeiron, y eligió el agua porque es indeterminada.", correct: false,
         explanation: "El ápeiron es de Anaximandro." }
     ],
-    hint: "Primera respuesta racional; agua: vida y cambio de estado.",
+    hint: "Pensá en qué hizo distinto Tales: ¿respondió con un relato de dioses o con razones? Y sobre el agua: ¿qué le pasa a un ser vivo sin agua, y qué le pasa al agua cuando se calienta o se enfría?",
     difficulty: 'basico',
     topic: 'Tales'
   },
@@ -257,7 +259,7 @@ questions: [
       { text: "Anaximandro eligió el aire, que se condensa; los otros, el agua.", correct: false,
         explanation: "El aire es de Anaxímenes." }
     ],
-    hint: "Concreto o abstracto.",
+    hint: "El agua y el aire se pueden ver y tocar. Anaximandro, en cambio, propuso algo sin forma ni límites, que no se ve. ¿Qué tipo de principio es ese, comparado con los otros dos?",
     difficulty: 'intermedio',
     topic: 'Escuela de Mileto'
   },
@@ -276,7 +278,7 @@ questions: [
       { text: "Ninguno de los dos se preguntó por la naturaleza.", correct: false,
         explanation: "Los dos son presocráticos y piensan la naturaleza." }
     ],
-    hint: "¿Quién dijo que nadie se baña dos veces en el mismo río?",
+    hint: "Recordá la frase «nadie se baña dos veces en el mismo río» y la idea de que los sentidos nos engañan. ¿A quién corresponde cada una y qué dice cada uno sobre el cambio?",
     difficulty: 'avanzado',
     topic: 'Heráclito y Parménides'
   }
