@@ -472,3 +472,37 @@ li.collapsed>.node .toggle{transform:rotate(-90deg)}
 /* Sello del examen: muestra la nota (ej. 9,4) en vez del ✓ */
 .card .sello-actividad.sello-nota { width: 42px; height: 42px; font-size: 14px; letter-spacing: -0.3px; }
 .card.card-examen.act-aprobada .card-icon, .card.card-examen.act-completa .card-icon { padding-right: 52px; }
+
+/* 2026-12-16 (tema.html v2.8): avance del tema y siguiente actividad, arriba de las tarjetas */
+.siguiente-paso {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  margin: 0 0 18px; padding: 14px 18px; border-radius: 14px;
+  background: rgba(128, 90, 213, .15); border: 1px solid rgba(128, 90, 213, .6);
+}
+.siguiente-paso .sp-texto { flex: 1; min-width: 200px; }
+.siguiente-paso .sp-titulo { display: block; font-size: 12px; color: #c4b5fd; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
+.siguiente-paso #spDetalle { display: block; font-size: 18px; font-weight: 700; color: var(--text); margin: 2px 0 8px; }
+.siguiente-paso .sp-barra { height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.siguiente-paso .sp-barra > div { height: 100%; background: #805ad5; transition: width .5s ease; }
+.siguiente-paso .sp-btn { background: #805ad5; color: #fff; border: none; padding: 10px 22px; font-weight: 700; }
+.siguiente-paso .sp-btn:hover { background: #6b46c1; }
+@media (max-width: 600px) { .siguiente-paso .sp-btn { width: 100%; } }
+
+/* La tarjeta de la siguiente actividad queda resaltada */
+.card.act-siguiente { box-shadow: 0 0 0 2px #805ad5, 0 0 22px rgba(128, 90, 213, .55); position: relative; }
+.card.act-siguiente::before {
+  content: 'Seguí por acá'; position: absolute; top: -11px; left: 16px;
+  background: #805ad5; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .4px;
+  padding: 3px 10px; border-radius: 99px;
+}
+
+/* Columnas parejas: sin minmax(0,…) el contenido de una tarjeta ensanchaba su columna y la grilla
+   se pasaba del ancho de la página */
+.grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.grid > .card { min-width: 0; margin: 0; }
+.grid { gap: 22px; }
+/* Si los botones no entran al lado del estado, bajan a otro renglón (sin salirse de la tarjeta) */
+.grid > .card .status { flex-wrap: wrap; }
+.grid > .card .card-actions { flex-wrap: wrap; margin-left: auto; }
+@media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .grid { grid-template-columns: minmax(0, 1fr); } }

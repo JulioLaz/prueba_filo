@@ -4,6 +4,9 @@
 //   Aprobado/Completo los completa js/progreso-tarjetas.js con datos de Firebase
 // 2026-12-16: tarjeta «Diálogo para tu proyecto» en Diálogos (dialogo/proyecto.html)
 // 2026-12-16: el Diálogo con Aristóteles muestra 7 intercambios (questions: 7), como el chat
+// 2026-12-16: etapa 1 de facilidad de uso: los proyectos aparecen también al final de su unidad
+//   (cierreDe: Unidad 2 y Unidad 3) con la línea «Cierre de la Unidad N», y cada tarjeta de tema
+//   muestra «Tema N de M» (orden de la unidad)
 // 2026-12-16: Proyecto de la Unidad II renovado (projects/project_t2.html v2.0.0): nueva descripción
 // 2026-12-16: grupo nuevo «Vocacional» (difficulty 'VOCACIONAL'): la Orientación vocacional sale
 //   de «Diálogos» (que queda con Aristóteles); se abre igual (contentFile) y guarda igual que antes
@@ -460,6 +463,7 @@ const AVAILABLE_THEMES = // --- UNIDAD I: ¿QUÉ ES FILOSOFÍA? ---
     icon: "✨",
     gradient: "linear-gradient(135deg, #6b00f5 0%, #9b5cff 50%, #cdb7ff 100%)",
     difficulty: "PROYECTO_TRIMESTRAL",
+    cierreDe: "UNIDAD_II",   // 2026-12-16: también aparece al final de la Unidad 2
     questions: 0,
     timeEstimate: 240,
     prerequisites: [],
@@ -476,6 +480,7 @@ const AVAILABLE_THEMES = // --- UNIDAD I: ¿QUÉ ES FILOSOFÍA? ---
     icon: "✨",
     gradient: "linear-gradient(135deg, #f74513ff 0%, #d0e833ff 50%, #42a714ff 100%)",
     difficulty: "PROYECTO_TRIMESTRAL",
+    cierreDe: "UNIDAD_III",  // 2026-12-16: también aparece al final de la Unidad 3
     questions: 0,
     timeEstimate: 240,
     prerequisites: [],
@@ -729,6 +734,17 @@ function lineaEpoca(theme) {
     return `<p class="theme-epoca">🕰️ ${theme.epoca}${lugar}</p>`;
 }
 
+// «Tema N de M» (orden de la unidad) y «Cierre de la Unidad N» (proyectos), 2026-12-16
+const NUMERO_UNIDAD = { UNIDAD_I: 1, UNIDAD_II: 2, UNIDAD_III: 3 };
+function lineaOrden(theme) {
+    if (/^UNIDAD_/.test(theme.difficulty || '')) {
+        const temas = AVAILABLE_THEMES.filter(t => t.difficulty === theme.difficulty);
+        return `<p class="theme-orden">Tema ${temas.indexOf(theme) + 1} de ${temas.length}</p>`;
+    }
+    if (theme.cierreDe) return `<p class="theme-orden">Cierre de la Unidad ${NUMERO_UNIDAD[theme.cierreDe]}</p>`;
+    return '';
+}
+
 function createThemeCard(theme) {
     const isUnlocked = isThemeUnlocked(theme);
     const esUnidad = /^UNIDAD_/.test(theme.difficulty || '');
@@ -782,6 +798,7 @@ function createThemeCard(theme) {
                 ${dificultadFormateada}
             </span>
             <span class="theme-icon">${lockIcon || theme.icon}</span>
+            ${lineaOrden(theme)}
             <h3 class="theme-title">${theme.title}</h3>
             ${lineaEpoca(theme)}
             <p class="theme-description">${theme.description}</p>
@@ -910,7 +927,8 @@ function getFilteredThemes() {
     
     // Filtro por dificultad
     if (currentFilter !== 'all') {
-        filtered = filtered.filter(theme => theme.difficulty === currentFilter);
+        // Los proyectos de cierre también aparecen al final de su unidad (cierreDe)
+        filtered = filtered.filter(theme => theme.difficulty === currentFilter || theme.cierreDe === currentFilter);
     }
     
     console.log(`🔍 Filtros aplicados: ${filtered.length}/${AVAILABLE_THEMES.length} temas`);

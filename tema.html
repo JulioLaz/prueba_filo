@@ -1,4 +1,7 @@
 <!-- tema.html — hub del tema: tarjetas de actividades, material, video + ejercicio (cloze) y examen.
+     v2.8 (2026-12-16): arriba de las actividades, «Tu avance» y la siguiente actividad (la primera del hub
+       que no llega al mínimo; después, el examen) con botón violeta «Abrir»; su tarjeta queda resaltada
+       («Seguí por acá»). Las obras entre *asteriscos* de temas_data.js se ven en cursiva.
      v2.6 (2026-12-02): botón violeta «Cómo se juega» en el encabezado del ejercicio para volver a ver el tutorial.
      v2.7 (2026-12-02): sin sesión, aviso al entrar al tema con «Iniciar sesión» o «Seguir sin guardar» y franja roja (js/requiere-sesion.js v2).
      v2.5 (2026-12-02): la primera vez que se abre el video con ejercicio aparece una ventana tipo juego que explica
@@ -56,6 +59,16 @@
       <span id="heroTitle">Explorá el tema</span>
       <span class="muted" id="heroDesc">Elegí una actividad.</span>
       <p class="muted" id="expositores"></p>
+    </section>
+
+    <!-- v2.8: avance del tema y siguiente actividad (renderProgressUI → pintarSiguiente) -->
+    <section class="siguiente-paso" id="siguientePaso" style="display:none;" aria-live="polite">
+      <div class="sp-texto">
+        <span class="sp-titulo" id="spTitulo">Siguiente paso</span>
+        <span id="spDetalle"></span>
+        <div class="sp-barra"><div id="spBarra"></div></div>
+      </div>
+      <button type="button" class="btn btn-primary sp-btn" id="spIr">Abrir</button>
     </section>
 
     <section class="grid" aria-label="Actividades disponibles">
@@ -364,14 +377,17 @@
 
     // Pintar cabecera
     document.getElementById('temaIcon').textContent = tdata.icon;
-    document.getElementById('heroDesc').textContent  = tdata.desc + ' Elegí una actividad.';
+    // *Obra* de temas_data.js → cursiva (antes se veían los asteriscos)
+    const escaparHTML = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const conCursiva = (html) => String(html).replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+    document.getElementById('heroDesc').innerHTML = conCursiva(escaparHTML(tdata.desc + ' Elegí una actividad.'));
 
     const expositorEl = document.getElementById('expositores');
 
     if (tdata.expositores) {
-      expositorEl.innerHTML = '<span class="label-strong">Expositores: </span>'+ tdata.expositores;
+      expositorEl.innerHTML = '<span class="label-strong">Expositores: </span>'+ conCursiva(tdata.expositores);
     } else if (tdata.biography) {
-      expositorEl.innerHTML = '<span class="label-strong">Biografía: </span>' + tdata.biography;
+      expositorEl.innerHTML = '<span class="label-strong">Biografía: </span>' + conCursiva(tdata.biography);
     } else {
       expositorEl.textContent = '';
     }
@@ -571,6 +587,43 @@
 
       marcarActividades(P);
       pintarExamen(allSegments);
+      pintarSiguiente(allSegments, globalPct);
+    }
+
+    // ===== v2.8: siguiente actividad (orden de las tarjetas del hub) =====
+    function pintarSiguiente(segmentos, globalPct){
+      const caja = document.getElementById('siguientePaso');
+      if (!caja) return;
+      const pctDe = Object.fromEntries((segmentos || []).map((sg) => [sg.target, sg.pct]));
+      // Tarjetas visibles en el orden de la página, sin el examen
+      const tarjetas = [...document.querySelectorAll('section.grid .card')]
+        .filter((c) => c.style.display !== 'none' && c.id !== 'examenCard');
+      let destino = tarjetas.find((c) => {
+        const boton = c.querySelector('.btn-primary');
+        return boton && boton.id in pctDe && pctDe[boton.id] < UMBRAL_APROBADA;
+      });
+      const ex = window.examenDelTema();
+      if (!destino && ex.requiere && !ex.aprobado && ex.habilitado) destino = document.getElementById('examenCard');
+
+      document.querySelectorAll('.card.act-siguiente').forEach((c) => c.classList.remove('act-siguiente'));
+      const nombre = (c) => c.querySelector('.card-icon')?.textContent.trim().replace(/^\S+\s/, '') || 'la actividad';
+      document.getElementById('spBarra').style.width = `${globalPct}%`;
+      const detalle = document.getElementById('spDetalle');
+      const titulo = document.getElementById('spTitulo');
+      const ir = document.getElementById('spIr');
+      caja.style.display = 'flex';
+      if (destino) {
+        destino.classList.add('act-siguiente');
+        titulo.textContent = `Tu avance: ${globalPct}% · Siguiente paso`;
+        detalle.textContent = nombre(destino);
+        ir.style.display = '';
+        ir.onclick = () => destino.querySelector('.btn-primary')?.click();
+      } else {
+        titulo.textContent = `Tu avance: ${globalPct}%`;
+        detalle.textContent = ex.requiere && ex.aprobado ? '¡Tema aprobado! Podés mejorar cualquier actividad.'
+          : 'Llegaste al mínimo en todas las actividades. ¡Muy bien!';
+        ir.style.display = 'none';
+      }
     }
 
     // ===== Examen oral (actividad final): se habilita con 80% en las demás actividades.

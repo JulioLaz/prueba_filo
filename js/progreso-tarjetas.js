@@ -12,7 +12,10 @@
  * Una sola consulta al cargar (todo el progreso del alumno o, para el admin, del curso).
  * main.js llama a window.aplicarProgresoTarjetas() cada vez que vuelve a dibujar las tarjetas.
  *
- * Versión: v1.6.0 (2026-11-26) — temas con actividades propias (ACTIVIDADES_TEMA, p. ej. la línea de tiempo)
+ * Versión: v1.7.0 (2026-12-16) — cartel «Seguí donde quedaste» arriba de los filtros: el tema
+ *   que el alumno trabajó último (updatedAt) y su siguiente actividad (orden del hub), o el
+ *   tema siguiente si ya lo aprobó; sin sesión, el último tema abierto en este dispositivo
+ * v1.6.0 (2026-11-26) — temas con actividades propias (ACTIVIDADES_TEMA, p. ej. la línea de tiempo)
  * v1.5.1 (2026-10-28) — usa el mayor entre bestScore y score de cada actividad
  * v1.5.0 (2026-10-28) — temas con examen: se aprueban con al menos 60%
  *   (minimoActividad) en CADA actividad y el examen aprobado; "Falta examen" cuando
@@ -36,6 +39,13 @@ const UMBRAL_APROBADO = 80;
 const ACTIVIDADES_BASE = ['quiz', 'caza', 'cruci', 'material', 'mapa'];
 const ALIAS = { caza_conceptos: 'caza' };
 const ES_UNIDAD = (t) => /^UNIDAD_/.test(t.difficulty || '');
+// Orden de las actividades en la página del tema (tema.html) y sus nombres
+const ORDEN_HUB = ['material', 'caza', 'explorar', 'ordenar', 'simultaneo', 'termometro', 'video', 'cruci', 'quiz', 'mapa'];
+const NOMBRE_ACT = { material: 'Material de estudio', caza: 'Caza de conceptos', video: 'Video explicativo', cruci: 'Crucigrama',
+  quiz: 'Cuestionario', mapa: 'Mapa conceptual', explorar: 'Explorar la línea', ordenar: 'Ordenar en el tiempo',
+  simultaneo: 'Al mismo tiempo', termometro: 'Termómetro del progreso' };
+// Fecha de un documento (Timestamp de Firestore, texto ISO o número)
+const msDe = (v) => (v && typeof v.toMillis === 'function') ? v.toMillis() : (Date.parse(v) || Number(v) || 0);
 
 let estado = null;   // { modo: 'alumno' | 'admin', porTema: Map }
 
@@ -59,7 +69,9 @@ function resumenAlumno(temaId, docs) {
   const mejor = {};
   let segundos = 0;
   let notaExamen = 0;
+  let ultimo = 0;
   docs.forEach((d) => {
+    ultimo = Math.max(ultimo, msDe(d.updatedAt));
     const act = ALIAS[d.lessonId] || d.lessonId;
     if (act === 'examen') {
       notaExamen = Math.max(notaExamen, puntaje(d) / 10);   // score = nota × 10
@@ -71,6 +83,9 @@ function resumenAlumno(temaId, docs) {
     segundos += Number(d.timeSpentSeconds) || 0;
   });
   const scores = acts.map((a) => mejor[a] || 0);
+  const minimo = examenDe(temaId) ? (examenDe(temaId).minimoActividad ?? 60) : UMBRAL_APROBADO;
+  // Siguiente actividad: la primera del hub que no llega al mínimo; después, el examen
+  const pendiente = ORDEN_HUB.find((a) => acts.includes(a) && (mejor[a] || 0) < minimo);
   const avance = Math.round(scores.reduce((a, b) => a + b, 0) / acts.length);
   const examen = examenDe(temaId);
   const examenOk = !examen || notaExamen >= examen.notaAprobacion;
@@ -87,7 +102,9 @@ function resumenAlumno(temaId, docs) {
     empezado: docs.length > 0,
     faltaExamen: actividadesOk && !examenOk,
     aprobado: actividadesOk && examenOk,
-    completo: avance >= 100 && examenOk
+    completo: avance >= 100 && examenOk,
+    siguiente: pendiente || (examen && !examenOk ? 'examen' : null),
+    ultimo
   };
 }
 
@@ -233,6 +250,59 @@ function mostrarConquistas() {
 
 window.aplicarProgresoTarjetas = aplicarProgresoTarjetas;
 
+// ─── Cartel «Seguí donde quedaste» (2026-12-16), arriba de los filtros ───
+const CLAVE_ULTIMO_TEMA = 'filosofia.inicio.ultimoTema';   // la escribe main.js al abrir un tema
+const ultimoTemaLocal = () => { try { return localStorage.getItem(CLAVE_ULTIMO_TEMA); } catch { return null; } };
+const escaparHTML = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// Devuelve { tema, texto } o null
+function sugerencia() {
+  const unidades = AVAILABLE_THEMES.filter(ES_UNIDAD);
+  const local = unidades.find((t) => t.id === ultimoTemaLocal());
+  if (!estado) return local ? { tema: local, texto: `Volvé a <strong>${escaparHTML(local.title)}</strong>.` } : null;
+  if (estado.modo !== 'alumno') return null;
+
+  // El tema trabajado más recientemente (o, si no hay datos, el último abierto aquí)
+  let actual = null;
+  let mas = 0;
+  unidades.forEach((t) => {
+    const r = estado.porTema.get(t.id);
+    if (r && r.ultimo > mas) { mas = r.ultimo; actual = t; }
+  });
+  actual = actual || local;
+  if (!actual) return null;
+
+  const r = estado.porTema.get(actual.id);
+  if (r && !r.aprobado && r.siguiente) {
+    const act = r.siguiente === 'examen'
+      ? `el examen con ${escaparHTML(examenDe(actual.id)?.filosofo || 'el filósofo')}`
+      : escaparHTML(NOMBRE_ACT[r.siguiente] || r.siguiente);
+    return { tema: actual, texto: `<strong>${escaparHTML(actual.title)}</strong> · te falta: <strong>${act}</strong>.` };
+  }
+  // Tema aprobado: el siguiente sin aprobar (primero en su unidad, después en las que siguen)
+  const desde = unidades.indexOf(actual);
+  const proximo = unidades.slice(desde + 1).find((t) => !estado.porTema.get(t.id)?.aprobado);
+  if (!proximo) return null;
+  return { tema: proximo, texto: `¡Aprobaste ${escaparHTML(actual.title)}! Próximo tema: <strong>${escaparHTML(proximo.title)}</strong>.` };
+}
+
+function mostrarSeguir() {
+  let caja = document.getElementById('seguir-tema');
+  const s = sugerencia();
+  if (!s) { caja?.remove(); return; }
+  if (!caja) {
+    caja = document.createElement('div');
+    caja.id = 'seguir-tema';
+    document.querySelector('.search-container')?.before(caja);
+  }
+  caja.innerHTML = `<div class="seguir-texto"><span class="seguir-titulo">Seguí donde quedaste</span>${s.texto}</div>
+    <button type="button" class="seguir-btn">Continuar</button>`;
+  caja.querySelector('.seguir-btn').addEventListener('click', () => {
+    try { localStorage.setItem(CLAVE_ULTIMO_TEMA, s.tema.id); } catch {}
+    window.location.href = `tema.html?tema=${s.tema.id}`;
+  });
+}
+
 // ─── Vista del admin: "Docente" (datos del curso) o "Alumno" (su propio progreso,
 //     para probar la app como la ve un alumno). Se recuerda en este navegador y la
 //     usan también resumen_conceptos.html y resumen_material.html.
@@ -272,6 +342,7 @@ async function cargarEstado(user, esAdmin) {
   }
   mostrarSelectorVista(esAdmin, user);
   aplicarProgresoTarjetas();
+  mostrarSeguir();
 }
 
 onAuthStateChanged(auth, async (user) => {
