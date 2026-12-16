@@ -15,7 +15,8 @@
  *  - sin errores JS.
  *
  * Uso:  node tools/pruebas/ver_album.mjs
- * Versión: v1.0.0 (2026-12-16)
+ * Versión: v1.0.1 (2026-12-16) — después de la franja del álbum puede ir la pregunta sorpresa
+ * v1.0.0 (2026-12-16)
  */
 import path from 'path';
 import { abrirNavegador, servirRepo, controles, BASE, SALIDA, STUB_FIREBASE, STUB_FIRESTORE, STUB_FUNCTIONS, STUB_AUTH } from './comun.mjs';
@@ -79,7 +80,7 @@ async function main_ver_album() {
     const { page, errores, ctx } = await abrir(b, 'index.html', { progreso: ALBUM, viewport });
     const franja = await page.$eval('#album-resumen', (e) => ({ texto: e.textContent.replace(/\s+/g, ' ').trim(),
       fondo: getComputedStyle(e.querySelector('.album-btn')).backgroundColor,
-      lugar: e.previousElementSibling?.id === 'seguir-tema' && e.nextElementSibling?.matches('.search-container'),
+      lugar: e.previousElementSibling?.id === 'seguir-tema' && e.nextElementSibling?.matches('.search-container, #sorpresa-dia'),
       mini: e.querySelectorAll('.album-mini span.pegada').length })).catch(() => null);
     const total = await page.evaluate(() => AVAILABLE_THEMES.filter((t) => /^UNIDAD_/.test(t.difficulty)).length);
     check(`${nombre}: franja del álbum con el conteo y las nuevas`, franja && franja.texto.includes(`2 de ${total} figuritas`) && /¡2 nuevas!/.test(franja.texto)

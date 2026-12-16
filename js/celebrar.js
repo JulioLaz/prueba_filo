@@ -13,7 +13,8 @@
  * (para no festejar logros viejos). No guarda nada en Firebase. Sin movimiento si el sistema
  * pide «reducir movimiento».
  *
- * Versión: v1.0.0 (2026-12-16)
+ * Versión: v1.0.1 (2026-12-16) — confeti() se puede usar solo (pregunta sorpresa del inicio)
+ * v1.0.0 (2026-12-16)
  */
 (function () {
   const CLAVE = (uid) => `filosofia.logros.${uid}`;
@@ -74,6 +75,7 @@
 
   function confeti(cantidad = 70) {
     if (sinMovimiento()) return;
+    estilos();
     const colores = ['#805ad5', '#f6e05e', '#68d391', '#63b3ed', '#f687b3', '#fbd38d'];
     const caja = document.createElement('div');
     caja.className = 'festejo-confeti';

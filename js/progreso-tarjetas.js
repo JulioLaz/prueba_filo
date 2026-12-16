@@ -12,7 +12,9 @@
  * Una sola consulta al cargar (todo el progreso del alumno o, para el admin, del curso).
  * main.js llama a window.aplicarProgresoTarjetas() cada vez que vuelve a dibujar las tarjetas.
  *
- * Versión: v1.8.0 (2026-12-16) — avisa con el evento «progreso:listo» (y window.__progresoListo)
+ * Versión: v1.9.0 (2026-12-16) — el estado del alumno lleva también `fechas` (updatedAt de todos sus
+ *   documentos) para la racha semanal (js/sorpresa.js)
+ * v1.8.0 (2026-12-16) — avisa con el evento «progreso:listo» (y window.__progresoListo)
  *   cuando termina de cargar, para el álbum de figuritas (js/album.js)
  * v1.7.0 (2026-12-16) — cartel «Seguí donde quedaste» arriba de los filtros: el tema
  *   que el alumno trabajó último (updatedAt) y su siguiente actividad (orden del hub), o el
@@ -123,10 +125,13 @@ function agrupar(docs, clave) {
 
 async function cargarAlumno(user) {
   const snap = await getDocs(query(collection(db, 'progreso_temas'), where('uid', '==', user.uid)));
-  const porModulo = agrupar(snap.docs.map((d) => d.data()), 'moduleId');
+  const datos = snap.docs.map((d) => d.data());
+  const porModulo = agrupar(datos, 'moduleId');
   const porTema = new Map();
   AVAILABLE_THEMES.filter(ES_UNIDAD).forEach((t) => porTema.set(t.id, resumenAlumno(t.id, porModulo.get(t.id) || [])));
-  return { modo: 'alumno', porTema };
+  // Fechas de todo lo guardado (cualquier actividad o tema): las usa la racha semanal
+  const fechas = datos.map((d) => msDe(d.updatedAt)).filter(Boolean);
+  return { modo: 'alumno', porTema, fechas };
 }
 
 async function cargarAdmin() {
