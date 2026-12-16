@@ -187,7 +187,7 @@ const AVAILABLE_THEMES = // --- UNIDAD I: ¿QUÉ ES FILOSOFÍA? ---
         icon: '🌱',
         gradient: 'linear-gradient(135deg, #2f855a 0%, #805ad5 100%)',
         difficulty: 'UNIDAD_II',
-        questions: 13,
+        questions: 15,   // 2026-12-16: + principio inmanente y voluntad
         timeEstimate: 13,
         prerequisites: [],
         color: '#2f855a',

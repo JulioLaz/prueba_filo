@@ -7,7 +7,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <!--
     Material de lectura — Antropología de Aristóteles (el hilemorfismo). Unidad II.
-    16 secciones para leer en voz alta, cada una con su verificación de comprensión.
+    18 secciones para leer en voz alta, cada una con su verificación de comprensión.
+    Versión 1.1 (2026-12-16): 18 secciones; suma «Un ser natural: el principio inmanente» y «La
+      voluntad: saber el bien no alcanza» (intelectualismo moral, akrasía), que explica el video.
     Versión 1.0 (2026-11-24): tema nuevo, ampliado desde la guía del docente.
   -->
   <title>Antropología de Aristóteles</title>
@@ -21,7 +23,7 @@
     window.ReadAloudSystemConfig = {
       tema: 'Antropología de Aristóteles',
       threshold: 0.80, // 80% de lectura requerida
-      sections: 16,
+      sections: 18,
       soundsPath: '../../sound/',
       redirectTo: '../../tema.html?tema=antropologia_aristoteles',
       celebrationEmojis: ['🌱', '🧠', '📜', '🌟', '⭐', '🏆'],
@@ -43,7 +45,9 @@
         'eudaimonia': ['eudemonía', 'felicidad'],
         'telos': ['fin'],
         'teleologia': ['teleología'],
-        'polis': ['ciudad']
+        'polis': ['ciudad'],
+        'akrasia': ['acracia', 'akrasía'],
+        'inmanente': ['inmanentes']
       }
     };
   </script>
@@ -53,7 +57,7 @@
     <div class="progress-header">
       <div class="progress-text">
         <span>Progreso de Comprensión</span>
-        <span id="progress-counter">0 / 16 secciones</span>
+        <span id="progress-counter">0 / 18 secciones</span>
       </div>
       <div class="progress-bar">
         <div class="progress-fill" id="progress-fill"></div>
@@ -61,7 +65,7 @@
     </div>
 
     <h1>🌱 Antropología de Aristóteles</h1>
-    <p><em>El ser humano como <strong>una sola sustancia</strong>: <strong>materia y forma</strong>, <strong>potencia y acto</strong>, el alma como <strong>forma del cuerpo</strong>, la <strong>escala de las almas</strong>, el conocimiento que empieza en los <strong>sentidos</strong>, el <strong>animal racional y político</strong> y la <strong>felicidad</strong>. Siempre comparado con Platón.</em></p>
+    <p><em>El ser humano como <strong>ser natural</strong> y <strong>una sola sustancia</strong>: <strong>materia y forma</strong>, <strong>potencia y acto</strong>, el alma como <strong>forma del cuerpo</strong>, la <strong>escala de las almas</strong>, el conocimiento que empieza en los <strong>sentidos</strong>, la <strong>voluntad</strong>, el <strong>animal racional y político</strong> y la <strong>felicidad</strong>. Siempre comparado con Platón.</em></p>
 
     <!-- 1. De Platón a Aristóteles -->
     <div class="study-section active" data-section="platon-aristoteles">
@@ -111,7 +115,55 @@
       </div>
     </div>
 
-    <!-- 2. Materia y forma: el hilemorfismo -->
+    <!-- 2. Un ser natural: el principio inmanente -->
+    <div class="study-section" data-section="inmanente">
+      <div class="reading-area">
+        <div class="reading-header">
+          <h3>🌾 Un ser natural: el principio inmanente</h3>
+          <div class="reading-progress">
+            <div class="progress-bar-reading">
+              <div class="progress-fill-reading"></div>
+            </div>
+            <span class="progress-text-reading">0% leído</span>
+          </div>
+        </div>
+
+        <div class="readaloud-container">
+          <p class="readaloud" data-lang="es-AR">
+            Para Aristóteles, estudiar al ser humano es parte de la <strong>física</strong>, la ciencia de la naturaleza, porque el ser humano es un <strong>ser natural</strong>. Lo natural tiene dentro de sí un <strong>principio inmanente</strong> de movimiento y de cambio: la semilla crece desde adentro, nadie la empuja.<br><br>Una mesa, en cambio, recibe su forma y su fin desde afuera, del carpintero. <strong>Inmanente</strong> significa «que permanece dentro»: como sustancia, el ser humano tiene en sí mismo su propio <strong>fin</strong>.
+          </p>
+        </div>
+
+        <div class="reading-controls">
+          <button class="mic-button" type="button">
+            <span class="mic-icon">🎤</span>
+            <span class="mic-text">Comenzar Lectura</span>
+          </button>
+          <div class="reading-status">Presiona el micrófono para comenzar</div>
+          <div class="reading-hint">
+            💡 Comparalo con algo fabricado: ¿quién le da la forma y el fin?
+          </div>
+        </div>
+      </div>
+
+      <div class="comprehension-check" style="display: none;">
+        <div class="check-header">
+          <h4>🔌 Verificación de comprensión</h4>
+          <p>Ahora que leíste el texto, respondé:</p>
+        </div>
+        <div class="question">
+          <p>¿Qué quiere decir que el ser humano tiene un principio inmanente?</p>
+        </div>
+        <div class="options-container">
+          <div class="option">Que todo lo que hace lo decide un dios desde afuera</div>
+          <div class="option">Que es como una mesa: el carpintero le da su forma y su fin</div>
+          <div class="option" data-correct="true">Que tiene dentro de sí el principio de su movimiento y su propio fin, como la semilla que crece desde adentro</div>
+          <div class="option">Que el alma vive en otro mundo y solo de visita en el cuerpo</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Materia y forma: el hilemorfismo -->
     <div class="study-section" data-section="hilemorfismo">
       <div class="reading-area">
         <div class="reading-header">
@@ -159,7 +211,7 @@
       </div>
     </div>
 
-    <!-- 3. Una sola sustancia: la unión sustancial -->
+    <!-- 4. Una sola sustancia: la unión sustancial -->
     <div class="study-section" data-section="union-sustancial">
       <div class="reading-area">
         <div class="reading-header">
@@ -207,7 +259,7 @@
       </div>
     </div>
 
-    <!-- 4. Potencia y acto -->
+    <!-- 5. Potencia y acto -->
     <div class="study-section" data-section="potencia-acto">
       <div class="reading-area">
         <div class="reading-header">
@@ -255,7 +307,7 @@
       </div>
     </div>
 
-    <!-- 5. El alma, forma del cuerpo -->
+    <!-- 6. El alma, forma del cuerpo -->
     <div class="study-section" data-section="acto-primero">
       <div class="reading-area">
         <div class="reading-header">
@@ -303,7 +355,7 @@
       </div>
     </div>
 
-    <!-- 6. Si el ojo fuera un animal -->
+    <!-- 7. Si el ojo fuera un animal -->
     <div class="study-section" data-section="ojo">
       <div class="reading-area">
         <div class="reading-header">
@@ -351,7 +403,7 @@
       </div>
     </div>
 
-    <!-- 7. ¿El alma es inmortal? -->
+    <!-- 8. ¿El alma es inmortal? -->
     <div class="study-section" data-section="mortalidad">
       <div class="reading-area">
         <div class="reading-header">
@@ -399,7 +451,7 @@
       </div>
     </div>
 
-    <!-- 8. El alma vegetativa -->
+    <!-- 9. El alma vegetativa -->
     <div class="study-section" data-section="vegetativa">
       <div class="reading-area">
         <div class="reading-header">
@@ -447,7 +499,7 @@
       </div>
     </div>
 
-    <!-- 9. El alma sensitiva -->
+    <!-- 10. El alma sensitiva -->
     <div class="study-section" data-section="sensitiva">
       <div class="reading-area">
         <div class="reading-header">
@@ -495,7 +547,7 @@
       </div>
     </div>
 
-    <!-- 10. El alma racional: una sola alma -->
+    <!-- 11. El alma racional: una sola alma -->
     <div class="study-section" data-section="racional">
       <div class="reading-area">
         <div class="reading-header">
@@ -543,7 +595,7 @@
       </div>
     </div>
 
-    <!-- 11. Conocer: de los sentidos al intelecto -->
+    <!-- 12. Conocer: de los sentidos al intelecto -->
     <div class="study-section" data-section="conocimiento">
       <div class="reading-area">
         <div class="reading-header">
@@ -591,7 +643,55 @@
       </div>
     </div>
 
-    <!-- 12. Animal racional: el ser que tiene logos -->
+    <!-- 13. La voluntad: saber el bien no alcanza -->
+    <div class="study-section" data-section="voluntad">
+      <div class="reading-area">
+        <div class="reading-header">
+          <h3>🧭 La voluntad: saber el bien no alcanza</h3>
+          <div class="reading-progress">
+            <div class="progress-bar-reading">
+              <div class="progress-fill-reading"></div>
+            </div>
+            <span class="progress-text-reading">0% leído</span>
+          </div>
+        </div>
+
+        <div class="readaloud-container">
+          <p class="readaloud" data-lang="es-AR">
+            Para <strong>Sócrates</strong> y <strong>Platón</strong>, quien conoce el bien lo hace: el mal es ignorancia. Es el <strong>intelectualismo moral</strong>. Aristóteles no está de acuerdo: con el entendimiento conocemos el bien, pero además hace falta la <strong>voluntad</strong>, el deseo guiado por la razón, que elige después de deliberar.<br><br>Por eso existe la <strong>akrasía</strong>, la debilidad de la voluntad: sabés que mañana tenés prueba y que conviene estudiar, y aun así te quedás con el celular. Saber no alcanza: también hay que querer y acostumbrarse a elegir bien.
+          </p>
+        </div>
+
+        <div class="reading-controls">
+          <button class="mic-button" type="button">
+            <span class="mic-icon">🎤</span>
+            <span class="mic-text">Comenzar Lectura</span>
+          </button>
+          <div class="reading-status">Presiona el micrófono para comenzar</div>
+          <div class="reading-hint">
+            💡 ¿Alguna vez supiste qué era lo mejor y no lo hiciste?
+          </div>
+        </div>
+      </div>
+
+      <div class="comprehension-check" style="display: none;">
+        <div class="check-header">
+          <h4>🔌 Verificación de comprensión</h4>
+          <p>Ahora que leíste el texto, respondé:</p>
+        </div>
+        <div class="question">
+          <p>¿En qué se aparta Aristóteles del intelectualismo moral?</p>
+        </div>
+        <div class="options-container">
+          <div class="option" data-correct="true">En que, además de conocer el bien, hace falta la voluntad que lo elige: se puede saber qué conviene y no hacerlo</div>
+          <div class="option">En que para él el bien no se puede conocer de ninguna manera</div>
+          <div class="option">En que cree que el mal es siempre ignorancia, igual que Sócrates</div>
+          <div class="option">En que la voluntad está en el cuerpo y la razón en otro mundo</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 14. Animal racional: el ser que tiene logos -->
     <div class="study-section" data-section="logos">
       <div class="reading-area">
         <div class="reading-header">
@@ -639,7 +739,7 @@
       </div>
     </div>
 
-    <!-- 13. Animal político: la vida en la polis -->
+    <!-- 15. Animal político: la vida en la polis -->
     <div class="study-section" data-section="politico">
       <div class="reading-area">
         <div class="reading-header">
@@ -687,7 +787,7 @@
       </div>
     </div>
 
-    <!-- 14. Todo tiende a un fin: la felicidad -->
+    <!-- 16. Todo tiende a un fin: la felicidad -->
     <div class="study-section" data-section="teleologia">
       <div class="reading-area">
         <div class="reading-header">
@@ -735,7 +835,7 @@
       </div>
     </div>
 
-    <!-- 15. Virtudes éticas y dianoéticas -->
+    <!-- 17. Virtudes éticas y dianoéticas -->
     <div class="study-section" data-section="virtudes">
       <div class="reading-area">
         <div class="reading-header">
@@ -783,7 +883,7 @@
       </div>
     </div>
 
-    <!-- 16. Síntesis: Platón y Aristóteles frente a frente -->
+    <!-- 18. Síntesis: Platón y Aristóteles frente a frente -->
     <div class="study-section" data-section="sintesis">
       <div class="reading-area">
         <div class="reading-header">

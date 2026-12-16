@@ -8,19 +8,19 @@
     "difficulty": "intermedio",
     "category": "Antropología Filosófica",
     "description": "La antropología de Aristóteles: el hilemorfismo (materia y forma), el alma como forma del cuerpo, la escala de las almas, el animal racional y político, y su diferencia con Platón.",
-    "lastUpdated": "2026-11-24"
+    "lastUpdated": "2026-12-16"
   },
   "activities": {
     "material": {
       "enabled": true,
       "type": "readaloud",
-      "sections": 16,
-      "timeEstimate": 13,
+      "sections": 18,
+      "timeEstimate": 15,
       "script": "../../js/readaloud-system.js"
     },
     "quiz": {
       "enabled": true,
-      "questions": 13,
+      "questions": 15,
       "timeLimit": 50,
       "timeEstimate": 15,
       "passingScore": 70
@@ -75,8 +75,8 @@
   "notes": {
     "realValues": "Tema nuevo (2026-11-24). Video jgEC-kr73XQ (0:23-5:27) con cloze de 14 ítems (2026-11-25: rehecho con la transcripción).",
     "validation": {
-      "material": "16 secciones en content.html",
-      "quiz": "13 preguntas en quiz.js (ANTROPOLOGIA_ARISTOTELES_THEME)",
+      "material": "18 secciones en content.html (2026-12-16: + principio inmanente y voluntad)",
+      "quiz": "15 preguntas en quiz.js (ANTROPOLOGIA_ARISTOTELES_THEME)",
       "concepts": "8 niveles / 55 conceptos en conceptos.js",
       "cloze": "12 ítems (24 huecos) en cloze_test.js",
       "cruci": "10 palabras: SUSTANCIA + SENSITIVA, NUTRICION, POLIS, ACTO, MATERIA, POTENCIA, ABSTRACCION, VEGETATIVA, FORMA",

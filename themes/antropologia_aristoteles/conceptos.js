@@ -1,5 +1,7 @@
 // themes/antropologia_aristoteles/conceptos.js
 // Caza de conceptos — Antropología de Aristóteles (el hilemorfismo). Unidad II.
+// v1.1 (2026-12-16): nivel 1 suma «ser natural» y «principio inmanente» (en lugar de cuerpo y alma);
+//   nivel 6 suma «intelectualismo moral» y «voluntad» (en lugar de lenguaje y sentidos). Sigue en 55.
 // v1.0 (2026-11-24): tema nuevo. 8 niveles en el orden del material, sin negritas,
 //   términos literales con espacios y palabras «gemelas» del mismo párrafo emparejadas
 //   (las dos son concepto o ninguna).
@@ -10,17 +12,17 @@ window.CONCEPT_HUNT_CONFIG = {
   levels: [
     {
       html: `
-      <p>Aristóteles entiende al ser humano desde su teoría hilemórfica. No somos dos cosas juntas, sino una única sustancia compuesta por materia y forma. El cuerpo es la materia; el alma es la forma que lo organiza y le da vida.</p>
+      <p>Aristóteles estudia al ser humano como un ser natural, con un principio inmanente de movimiento: tiene en sí su propio fin. Lo entiende desde su teoría hilemórfica. No somos dos cosas juntas, sino una única sustancia compuesta por materia y forma. El cuerpo es la materia; el alma es la forma que lo organiza y le da vida.</p>
       `,
-      hint: "Identificá la teoría de Aristóteles y los dos principios que forman al ser humano.",
+      hint: "Identificá qué clase de ser es el humano, la teoría de Aristóteles y los dos principios que lo forman.",
       concepts: [
         { term: "Aristóteles", meaning: "Filósofo griego (384–322 a. C.), discípulo de Platón y fundador del Liceo. Pensó al ser humano como una unidad de cuerpo y alma." },
         { term: "teoría hilemórfica", meaning: "Teoría de Aristóteles según la cual todo ser natural está compuesto por materia (hylé) y forma (morphé)." },
         { term: "única sustancia", meaning: "El ser humano no son dos cosas pegadas: es una sola realidad con dos principios inseparables." },
         { term: "materia", meaning: "Aquello de lo que algo está hecho. En el ser humano, el cuerpo." },
         { term: "forma", meaning: "Lo que hace que la materia sea tal cosa y no otra. En el ser humano, el alma." },
-        { term: "cuerpo", meaning: "La materia del ser humano: tiene la capacidad de vivir." },
-        { term: "alma", meaning: "La forma del cuerpo: lo que lo organiza, lo anima y le da vida." }
+        { term: "ser natural", meaning: "Lo que tiene en sí mismo el principio de su cambio, como una planta. Por eso estudiar al ser humano es parte de la física." },
+        { term: "principio inmanente", meaning: "Principio de movimiento que está dentro del propio ser (inmanente: «que permanece dentro»): la semilla crece desde adentro; la mesa, en cambio, recibe su forma del carpintero." }
       ],
       corollary: [
         "Para Aristóteles no somos dos cosas juntas: somos una sola sustancia.",
@@ -116,23 +118,24 @@ window.CONCEPT_HUNT_CONFIG = {
       html: `
       <div class="highlight-box">
         <h4>🧠 El escalón más alto</h4>
-        <p>El alma racional es exclusiva del ser humano: pensamiento abstracto, lenguaje y deliberación moral. Pero no tenemos tres almas: es una sola alma que cumple las tres funciones. El conocimiento empieza en los sentidos, y el intelecto hace la abstracción: capta lo común de muchos casos.</p>
+        <p>El alma racional es exclusiva del ser humano: le da el pensamiento abstracto y la deliberación moral. Pero no tenemos tres almas: es una sola alma que cumple las tres funciones. El intelecto hace la abstracción: capta lo común de muchos casos. Y conocer el bien no alcanza: contra el intelectualismo moral, hace falta la voluntad que lo elige.</p>
       </div>
       `,
-      hint: "Identificá las funciones propias del ser humano y cómo empieza a conocer.",
+      hint: "Identificá las funciones propias del ser humano, cómo conoce y qué hace falta, además de conocer, para elegir el bien.",
       concepts: [
         { term: "alma racional", meaning: "Tercer escalón, exclusivo del ser humano (también llamada intelectiva)." },
         { term: "pensamiento abstracto", meaning: "Pensar ideas generales, no solo cosas concretas que tenemos delante." },
-        { term: "lenguaje", meaning: "La capacidad de hablar y argumentar: el logos." },
         { term: "deliberación moral", meaning: "Pensar qué conviene hacer y qué es bueno o justo antes de actuar." },
         { term: "una sola alma", meaning: "El ser humano no tiene tres almas: su alma racional también cumple las funciones vegetativas y sensitivas." },
-        { term: "sentidos", meaning: "Para Aristóteles, el punto de partida de todo conocimiento. Al nacer, la mente es como una tablilla de cera sin escribir." },
         { term: "intelecto", meaning: "La capacidad de pensar: trabaja con lo que le dan los sentidos." },
-        { term: "abstracción", meaning: "Separar lo común de muchos casos concretos: al ver muchos perros, captar qué es un perro." }
+        { term: "abstracción", meaning: "Separar lo común de muchos casos concretos: al ver muchos perros, captar qué es un perro." },
+        { term: "intelectualismo moral", meaning: "Idea de Sócrates y Platón: quien conoce el bien lo hace, y el mal es ignorancia. Aristóteles la discute." },
+        { term: "voluntad", meaning: "El deseo guiado por la razón, que elige después de deliberar. Para Aristóteles, conocer el bien no alcanza: también hay que quererlo." }
       ],
       corollary: [
         "Nos nutrimos como las plantas, sentimos como los animales y, además, pensamos.",
-        "Conocer no es recordar: empieza en los sentidos y sigue con la abstracción."
+        "Conocer no es recordar: empieza en los sentidos y sigue con la abstracción.",
+        "Conocer el bien no alcanza: hace falta la voluntad que lo elige."
       ]
     },
     {

@@ -2,9 +2,11 @@
 // 🌱 TEMA: ANTROPOLOGÍA DE ARISTÓTELES (EL HILEMORFISMO)
 // ========================================
 // 📚 Unidad II: Antropología Filosófica
-// Cuestionario de 13 preguntas de 5 opciones; cada una se responde con el material
+// Cuestionario de 15 preguntas de 5 opciones; cada una se responde con el material
 // (themes/antropologia_aristoteles/content.html).
 // Versión 1.0 (2026-11-24): tema nuevo.
+// 2026-12-16 (v1.1): +2 preguntas: principio inmanente (014) y voluntad frente al intelectualismo
+//   moral, con la akrasía (015), que el material suma en las secciones 2 y 13.
 // 2026-12-14: 13 pistas reescritas como preguntas que guían (estilo etica_aristoteles), sin nombrar la respuesta.
 
 const themeLoadStart = performance.now();
@@ -21,8 +23,8 @@ const ANTROPOLOGIA_ARISTOTELES_THEME = {
 
     metadata: {
         author: 'Cuestionarios de Filosofía',
-        version: '1.0',
-        lastUpdated: '2026-11-24',
+        version: '1.1',
+        lastUpdated: '2026-12-16',
         category: 'Antropología Filosófica',
         prerequisites: ['dualismo_platonico'],
         learningObjectives: [
@@ -31,6 +33,7 @@ const ANTROPOLOGIA_ARISTOTELES_THEME = {
             'Distinguir las funciones del alma vegetativa, sensitiva y racional',
             'Explicar cómo conocemos a partir de los sentidos y la abstracción',
             'Relacionar las definiciones de animal racional y animal político',
+            'Explicar la voluntad frente al intelectualismo moral (akrasía)',
             'Comparar la antropología de Aristóteles con el dualismo de Platón'
         ]
     },
@@ -282,16 +285,54 @@ questions: [
     hint: "Algunas virtudes se ganan practicando, como un deporte; otras, estudiando, como la matemática. Pensá en la valentía y en la sabiduría: ¿cómo se consigue cada una?",
     difficulty: 'avanzado',
     topic: 'Virtudes'
+  },
+  {
+    id: 'antropologia_014',
+    question: "¿Por qué, para Aristóteles, estudiar al ser humano es parte de la física y qué significa que tenga un principio inmanente?",
+    answers: [
+      { text: "Porque el ser humano es un ser natural: tiene dentro de sí el principio de su movimiento y su propio fin, como la semilla que crece desde adentro.", correct: true,
+        explanation: "Correcto. «Inmanente» significa que permanece dentro: lo natural no recibe su fin desde afuera." },
+      { text: "Porque el ser humano es como una mesa: otro le da desde afuera su forma y su fin.", correct: false,
+        explanation: "Eso describe lo artificial: la mesa recibe su forma del carpintero. Lo natural la tiene en sí." },
+      { text: "Porque el cuerpo es una máquina y el alma lo maneja desde afuera, como un piloto.", correct: false,
+        explanation: "Aristóteles rechaza la imagen del piloto: cuerpo y alma son una sola sustancia." },
+      { text: "Porque la física estudia el mundo de las Ideas, donde está el alma antes de nacer.", correct: false,
+        explanation: "La física estudia la naturaleza (physis); el mundo de las Ideas es de Platón." },
+      { text: "Porque todo lo que hace el ser humano lo deciden los astros y los dioses.", correct: false,
+        explanation: "Lo propio de lo natural es tener en sí mismo el principio de su cambio." }
+    ],
+    hint: "Compará una semilla con una mesa. A una nadie la empuja para crecer; a la otra alguien le dio su forma. ¿De cuál de los dos tipos de cosas es el ser humano?",
+    difficulty: 'intermedio',
+    topic: 'Principio inmanente'
+  },
+  {
+    id: 'antropologia_015',
+    question: "Martina sabe que mañana tiene prueba y que lo mejor es estudiar, pero se queda toda la noche con el celular. ¿Cómo lo explicaría Aristóteles?",
+    answers: [
+      { text: "Como ignorancia: si de verdad supiera que estudiar es lo mejor, estudiaría sin ninguna duda.", correct: false,
+        explanation: "Esa es la explicación del intelectualismo moral de Sócrates y Platón, que Aristóteles discute." },
+      { text: "Como akrasía, debilidad de la voluntad: conoce el bien, pero no lo quiere lo suficiente; saber no alcanza, hace falta la voluntad que elige.", correct: true,
+        explanation: "Correcto. Con el entendimiento conocemos el bien; con la voluntad lo elegimos (o no)." },
+      { text: "Como un problema del cuerpo-cárcel, que no deja actuar al alma inmortal.", correct: false,
+        explanation: "La imagen del cuerpo como cárcel es de Platón, no de Aristóteles." },
+      { text: "Como algo inevitable: el ser humano no puede elegir, solo seguir sus deseos.", correct: false,
+        explanation: "Para Aristóteles podemos deliberar y elegir; por eso somos responsables." },
+      { text: "Como un error de los sentidos, que le muestran el celular más grande que el libro.", correct: false,
+        explanation: "No es un error de percepción: Martina sabe qué le conviene." }
+    ],
+    hint: "Martina sabe qué conviene: no le falta información. Entonces, ¿qué le falta? Pensá en la capacidad que Aristóteles le suma al entendimiento para elegir.",
+    difficulty: 'avanzado',
+    topic: 'Voluntad e intelectualismo moral'
   }
 ],
 
     stats: {
-        totalQuestions: 13,
+        totalQuestions: 15,
         estimatedTime: 15,
         difficultyDistribution: {
             basico: 5,
-            intermedio: 7,
-            avanzado: 1
+            intermedio: 8,
+            avanzado: 2
         },
         topicDistribution: {
             'Hilemorfismo': 1,
@@ -305,7 +346,9 @@ questions: [
             'Animal racional': 1,
             'Animal político': 1,
             'Teleología y felicidad': 1,
-            'Virtudes': 1
+            'Virtudes': 1,
+            'Principio inmanente': 1,
+            'Voluntad e intelectualismo moral': 1
         }
     }
 };

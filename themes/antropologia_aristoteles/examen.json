@@ -1,10 +1,10 @@
 {
-  "_info": "Banco del examen oral con Aristóteles y del resumen final del tema «Antropología de Aristóteles» (Unidad II). El examen lo lee la Cloud Function (examenIniciar) desde GitHub Pages; el resumen final lo muestra resumen_tema.html. Al editarlo y hacer push, ya se usa la versión nueva (no hace falta redeploy). En cada eje: guia y claves son para la IA (preguntar y corregir); resumen, palabras y ejemplo son para el alumno. Versión v1.0.0 (2026-11-24): tema nuevo.",
-  "version": "1.0.0",
+  "_info": "Banco del examen oral con Aristóteles y del resumen final del tema «Antropología de Aristóteles» (Unidad II). El examen lo lee la Cloud Function (examenIniciar) desde GitHub Pages; el resumen final lo muestra resumen_tema.html. Al editarlo y hacer push, ya se usa la versión nueva (no hace falta redeploy). En cada eje: guia y claves son para la IA (preguntar y corregir); resumen, palabras y ejemplo son para el alumno. Versión v1.1.0 (2026-12-16): 14 ejes, suma «Un ser natural: el principio inmanente» y «La voluntad frente al intelectualismo moral». v1.0.0 (2026-11-24): tema nuevo.",
+  "version": "1.1.0",
   "filosofo": "Aristóteles",
   "tema": "Antropología de Aristóteles: el ser humano como unidad de cuerpo y alma (hilemorfismo), comparada con el dualismo de Platón",
   "intro": "Aristóteles (384–322 a. C.), discípulo de Platón, pensó al ser humano como una sola sustancia: el cuerpo es la materia y el alma es la forma que lo organiza y le da vida. Por eso el alma es mortal, tiene funciones vegetativas, sensitivas y racionales, y conoce a partir de los sentidos. El ser humano es un animal racional y político que busca la felicidad viviendo conforme a la razón.",
-  "conceptosClave": "hilemorfismo, materia (hylé), forma (morphé), unión sustancial, potencia, acto, acto primero, alma vegetativa, sensitiva y racional, una sola alma, abstracción, entendimiento agente, zoon lógon échon, zoon politikón, polis, teleología, eudaimonía, virtudes éticas y dianoéticas",
+  "conceptosClave": "ser natural, principio inmanente, hilemorfismo, materia (hylé), forma (morphé), unión sustancial, potencia, acto, acto primero, alma vegetativa, sensitiva y racional, una sola alma, abstracción, voluntad, intelectualismo moral, akrasía, entendimiento agente, zoon lógon échon, zoon politikón, polis, teleología, eudaimonía, virtudes éticas y dianoéticas",
   "notaAprobacion": 6,
   "intentosPorDia": 2,
   "minimoPorActividad": 60,
@@ -58,6 +58,21 @@
         "una sola realidad"
       ],
       "ejemplo": "Platón diría que sos un jugador dentro de un avatar; Aristóteles, que sos una sola persona de carne y alma."
+    },
+    {
+      "id": "ser_natural",
+      "titulo": "Un ser natural: el principio inmanente",
+      "guia": "Preguntar por qué estudiar al ser humano es parte de la física y qué significa tener un principio inmanente, comparando lo natural con lo artificial.",
+      "claves": "La antropología es parte de la física (ciencia de la naturaleza) porque el ser humano es un ser natural. Lo natural tiene dentro de sí un principio inmanente de movimiento y cambio (la semilla crece desde adentro); lo artificial recibe su forma y su fin desde afuera (la mesa, del carpintero). Inmanente: que permanece dentro. Como sustancia, el ser humano tiene en sí su propio fin.",
+      "resumen": "Para Aristóteles el ser humano es un ser natural, por eso estudiarlo es parte de la física. Lo natural tiene dentro de sí un principio inmanente de movimiento: la semilla crece desde adentro, mientras que una mesa recibe su forma y su fin del carpintero. El ser humano tiene en sí su propio fin.",
+      "palabras": [
+        "ser natural",
+        "física",
+        "principio inmanente",
+        "fin",
+        "sustancia"
+      ],
+      "ejemplo": "Nadie empuja a un chico para que crezca: crece desde adentro. A un celular, en cambio, lo arman en una fábrica."
     },
     {
       "id": "hilemorfismo",
@@ -178,6 +193,21 @@
         "universal"
       ],
       "ejemplo": "Un bebé ve muchos perros distintos y un día dice «perro» al ver uno nuevo: ya abstrajo qué es un perro."
+    },
+    {
+      "id": "voluntad",
+      "titulo": "La voluntad frente al intelectualismo moral",
+      "guia": "Preguntar qué sostiene el intelectualismo moral y por qué Aristóteles agrega la voluntad, con un ejemplo de akrasía.",
+      "claves": "Intelectualismo moral (Sócrates y Platón): quien conoce el bien lo hace; el mal es ignorancia. Aristóteles: con el entendimiento conocemos el bien, pero hace falta la voluntad, deseo guiado por la razón que elige después de deliberar. Akrasía o debilidad de la voluntad: saber qué conviene y no hacerlo. Por eso también importa el hábito de elegir bien.",
+      "resumen": "Para Sócrates y Platón, quien conoce el bien lo hace (intelectualismo moral). Aristóteles agrega la voluntad: con el entendimiento conocemos el bien, pero hay que quererlo y elegirlo. Por eso existe la akrasía, la debilidad de la voluntad: saber qué conviene y no hacerlo.",
+      "palabras": [
+        "intelectualismo moral",
+        "voluntad",
+        "entendimiento",
+        "akrasía",
+        "elegir"
+      ],
+      "ejemplo": "Sabés que tenés que estudiar para la prueba y aun así te quedás con el celular: no te falta saber, te falta voluntad."
     },
     {
       "id": "animal_racional",
