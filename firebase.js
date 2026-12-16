@@ -4,7 +4,9 @@
  * perfiles de usuario (users), registro de sesiones (sesiones) y
  * guardado de progreso por tema/actividad (progreso_temas).
  *
- * Versión: v1.6.1 (2026-12-16) — clave del sitio de reCAPTCHA v3 cargada: App Check activo en la web
+ * Versión: v1.6.2 (2026-12-16) — App Check con Fraud Defense (antes reCAPTCHA Enterprise):
+ *   reCAPTCHA Classic (v3) quedó obsoleto en la consola de Firebase
+ * v1.6.1 (2026-12-16) — clave del sitio de reCAPTCHA v3 cargada: App Check activo en la web
  * v1.6.0 (2026-12-16)
  *   - App Check (reCAPTCHA v3): en la web publicada, y solo cuando APP_CHECK_CLAVE_SITIO tiene
  *     la clave del sitio, cada pedido a las Cloud Functions lleva un token que prueba que sale
@@ -41,7 +43,7 @@ import {
   getFirestore, doc, setDoc, getDoc, updateDoc, serverTimestamp,
   collection, query, where, orderBy, limit, getDocs
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app-check.js";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app-check.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyA8GSBbszBeBIVG3C56xfC5yao_1m2UPcQ",
@@ -56,13 +58,13 @@ const firebaseConfig = {
 
 export const app = initializeApp(firebaseConfig);
 
-// App Check: clave del SITIO de reCAPTCHA v3 (es pública, va en la página). La clave SECRETA
-// nunca va acá: el docente la pega solo en Firebase Console → App Check.
+// App Check: clave del SITIO de Fraud Defense / reCAPTCHA Enterprise (es pública, va en la página;
+// no tiene clave secreta). Se registra en Firebase Console → App Check con ese proveedor.
 const APP_CHECK_CLAVE_SITIO = "6LcXTUkuAAAAAC4juzJe5Y1-9uyc5qcl4jEHSov5";
 if (APP_CHECK_CLAVE_SITIO && location.hostname === "juliolaz.github.io") {
   try {
     initializeAppCheck(app, {
-      provider: new ReCaptchaV3Provider(APP_CHECK_CLAVE_SITIO),
+      provider: new ReCaptchaEnterpriseProvider(APP_CHECK_CLAVE_SITIO),
       isTokenAutoRefreshEnabled: true,
     });
   } catch (e) {
