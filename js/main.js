@@ -2,6 +2,7 @@
 // 🎯 SELECTOR DE TEMAS - CUESTIONARIOS DE FILOSOFÍA
 // 2026-10-26: el pie de cada tarjeta (actividades / minutos / avance) y los sellos
 //   Aprobado/Completo los completa js/progreso-tarjetas.js con datos de Firebase
+// 2026-12-16: Proyecto de la Unidad II renovado (projects/project_t2.html v2.0.0): nueva descripción
 // 2026-12-16: grupo nuevo «Vocacional» (difficulty 'VOCACIONAL'): la Orientación vocacional sale
 //   de «Diálogos» (que queda con Aristóteles); se abre igual (contentFile) y guarda igual que antes
 // 2026-11-19: grupo nuevo «Taller» (difficulty 'TALLER'): abre su contentFile,
@@ -453,7 +454,7 @@ const AVAILABLE_THEMES = // --- UNIDAD I: ¿QUÉ ES FILOSOFÍA? ---
     {
     id: "proyecto_T2",
     title: "Proyecto de Antropología Filosófica",
-    description: "Desentrañando el misterio humano con método, investigación y debate.",
+    description: "Detective filosófico: cinco casos sobre el misterio humano (cuerpo y alma, libertad, trabajo y técnica, qué nos hace humanos, individuo y sociedad), con una guía completa paso a paso.",  // 2026-12-16
     icon: "✨",
     gradient: "linear-gradient(135deg, #6b00f5 0%, #9b5cff 50%, #cdb7ff 100%)",
     difficulty: "PROYECTO_TRIMESTRAL",

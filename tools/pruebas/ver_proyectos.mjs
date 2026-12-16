@@ -1,0 +1,141 @@
+/*
+ * tools/pruebas/ver_proyectos.mjs — prueba de los dos proyectos y sus guías.
+ *
+ * Proyectos: Detective filosófico (Unidad II, projects/project_t2.html, 5 casos) y Proyecto
+ * Final (Unidad III, projects/project_t3.html, 2 temas). Ambos usan projects/guia.html.
+ * En compu y en celular comprueba:
+ *  - cada página de entrada carga sin errores ni desborde, con el botón «Inicio» violeta y sin
+ *    emojis, los requisitos y una tarjeta por caso o tema que abre su guía;
+ *  - cada guía carga sin errores ni desborde, con sus 13 secciones, el título del proyecto y
+ *    el botón para volver a su página de entrada;
+ *  - el contenido está completo: cada postura con hipótesis, al menos 3 argumentos y 2
+ *    objeciones con réplica, y pensadores que existen; entre las dos posturas de cada
+ *    pregunta, al menos 6 pensadores; afiche de muestra con al menos 6; al menos 5 casos;
+ *  - los enlaces a la app (pensadores y recursos) llevan a temas que existen;
+ *  - (compu) el asistente arma todas las posturas, «Llevar al afiche» carga la postura y
+ *    el borrador queda guardado con la clave propia de cada proyecto.
+ *
+ * Uso:  node tools/pruebas/ver_proyectos.mjs
+ * Versión: v1.0.0 (2026-12-16)
+ */
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { abrirNavegador, servirRepo, controles, BASE } from './comun.mjs';
+
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const PANTALLAS = [['compu', { width: 1280, height: 800 }], ['celu', { width: 390, height: 780 }]];
+const VIOLETA = 'rgb(128, 90, 213)';
+const EMOJI = /\p{Extended_Pictographic}/u;
+const PROYECTOS = [
+  { id: 't2', entrada: 'projects/project_t2.html', nombre: 'Detective filosófico', clave: 'guiaT2', casos: 5 },
+  { id: 't3', entrada: 'projects/project_t3.html', nombre: 'Proyecto Final', clave: 'guiaT3', casos: 2 },
+];
+const temaExiste = (id) => fs.existsSync(path.join(REPO, 'themes', id));
+
+async function main_ver_proyectos() {
+  const { check, fin } = controles();
+  const nav = await abrirNavegador();
+
+  for (const [pantalla, viewport] of PANTALLAS) {
+    for (const P of PROYECTOS) {
+      // Página de entrada
+      const ent = await nav.newPage({ viewport });
+      const errE = [];
+      ent.on('pageerror', (e) => errE.push(e.message));
+      ent.on('response', (r) => { if (r.status() >= 400 && r.url().includes('localhost')) errE.push('404 ' + r.url()); });
+      await servirRepo(ent);
+      await ent.goto(`${BASE}/${P.entrada}`);
+      await ent.waitForTimeout(1000);
+      const e = await ent.evaluate(() => {
+        const ini = document.querySelector('.top .btn');
+        return {
+          ancho: document.documentElement.scrollWidth,
+          inicio: ini && { texto: ini.textContent.trim(), fondo: getComputedStyle(ini).backgroundColor },
+          requisitos: document.querySelectorAll('#requisitos li').length,
+          guias: [...document.querySelectorAll('a.tema')].map((a) => a.getAttribute('href')),
+        };
+      });
+      check(`${pantalla} ${P.entrada}: carga sin errores`, errE.length === 0, errE.join(' | '));
+      check(`${pantalla} ${P.entrada}: sin desborde`, e.ancho <= viewport.width + 1, `${e.ancho}px`);
+      check(`${pantalla} ${P.entrada}: botón «Inicio» violeta sin emojis y requisitos`,
+        e.inicio && e.inicio.texto === 'Inicio' && e.inicio.fondo === VIOLETA && !EMOJI.test(e.inicio.texto) && e.requisitos >= 6, JSON.stringify(e));
+      check(`${pantalla} ${P.entrada}: ${P.casos} tarjetas que abren su guía`, e.guias.length === P.casos && e.guias.every((h) => h.startsWith('guia.html?')), e.guias.join(', '));
+      await ent.close();
+
+      // Cada guía
+      for (const href of e.guias) {
+        const page = await nav.newPage({ viewport });
+        const err = [];
+        page.on('pageerror', (x) => err.push(x.message));
+        page.on('response', (r) => { if (r.status() >= 400 && r.url().includes('localhost')) err.push('404 ' + r.url()); });
+        await servirRepo(page);
+        await page.goto(`${BASE}/projects/${href}`);
+        await page.waitForTimeout(1200);
+        const nombre = new URLSearchParams(href.split('?')[1]).get('tema');
+        const d = await page.evaluate(() => {
+          const T = window.GUIA_TEMA;
+          const ids = new Set(T.autores.map((a) => a.id));
+          const problemas = [];
+          for (const p of T.preguntas) {
+            const todos = new Set();
+            for (const po of p.posturas) {
+              po.autores.forEach((i) => { if (!ids.has(i)) problemas.push(`${po.id}: no existe ${i}`); todos.add(i); });
+              if (!po.tesis || po.argumentos.length < 3 || po.objeciones.length < 2 || po.objeciones.some((o) => !o.objecion || !o.replica) || !po.cierre)
+                problemas.push(`${po.id}: incompleta`);
+            }
+            if (p.posturas.length < 2 || todos.size < 6) problemas.push(`${p.id}: ${todos.size} pensadores entre las posturas`);
+          }
+          if (T.afiche.autores.length < 6) problemas.push('afiche con menos de 6 pensadores');
+          if (T.casos.length < 5) problemas.push(`${T.casos.length} casos`);
+          T.autores.forEach((a) => { if (!a.idea || !a.cita || !a.argumento || !a.ejemplo) problemas.push(`${a.id}: ficha incompleta`); });
+          const enlaces = [...T.autores.filter((a) => a.enlace).map((a) => a.enlace.url), ...T.recursos.app.map((r) => r.url)];
+          return {
+            titulo: document.getElementById('topTitulo').textContent, volver: document.getElementById('btnOtro').getAttribute('href'),
+            secciones: document.querySelectorAll('section.bloque').length, ancho: document.documentElement.scrollWidth,
+            problemas, enlaces, preguntas: T.preguntas.map((p) => p.posturas.length),
+          };
+        });
+        const temasMal = d.enlaces.map((u) => (u.match(/tema=([a-z_]+)/) || [])[1]).filter((t) => t && !temaExiste(t));
+        check(`${pantalla} ${nombre}: carga sin errores`, err.length === 0, err.join(' | '));
+        check(`${pantalla} ${nombre}: sin desborde`, d.ancho <= viewport.width + 1, `${d.ancho}px`);
+        check(`${pantalla} ${nombre}: 13 secciones, título del proyecto y vuelta a su entrada`,
+          d.secciones === 13 && d.titulo.startsWith(P.nombre) && d.volver === path.basename(P.entrada), JSON.stringify([d.secciones, d.titulo, d.volver]));
+        if (pantalla === 'compu') {
+          check(`${nombre}: contenido completo (posturas, pensadores, afiche y casos)`, d.problemas.length === 0, d.problemas.join(' | '));
+          check(`${nombre}: los enlaces a la app llevan a temas que existen`, temasMal.length === 0, temasMal.join(', '));
+
+          // Asistente: todas las posturas
+          let ok = true;
+          for (let i = 0; i < d.preguntas.length; i++) {
+            await page.locator('[data-asis-pregunta]').nth(i).click();
+            for (let j = 0; j < d.preguntas[i]; j++) {
+              await page.locator('[data-asis-postura]').nth(j).click();
+              const r = await page.evaluate(() => ({ chips: document.querySelectorAll('#asisResultado .chip').length, args: document.querySelectorAll('#asisResultado .arg').length }));
+              if (r.chips < 6 || r.args < 3) { ok = false; console.log('   ', nombre, i, j, r); }
+            }
+          }
+          check(`${nombre}: el asistente arma todas las posturas`, ok);
+          page.on('dialog', (dl) => dl.accept());
+          await page.click('#llevarAfiche');
+          await page.waitForTimeout(400);
+          const af = await page.evaluate((clave) => ({
+            pregunta: document.getElementById('f_pregunta').value,
+            claves: Object.keys(localStorage).filter((k) => k.startsWith(clave)),
+          }), `${P.clave}.${nombre}.`);
+          check(`${nombre}: «Llevar al afiche» carga la postura y guarda el borrador (${P.clave}.${nombre})`, af.pregunta.length > 10 && af.claves.length > 0, JSON.stringify(af));
+        }
+        await page.close();
+      }
+    }
+  }
+
+  // La tarjeta del inicio abre la entrada nueva
+  const main = fs.readFileSync(path.join(REPO, 'js/main.js'), 'utf8');
+  check('las tarjetas del inicio abren las dos páginas de entrada',
+    main.includes('contentFile: "projects/project_t2.html"') && main.includes('contentFile: "projects/project_t3.html"'));
+  await nav.close();
+  process.exit(fin());
+}
+
+main_ver_proyectos();

@@ -16,7 +16,8 @@
     este navegador (localStorage).
 
   Uso: projects/guia.html?tema=dios | sentido                      (Proyecto Final, Unidad III)
-       projects/guia.html?proyecto=t2&tema=cuerpo_alma              (Detective filosófico, Unidad II)
+       projects/guia.html?proyecto=t2&tema=cuerpo_alma | libertad_destino | trabajo_tecnica |
+         que_nos_hace_humanos | individuo_sociedad                       (Detective filosófico, Unidad II)
   Versión: v1.1.0 (2026-12-16) — sirve a los dos proyectos (PROYECTOS): título, página de
     entrada, pie del afiche y clave del borrador de cada uno; el tema puede renombrar la
     sección de casos (etiquetas.casos). Sin «proyecto», es el de la Unidad III, como antes.
@@ -174,7 +175,8 @@
       t3: { nombre: 'Proyecto Final', entrada: 'project_t3.html', otro: 'Elegir otro tema', pie: 'Proyecto Final de Filosofía', clave: 'guiaT3',
         temas: { dios: 'guias/dios.js', sentido: 'guias/sentido.js' } },
       t2: { nombre: 'Detective filosófico', entrada: 'project_t2.html', otro: 'Elegir otro caso', pie: 'Detective filosófico · Antropología Filosófica', clave: 'guiaT2',
-        temas: { cuerpo_alma: 'guias/cuerpo_alma.js' } }
+        temas: { cuerpo_alma: 'guias/cuerpo_alma.js', libertad_destino: 'guias/libertad_destino.js', trabajo_tecnica: 'guias/trabajo_tecnica.js',
+        que_nos_hace_humanos: 'guias/que_nos_hace_humanos.js', individuo_sociedad: 'guias/individuo_sociedad.js' } }
     };
     const params = new URLSearchParams(location.search);
     const P = PROYECTOS[params.get('proyecto')] || PROYECTOS.t3;
