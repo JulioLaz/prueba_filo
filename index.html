@@ -646,7 +646,7 @@ async function recuperarConDni(dniInicial = "") {
     const r = await recuperarPorDni(dni);
     toast(r.enviado
       ? `Te enviamos un email a ${r.email} para crear una nueva contraseña. Revisá también la carpeta de spam. Después ingresá con ese email.`
-      : "No hay ninguna cuenta con ese DNI. Podés crear una con «Registrarse».");
+      : "No hay ninguna cuenta con ese DNI. Si ya tenías cuenta pero nunca cargaste tu DNI, ingresá con tu email y te lo vamos a pedir. Si no tenés cuenta, creá una con «Registrarse».");
   } catch (err) {
     console.error("Error recuperando por DNI:", err);
     toast(err?.message || "No se pudo enviar el email. Volvé a intentar.");
