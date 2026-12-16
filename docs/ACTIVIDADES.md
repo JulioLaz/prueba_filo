@@ -175,6 +175,14 @@ No es un tema con hub: ayuda a preparar los dos proyectos (Detective filosófico
 - **Guardado y docente:** la Cloud Function `dialogoProyecto` guarda conversación y ficha (`dialogos_proyecto`); el alumno ve el aviso de que el docente las lee en `dialogos_proyecto.html`.
 - **Prueba:** `ver_dialogo_proyecto.mjs`.
 
+## 10 ter. Diálogo con Aristóteles — `dialogo/index.html` + `dialogo/chat.html` (tarjeta en «Diálogos»)
+
+Conversación libre con Aristóteles sobre la virtud, el término medio y la eudaimonía (Cloud Function `chatFilosofo`, prompt `PROMPTS_SISTEMA.aristoteles` en `functions/index.js`).
+
+- **Diálogo:** 7 intercambios, mínimo 30 caracteres por mensaje, 3 pistas fijas. Saludo con el nombre, la edad y el signo del alumno (el horóscopo como anzuelo: el carácter se forma por hábitos). Si la IA no responde, el mensaje vuelve al cuadro y no cuenta.
+- **Puntaje:** intercambios (40 %), conceptos clave usados (30 %; se reconocen aunque falten tildes), largo promedio de las respuestas (20 %) y participación (10 %). Aprueba con 75 %. Se guarda al recibir la respuesta al intercambio 7 (`dialogo_aristoteles`, `lessonId` `dialogo`); si sale antes, no se guarda.
+- **Prueba:** `ver_dialogo_aristoteles.mjs`.
+
 ## 11. Prueba escrita para imprimir — `prueba_escrita.json` (opcional, la arma el docente)
 
 No es una actividad de la app: es una evaluación en papel de 100 minutos para quien no puede o no quiere hacerla en pantalla. La abre el docente desde la tarjeta «Progreso de alumnos» del inicio → «Pruebas escritas para imprimir» (`prueba_escrita.html`, solo admin; motor `js/prueba-escrita.js`). Temas que la tienen: `PRUEBAS_ESCRITAS` en `temas_data.js`.

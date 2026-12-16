@@ -3,6 +3,7 @@
 // 2026-10-26: el pie de cada tarjeta (actividades / minutos / avance) y los sellos
 //   Aprobado/Completo los completa js/progreso-tarjetas.js con datos de Firebase
 // 2026-12-16: tarjeta «Diálogo para tu proyecto» en Diálogos (dialogo/proyecto.html)
+// 2026-12-16: el Diálogo con Aristóteles muestra 7 intercambios (questions: 7), como el chat
 // 2026-12-16: Proyecto de la Unidad II renovado (projects/project_t2.html v2.0.0): nueva descripción
 // 2026-12-16: grupo nuevo «Vocacional» (difficulty 'VOCACIONAL'): la Orientación vocacional sale
 //   de «Diálogos» (que queda con Aristóteles); se abre igual (contentFile) y guarda igual que antes
@@ -491,7 +492,7 @@ const AVAILABLE_THEMES = // --- UNIDAD I: ¿QUÉ ES FILOSOFÍA? ---
         icon: '🏛️',
         gradient: 'linear-gradient(135deg, #d4af37 0%, #ffd700 100%)',
         difficulty: 'DIALOGO',
-        questions: 10,
+        questions: 7,   // 2026-12-16: el chat tiene 7 intercambios
         timeEstimate: 15,
         prerequisites: [],
         // prerequisites: ['etica', 'etica_aristoteles'],
