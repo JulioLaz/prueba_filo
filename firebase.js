@@ -4,7 +4,8 @@
  * perfiles de usuario (users), registro de sesiones (sesiones) y
  * guardado de progreso por tema/actividad (progreso_temas).
  *
- * Versión: v1.6.0 (2026-12-16)
+ * Versión: v1.6.1 (2026-12-16) — clave del sitio de reCAPTCHA v3 cargada: App Check activo en la web
+ * v1.6.0 (2026-12-16)
  *   - App Check (reCAPTCHA v3): en la web publicada, y solo cuando APP_CHECK_CLAVE_SITIO tiene
  *     la clave del sitio, cada pedido a las Cloud Functions lleva un token que prueba que sale
  *     de juliolaz.github.io. Sin clave (o en localhost y en las pruebas) no hace nada.
@@ -57,7 +58,7 @@ export const app = initializeApp(firebaseConfig);
 
 // App Check: clave del SITIO de reCAPTCHA v3 (es pública, va en la página). La clave SECRETA
 // nunca va acá: el docente la pega solo en Firebase Console → App Check.
-const APP_CHECK_CLAVE_SITIO = "";
+const APP_CHECK_CLAVE_SITIO = "6LcXTUkuAAAAAC4juzJe5Y1-9uyc5qcl4jEHSov5";
 if (APP_CHECK_CLAVE_SITIO && location.hostname === "juliolaz.github.io") {
   try {
     initializeAppCheck(app, {
