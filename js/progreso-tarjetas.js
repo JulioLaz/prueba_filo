@@ -12,7 +12,9 @@
  * Una sola consulta al cargar (todo el progreso del alumno o, para el admin, del curso).
  * main.js llama a window.aplicarProgresoTarjetas() cada vez que vuelve a dibujar las tarjetas.
  *
- * Versión: v1.7.0 (2026-12-16) — cartel «Seguí donde quedaste» arriba de los filtros: el tema
+ * Versión: v1.8.0 (2026-12-16) — avisa con el evento «progreso:listo» (y window.__progresoListo)
+ *   cuando termina de cargar, para el álbum de figuritas (js/album.js)
+ * v1.7.0 (2026-12-16) — cartel «Seguí donde quedaste» arriba de los filtros: el tema
  *   que el alumno trabajó último (updatedAt) y su siguiente actividad (orden del hub), o el
  *   tema siguiente si ya lo aprobó; sin sesión, el último tema abierto en este dispositivo
  * v1.6.0 (2026-11-26) — temas con actividades propias (ACTIVIDADES_TEMA, p. ej. la línea de tiempo)
@@ -343,6 +345,9 @@ async function cargarEstado(user, esAdmin) {
   mostrarSelectorVista(esAdmin, user);
   aplicarProgresoTarjetas();
   mostrarSeguir();
+  // Álbum de figuritas (js/album.js): usa este mismo estado
+  window.__progresoListo = { estado, uid: user?.uid || null };
+  document.dispatchEvent(new CustomEvent('progreso:listo', { detail: window.__progresoListo }));
 }
 
 onAuthStateChanged(auth, async (user) => {

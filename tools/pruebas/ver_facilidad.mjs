@@ -15,7 +15,8 @@
  *  - compu y celular sin desborde horizontal; sin errores JS.
  *
  * Uso:  node tools/pruebas/ver_facilidad.mjs
- * Versión: v1.0.0 (2026-12-16)
+ * Versión: v1.0.1 (2026-12-16) — entre «Seguí donde quedaste» y los filtros puede ir la franja del álbum
+ * v1.0.0 (2026-12-16)
  */
 import path from 'path';
 import { abrirNavegador, servirRepo, controles, BASE, SALIDA, STUB_FIREBASE, STUB_FIRESTORE, STUB_FUNCTIONS, STUB_AUTH } from './comun.mjs';
@@ -80,7 +81,7 @@ async function main_ver_facilidad() {
     const filas = await page.$$eval('.filter-buttons', (fs) => fs.map((f) => f.className));
     check(`${nombre}: filtros en dos renglones`, filas.length === 2 && filas[0].includes('filtros-unidades') && filas[1].includes('filtros-otros'), filas.join(' | '));
     const seguir = await page.$eval('#seguir-tema', (e) => ({ texto: e.textContent.replace(/\s+/g, ' ').trim(),
-      fondo: getComputedStyle(e.querySelector('.seguir-btn')).backgroundColor, antesDeFiltros: !!e.nextElementSibling?.matches('.search-container') })).catch(() => null);
+      fondo: getComputedStyle(e.querySelector('.seguir-btn')).backgroundColor, antesDeFiltros: !!e.nextElementSibling?.matches('.search-container, #album-resumen') })).catch(() => null);
     check(`${nombre}: «Seguí donde quedaste» con el último tema y su actividad pendiente`,
       seguir && /Seguí donde quedaste/.test(seguir.texto) && /te falta: Caza de conceptos/.test(seguir.texto) && seguir.fondo === VIOLETA && seguir.antesDeFiltros,
       JSON.stringify(seguir));

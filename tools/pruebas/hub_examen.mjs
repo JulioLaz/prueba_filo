@@ -7,7 +7,9 @@
  *  - nota 10: sello completo; el botón abre dialogo/examen.html con el tema.
  *
  * Uso:  node tools/pruebas/hub_examen.mjs <tema>
- * Versión: v1.1.0 (2026-11-26) — temas con actividades propias (ACTIVIDADES_TEMA, p. ej. linea_tiempo)
+ * Versión: v1.1.1 (2026-12-16) — sin festejos (js/celebrar.js): esta prueba cambia el avance de golpe
+ *   y la ventana «¡Tema aprobado!» taparía el botón del examen (los festejos se prueban en ver_album.mjs)
+ * v1.1.0 (2026-11-26) — temas con actividades propias (ACTIVIDADES_TEMA, p. ej. linea_tiempo)
  * v1.0.0 (2026-11-19)
  */
 import { abrirNavegador, servirRepo, controles, temaDeArgs, BASE, SALIDA } from './comun.mjs';
@@ -23,6 +25,7 @@ async function main_hub_examen() {
   await servirRepo(page);
   await page.goto(`${BASE}/tema.html?tema=${T}&theme=${T}`);
   await page.waitForTimeout(3500);
+  await page.evaluate(() => { window.celebrar = null; });
 
   const estado = (fb) => page.evaluate((fb) => {
     window.__progresoFirebase = fb; renderProgressUI();

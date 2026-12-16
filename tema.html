@@ -1,4 +1,6 @@
 <!-- tema.html — hub del tema: tarjetas de actividades, material, video + ejercicio (cloze) y examen.
+     v2.9 (2026-12-16): festejos al aprobar (js/celebrar.js): confeti y cartel al aprobar una actividad;
+       al aprobar el tema, ventana con la figurita nueva del filósofo y «Ver mi álbum».
      v2.8 (2026-12-16): arriba de las actividades, «Tu avance» y la siguiente actividad (la primera del hub
        que no llega al mínimo; después, el examen) con botón violeta «Abrir»; su tarjeta queda resaltada
        («Seguí por acá»). Las obras entre *asteriscos* de temas_data.js se ven en cursiva.
@@ -327,7 +329,7 @@
 
 
 <script src="temas_data.js"></script>
-<!-- <script src="../../js/celebration.js" defer></script>   -->
+<script src="/prueba_filo/js/celebrar.js"></script>   <!-- v2.9: festejos al aprobar -->
 
 
 
@@ -588,6 +590,26 @@
       marcarActividades(P);
       pintarExamen(allSegments);
       pintarSiguiente(allSegments, globalPct);
+      revisarFestejos(allSegments, globalPct);
+    }
+
+    // ===== v2.9: festejos al aprobar (js/celebrar.js), solo con el progreso de Firebase ya cargado =====
+    function revisarFestejos(segmentos, globalPct){
+      if (!window.celebrar || !window.__uidProgreso || !window.__progresoFirebase) return;
+      const ex = window.examenDelTema();
+      const temaAprobado = ex.requiere ? (ex.aprobado && faltanExamen.length === 0) : globalPct >= 80;
+      const nombre = (seg) => document.getElementById(seg.target)?.closest('.card')?.querySelector('.card-icon')
+        ?.textContent.trim().replace(/^\S+\s/, '') || seg.label.replace(/^\S+\s/, '');
+      const info = (typeof TOPICS !== 'undefined' && TOPICS[tema]) || {};
+      window.__ultimoFestejo = window.celebrar.revisar({
+        uid: window.__uidProgreso, tema,
+        actividades: (segmentos || []).map((seg) => ({ key: seg.key, nombre: nombre(seg), pct: seg.pct })),
+        umbral: UMBRAL_APROBADA, avance: globalPct, temaAprobado,
+        temaCompleto: temaAprobado && globalPct >= 100,
+        examen: ex, faltan: faltanExamen.length,
+        figurita: { nombre: EXAMEN?.filosofo || info.name || tema, icono: EXAMEN?.icono || info.icon || '📘',
+          tema: info.name && info.name !== (EXAMEN?.filosofo || info.name) ? info.name : '' }
+      });
     }
 
     // ===== v2.8: siguiente actividad (orden de las tarjetas del hub) =====
@@ -2129,6 +2151,7 @@ async function loadProgressFromFirebase() {
 
     const snapshot = await getDocs(progressQuery);
     const firebaseProgress = {};
+    window.__uidProgreso = user.uid;   // v2.9: los festejos (js/celebrar.js) se guardan por alumno
 
     snapshot.forEach((doc) => {
       const data = doc.data();
