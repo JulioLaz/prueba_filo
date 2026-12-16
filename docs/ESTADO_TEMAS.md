@@ -73,6 +73,15 @@ Referencias: ✅ revisado y completo · 🟡 existe pero falta revisar o corregi
 - Pendientes del Diálogo para tu proyecto: probarlo con alumnos reales cuando esté publicado (largo de las respuestas, si Sócrates presenta bien a los pensadores sin examen); el caso «Trabajo y técnica» solo tiene a Marx como pensador con examen (los demás los presenta Sócrates). La limpieza por año (`limpiar_progreso.cjs` v1.3.0, `--borrar-anteriores-a`) y el borrado por alumno (`alumnos.js`) incluyen los diálogos.
 - **Orientación vocacional** (`themes/orientacion_vocacional/`, `dialogo/chat_vocacional.html`; desde el 2026-12-16, filtro propio «Vocacional» del inicio, `difficulty: 'VOCACIONAL'`): ✅ renovada el 2026-11-26 (autotest, 10 mensajes con fases, ficha «Mi plan», vista docente). Pendiente: **actualizar y mejorar los datos después de julio de 2027** (antes del 3.er trimestre, cuando se usa) y revisar cada año `opciones.json` (fechas de inscripción 2027 de la UTN, los institutos y la Escuela de Enfermería todavía no estaban publicadas).
 
+## Ideas para más adelante (opciones posibles, sin decidir)
+
+- **Juegos con la filosofía dentro** (en lugar de juegos genéricos como el Dinosaurio y el Sudoku, quitados el 2026-12-16). Que la mecánica del juego sea el pensamiento que se enseña:
+  - **«¿Qué diría…?»:** dilemas cercanos a los alumnos (copiarse, mentir para no herir, compartir una foto ajena). El alumno elige qué haría y **predice** qué responderían Kant, Mill, Aristóteles o Epicuro antes de ver la respuesta con su fundamento. Sirve sobre todo para la Unidad 3 y puede usar el contenido de los `examen.json`.
+  - **Detective de falacias:** rondas cortas con argumentos de la vida real (publicidad, redes, discusiones): encontrar la conclusión y lo que falla. Sirve para todas las unidades.
+  - **Enigmas lógicos:** caballeros que siempre dicen la verdad y escuderos que siempre mienten (deducción, lógica de verdad).
+  - Cuidado: los premios externos de más pueden apagar el interés propio; mejor que el juego sea interesante en sí mismo.
+- **Meta del curso entre todos** (en lugar de un ranking individual): un objetivo común que avanza con el trabajo de todos.
+
 ## Notas técnicas que siguen vigentes
 
 - **Regla de aprobación** (desde 2026-10-28): con examen, 60% en cada actividad y examen ≥ 6; sin examen, 80% de promedio. Para unificarla: `UMBRAL_APROBADO` (`js/progreso-tarjetas.js`), `UMBRAL_APROBADA` (`tema.html`), `minimoActividad` (`temas_data.js`) y `minimoPorActividad` (`examen.json`).
