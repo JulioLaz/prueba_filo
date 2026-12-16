@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!--
   projects/guia.html
-  Guía del Proyecto Final (trimestre 3) para cada tema: todo lo que un grupo de 2 o 3
+  Guía de los proyectos (Unidad II: Detective filosófico; Unidad III: Proyecto Final) para
+  cada tema o caso: todo lo que un grupo de 2 o 3
   necesita para investigar, tomar posición, argumentar, hacer el afiche y exponer.
 
   - Contenido: guias/comun.js (requisitos, hoja de ruta, argumentos, falacias, guion,
@@ -14,8 +15,12 @@
     guardan en PDF. No registra avance: el borrador y la hoja de ruta quedan solo en
     este navegador (localStorage).
 
-  Uso: projects/guia.html?tema=dios | sentido
-  Versión: v1.0.0 (2026-10-28)
+  Uso: projects/guia.html?tema=dios | sentido                      (Proyecto Final, Unidad III)
+       projects/guia.html?proyecto=t2&tema=cuerpo_alma              (Detective filosófico, Unidad II)
+  Versión: v1.1.0 (2026-12-16) — sirve a los dos proyectos (PROYECTOS): título, página de
+    entrada, pie del afiche y clave del borrador de cada uno; el tema puede renombrar la
+    sección de casos (etiquetas.casos). Sin «proyecto», es el de la Unidad III, como antes.
+  v1.0.0 (2026-10-28)
 -->
 <html lang="es">
 <head>
@@ -150,7 +155,7 @@
   <div class="top">
     <h1><span id="topIcono">🧭</span> <span id="topTitulo">Guía del Proyecto Final</span></h1>
     <div class="acciones">
-      <a class="btn" href="project_t3.html">Elegir otro tema</a>
+      <a class="btn" id="btnOtro" href="project_t3.html">Elegir otro tema</a>
       <a class="btn btn-primary" href="../index.html">Inicio</a>
     </div>
   </div>
@@ -164,8 +169,17 @@
   <script>
   (function () {
     'use strict';
-    const TEMAS = { dios: 'guias/dios.js', sentido: 'guias/sentido.js' };
-    const tema = new URLSearchParams(location.search).get('tema');
+    // Cada proyecto: sus temas (casos), su página de entrada, cómo se llama y la clave del borrador
+    const PROYECTOS = {
+      t3: { nombre: 'Proyecto Final', entrada: 'project_t3.html', otro: 'Elegir otro tema', pie: 'Proyecto Final de Filosofía', clave: 'guiaT3',
+        temas: { dios: 'guias/dios.js', sentido: 'guias/sentido.js' } },
+      t2: { nombre: 'Detective filosófico', entrada: 'project_t2.html', otro: 'Elegir otro caso', pie: 'Detective filosófico · Antropología Filosófica', clave: 'guiaT2',
+        temas: { cuerpo_alma: 'guias/cuerpo_alma.js' } }
+    };
+    const params = new URLSearchParams(location.search);
+    const P = PROYECTOS[params.get('proyecto')] || PROYECTOS.t3;
+    const TEMAS = P.temas;
+    const tema = params.get('tema');
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -176,13 +190,15 @@
       return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.appendChild(s); });
     }
 
-    if (!TEMAS[tema]) { location.replace('project_t3.html'); return; }
+    document.getElementById('btnOtro').href = P.entrada;
+    document.getElementById('btnOtro').textContent = P.otro;
+    if (!TEMAS[tema]) { location.replace(P.entrada); return; }
     Promise.all([cargarScript('guias/comun.js'), cargarScript(TEMAS[tema])])
       .then(iniciar)
       .catch(() => { $('contenido').innerHTML = '<section class="bloque"><p>No se pudo cargar la guía. Recargá la página.</p></section>'; });
 
     let C, T, AUT;
-    const K = (n) => `guiaT3.${tema}.${n}`;
+    const K = (n) => `${P.clave}.${tema}.${n}`;
 
     const SECCIONES = [
       ['inicio', 'Inicio'], ['ruta', 'Hoja de ruta'], ['preguntas', 'Preguntas de debate'], ['autores', 'Pensadores'],
@@ -194,8 +210,9 @@
     function iniciar() {
       C = window.GUIA_COMUN; T = window.GUIA_TEMA;
       AUT = Object.fromEntries(T.autores.map((a) => [a.id, a]));
+      if (T.etiquetas?.casos) SECCIONES.find((x) => x[0] === 'casos')[1] = T.etiquetas.casos;
       document.title = `Guía · ${T.titulo}`;
-      $('topIcono').textContent = T.icono; $('topTitulo').textContent = `Proyecto Final · ${T.titulo}`;
+      $('topIcono').textContent = T.icono; $('topTitulo').textContent = `${P.nombre} · ${T.titulo}`;
       $('indice').innerHTML = SECCIONES.map(([id, n]) => `<a href="#${id}" data-sec="${id}">${n}</a>`).join('');
       $('contenido').innerHTML = [secInicio(), secRuta(), secPreguntas(), secAutores(), secAsistente(), secHipotesis(), secDemostrar(),
         secCasos(), secConclusiones(), secAfiche(), secPresentacion(), secRubrica(), secRecursos()].join('');
@@ -363,7 +380,7 @@
 
     // ── Casos ───────────────────────────────────────────────
     function secCasos() {
-      return bloque('casos', 'Casos y ejemplos para el debate', 'Un buen caso hace que la exposición se entienda y se recuerde. Elijan uno y apliquen su hipótesis.',
+      return bloque('casos', T.etiquetas?.casos || 'Casos y ejemplos para el debate', 'Un buen caso hace que la exposición se entienda y se recuerde. Elijan uno y apliquen su hipótesis.',
         `<div class="grid g2">${T.casos.map((c) => `<div class="tarjeta"><h3>${esc(c.titulo)}</h3><p>${esc(c.texto)}</p>
           <ul class="lista">${c.preguntas.map((q) => `<li>${esc(q)}</li>`).join('')}</ul></div>`).join('')}</div>`);
     }
@@ -434,7 +451,7 @@
       const obj = lineas(d.objeciones).map((l) => { const [o, r] = l.split(/\s*(?:→|->)\s*/); return `<li><strong>${esc(o)}</strong>${r ? ` → ${esc(r)}` : ''}</li>`; });
       $('poster').innerHTML = `
         <h3>${v(d.pregunta, 'Escriban acá su pregunta de debate')}</h3>
-        <div class="pe">Proyecto Final de Filosofía · ${esc(T.titulo)}</div>
+        <div class="pe">${esc(P.pie)} · ${esc(T.titulo)}</div>
         <div class="caja hip"><h4>Nuestra hipótesis</h4>${v(d.hipotesis, 'La respuesta del grupo a la pregunta')}</div>
         <div class="cols">
           <div class="caja favor"><h4>Pensadores a favor</h4>${lista(autores(d.favor), 'Nombre: idea')}</div>
