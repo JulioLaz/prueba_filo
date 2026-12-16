@@ -17,9 +17,16 @@
 //   - dialogos_proyecto/{uid_ms} y dialogos_proyecto_estado/{uid}: «Diálogo para
 //     tu proyecto»; los escribe SOLO la Cloud Function dialogoProyecto; el alumno
 //     lee los suyos y el admin todos.
+//   - Asistencia (v1.3.0): curso_config, asistencia_estado y asistencia_dias los leen
+//     todos los que ingresaron (no tienen el número); asistencias: el alumno lee las suyas
+//     y el docente todas; padron y asistencia_secreto (el número) solo el docente.
+//     Todo lo escribe SOLO la Cloud Function. dni, asistencia_intentos y asistencia_limites
+//     no los lee nadie (no tienen regla).
 //   - Todo lo no listado queda bloqueado. Nadie borra documentos.
 //
-// Versión: v1.2.0 (2026-12-16) — diálogos para el proyecto (solo los escribe la función)
+// Versión: v1.3.0 (2026-12-16) — asistencia y DNI: el alumno ya no cambia su curso ni su DNI
+//   (los pone la función al vincular el DNI); colecciones de la asistencia
+// v1.2.0 (2026-12-16) — diálogos para el proyecto (solo los escribe la función)
 // v1.1.0 (2026-10-27) — examen oral: la nota solo la guarda la función
 // v1.0.0 (2026-10-20) — reemplaza las reglas pegadas en consola:
 //   * list de progreso_temas restringido (antes: cualquier logueado leía todo)
@@ -65,16 +72,20 @@ service cloud.firestore {
         && request.resource.data.get('email', null) == request.auth.token.email
         && (request.resource.data.get('role', null) == 'student'
             || (isAdmin() && request.resource.data.get('role', null) == 'admin'))
-        && (isAdmin() || request.resource.data.get('curso', null) != 'Docente');
+        && (isAdmin() || request.resource.data.get('curso', null) != 'Docente')
+        // el DNI lo pone solo la función (dniVincular)
+        && request.resource.data.get('dni', null) == null
+        && request.resource.data.get('nombreLista', null) == null;
 
       allow update: if isOwner(userId)
         // rol y email no se tocan
         && request.resource.data.get('role', null) == resource.data.get('role', null)
         && request.resource.data.get('email', null) == resource.data.get('email', null)
-        // no pasarse a "Docente" (si ya lo tenía, puede seguir actualizando lastLogin, etc.)
+        // curso, DNI y nombre de la lista oficial: los pone la función (el alumno no los cambia)
         && (isAdmin()
-            || request.resource.data.get('curso', null) == resource.data.get('curso', null)
-            || request.resource.data.get('curso', null) != 'Docente')
+            || request.resource.data.get('curso', null) == resource.data.get('curso', null))
+        && request.resource.data.get('dni', null) == resource.data.get('dni', null)
+        && request.resource.data.get('nombreLista', null) == resource.data.get('nombreLista', null)
         // avatar: se elige una sola vez
         && (resource.data.get('avatarType', null) == null
             || (request.resource.data.get('avatarType', null) == resource.data.get('avatarType', null)
@@ -134,6 +145,37 @@ service cloud.firestore {
 
     match /dialogos_proyecto_estado/{estadoId} {
       allow read: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+
+    // ---------- Asistencia (la escribe solo la Cloud Function) ----------
+    match /curso_config/{id} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    match /asistencia_estado/{id} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    match /asistencia_dias/{fecha} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    match /asistencias/{id} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /padron/{dni} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /asistencia_secreto/{fecha} {
+      allow read: if isAdmin();
       allow write: if false;
     }
 

@@ -4,7 +4,13 @@
  * perfiles de usuario (users), registro de sesiones (sesiones) y
  * guardado de progreso por tema/actividad (progreso_temas).
  *
- * Versión: v1.6.2 (2026-12-16) — App Check con Fraud Defense (antes reCAPTCHA Enterprise):
+ * Versión: v1.7.0 (2026-12-16) — registro con DNI (sin selector de curso):
+ *   - registerStudent consulta el DNI (dniConsultar) antes de crear la cuenta y lo vincula
+ *     después (dniVincular); si el DNI ya tiene cuenta, error 'dni/usado' con el email enmascarado
+ *   - vincularDni (cuentas viejas sin DNI), perfilSinDni y recuperarPorDni (email de nueva
+ *     contraseña a la cuenta de ese DNI)
+ *   - el curso lo pone la función (el perfil nuevo arranca en CURSO_DEFAULT; el docente, «Docente»)
+ * v1.6.2 (2026-12-16) — App Check con Fraud Defense (antes reCAPTCHA Enterprise):
  *   reCAPTCHA Classic (v3) quedó obsoleto en la consola de Firebase
  * v1.6.1 (2026-12-16) — clave del sitio de reCAPTCHA v3 cargada: App Check activo en la web
  * v1.6.0 (2026-12-16)
@@ -44,6 +50,7 @@ import {
   collection, query, where, orderBy, limit, getDocs
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app-check.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyA8GSBbszBeBIVG3C56xfC5yao_1m2UPcQ",
@@ -139,6 +146,12 @@ function isValidAge(age) {
   return age >= 12 && age <= 25;
 }
 
+// «30.123.456» → «30123456»; si no tiene 7 u 8 números, null (igual que functions/asistencia.js)
+export function normalizarDni(v) {
+  const s = String(v ?? "").replace(/[.\s-]/g, "");
+  return /^\d{7,8}$/.test(s) ? s : null;
+}
+
 function validateStudentData(studentData) {
   const errors = [];
   
@@ -146,9 +159,9 @@ function validateStudentData(studentData) {
   if (!studentData.apellidos?.trim()) errors.push("- Apellidos es requerido");
   if (!studentData.fechaNacimiento) errors.push("- Fecha de nacimiento es requerida");
   if (!studentData.nickname?.trim()) errors.push("- Nickname es requerido");
-  if (!studentData.curso?.trim()) errors.push("- Curso es requerido");
-  if (studentData.curso?.trim() === "Docente" && !isAdminEmail(studentData.email)) {
-    errors.push("- El curso Docente/Profesor es solo para el profesor");
+  // v1.7.0: DNI en lugar del curso (el docente no carga DNI)
+  if (!isAdminEmail(studentData.email) && !normalizarDni(studentData.dni)) {
+    errors.push("- DNI: 7 u 8 números, sin puntos");
   }
 
   if (studentData.fechaNacimiento) {
@@ -207,7 +220,7 @@ async function ensureUserDoc(user, profileData = {}) {
       fechaNacimiento: profileData.fechaNacimiento || null,
       edad: profileData.fechaNacimiento ? calculateAge(profileData.fechaNacimiento) : null,
       nickname: profileData.nickname || "",
-      curso: profileData.curso || CURSO_DEFAULT,
+      curso: isAdmin ? "Docente" : CURSO_DEFAULT,   // v1.7.0: el curso del alumno lo pone dniVincular
       role: isAdmin ? "admin" : "student",
       createdAt: now,
       lastLogin: now,
@@ -242,8 +255,7 @@ async function ensureUserDoc(user, profileData = {}) {
         apellidos: profileData.apellidos || "",
         fechaNacimiento: profileData.fechaNacimiento || null,
         edad: profileData.fechaNacimiento ? calculateAge(profileData.fechaNacimiento) : null,
-        nickname: profileData.nickname || "",
-        curso: profileData.curso || existingData.curso || CURSO_DEFAULT
+        nickname: profileData.nickname || ""
       });
     }
 
@@ -682,21 +694,40 @@ export async function registerStudent(email, password, studentData) {
     throw new Error(`Datos inválidos:\n${validationErrors.join('\n')}`);
   }
   
+  const esDocente = isAdminEmail(email);
+  const dni = normalizarDni(studentData.dni);
+
+  // v1.7.0: antes de crear la cuenta, el DNI tiene que estar libre (y en la lista, si está cerrada)
+  if (!esDocente) {
+    const { data } = await llamar("dniConsultar", { dni });
+    if (data?.estado === "usado") throw errorDni("dni/usado", data.email);
+    if (data?.estado === "fuera_de_lista") throw errorDni("dni/fuera-de-lista");
+  }
+
   authFlowInProgress = true;
   try {
     const { user } = await createUserWithEmailAndPassword(auth, email, password);
-    
+
     const fullName = `${studentData.nombres.trim()} ${studentData.apellidos.trim()}`;
     await updateProfile(user, { displayName: fullName });
-    
+
     await ensureUserDoc(user, {
       nombres: studentData.nombres.trim(),
       apellidos: studentData.apellidos.trim(),
       fechaNacimiento: studentData.fechaNacimiento,
-      nickname: studentData.nickname.trim(),
-      curso: studentData.curso.trim()
+      nickname: studentData.nickname.trim()
     });
-    
+
+    // Vincula el DNI. Si falla (otro lo registró al mismo tiempo), la función borra la cuenta nueva
+    if (!esDocente) {
+      try {
+        await llamar("dniVincular", { dni, nuevo: true });
+      } catch (error) {
+        await signOut(auth).catch(() => {});
+        throw errorDesdeFuncion(error);
+      }
+    }
+
     console.log(`✅ Estudiante registrado exitosamente: ${email}`);
     return user;
     
@@ -706,6 +737,63 @@ export async function registerStudent(email, password, studentData) {
   } finally {
     authFlowInProgress = false;
   }
+}
+
+// ====================================
+// API PÚBLICA - DNI (v1.7.0)
+// ====================================
+const llamar = (nombre, datos) =>
+  httpsCallable(getFunctions(app, "southamerica-east1"), nombre, { timeout: 60000 })(datos);
+
+const MENSAJES_DNI = {
+  "dni/usado": (email) => `Ese DNI ya tiene cuenta${email ? ` (${email})` : ""}. Si es tuya, recuperala con tu DNI.`,
+  "dni/fuera-de-lista": () => "Tu DNI no está en la lista del curso: avisale al profesor.",
+  "dni/invalido": () => "El DNI tiene que tener 7 u 8 números, sin puntos."
+};
+
+function errorDni(code, email = null) {
+  const e = new Error(MENSAJES_DNI[code](email));
+  e.code = code;
+  e.email = email;
+  return e;
+}
+
+// Error de una Cloud Function de DNI → error con código 'dni/…' cuando corresponde
+function errorDesdeFuncion(error) {
+  const motivo = error?.details?.motivo;
+  if (motivo === "usado") return errorDni("dni/usado", error.details.email || null);
+  if (motivo === "fuera_de_lista") return errorDni("dni/fuera-de-lista");
+  const e = new Error(error?.message || "No se pudo guardar el DNI. Volvé a intentar.");
+  e.code = error?.code || "dni/error";
+  return e;
+}
+
+/** Cuentas viejas (sin DNI): lo vincula una sola vez. */
+export async function vincularDni(dniTexto) {
+  const dni = normalizarDni(dniTexto);
+  if (!dni) throw errorDni("dni/invalido");
+  try {
+    const { data } = await llamar("dniVincular", { dni });
+    return data;
+  } catch (error) {
+    throw errorDesdeFuncion(error);
+  }
+}
+
+/** true si el usuario actual es alumno y su perfil todavía no tiene DNI. */
+export async function perfilSinDni() {
+  const user = auth.currentUser;
+  if (!user || isAdminEmail(user.email)) return false;
+  const snap = await getDoc(doc(db, "users", user.uid));
+  return !snap.exists() || !snap.data().dni;
+}
+
+/** Email de nueva contraseña a la cuenta de ese DNI. Devuelve {enviado, email enmascarado}. */
+export async function recuperarPorDni(dniTexto) {
+  const dni = normalizarDni(dniTexto);
+  if (!dni) throw errorDni("dni/invalido");
+  const { data } = await llamar("dniRecuperar", { dni });
+  return data || { enviado: false };
 }
 
 // ====================================
@@ -825,6 +913,7 @@ onAuthStateChanged(auth, async (user) => {
 // Funciones Firebase re-exportadas: doc, getDoc, setDoc, updateDoc, serverTimestamp, collection, query, where, orderBy, limit, getDocs, onAuthStateChanged
 // 
 // Autenticación: login, logout, registerStudent
+// DNI (v1.7.0): normalizarDni, vincularDni, perfilSinDni, recuperarPorDni
 // 
 // Datos de usuario: getCurrentUserData, getUserBirthDate, getUserDataByUid
 // 

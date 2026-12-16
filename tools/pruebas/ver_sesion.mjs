@@ -13,7 +13,8 @@
  * Con sesión: ni cartel ni franja, e index.html?login=1&volver=<actividad> vuelve directo.
  *
  * Uso:  node tools/pruebas/ver_sesion.mjs
- * Versión: v2.0.0 (2026-12-02) — «Seguir sin guardar» y franja roja (v1.0.0: bloqueo).
+ * Versión: v2.0.1 (2026-12-16) — el stub del inicio trae las funciones de DNI (vincularDni, perfilSinDni, recuperarPorDni)
+ * v2.0.0 (2026-12-02) — «Seguir sin guardar» y franja roja (v1.0.0: bloqueo).
  */
 import { abrirNavegador, servirRepo, controles, BASE, STUB_FIREBASE, STUB_FIRESTORE, STUB_FUNCTIONS } from './comun.mjs';
 
@@ -22,7 +23,8 @@ const SIN_USUARIO = STUB_FIREBASE.replace("currentUser:{uid:'alu1'}", 'currentUs
 // index.html usa más funciones de Firebase que las del stub común: se agregan para esta prueba
 const EXTRA_INDEX = `export async function login(){} export async function logout(){} export async function registerStudent(){}
 export async function resetPassword(){} export function authErrorMessage(e,f){ return f; } export async function lockAvatar(){}
-export async function migrateLocalProgressToFirebase(){} export function updateDoc(){}`;
+export async function migrateLocalProgressToFirebase(){} export function updateDoc(){}
+export async function vincularDni(){} export async function perfilSinDni(){ return false; } export async function recuperarPorDni(){ return {}; }`;
 const authStub = (uid) => `const A = { currentUser: ${uid ? `{uid:'${uid}'}` : 'null'}, onAuthStateChanged(cb){ setTimeout(()=>cb(this.currentUser),10); return ()=>{}; } };
 export function getAuth(){ return A; } export function onAuthStateChanged(a,cb){ return A.onAuthStateChanged(cb); }
 export function setPersistence(){ return Promise.resolve(); } export const browserLocalPersistence = {};`;

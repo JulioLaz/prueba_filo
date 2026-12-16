@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<!--
+  asistencia.html — Asistencia del curso.
+  - Alumno: espera a que el profesor abra la asistencia, escribe el número de 4 cifras que dice
+    en clase (30 segundos, 3 intentos) y ve su asistencia y su porcentaje por trimestre.
+  - Docente: abre y reabre la asistencia (número nuevo), ve en vivo quiénes marcaron, anula o da
+    el presente a mano, cierra (los que no marcaron quedan ausentes), maneja la lista del curso
+    (pegar la lista oficial, agregar, cerrar o reabrir la lista), el calendario escolar
+    (trimestres y miércoles sin clase), el resumen por alumno con respaldo CSV y el fin del ciclo.
+  Lógica en js/asistencia.js; las validaciones y la hora las pone el servidor
+  (functions/asistencia.js: asistenciaAlumno y asistenciaDocente).
+
+  Versión: v1.0.0 (2026-12-16)
+-->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="author" content="Julio Alberto Lazarte">
+  <meta name="copyright" content="© 2023–2026 Julio Alberto Lazarte. Todos los derechos reservados.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asistencia</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦉</text></svg>">
+  <style>
+    :root { --bg:#0b1220; --card:#111827; --card2:#161f33; --line:#273250; --text:#e5e7eb; --muted:#9ca3af; --ok:#10b981; --bad:#f87171; --violeta:#805ad5; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height:1.5; }
+    .wrap { max-width:960px; margin:0 auto; padding:16px 16px 70px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+    h1 { margin:0; font-size:1.4rem; }
+    h2 { margin:0 0 10px; font-size:1.1rem; }
+    .sub { color:var(--muted); font-size:.92rem; }
+    button, .btn, select, input, textarea { appearance:none; background-color:rgba(128,90,213,.14); border:1px solid rgba(167,139,250,.55); color:#ddd6fe; padding:.5rem .85rem; border-radius:8px; font-weight:600; font-size:.95rem; font-family:inherit; text-decoration:none; }
+    input, textarea, select { color:var(--text); background:#0f172a; }
+    input::placeholder, textarea::placeholder { color:#8b8fb0; }
+    button, .btn { cursor:pointer; }
+    button:disabled { opacity:.55; cursor:default; }
+    .btn-violeta { background-color:var(--violeta); border-color:var(--violeta); color:#fff; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+    .fila { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .aviso { color:var(--muted); text-align:center; padding:24px 10px; }
+    .msg { margin-top:10px; font-weight:600; }
+    .msg.ok { color:var(--ok); }
+    .msg.bad { color:var(--bad); }
+    .chip { font-size:.8rem; padding:2px 9px; border-radius:99px; border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
+    .chip.ok { border-color:rgba(16,185,129,.6); color:var(--ok); }
+    .chip.bad { border-color:rgba(248,113,113,.6); color:var(--bad); }
+    table { width:100%; border-collapse:collapse; }
+    th, td { padding:8px 8px; border-bottom:1px solid var(--line); text-align:left; font-size:.92rem; vertical-align:middle; }
+    th { color:var(--muted); font-weight:600; }
+    .tabla-scroll { overflow-x:auto; }
+    td button { padding:.3rem .6rem; font-size:.85rem; }
+    /* Alumno */
+    .estado { text-align:center; padding:26px 16px; }
+    .estado .grande { font-size:1.6rem; font-weight:800; margin:6px 0; }
+    .estado .espera { color:var(--muted); }
+    .punto { display:inline-block; width:12px; height:12px; border-radius:50%; background:var(--violeta); margin-right:8px; animation:latido 1.6s infinite; vertical-align:middle; }
+    @keyframes latido { 0%,100% { opacity:.3; } 50% { opacity:1; } }
+    @media (prefers-reduced-motion: reduce) { .punto { animation:none; } }
+    .cuenta { font-size:2.4rem; font-weight:800; color:#c4b5fd; }
+    #numeroAlumno { font-size:2rem; width:9ch; text-align:center; letter-spacing:.25em; padding:.4rem .5rem; }
+    .presente { color:var(--ok); }
+    .trimestres { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin-bottom:10px; }
+    .tri { background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+    .tri .pct { font-size:1.5rem; font-weight:800; }
+    .tri .pct.ok { color:var(--ok); }
+    .tri .pct.bad { color:var(--bad); }
+    .tri .l { color:var(--muted); font-size:.85rem; }
+    .dias { display:flex; flex-wrap:wrap; gap:6px; }
+    /* Docente */
+    .numero-docente { font-size:3.4rem; font-weight:800; letter-spacing:.2em; color:#fff; }
+    .tablero { display:flex; gap:18px; align-items:center; flex-wrap:wrap; margin:12px 0; }
+    .dato { background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:8px 14px; }
+    .dato .n { font-size:1.4rem; font-weight:800; }
+    .dato .l { color:var(--muted); font-size:.82rem; }
+    details > summary { cursor:pointer; font-weight:700; font-size:1.05rem; }
+    details[open] > summary { margin-bottom:10px; }
+    textarea { width:100%; min-height:120px; font-weight:400; }
+    .tri-edit { display:grid; grid-template-columns:minmax(120px,1.3fr) 1fr 1fr; gap:8px; margin-bottom:8px; }
+    .tri-edit input { min-width:0; width:100%; }
+    @media (max-width:600px) { .tri-edit { grid-template-columns:1fr 1fr; } .tri-edit input:first-child { grid-column:1 / -1; } .ocultar-movil { display:none; } }
+    [hidden] { display:none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Asistencia</h1>
+        <div class="sub" id="subtitulo">Cargando…</div>
+      </div>
+      <a class="btn btn-violeta" href="index.html">Inicio</a>
+    </header>
+
+    <div id="sinSesion" class="card" hidden>
+      <p class="aviso">Iniciá sesión para ver tu asistencia.</p>
+      <div class="fila" style="justify-content:center"><a class="btn btn-violeta" href="index.html?login=1&amp;volver=/prueba_filo/asistencia.html">Iniciar sesión</a></div>
+    </div>
+
+    <!-- ================= ALUMNO ================= -->
+    <section id="vistaAlumno" hidden>
+      <div class="card" id="cardDni" hidden>
+        <h2>Cargá tu DNI</h2>
+        <p class="sub">Para dar el presente necesitamos tu DNI. Se carga una sola vez.</p>
+        <form class="fila" id="formDni">
+          <input id="dniAlumno" inputmode="numeric" maxlength="10" placeholder="DNI, sin puntos" autocomplete="off">
+          <button type="submit" class="btn-violeta">Guardar DNI</button>
+        </form>
+        <div class="msg" id="msgDni"></div>
+      </div>
+
+      <div class="card estado" id="cardEstado"></div>
+
+      <div class="card">
+        <h2>Mi asistencia</h2>
+        <div class="trimestres" id="miResumen"></div>
+        <div class="dias" id="misDias"></div>
+      </div>
+    </section>
+
+    <!-- ================= DOCENTE ================= -->
+    <section id="vistaDocente" hidden>
+      <div class="card">
+        <h2>Tomar asistencia</h2>
+        <div class="sub" id="hoyDocente"></div>
+        <div class="fila" style="margin-top:10px">
+          <button type="button" class="btn-violeta" id="btnAbrir">Abrir asistencia</button>
+          <button type="button" class="btn-violeta" id="btnCerrar" disabled>Cerrar asistencia</button>
+        </div>
+        <div class="tablero">
+          <div id="numeroBox" hidden>
+            <div class="sub">Número para decir en clase</div>
+            <div class="numero-docente" id="numeroDocente">----</div>
+            <div class="sub" id="cuentaDocente"></div>
+          </div>
+          <div class="dato"><div class="n" id="totPresentes">0</div><div class="l">Presentes</div></div>
+          <div class="dato"><div class="n" id="totLista">0</div><div class="l">En la lista</div></div>
+        </div>
+        <div class="msg" id="msgDocente"></div>
+        <div class="fila" style="margin:8px 0">
+          <label class="sub" for="selDia">Día:</label>
+          <select id="selDia"></select>
+          <input id="buscarAlumno" type="search" placeholder="Buscar alumno">
+        </div>
+        <div class="tabla-scroll">
+          <table>
+            <thead><tr><th>Alumno</th><th class="ocultar-movil">DNI</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="tablaDia"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <details class="card" id="cardLista">
+        <summary>Lista del curso</summary>
+        <div class="fila">
+          <span id="estadoLista" class="chip"></span>
+          <button type="button" class="btn-violeta" id="btnLista">Cerrar lista</button>
+        </div>
+        <p class="sub" id="ayudaLista"></p>
+        <h3 style="margin:14px 0 6px;font-size:1rem">Pegar la lista oficial</h3>
+        <p class="sub">Copiá de la planilla las columnas DNI y Apellido y nombre (una fila por alumno) y pegalas acá. Los alumnos de la lista toman ese nombre.</p>
+        <textarea id="textoLista" placeholder="30123456	Pérez, Ana"></textarea>
+        <div class="fila" style="margin-top:8px">
+          <button type="button" class="btn-violeta" id="btnCargarLista">Cargar lista</button>
+          <span class="sub" id="previaLista"></span>
+        </div>
+        <h3 style="margin:14px 0 6px;font-size:1rem">Agregar un alumno</h3>
+        <form class="fila" id="formAgregar">
+          <input id="agregarDni" inputmode="numeric" maxlength="10" placeholder="DNI">
+          <input id="agregarNombre" placeholder="Apellido y nombre" style="flex:1;min-width:180px">
+          <button type="submit" class="btn-violeta">Agregar alumno</button>
+        </form>
+        <div class="msg" id="msgLista"></div>
+        <div class="tabla-scroll" style="margin-top:10px">
+          <table>
+            <thead><tr><th>Alumno</th><th>DNI</th><th>Cuenta</th><th></th></tr></thead>
+            <tbody id="tablaLista"></tbody>
+          </table>
+        </div>
+      </details>
+
+      <details class="card" id="cardCalendario">
+        <summary>Calendario escolar</summary>
+        <div class="fila" style="margin-bottom:10px">
+          <label class="sub" for="cursoNombre">Curso:</label>
+          <input id="cursoNombre" maxlength="30" style="width:10ch">
+        </div>
+        <p class="sub">Trimestres (inicio y fin). El porcentaje de cada alumno sale de los días en que se tomó asistencia dentro de cada trimestre (mínimo 80 %).</p>
+        <div id="trimestresEdit"></div>
+        <h3 style="margin:14px 0 6px;font-size:1rem">Miércoles sin clase</h3>
+        <div class="fila">
+          <input type="date" id="sinClaseFecha">
+          <button type="button" class="btn-violeta" id="btnSinClase">Agregar fecha</button>
+        </div>
+        <div class="dias" id="sinClaseLista" style="margin-top:8px"></div>
+        <div class="fila" style="margin-top:12px">
+          <button type="button" class="btn-violeta" id="btnGuardarCal">Guardar calendario</button>
+        </div>
+        <div class="msg" id="msgCal"></div>
+      </details>
+
+      <details class="card" id="cardResumen">
+        <summary>Resumen por alumno</summary>
+        <div class="fila">
+          <button type="button" class="btn-violeta" id="btnResumen">Actualizar resumen</button>
+          <button type="button" class="btn-violeta" id="btnRespaldo">Descargar respaldo (CSV)</button>
+        </div>
+        <div class="tabla-scroll" style="margin-top:10px" id="resumenDocente"></div>
+      </details>
+
+      <details class="card" id="cardFin">
+        <summary>Fin del ciclo</summary>
+        <p class="sub">Descarga el respaldo de la asistencia (CSV para Excel) y después borra toda la asistencia, la lista del curso y los DNI, para arrancar limpio el ciclo siguiente. El calendario queda vacío. No se puede deshacer. Las cuentas de los alumnos se borran desde el panel del inicio.</p>
+        <button type="button" class="btn-violeta" id="btnFinCiclo">Borrar asistencia y lista del curso</button>
+        <div class="msg" id="msgFin"></div>
+      </details>
+    </section>
+  </div>
+
+  <script type="module" src="js/asistencia.js"></script>
+  <script src="/prueba_filo/js/derechos.js" defer></script>
+</body>
+</html>

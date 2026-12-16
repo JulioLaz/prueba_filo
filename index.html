@@ -52,6 +52,8 @@
   <!-- 2026-12-16: acceso al programa vigente (programa.html), visible para todos. El año sale de
        programa/vigente.js; el estilo va en línea para que no dependa de la caché de css/main.css -->
   <a class="btn-programa" id="btnPrograma" href="programa.html" style="display:inline-block;background:#805ad5;color:#fff;text-decoration:none;border-radius:8px;padding:9px 18px;margin-top:12px;font-weight:600">Programa</a>
+  <!-- 2026-12-16: asistencia (alumno: dar el presente; docente: tomarla). Visible con sesión -->
+  <a class="btn-asistencia" id="btnAsistencia" href="asistencia.html" style="display:none;background:#805ad5;color:#fff;text-decoration:none;border-radius:8px;padding:9px 18px;margin-top:12px;margin-left:8px;font-weight:600">Asistencia</a>
   <script src="programa/vigente.js"></script>
   <script>
     (function () {
@@ -74,6 +76,7 @@
         <input id="loginPass" type="password" autocomplete="current-password" placeholder="Contraseña" required>
         <button type="submit" class="btn primary full" id="loginSubmitBtn">Ingresar</button>
         <a href="#" id="forgotPassword" style="text-align:center; font-size:0.85rem; color:#00bcd4; text-decoration:none;">¿Olvidaste tu contraseña?</a>
+        <a href="#" id="recuperarDni" style="text-align:center; font-size:0.85rem; color:#00bcd4; text-decoration:none;">¿No recordás tu email? Recuperá tu cuenta con tu DNI</a>
       </form>
       <p class="hint" style="text-align:center; margin-top: 1rem; font-size: 0.9rem; color: #aaa;">
         ¿No tenés cuenta?
@@ -137,19 +140,17 @@
           <small class="form-help">Este será tu nombre en el juego. Solo letras, números y espacios.</small>
         </div>
 
-        <!-- Datos Académicos -->
+        <!-- 2026-12-16: DNI en lugar del selector de curso (un solo curso; lo pone el servidor) -->
         <div class="form-section">
-          <h3 class="form-section-title">🏫 Datos Académicos</h3>
-          
-          <select id="regCurso" required class="form-input">
-            <option value="">Selecciona tu curso</option>
-            <option value="6to A" selected>6to A</option>
-            <option value="6to B">6to B</option>
-            <option value="6to C">6to C</option>
-            <!-- <option value="5to A">5to A</option>
-            <option value="5to B">5to B</option> -->
-            <option value="Docente">Docente/Profesor</option>
-          </select>
+          <h3 class="form-section-title">🪪 DNI</h3>
+          <input id="regDni"
+                 type="text"
+                 inputmode="numeric"
+                 placeholder="DNI, sin puntos *"
+                 maxlength="10"
+                 autocomplete="off"
+                 class="form-input">
+          <small class="form-help">Una sola cuenta por DNI. Sirve para la asistencia y para recuperar tu cuenta.</small>
         </div>
 
         <!-- Datos de Acceso -->
@@ -216,6 +217,24 @@
       <button id="chooseInitials" class="btn ghost full">Usar mis iniciales</button>
       <hr/>
       <div class="emoji-grid" id="emojiGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: DNI para las cuentas creadas antes de pedirlo (2026-12-16) -->
+<div id="dniModal" class="modal" style="display:none">
+  <div class="modal-content auth-modal">
+    <div class="modal-header">
+      <h2>Cargá tu DNI</h2>
+      <span class="close" data-close="#dniModal">&times;</span>
+    </div>
+    <div class="modal-body auth-body">
+      <p style="margin:0 0 10px">Lo pedimos una sola vez: sirve para la asistencia y para recuperar tu cuenta. Después no se puede cambiar.</p>
+      <form id="dniForm" class="auth-form">
+        <input id="dniInput" type="text" inputmode="numeric" maxlength="10" placeholder="DNI, sin puntos" autocomplete="off" class="form-input" required>
+        <button type="submit" id="dniGuardar" class="btn full" style="background:#805ad5;color:#fff">Guardar DNI</button>
+        <div id="dniMensaje" class="error-display" style="display:none"></div>
+      </form>
     </div>
   </div>
 </div>
@@ -308,11 +327,13 @@
 
   <div class="admin-fin-fila" style="margin-bottom: 12px;">
     <a class="admin-btn-violeta" href="prueba_escrita.html" style="text-decoration: none;">Pruebas escritas para imprimir</a>
+    <a class="admin-btn-violeta" href="asistencia.html" style="text-decoration: none;">Asistencia, lista del curso y calendario</a>
   </div>
 
   <details id="adminFinCiclo" class="admin-fin-ciclo" style="display: none;">
     <summary>Fin del ciclo lectivo: borrar alumnos de un curso</summary>
     <p>Primero se descarga el respaldo de notas (CSV para Excel) y después se borran la cuenta y todos los datos de los alumnos elegidos. No se puede deshacer.</p>
+    <p>La asistencia y la lista del curso se respaldan y se borran desde la página <a href="asistencia.html">Asistencia</a> («Fin del ciclo»).</p>
     <div class="admin-fin-fila">
       <select id="adminCursoSelect" class="admin-select"></select>
       <button type="button" id="adminRespaldoBtn" class="admin-btn-violeta">Descargar respaldo</button>
@@ -411,8 +432,11 @@
 import { 
   login, 
   logout, 
-  registerStudent, 
+  registerStudent,
   resetPassword,
+  vincularDni,
+  perfilSinDni,
+  recuperarPorDni,
   authErrorMessage,
   lockAvatar, 
   isCurrentUserAdmin,
@@ -476,6 +500,12 @@ const refreshAuthUI = async () => {
   if (logged) {
     show($("#userPanel"));
     hide($("#authButtons"));
+    $("#btnAsistencia") && ($("#btnAsistencia").style.display = "inline-block");
+
+    // Cuentas creadas antes de pedir el DNI: lo cargan una sola vez (2026-12-16)
+    try {
+      if (await perfilSinDni() && $("#registerModal")?.style.display !== "flex" && !sessionStorage.getItem("dni.mas-tarde")) show($("#dniModal"));
+    } catch (e) { console.warn("No se pudo revisar el DNI:", e); }
     
     // Mostrar botón de admin si es administrador
     const isAdmin = await isCurrentUserAdmin();
@@ -492,6 +522,8 @@ const refreshAuthUI = async () => {
   } else {
     hide($("#userPanel"));
     hide($("#adminAccess"));
+    hide($("#dniModal"));
+    $("#btnAsistencia") && ($("#btnAsistencia").style.display = "none");
     show($("#authButtons"));
   }
 };
@@ -606,6 +638,22 @@ $("#forgotPassword")?.addEventListener("click", async (e) => {
   toast(`Si hay una cuenta con ${email}, te enviamos un email para crear una nueva contraseña. Revisá también la carpeta de spam.`);
 });
 
+// Recuperar la cuenta con el DNI (2026-12-16): el email de nueva contraseña va a la cuenta de ese DNI
+async function recuperarConDni(dniInicial = "") {
+  const dni = (prompt("Escribí tu DNI (sin puntos):", dniInicial) || "").trim();
+  if (!dni) return;
+  try {
+    const r = await recuperarPorDni(dni);
+    toast(r.enviado
+      ? `Te enviamos un email a ${r.email} para crear una nueva contraseña. Revisá también la carpeta de spam. Después ingresá con ese email.`
+      : "No hay ninguna cuenta con ese DNI. Podés crear una con «Registrarse».");
+  } catch (err) {
+    console.error("Error recuperando por DNI:", err);
+    toast(err?.message || "No se pudo enviar el email. Volvé a intentar.");
+  }
+}
+$("#recuperarDni")?.addEventListener("click", (e) => { e.preventDefault(); recuperarConDni(); });
+
 // ========================================
 // REGISTRO AMPLIADO
 // ========================================
@@ -663,14 +711,10 @@ fechaNacInput?.addEventListener('change', (e) => {
 // Validación en tiempo real - Email (detectar admin automáticamente)
 document.getElementById('regEmail')?.addEventListener('input', (e) => {
   const email = e.target.value.trim().toLowerCase();
-  const cursoSelect = document.getElementById('regCurso');
   const nicknameInput = document.getElementById('regNickname');
-  
-  // Si es el email del admin, ajustar automáticamente
+
+  // Si es el email del admin, ajustar automáticamente (el curso «Docente» lo pone firebase.js)
   if (email === 'julioalbertolazarte00@gmail.com') {
-    // Cambiar a curso "Docente" automáticamente
-    cursoSelect.value = 'Docente';
-    
     // Sugerir nickname de profesor si está vacío
     if (!nicknameInput.value) {
       nicknameInput.value = 'Profesor Julio';
@@ -720,7 +764,7 @@ regForm?.addEventListener("submit", async (e) => {
       apellidos: $("#regApellidos").value.trim(),
       fechaNacimiento: $("#regFechaNac").value,
       nickname: $("#regNickname").value.trim(),
-      curso: $("#regCurso").value
+      dni: $("#regDni").value.trim()
     };
 
     const email = $("#regEmail").value.trim();
@@ -752,6 +796,19 @@ regForm?.addEventListener("submit", async (e) => {
     if (error.message.includes("Datos inválidos:")) {
       const errorList = error.message.replace("Datos inválidos:\n", "").split('\n');
       showError(errorList);
+    } else if (error.code === "dni/usado") {
+      // El DNI ya tiene cuenta: ofrecer recuperarla
+      showError(error.message);
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn";
+      b.id = "regRecuperar";
+      b.textContent = "Recuperar mi cuenta";
+      b.style.cssText = "background:#805ad5;color:#fff;margin-top:8px";
+      b.addEventListener("click", () => recuperarConDni($("#regDni").value.trim()));
+      errorDisplay.appendChild(b);
+    } else if (String(error.code || "").startsWith("dni/")) {
+      showError(error.message);
     } else {
       // Errores de Firebase
       showError(authErrorMessage(error, error.message));
@@ -760,6 +817,31 @@ regForm?.addEventListener("submit", async (e) => {
     setLoading(false);
   }
 });
+
+// ========================================
+// DNI DE LAS CUENTAS VIEJAS (2026-12-16)
+// ========================================
+$("#dniForm")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = $("#dniGuardar");
+  const msg = $("#dniMensaje");
+  msg.style.display = "none";
+  btn.disabled = true;
+  btn.textContent = "Guardando...";
+  try {
+    await vincularDni($("#dniInput").value);
+    hide($("#dniModal"));
+    toast("Listo: tu DNI quedó guardado.");
+  } catch (err) {
+    msg.textContent = err?.message || "No se pudo guardar el DNI. Volvé a intentar.";
+    msg.style.display = "block";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Guardar DNI";
+  }
+});
+// Si lo cierra, no se vuelve a abrir solo hasta la próxima vez que abra la app
+$("#dniModal .close")?.addEventListener("click", () => { try { sessionStorage.setItem("dni.mas-tarde", "1"); } catch {} });
 
 // ========================================
 // GESTIÓN DE AVATARES

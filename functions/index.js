@@ -10,6 +10,9 @@
  * prueba el siguiente. Si ninguno responde, devuelve "unavailable" (el chat
  * avisa al alumno; ya no hay respuestas simuladas).
  *
+ * V8.11 (2026-12-16): DNI y asistencia (asistencia.js): dniConsultar, dniVincular y dniRecuperar
+ *   (registro con DNI, un DNI por cuenta, recuperar la cuenta por DNI) y asistenciaAlumno /
+ *   asistenciaDocente (número de 4 cifras con 30 s, lista del curso, calendario y fin del ciclo).
  * V8.10 (2026-12-16): App Check preparado. Las funciones de IA (chatFilosofo, examen y
  *   dialogoProyecto) anotan en los registros los pedidos sin token de App Check («🛡️ Sin App
  *   Check») mientras APP_CHECK_OBLIGATORIO sea false; con true los rechazan (enforceAppCheck).
@@ -1853,6 +1856,28 @@ exports.adminBorrarAlumnos = onCall({region: "southamerica-east1", cors: true, m
     relanzar(error, "adminBorrarAlumnos");
   }
 });
+
+// ═══════════════════════════════════════════════════════════════
+// 🪪 DNI, LISTA DEL CURSO Y ASISTENCIA (V8.11) — la lógica está en asistencia.js
+// ═══════════════════════════════════════════════════════════════
+
+const ASIS = require("./asistencia").crearAsistencia({db, getAuth, HttpsError, logger, esAdmin});
+const OPCIONES_ASISTENCIA = {region: "southamerica-east1", cors: true, memory: "256MiB", timeoutSeconds: 60, ...OPCIONES_APP_CHECK};
+
+const llamable = (nombre, fn, extra = {}) => onCall({...OPCIONES_ASISTENCIA, ...extra}, async (request) => {
+  try {
+    return await fn(request);
+  } catch (error) {
+    if (error instanceof HttpsError) throw error;
+    relanzar(error, nombre);
+  }
+});
+
+exports.dniConsultar = llamable("dniConsultar", ASIS.dniConsultar);
+exports.dniVincular = llamable("dniVincular", ASIS.dniVincular);
+exports.dniRecuperar = llamable("dniRecuperar", ASIS.dniRecuperar);
+exports.asistenciaAlumno = llamable("asistenciaAlumno", ASIS.asistenciaAlumno);
+exports.asistenciaDocente = llamable("asistenciaDocente", ASIS.asistenciaDocente, {timeoutSeconds: 300});
 
 // ═══════════════════════════════════════════════════════════════
 // 🔧 HEALTH CHECK

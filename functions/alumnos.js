@@ -8,16 +8,20 @@
  *
  * Solo borra perfiles con role "student": nunca la cuenta del docente.
  * Datos del alumno: users/<uid> y, en progreso_temas, examenes, examenes_estado, sesiones,
- * dialogos_proyecto y dialogos_proyecto_estado,
+ * dialogos_proyecto, dialogos_proyecto_estado y asistencia_intentos,
  * los documentos con uid == <uid> o cuyo id empieza con "<uid>_".
+ * Su DNI (colección dni) queda libre y en la lista del curso (padron) sigue el alumno, sin cuenta:
+ * la asistencia es del DNI y no se borra (se borra en el fin del ciclo, desde la página de asistencia).
  *
- * Versión: v1.1.0 (2026-12-16) — borra también los diálogos para el proyecto.
+ * Versión: v1.2.0 (2026-12-16) — asistencia: libera el DNI y desata la lista del curso.
+ * v1.1.0 (2026-12-16) — borra también los diálogos para el proyecto.
  * v1.0.0 (2026-11-28)
  */
 const {FieldPath} = require("firebase-admin/firestore");
 
 const COLECCIONES_DEL_ALUMNO = ["progreso_temas", "examenes", "examenes_estado", "sesiones",
-  "dialogos_proyecto", "dialogos_proyecto_estado"];   // v1.1.0: diálogos para el proyecto
+  "dialogos_proyecto", "dialogos_proyecto_estado",   // v1.1.0: diálogos para el proyecto
+  "asistencia_intentos"];                              // v1.2.0: asistencia
 const UID_VALIDO = /^[A-Za-z0-9_-]{6,128}$/;
 
 /** Referencias de todos los documentos del alumno (sin users). */
@@ -47,6 +51,15 @@ async function borrarAlumno(db, authAdmin, uid) {
   for (let i = 0; i < refs.length; i += 400) {
     const lote = db.batch();
     refs.slice(i, i + 400).forEach((r) => lote.delete(r));
+    await lote.commit();
+  }
+  // v1.2.0: el DNI queda libre y la lista del curso, sin cuenta
+  const [dnis, padron] = await Promise.all([db.collection("dni").where("uid", "==", uid).get(),
+    db.collection("padron").where("uid", "==", uid).get()]);
+  if (dnis.size || padron.size) {
+    const lote = db.batch();
+    dnis.docs.forEach((d) => lote.delete(d.ref));
+    padron.docs.forEach((d) => lote.update(d.ref, {uid: null}));
     await lote.commit();
   }
   await perfil.ref.delete();

@@ -12,7 +12,8 @@
  *
  *   node tools/pruebas/ver_derechos.mjs
  *
- * Versión: v1.1.0 (2026-12-16) — suma el programa (programa.html)
+ * Versión: v1.2.0 (2026-12-16) — suma la asistencia (asistencia.html)
+ * v1.1.0 (2026-12-16) — suma el programa (programa.html)
  * v1.0.0 (2026-12-05)
  */
 import path from 'path';
@@ -33,6 +34,7 @@ const PAGINAS = [
   ['resumen', 'resumen_tema.html?tema=platon'],
   ['prueba_escrita', 'prueba_escrita.html?tema=platon'],
   ['programa', 'programa.html'],
+  ['asistencia', 'asistencia.html'],
 ];
 const PANTALLAS = [['compu', { width: 1280, height: 800 }], ['celu', { width: 390, height: 780 }]];
 
