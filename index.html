@@ -49,8 +49,16 @@
 
   <h1>🎓 Filosofía</h1>
   <p class="subtitle">Explora los grandes temas del pensamiento humano</p>
-  <!-- 2026-12-16: acceso al programa 2026 (programa.html), visible para todos -->
-  <a class="btn-programa" href="programa.html">Programa 2026</a>
+  <!-- 2026-12-16: acceso al programa vigente (programa.html), visible para todos. El año sale de
+       programa/vigente.js; el estilo va en línea para que no dependa de la caché de css/main.css -->
+  <a class="btn-programa" id="btnPrograma" href="programa.html" style="display:inline-block;background:#805ad5;color:#fff;text-decoration:none;border-radius:8px;padding:9px 18px;margin-top:12px;font-weight:600">Programa</a>
+  <script src="programa/vigente.js"></script>
+  <script>
+    (function () {
+      const anio = (window.PROGRAMA_VIGENTE || {}).anio;
+      if (anio) document.getElementById('btnPrograma').textContent = `Programa ${anio}`;
+    })();
+  </script>
 </header>
 
 <!-- MODAL: Ingresar -->
@@ -234,6 +242,8 @@
               <button class="filter-btn" data-filter="UNIDAD_III">Unidad 3</button>
               <button class="filter-btn" data-filter="PROYECTO_TRIMESTRAL">Proyectos</button>
               <button class="filter-btn" data-filter="DIALOGO">Diálogos</button>
+              <!-- 2026-12-16: grupo propio para la Orientación vocacional (difficulty 'VOCACIONAL') -->
+              <button class="filter-btn" data-filter="VOCACIONAL">Vocacional</button>
               <button class="filter-btn" data-filter="TALLER">Taller</button>
               <button class="filter-btn" data-filter="GAME">Juegos</button>
               <button class="filter-btn active" data-filter="all" >Todo</button>
@@ -881,7 +891,7 @@ const GRUPOS = [
   { id: 'UNIDAD_I', nombre: 'Unidad I' },
   { id: 'UNIDAD_II', nombre: 'Unidad II' },
   { id: 'UNIDAD_III', nombre: 'Unidad III' },
-  { id: 'OTROS', nombre: 'Diálogos, talleres y otros' }
+  { id: 'OTROS', nombre: 'Diálogos, vocacional, talleres y otros' }
 ];
 const ORDEN_ACTIVIDADES = ['material', 'video', 'caza', 'caza_conceptos', 'mapa', 'cruci', 'crucigrama', 'quiz', 'dialogo'];
 

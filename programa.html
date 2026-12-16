@@ -3,16 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Programa de Filosofía 2026</title>
+<title>Programa de Filosofía</title>
 <!--
-  programa.html — Programa (planificación anual) de Filosofía 2026, adaptado a la app.
-  Lo pueden ver y descargar los alumnos: «Descargar PDF» baja programa/programa_filosofia_2026.pdf
-  (se genera desde esta página con: node tools/programa/generar_pdf.mjs) e «Imprimir» usa la
-  impresión del navegador. Si se cambia esta página, volver a generar el PDF.
-  Versión: v1.0.0 (2026-12-16)
+  programa.html — Programa (planificación anual) de Filosofía, adaptado a la app.
+  El año sale de programa/vigente.js (un solo dato): título, cabecera, «Año», fundamentación,
+  taller y el PDF de «Descargar PDF» (programa/programa_filosofia_AAAA.pdf, que se genera desde
+  esta página con: node tools/programa/generar_pdf.mjs). «Imprimir» usa la impresión del
+  navegador. Si se cambia esta página o el año, volver a generar el PDF.
+  Versión: v1.1.0 (2026-12-16) — programa 2027: el año en programa/vigente.js; sección de
+    Orientación vocacional filosófica (3.er trimestre); diálogos con IA para preparar los proyectos.
+  v1.0.0 (2026-12-16) — programa 2026 adaptado a la app.
 -->
 <meta name="author" content="Julio Alberto Lazarte">
 <meta name="copyright" content="© 2023–2026 Julio Alberto Lazarte. Todos los derechos reservados.">
+<script src="programa/vigente.js"></script>
 <style>
   @page { size: A4; margin: 1.6cm 1.5cm 1.8cm; }
   body { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; color: #222; line-height: 1.4; max-width: 820px; margin: 0 auto; padding: 16px; background: #fff; }
@@ -52,26 +56,26 @@
 
 <div class="barra no-print">
   <a class="btn-violeta" href="index.html">Volver al inicio</a>
-  <a class="btn-violeta" href="programa/programa_filosofia_2026.pdf" download="Programa_Filosofia_2026.pdf">Descargar PDF</a>
+  <a class="btn-violeta" id="descargarPdf" href="programa/" download>Descargar PDF</a>
   <button type="button" class="btn-violeta" onclick="window.print()">Imprimir</button>
 </div>
 
 <div class="cabecera">
   <h1>ESCUELA SECUNDARIA AMADO NICOMEDES JURI</h1>
-  <h2>PLANIFICACIÓN ANUAL · 2026</h2>
+  <h2>PLANIFICACIÓN ANUAL · <span class="anio"></span></h2>
 </div>
 
 <table class="datos">
   <tr><td>Espacio Curricular:</td><td>Filosofía</td></tr>
   <tr><td>Profesor:</td><td>Julio Alberto Lazarte</td></tr>
   <tr><td>Curso:</td><td>6.º año</td></tr>
-  <tr><td>Año:</td><td>2026</td></tr>
+  <tr><td>Año:</td><td class="anio"></td></tr>
 </table>
 
 <h3>FUNDAMENTACIÓN</h3>
 <p>La enseñanza filosófica busca formar individuos críticos capaces de interpretar su realidad desde perspectivas profundas y fundamentadas. La Filosofía promueve el pensamiento reflexivo y analítico, orientado hacia la búsqueda constante de sentido existencial y realización personal.</p>
-<p>En el ciclo lectivo 2026, esta planificación adopta un modelo pedagógico basado en una aplicación educativa propia y gamificada, <b>Filosofía App</b> (juliolaz.github.io/prueba_filo), pensada para alumnos de 6.º año que la usan desde el celular o la computadora. Las tres unidades del programa están dentro de la app. Cada tema tiene sus actividades digitales (material de lectura, cuestionario, caza de conceptos, crucigrama, mapa conceptual y video con un ejercicio de completar frases), que el alumno recorre a su ritmo, con registro automático del progreso. Cada tema se cierra con un examen oral con el filósofo del tema, que conduce una inteligencia artificial.</p>
-<p>La evaluación se centra en la participación activa, la aprobación verificable de los temas en la app (actividades y examen oral) y la elaboración de un proyecto integrador en las Unidades II y III, reemplazando el examen escrito tradicional como único instrumento de acreditación. El año se cierra con un taller de egresados. Este enfoque responde a la realidad sociocultural del alumnado y fortalece la autonomía, la responsabilidad y el pensamiento crítico.</p>
+<p>En el ciclo lectivo <span class="anio"></span>, esta planificación adopta un modelo pedagógico basado en una aplicación educativa propia y gamificada, <b>Filosofía App</b> (juliolaz.github.io/prueba_filo), pensada para alumnos de 6.º año que la usan desde el celular o la computadora. Las tres unidades del programa están dentro de la app. Cada tema tiene sus actividades digitales (material de lectura, cuestionario, caza de conceptos, crucigrama, mapa conceptual y video con un ejercicio de completar frases), que el alumno recorre a su ritmo, con registro automático del progreso. Cada tema se cierra con un examen oral con el filósofo del tema, que conduce una inteligencia artificial.</p>
+<p>La evaluación se centra en la participación activa, la aprobación verificable de los temas en la app (actividades y examen oral) y la elaboración de un proyecto integrador en las Unidades II y III, reemplazando el examen escrito tradicional como único instrumento de acreditación. En el tercer trimestre se suma una orientación vocacional filosófica y el año se cierra con un taller de egresados. Este enfoque responde a la realidad sociocultural del alumnado y fortalece la autonomía, la responsabilidad y el pensamiento crítico.</p>
 
 <h3>EXPECTATIVAS DE LOGRO</h3>
 <p>Se espera que el estudiante:</p>
@@ -157,8 +161,13 @@
 <p class="cierre">Beneficio pedagógico de la unidad: el recorrido por las principales corrientes éticas (aristotélica, hedonista, kantiana, utilitarista y pragmatista) y la reflexión sobre el lugar del ser humano en el mundo dotan al alumno de herramientas conceptuales para analizar dilemas reales.</p>
 <p class="cierre">Valor formativo: desarrolla el juicio moral autónomo, el respeto por la diversidad de posiciones éticas y la responsabilidad ciudadana ante los desafíos tecnológicos y sociales contemporáneos.</p>
 
+<h4>ORIENTACIÓN VOCACIONAL FILOSÓFICA</h4>
+<p class="modalidad">Modalidad: tercer trimestre · sección «Vocacional» de la app · trabajo individual con un orientador de IA</p>
+<p>Un recorrido para pensar qué hacer después de la secundaria, en tres pasos: un autotest de intereses; un diálogo de 10 intercambios con un orientador de IA, que pregunta y ayuda a reflexionar sin decidir por el alumno; y la ficha «Mi plan», con opciones gratuitas de Tucumán (oficios, tecnicaturas y carreras universitarias). La vocación también se piensa con la filosofía: la felicidad como fin (Aristóteles), la libertad de elegirse (Sartre) y la sociedad del rendimiento (Byung-Chul Han). Las opciones de Tucumán se actualizan cada año.</p>
+<p class="cierre">Valor formativo: el autoconocimiento y la elección libre y responsable del propio proyecto de vida.</p>
+
 <h4>TALLER DE CIERRE: Lo que traje, lo que me llevo</h4>
-<p class="modalidad">Modalidad: taller de egresados 2026 · guía paso a paso en la app · trabajo individual y grupal</p>
+<p class="modalidad">Modalidad: taller de egresados <span class="anio"></span> · guía paso a paso en la app · trabajo individual y grupal</p>
 <p>Un recorrido por los años de la secundaria para cerrar la etapa y dejar algo a quienes empiezan: mi línea de estos años, lo que quedó guardado, el muro y lo que vemos en él, el cuento del bambú, mis tarjetas para 1.º año, el consejo del grupo, un ensayo, lo que me llevo, el agradecimiento y la visita a 1.º año.</p>
 <p class="cierre">Valor formativo: la reflexión sobre la propia trayectoria, la gratitud y el compromiso con los compañeros que llegan.</p>
 
@@ -169,6 +178,8 @@
   <li>Exámenes orales con IA: al cerrar cada tema, el alumno conversa con el filósofo del tema (Tales, Heráclito, Sócrates, Platón, Aristóteles, Descartes, Marx, Nietzsche, Sartre, Cassirer, Epicuro, Pico della Mirandola, Kant, Mill, James, entre otros), y así desarrolla la habilidad de expresar y argumentar sus ideas.</li>
   <li>Resúmenes para la carpeta: cada tema ofrece resúmenes imprimibles del material, de los conceptos y del cuestionario.</li>
   <li>Proyectos finales: producción integradora en las Unidades II y III, con guía en la app, rúbrica y exposición oral.</li>
+  <li>Diálogos con IA para preparar los proyectos: en la sección «Diálogos» de la app, el alumno conversa con un filósofo (por ejemplo, con Aristóteles) para ensayar preguntas, probar sus argumentos y anticipar objeciones antes de la exposición.</li>
+  <li>Orientación vocacional: autotest, diálogo con un orientador de IA y la ficha «Mi plan» con opciones de Tucumán.</li>
 </ul>
 <h4>Técnicas presenciales complementarias</h4>
 <ul>
@@ -188,6 +199,7 @@
   <tr><td>Carpeta completa y prolija</td><td>Apuntes, trabajos prácticos, resúmenes y producciones escritas</td><td class="oblig">Obligatorio</td></tr>
   <tr><td><b>Proyecto final — Unidad II</b></td><td>Detective filosófico: investigación sobre la condición humana con exposición oral</td><td class="centro">Calif. 1–10<br>Mín. 6</td></tr>
   <tr><td><b>Proyecto final — Unidad III</b></td><td>Grandes preguntas: Dios desde la filosofía o el sentido de la vida, con afiche y exposición oral</td><td class="centro">Calif. 1–10<br>Mín. 6</td></tr>
+  <tr><td>Orientación vocacional</td><td>Autotest, diálogo con el orientador y ficha «Mi plan» completa en la app</td><td class="centro"><i>Complementario</i></td></tr>
   <tr><td>Participación en clase y taller de cierre</td><td>Aportes en debates, diálogo socrático, puestas en común y taller de egresados</td><td class="centro"><i>Complementario</i></td></tr>
 </table>
 <p><b>Para la promoción directa (eximición) el alumno deberá:</b></p>
@@ -230,6 +242,18 @@
   <li>WikiEdu: https://wikiedu.org</li>
 </ul>
 
+<script>
+  // Año del programa vigente (programa/vigente.js): título, cabecera, textos y PDF a descargar
+  (function () {
+    const anio = (window.PROGRAMA_VIGENTE || {}).anio;
+    if (!anio) return;
+    document.title = `Programa de Filosofía ${anio}`;
+    document.querySelectorAll('.anio').forEach((el) => { el.textContent = anio; });
+    const pdf = document.getElementById('descargarPdf');
+    pdf.href = `programa/programa_filosofia_${anio}.pdf`;
+    pdf.download = `Programa_Filosofia_${anio}.pdf`;
+  })();
+</script>
 <script src="/prueba_filo/js/derechos.js" defer></script>
 </body>
 </html>

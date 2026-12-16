@@ -7,12 +7,15 @@
  *  - que las banderas carguen (img/banderas/*.svg);
  *  - que no haya errores de JavaScript;
  *  - memoria del inicio: elegir «Unidad 1», abrir un tema y volver → sigue en Unidad 1 y la
- *    página baja hasta la tarjeta del tema abierto.
+ *    página baja hasta la tarjeta del tema abierto;
+ *  - filtros «Diálogos» (Diálogo con Aristóteles) y «Vocacional» (Orientación vocacional, con
+ *    su etiqueta VOCACIONAL y que abre su presentación).
  * Guarda una captura en tools/pruebas/salida/inicio.png.
  *
  *   node tools/pruebas/ver_inicio.mjs
  *
- * Versión: v1.1.0 (2026-11-27) — memoria del filtro y del último tema
+ * Versión: v1.2.0 (2026-12-16) — filtros «Diálogos» y «Vocacional»
+ * v1.1.0 (2026-11-27) — memoria del filtro y del último tema
  * v1.0.0 (2026-11-25)
  */
 import path from 'path';
@@ -69,6 +72,24 @@ async function main_ver_inicio() {
   await page.goto(`${BASE}/index.html`);
   await page.waitForTimeout(1500);
   check('«Todo» también se recuerda', await page.evaluate(() => document.querySelector('.filter-btn.active')?.dataset.filter) === 'all');
+
+  // Filtros «Diálogos» y «Vocacional»
+  const tarjetas = async (filtro) => {
+    await page.click(`.filter-btn[data-filter="${filtro}"]`);
+    await page.waitForTimeout(400);
+    return page.evaluate(() => [...document.querySelectorAll('.theme-card')].map((c) => ({
+      id: c.dataset.themeId, badge: c.querySelector('.difficulty-badge')?.textContent.trim() })));
+  };
+  const dialogos = await tarjetas('DIALOGO');
+  check('«Diálogos» muestra el Diálogo con Aristóteles', dialogos.length === 1 && dialogos[0].id === 'dialogo_aristoteles', JSON.stringify(dialogos));
+  const vocacional = await tarjetas('VOCACIONAL');
+  check('«Vocacional» muestra la Orientación vocacional con su etiqueta',
+    vocacional.length === 1 && vocacional[0].id === 'orientacion_vocacional' && vocacional[0].badge === 'VOCACIONAL', JSON.stringify(vocacional));
+  await Promise.all([page.waitForURL(/orientacion_vocacional\/content\.html/), page.locator('.theme-card[data-theme-id="orientacion_vocacional"]').click()]);
+  check('la tarjeta Vocacional abre su presentación', page.url().endsWith('themes/orientacion_vocacional/content.html'));
+  await page.goto(`${BASE}/index.html`);
+  await page.waitForTimeout(1500);
+  await page.click('.filter-btn[data-filter="all"]');
   await nav.close();
   process.exit(fin());
 }

@@ -2,6 +2,8 @@
 // 🎯 SELECTOR DE TEMAS - CUESTIONARIOS DE FILOSOFÍA
 // 2026-10-26: el pie de cada tarjeta (actividades / minutos / avance) y los sellos
 //   Aprobado/Completo los completa js/progreso-tarjetas.js con datos de Firebase
+// 2026-12-16: grupo nuevo «Vocacional» (difficulty 'VOCACIONAL'): la Orientación vocacional sale
+//   de «Diálogos» (que queda con Aristóteles); se abre igual (contentFile) y guarda igual que antes
 // 2026-11-19: grupo nuevo «Taller» (difficulty 'TALLER'): abre su contentFile,
 //   el taller de cierre «Lo que traje, lo que me llevo» desde el punto 6 (El bambú)
 // 2026-11-24: tema nuevo de la Unidad II, «El Dualismo Platónico» (dualismo_platonico)
@@ -501,7 +503,7 @@ const AVAILABLE_THEMES = // --- UNIDAD I: ¿QUÉ ES FILOSOFÍA? ---
         description: 'Descubrí tu vocación con un autotest, un diálogo reflexivo y tu plan personal con opciones gratuitas de Tucumán: oficios, tecnicaturas y carreras universitarias.',  // v2.0 (2026-11-26)
         icon: '🎓',
         gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-        difficulty: 'DIALOGO',
+        difficulty: 'VOCACIONAL',   // 2026-12-16: grupo propio «Vocacional» (antes 'DIALOGO')
         questions: 10,
         timeEstimate: 20,
         prerequisites: [],
@@ -727,7 +729,7 @@ function createThemeCard(theme) {
     let dificultadFormateada = theme.difficulty;
     let style_difficulty = '';
 
-    if (!['PROYECTO_TRIMESTRAL', 'GAME', 'DIALOGO', 'TALLER'].includes(dificultadFormateada)) {
+    if (!['PROYECTO_TRIMESTRAL', 'GAME', 'DIALOGO', 'VOCACIONAL', 'TALLER'].includes(dificultadFormateada)) {
         dificultadFormateada = dificultadFormateada.replace(/_/g, ' ');
 
         if (dificultadFormateada == 'basico' || dificultadFormateada == 'UNIDAD I') {
@@ -748,6 +750,9 @@ function createThemeCard(theme) {
     } else if(dificultadFormateada === 'DIALOGO' ){
         dificultadFormateada = 'DIÁLOGO';
         style_difficulty = 'game';
+    } else if(dificultadFormateada === 'VOCACIONAL' ){
+        dificultadFormateada = 'VOCACIONAL';
+        style_difficulty = 'vocacional';
     } else if(dificultadFormateada === 'TALLER' ){
         dificultadFormateada = 'TALLER';
         style_difficulty = 'taller';
@@ -796,7 +801,7 @@ function createThemeCard(theme) {
 
         const isProyecto = theme.difficulty === 'PROYECTO_TRIMESTRAL';
         const isGame     = theme.difficulty === 'GAME';
-        const isDialogo     = theme.difficulty === 'DIALOGO';
+        const isDialogo     = ['DIALOGO', 'VOCACIONAL'].includes(theme.difficulty);
         const isTaller   = theme.difficulty === 'TALLER';
 
         if (isProyecto || isGame || isDialogo || isTaller) {

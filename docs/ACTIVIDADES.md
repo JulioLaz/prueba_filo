@@ -150,7 +150,7 @@ Un tema puede tener **actividades propias** en lugar de las de siempre: se lista
 - **Termómetro (`termometro`):** por eje, juzgar 3 pasos (avanzó / siguió igual / retrocedió; sin respuesta correcta, dibuja el gráfico del alumno: saldo acumulado desde el punto de partida con área verde si queda mejor que al inicio y roja si queda peor, flecha ▲ = ▼ en cada paso, año de cada hito, saldo grande «+2 Avanzó / 0 Igual / -1 Retrocedió» y animación al elegir; el resumen muestra los 5 gráficos con su saldo) y elegir la conclusión mejor fundada; al final, ¿progresa la humanidad? % = 40 × pasos ÷ 15 + 60 × conclusiones bien fundadas ÷ 6.
 - **Pruebas:** `verificar_tema.js linea_tiempo` (hitos, termómetro, examen) y `jugar_linea.mjs` (hub, las 4 actividades jugadas al 100%, lectura en voz alta simulada en Explorar y retomar).
 
-## 10. Orientación Vocacional Filosófica — `themes/orientacion_vocacional/` (tarjeta «Diálogos»)
+## 10. Orientación Vocacional Filosófica — `themes/orientacion_vocacional/` (tarjeta «Vocacional»)
 
 No es un tema con hub: la tarjeta abre la presentación (`content.html`) y el botón «Comenzar mi exploración» abre `dialogo/chat_vocacional.html`. Una sola actividad (`ACTIVIDADES_TEMA.orientacion_vocacional = ['dialogo']`).
 

@@ -340,6 +340,12 @@ body::before {
     color: white;
 }
 
+/* 2026-12-16 — Grupo «Vocacional» */
+.difficulty-vocacional {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
 /* 2026-11-19 — Grupo «Taller» */
 .difficulty-taller {
     background: linear-gradient(135deg, #3d5045 0%, #f2c66d 100%);
