@@ -2,6 +2,8 @@
 // 🎯 SELECTOR DE TEMAS - CUESTIONARIOS DE FILOSOFÍA
 // 2026-10-26: el pie de cada tarjeta (actividades / minutos / avance) y los sellos
 //   Aprobado/Completo los completa js/progreso-tarjetas.js con datos de Firebase
+// 2026-12-16: se quitan los juegos (Dinosaurio y Sudoku) y su filtro «Juegos»: no aportaban al
+//   aprendizaje de la materia (se pensará otro tipo de juego, con la filosofía dentro)
 // 2026-12-16: tarjeta «Diálogo para tu proyecto» en Diálogos (dialogo/proyecto.html)
 // 2026-12-16: el Diálogo con Aristóteles muestra 7 intercambios (questions: 7), como el chat
 // 2026-12-16: etapa 1 de facilidad de uso: los proyectos aparecen también al final de su unidad
@@ -546,38 +548,8 @@ const AVAILABLE_THEMES = // --- UNIDAD I: ¿QUÉ ES FILOSOFÍA? ---
         color: '#f2c66d',
         contentFile: 'taller/taller.html?paso=6',
         type: 'taller'
-    },
-    {
-    id: "dino",
-    title: "Dinosaurio",
-    description: "Saltando obstáculos en este juego simple pero adictivo.",
-    icon: "🎮",
-    gradient: "linear-gradient(135deg, #280a02ff 0%, #d0e833ff 50%, #19e6edff 100%)",
-    difficulty: "GAME",
-    // difficulty: "GAME",
-    questions: 0,
-    timeEstimate: 240,
-    prerequisites: [],
-    color: "#264befff",
-    contentFile: "game/dino.html", //C:\JulioPrograma\prueba_filo\prueba_filo\projects\project_t2.html
-    useModularConfig: true,
-    type: 'intermedio'
-    },
-    {
-    id: "game",
-    title: "Sudoku - El Juego de los Números",
-    description: "Completa con los numeros que faltan!",
-    icon: "🎮",
-    gradient: "linear-gradient(135deg, #f04515ff 0%, #d0e833ff 50%, #4c5addff 100%)",
-    difficulty: "GAME",
-    questions: 0,
-    timeEstimate: 240,
-    prerequisites: [],
-    color: "#c37a36ff",
-    contentFile: "game/sudoku.html", //C:\JulioPrograma\prueba_filo\prueba_filo\projects\project_t2.html
-    useModularConfig: true,
-    type: 'intermedio'
     }
+
 
 ];
 
