@@ -12,7 +12,8 @@
  *
  *   node tools/pruebas/ver_derechos.mjs
  *
- * Versión: v1.0.0 (2026-12-05)
+ * Versión: v1.1.0 (2026-12-16) — suma el programa (programa.html)
+ * v1.0.0 (2026-12-05)
  */
 import path from 'path';
 import { abrirNavegador, servirRepo, controles, BASE, SALIDA } from './comun.mjs';
@@ -31,6 +32,7 @@ const PAGINAS = [
   ['vocacional', 'dialogo/chat_vocacional.html'],
   ['resumen', 'resumen_tema.html?tema=platon'],
   ['prueba_escrita', 'prueba_escrita.html?tema=platon'],
+  ['programa', 'programa.html'],
 ];
 const PANTALLAS = [['compu', { width: 1280, height: 800 }], ['celu', { width: 390, height: 780 }]];
 

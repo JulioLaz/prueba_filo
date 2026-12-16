@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programa de Filosofía 2026</title>
+<!--
+  programa.html — Programa (planificación anual) de Filosofía 2026, adaptado a la app.
+  Lo pueden ver y descargar los alumnos: «Descargar PDF» baja programa/programa_filosofia_2026.pdf
+  (se genera desde esta página con: node tools/programa/generar_pdf.mjs) e «Imprimir» usa la
+  impresión del navegador. Si se cambia esta página, volver a generar el PDF.
+  Versión: v1.0.0 (2026-12-16)
+-->
+<meta name="author" content="Julio Alberto Lazarte">
+<meta name="copyright" content="© 2023–2026 Julio Alberto Lazarte. Todos los derechos reservados.">
+<style>
+  @page { size: A4; margin: 1.6cm 1.5cm 1.8cm; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; color: #222; line-height: 1.4; max-width: 820px; margin: 0 auto; padding: 16px; background: #fff; }
+  .cabecera { border: 1px solid #ccc; background: #f2f2f2; text-align: center; padding: 14px; margin-bottom: 18px; }
+  .cabecera h1 { font-size: 15pt; margin: 0; color: #333; }
+  .cabecera h2 { font-size: 15pt; margin: 4px 0 0; color: #888; }
+  table.datos td { padding: 3px 24px 3px 0; }
+  table.datos td:first-child { font-weight: bold; color: #2d3e57; }
+  h3 { color: #2d3e57; font-size: 13pt; border-top: 1.5px solid #2d3e57; padding-top: 12px; margin-top: 22px; }
+  h4 { color: #1e7458; font-size: 12pt; margin: 18px 0 2px; }
+  .modalidad { color: #1e7458; font-style: italic; margin: 0 0 8px; }
+  table.t { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 9.5pt; }
+  table.t th { background: #666; color: #fff; padding: 5px; text-align: center; }
+  table.t td { border: 1px solid #ccc; padding: 5px; vertical-align: top; }
+  table.t tr:nth-child(even) td { background: #f3f7fb; }
+  table.t td.act { color: #1e7458; font-style: italic; }
+  .u3 tr:nth-child(even) td { background: #fdf6ee; }
+  .nota { font-style: italic; color: #555; }
+  .cierre { color: #2d3e57; font-style: italic; }
+  .oblig { color: #c00; font-weight: bold; text-align: center; }
+  .centro { text-align: center; }
+  ul { margin: 4px 0; padding-left: 26px; }
+  .pie { text-align: center; color: #999; font-size: 8.5pt; margin-top: 30px; }
+  @media print { body { padding: 0; } h3 { break-after: avoid; } tr { break-inside: avoid; } }
+  td, p, li { overflow-wrap: break-word; }
+  table.temas td:first-child { white-space: nowrap; }
+  thead { display: table-header-group; }
+  h4 { break-after: avoid; }
+  .barra { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 0 0 18px; }
+  .btn-violeta { background: #805ad5; color: #fff; border: none; border-radius: 8px; padding: 10px 18px; font-size: 11pt; font-family: inherit; text-decoration: none; cursor: pointer; }
+  .btn-violeta:hover { background: #6b46c1; }
+  @media (max-width: 600px) { body { padding: 12px; font-size: 10pt; } table.t { font-size: 8.5pt; } table.t td, table.t th { padding: 4px; } }
+  @media print { .no-print { display: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="barra no-print">
+  <a class="btn-violeta" href="index.html">Volver al inicio</a>
+  <a class="btn-violeta" href="programa/programa_filosofia_2026.pdf" download="Programa_Filosofia_2026.pdf">Descargar PDF</a>
+  <button type="button" class="btn-violeta" onclick="window.print()">Imprimir</button>
+</div>
+
+<div class="cabecera">
+  <h1>ESCUELA SECUNDARIA AMADO NICOMEDES JURI</h1>
+  <h2>PLANIFICACIÓN ANUAL · 2026</h2>
+</div>
+
+<table class="datos">
+  <tr><td>Espacio Curricular:</td><td>Filosofía</td></tr>
+  <tr><td>Profesor:</td><td>Julio Alberto Lazarte</td></tr>
+  <tr><td>Curso:</td><td>6.º año</td></tr>
+  <tr><td>Año:</td><td>2026</td></tr>
+</table>
+
+<h3>FUNDAMENTACIÓN</h3>
+<p>La enseñanza filosófica busca formar individuos críticos capaces de interpretar su realidad desde perspectivas profundas y fundamentadas. La Filosofía promueve el pensamiento reflexivo y analítico, orientado hacia la búsqueda constante de sentido existencial y realización personal.</p>
+<p>En el ciclo lectivo 2026, esta planificación adopta un modelo pedagógico basado en una aplicación educativa propia y gamificada, <b>Filosofía App</b> (juliolaz.github.io/prueba_filo), pensada para alumnos de 6.º año que la usan desde el celular o la computadora. Las tres unidades del programa están dentro de la app. Cada tema tiene sus actividades digitales (material de lectura, cuestionario, caza de conceptos, crucigrama, mapa conceptual y video con un ejercicio de completar frases), que el alumno recorre a su ritmo, con registro automático del progreso. Cada tema se cierra con un examen oral con el filósofo del tema, que conduce una inteligencia artificial.</p>
+<p>La evaluación se centra en la participación activa, la aprobación verificable de los temas en la app (actividades y examen oral) y la elaboración de un proyecto integrador en las Unidades II y III, reemplazando el examen escrito tradicional como único instrumento de acreditación. El año se cierra con un taller de egresados. Este enfoque responde a la realidad sociocultural del alumnado y fortalece la autonomía, la responsabilidad y el pensamiento crítico.</p>
+
+<h3>EXPECTATIVAS DE LOGRO</h3>
+<p>Se espera que el estudiante:</p>
+<ul>
+  <li>Identifique las problemáticas filosóficas fundamentales y las vincule con su realidad cotidiana.</li>
+  <li>Comprenda las implicancias éticas del uso responsable de la tecnología, especialmente la IA.</li>
+  <li>Adquiera una visión antropológica crítica y global.</li>
+  <li>Desarrolle una actitud abierta al diálogo, la crítica constructiva y el pensamiento divergente.</li>
+  <li>Aplique criterios axiológicos en situaciones cotidianas y contemporáneas.</li>
+  <li>Apruebe los temas de cada unidad en la app: sus actividades y el examen oral con el filósofo.</li>
+  <li>Elabore y presente los proyectos integradores de las Unidades II y III demostrando integración de contenidos.</li>
+</ul>
+
+<h3>OBJETIVOS</h3>
+<ul>
+  <li>Comprender y analizar críticamente las problemáticas filosóficas esenciales.</li>
+  <li>Evaluar la incidencia ética de la inteligencia artificial en la sociedad actual.</li>
+  <li>Desarrollar la capacidad de argumentación filosófica con apertura al diálogo.</li>
+  <li>Apreciar la dimensión ética y espiritual del ser humano en su interacción con la cultura y la tecnología.</li>
+  <li>Utilizar herramientas digitales educativas como soporte del proceso de aprendizaje filosófico.</li>
+</ul>
+
+<h3>MODELO PEDAGÓGICO DIGITAL — ACTIVIDADES POR TEMA</h3>
+<p>Cada tema de las tres unidades cuenta con las siguientes actividades interactivas. La combinación de formatos garantiza múltiples entradas al contenido (visual, auditiva, lúdica, reflexiva) y atiende distintos estilos de aprendizaje:</p>
+<table class="t">
+  <thead><tr><th>Actividad</th><th>Descripción pedagógica</th><th>Beneficio didáctico</th><th>Valor formativo</th></tr></thead>
+  <tr><td><b>Material</b></td><td>Texto dividido en secciones cortas. El alumno lo lee en voz alta (la app sigue su lectura con el micrófono) y responde una verificación al final de cada sección.</td><td>Comprensión lectora guiada. Refuerza el vocabulario filosófico en contexto y la lectura en voz alta.</td><td>Autonomía en el aprendizaje. Respeto por el ritmo propio.</td></tr>
+  <tr><td><b>Cuestionario</b></td><td>12 a 14 preguntas con 50 segundos cada una. Antes de cada pregunta aparece una pista que orienta sin dar la respuesta; al final, la revisión de cada respuesta. Se guarda el mejor resultado.</td><td>Evalúa la comprensión conceptual. Reduce la ansiedad ante el examen con un formato familiar.</td><td>Perseverancia. Honestidad ante el error. Autoevaluación.</td></tr>
+  <tr><td><b>Caza de conceptos</b></td><td>Juego de 8 niveles: en cada párrafo del tema, el alumno encuentra los conceptos clave y descubre su significado.</td><td>Refuerza el vocabulario filosófico de forma lúdica. Dificultad progresiva.</td><td>Curiosidad intelectual. Disfrute del aprendizaje.</td></tr>
+  <tr><td><b>Crucigrama</b></td><td>Una palabra central del tema y 6 a 9 palabras que la cruzan, con su definición como pista (y hasta 3 ayudas por palabra).</td><td>Consolida definiciones precisas. Convierte el estudio en un desafío lúdico.</td><td>Paciencia. Satisfacción por el logro. Pensamiento lateral.</td></tr>
+  <tr><td><b>Mapa conceptual</b></td><td>Unos 30 nodos para recorrer y un juego de 15 pares concepto–definición.</td><td>Pensamiento sistémico y relacional. Visualiza la estructura del conocimiento.</td><td>Síntesis. Orden mental. Visión integral.</td></tr>
+  <tr><td><b>Video + completar frases</b></td><td>Un video corto del tema y un texto con frases incompletas, con pistas y la posibilidad de volver a ver el tramo del video de cada frase.</td><td>Comprensión profunda: integra lo que se escucha, la memoria y el razonamiento en contexto.</td><td>Atención y concentración. Responsabilidad ante la tarea.</td></tr>
+  <tr><td><b>Examen oral con el filósofo</b></td><td>Conversación escrita con el filósofo del tema (IA): 6 preguntas (ideas del tema, un caso y una reflexión), con una repregunta si la respuesta es vaga. Se habilita con 60% en cada actividad; nota de 1 a 10 con rúbrica; se aprueba con 6. Hasta 2 intentos por día.</td><td>Comprensión vivencial. Desarrolla la expresión y la argumentación propias.</td><td>Empatía histórica. Asombro intelectual. Diálogo respetuoso.</td></tr>
+  <tr><td><b>Proyecto final</b></td><td>Producción integradora en las Unidades II y III, en grupo, con una guía paso a paso en la app: pregunta, investigación, hipótesis, argumentos, afiche y exposición oral.</td><td>Integración y transferencia de contenidos. Desarrolla la expresión filosófica propia.</td><td>Creatividad. Compromiso. Trabajo colaborativo. Responsabilidad.</td></tr>
+</table>
+<p class="nota">Nota: la «Línea del tiempo» (Unidad I) tiene actividades propias: explorar los hitos, ordenarlos, descubrir qué pasaba al mismo tiempo y medir con un termómetro si la humanidad progresa. El tema «Símbolo, técnica y muerte» todavía no tiene video.</p>
+
+<h3>CONTENIDOS CONCEPTUALES</h3>
+
+<h4>UNIDAD I: ¿Qué es Filosofía?</h4>
+<p class="modalidad">Modalidad: app Filosofía App · actividades gamificadas · registro automático de progreso · examen oral por tema</p>
+<table class="t temas">
+  <thead><tr><th>#</th><th>Tema</th><th>Contenido</th><th>Examen oral con</th></tr></thead>
+  <tr><td>1.1</td><td><b>Línea del tiempo: ¿progresa la humanidad?</b></td><td>De la agricultura a la inteligencia artificial: hitos en cinco ejes (pensamiento, poder, técnica, violencia y emancipación). ¿Progresa la humanidad?</td><td class="act">Walter Benjamin</td></tr>
+  <tr><td>1.2</td><td><b>Origen de la Filosofía: del mito al logos</b></td><td>Etimología y significado de «filosofía». El asombro como punto de partida. Del mito al logos. La búsqueda racional del arché.</td><td class="act">Tales de Mileto</td></tr>
+  <tr><td>1.3</td><td><b>Los presocráticos: el arché y la naturaleza</b></td><td>Tales (el agua), Heráclito (el cambio) y Parménides (el ser inmutable). El nacimiento de la metafísica.</td><td class="act">Heráclito de Éfeso</td></tr>
+  <tr><td>1.4</td><td><b>Sócrates: el giro antropológico y la mayéutica</b></td><td>La vida de Sócrates. «Solo sé que no sé nada». La ironía y la mayéutica. La búsqueda de definiciones universales y el intelectualismo moral.</td><td class="act">Sócrates</td></tr>
+  <tr><td>1.5</td><td><b>Platón: el mundo de las Ideas y la caverna</b></td><td>La teoría de las Ideas. La Idea del Bien y el símil del Sol. La línea dividida. La alegoría de la caverna. La dialéctica y el rey filósofo.</td><td class="act">Platón</td></tr>
+  <tr><td>1.6</td><td><b>Aristóteles: la lógica y la sustancia</b></td><td>Los grados del saber y las ciencias. La lógica (Órganon): concepto, juicio y silogismo. Sustancia y accidentes, materia y forma, acto y potencia, las cuatro causas.</td><td class="act">Aristóteles</td></tr>
+  <tr><td>1.7</td><td><b>El método filosófico: duda, diálogo y crítica</b></td><td>Problematizar. La duda metódica de Descartes. El diálogo con buenos argumentos y sin falacias. La crítica y el «sapere aude» de Kant.</td><td class="act">René Descartes</td></tr>
+</table>
+<p class="cierre">Beneficio pedagógico de la unidad: el alumno reconoce qué es filosofar, recorre el nacimiento de la filosofía en Grecia y aprende sus herramientas (asombro, duda, diálogo y crítica) para pensar su propia realidad.</p>
+
+<h4>UNIDAD II: Antropología Filosófica</h4>
+<p class="modalidad">Modalidad: app Filosofía App · actividades gamificadas · registro automático de progreso · examen oral por tema · proyecto final de unidad</p>
+<table class="t temas">
+  <thead><tr><th>#</th><th>Tema</th><th>Contenido y autores</th><th>Examen oral con</th></tr></thead>
+  <tr><td>2.1</td><td><b>El dualismo platónico: el alma prisionera del cuerpo</b></td><td>Los dos mundos. La anámnesis: aprender es recordar. El cuerpo como cárcel del alma (soma-sema). Las tres partes del alma y el mito del carro alado. Filosofar es aprender a morir.</td><td class="act">Platón</td></tr>
+  <tr><td>2.2</td><td><b>Aristóteles: el ser humano como unidad de cuerpo y alma</b></td><td>El hilemorfismo: el cuerpo es la materia y el alma, la forma. Potencia y acto. La escala de las almas. El animal racional y político. La felicidad como fin. Diferencias con Platón.</td><td class="act">Aristóteles</td></tr>
+  <tr><td>2.3</td><td><b>Descartes: pienso, luego existo</b></td><td>El giro hacia el sujeto. La duda metódica hasta el genio maligno. El cogito. Dios y el error. Mente y cuerpo como dos sustancias. Relevancia en la era de la IA y la realidad virtual.</td><td class="act">René Descartes</td></tr>
+  <tr><td>2.4</td><td><b>Karl Marx: el trabajo y la alienación</b></td><td>El trabajo como lo que nos hace humanos y su deformación en el capitalismo. Las cuatro alienaciones. La alienación política y religiosa. El fetichismo de la mercancía. La alienación hoy.</td><td class="act">Karl Marx</td></tr>
+  <tr><td>2.5</td><td><b>Nietzsche: la muerte de Dios y el superhombre</b></td><td>El nihilismo. La crítica a la moral del rebaño. La voluntad de poder. El eterno retorno. Las tres transformaciones del espíritu. El superhombre, fiel a la tierra.</td><td class="act">Friedrich Nietzsche</td></tr>
+  <tr><td>2.6</td><td><b>Jean-Paul Sartre: el ser humano es libertad</b></td><td>La existencia precede a la esencia. Condenados a ser libres. Angustia, desamparo y desesperación. La mala fe. La mirada del otro. La autenticidad.</td><td class="act">Jean-Paul Sartre</td></tr>
+  <tr><td>2.7</td><td><b>Símbolo, técnica y muerte: ¿qué nos hace humanos?</b></td><td>Tres respuestas del siglo XX: el animal simbólico (Ernst Cassirer), el animal técnico y su responsabilidad (Ricardo Maliandi) y el ser que sabe que va a morir (Fernando Savater).</td><td class="act">Ernst Cassirer</td></tr>
+  <tr><td>📌</td><td><b>Proyecto final — Unidad II: Detective filosófico</b></td><td>Investigación en 5 fases sobre un caso de la condición humana (razón o emoción, libertad o destino, individuo o sociedad, materia o espíritu, cuerpo o mente): la pregunta, filósofos a favor y en contra, la hipótesis, el debate de argumentos y la exposición oral con afiche y mapa conceptual.</td><td class="act">Guía en la app · rúbrica · exposición oral</td></tr>
+</table>
+<p class="cierre">Beneficio pedagógico de la unidad: el alumno construye progresivamente una visión integral del ser humano, contrastando posiciones clásicas, modernas y contemporáneas. La variedad de actividades garantiza comprensión, retención y aplicación.</p>
+<p class="cierre">Valor formativo: la reflexión sobre la propia existencia (el alma y el cuerpo, el trabajo, la libertad, la técnica, el símbolo y la muerte) promueve el autoconocimiento, la empatía y la responsabilidad ética.</p>
+
+<h4>UNIDAD III: Ética</h4>
+<p class="modalidad">Modalidad: app Filosofía App · actividades gamificadas · registro automático de progreso · examen oral por tema · proyecto final de unidad</p>
+<table class="t temas u3">
+  <thead><tr><th>#</th><th>Tema</th><th>Contenido y autores</th><th>Examen oral con</th></tr></thead>
+  <tr><td>3.1</td><td><b>Ética y moral</b></td><td>Distinción entre ética (reflexión filosófica) y moral (normas vividas). El acto moral: libertad y responsabilidad. Las grandes corrientes éticas. Cómo resolver un dilema ético.</td><td class="act">Sócrates</td></tr>
+  <tr><td>3.2</td><td><b>Aristóteles: lo bueno es la felicidad</b></td><td>La eudaimonía como fin último. La virtud como hábito y término medio. La prudencia (phronesis). La justicia, la amistad y la vida contemplativa.</td><td class="act">Aristóteles</td></tr>
+  <tr><td>3.3</td><td><b>Hedonismo: el placer como fin de la vida</b></td><td>Epicuro y el Jardín. Los tipos de placer. La ataraxia y la autarquía. Los temores a la muerte y a los dioses. Hedonismo epicúreo y hedonismo vulgar.</td><td class="act">Epicuro</td></tr>
+  <tr><td>3.4</td><td><b>Antropocentrismo: el humano en el centro del universo</b></td><td>Del teocentrismo medieval al Renacimiento. El humanismo y la dignidad del hombre según Pico della Mirandola. El dominio de la naturaleza. La crítica ecológica y el Buen Vivir.</td><td class="act">Pico della Mirandola</td></tr>
+  <tr><td>3.5</td><td><b>Ética kantiana: lo bueno es lo que se hace por deber</b></td><td>La buena voluntad. Obrar por deber y no solo conforme al deber. El imperativo categórico. La humanidad como fin en sí misma. La dignidad de las personas. La autonomía.</td><td class="act">Immanuel Kant</td></tr>
+  <tr><td>3.6</td><td><b>Utilitarismo: la mayor felicidad para el mayor número</b></td><td>Jeremy Bentham y el cálculo del placer. John Stuart Mill y los placeres superiores. La imparcialidad. Utilitarismo del acto y de la regla. El principio del daño. Críticas y dilemas actuales.</td><td class="act">John Stuart Mill</td></tr>
+  <tr><td>3.7</td><td><b>Pragmatismo: lo verdadero es lo práctico</b></td><td>Charles Peirce y el significado. William James y la verdad que funciona. John Dewey y aprender haciendo. El pragmatismo en la educación y la vida cotidiana.</td><td class="act">William James</td></tr>
+  <tr><td>📌</td><td><b>Proyecto final — Unidad III: Grandes preguntas</b></td><td>En grupos de 2 o 3, eligen una gran pregunta: <b>Dios desde la filosofía</b> o <b>el sentido de la vida</b>. Recorrido en 6 pasos: pregunta de debate, investigación (al menos 6 pensadores, a favor y en contra), hipótesis, demostración con argumentos y objeciones, afiche y exposición (8 minutos y 4 de preguntas del curso).</td><td class="act">Guía en la app · rúbrica · exposición oral</td></tr>
+</table>
+<p class="cierre">Beneficio pedagógico de la unidad: el recorrido por las principales corrientes éticas (aristotélica, hedonista, kantiana, utilitarista y pragmatista) y la reflexión sobre el lugar del ser humano en el mundo dotan al alumno de herramientas conceptuales para analizar dilemas reales.</p>
+<p class="cierre">Valor formativo: desarrolla el juicio moral autónomo, el respeto por la diversidad de posiciones éticas y la responsabilidad ciudadana ante los desafíos tecnológicos y sociales contemporáneos.</p>
+
+<h4>TALLER DE CIERRE: Lo que traje, lo que me llevo</h4>
+<p class="modalidad">Modalidad: taller de egresados 2026 · guía paso a paso en la app · trabajo individual y grupal</p>
+<p>Un recorrido por los años de la secundaria para cerrar la etapa y dejar algo a quienes empiezan: mi línea de estos años, lo que quedó guardado, el muro y lo que vemos en él, el cuento del bambú, mis tarjetas para 1.º año, el consejo del grupo, un ensayo, lo que me llevo, el agradecimiento y la visita a 1.º año.</p>
+<p class="cierre">Valor formativo: la reflexión sobre la propia trayectoria, la gratitud y el compromiso con los compañeros que llegan.</p>
+
+<h3>ESTRATEGIAS Y TÉCNICAS</h3>
+<h4>Modelo pedagógico digital</h4>
+<ul>
+  <li>App educativa gamificada propia (Filosofía App): las tres unidades, con 6 actividades por tema y el progreso registrado automáticamente, accesible desde el celular.</li>
+  <li>Exámenes orales con IA: al cerrar cada tema, el alumno conversa con el filósofo del tema (Tales, Heráclito, Sócrates, Platón, Aristóteles, Descartes, Marx, Nietzsche, Sartre, Cassirer, Epicuro, Pico della Mirandola, Kant, Mill, James, entre otros), y así desarrolla la habilidad de expresar y argumentar sus ideas.</li>
+  <li>Resúmenes para la carpeta: cada tema ofrece resúmenes imprimibles del material, de los conceptos y del cuestionario.</li>
+  <li>Proyectos finales: producción integradora en las Unidades II y III, con guía en la app, rúbrica y exposición oral.</li>
+</ul>
+<h4>Técnicas presenciales complementarias</h4>
+<ul>
+  <li>Exposición dialogada y debate socrático en el aula.</li>
+  <li>Lectura comprensiva y análisis de textos filosóficos seleccionados.</li>
+  <li>Mapas conceptuales y síntesis colaborativas.</li>
+  <li>Trabajos prácticos individuales y grupales.</li>
+  <li>Dramatización y puesta en situación filosófica.</li>
+</ul>
+
+<h3>SISTEMA DE EVALUACIÓN Y PROMOCIÓN</h3>
+<p>El sistema de evaluación adoptado pondera la participación activa, el trabajo continuo verificable en la app y la producción final. Se mantiene la rigurosidad académica en un formato acorde a las capacidades y al contexto del alumnado.</p>
+<table class="t">
+  <thead><tr><th>Instrumento</th><th>Descripción</th><th>Condición</th></tr></thead>
+  <tr><td><b>Temas de la app (todas las unidades)</b></td><td>Cada tema aprobado: 60% o más en cada actividad y examen oral con nota 6 o más (registro verificable en la app)</td><td class="oblig">Obligatorio</td></tr>
+  <tr><td>Asistencia mínima</td><td>70% de presencia en el ciclo lectivo</td><td class="oblig">Obligatorio</td></tr>
+  <tr><td>Carpeta completa y prolija</td><td>Apuntes, trabajos prácticos, resúmenes y producciones escritas</td><td class="oblig">Obligatorio</td></tr>
+  <tr><td><b>Proyecto final — Unidad II</b></td><td>Detective filosófico: investigación sobre la condición humana con exposición oral</td><td class="centro">Calif. 1–10<br>Mín. 6</td></tr>
+  <tr><td><b>Proyecto final — Unidad III</b></td><td>Grandes preguntas: Dios desde la filosofía o el sentido de la vida, con afiche y exposición oral</td><td class="centro">Calif. 1–10<br>Mín. 6</td></tr>
+  <tr><td>Participación en clase y taller de cierre</td><td>Aportes en debates, diálogo socrático, puestas en común y taller de egresados</td><td class="centro"><i>Complementario</i></td></tr>
+</table>
+<p><b>Para la promoción directa (eximición) el alumno deberá:</b></p>
+<ul>
+  <li>Aprobar todos los temas de la app en las tres unidades: 60% o más en cada actividad y examen oral con nota 6 o más.</li>
+  <li>Acreditar una asistencia mínima del 70%.</li>
+  <li>Presentar la carpeta completa y prolija.</li>
+  <li>Aprobar ambos proyectos finales (Unidades II y III) con nota mínima de 6 (seis).</li>
+</ul>
+<p><b>Ver notas:</b> https://juliolaz.github.io/notas_alumnos/<br>
+<b>Ver asistencia:</b> https://juliolaz.github.io/asistencias/</p>
+<p class="nota">Se contempla recuperación para los proyectos finales. El examen oral de cada tema se puede volver a rendir (hasta 2 intentos por día) y la app guarda la mejor nota. Los trabajos prácticos son 100% obligatorios para la eximición.</p>
+
+<h3>BIBLIOGRAFÍA</h3>
+<h4>Bibliografía docente</h4>
+<ul>
+  <li>Bostrom, Nick. (2016). <i>Superinteligencia: caminos, peligros, estrategias</i>. Madrid: Teell.</li>
+  <li>Carpio, Adolfo. (1998). <i>Principios de Filosofía</i>. Buenos Aires: Glauco.</li>
+  <li>Cassirer, Ernst. (2003). <i>Antropología filosófica</i>. México: Fondo de Cultura Económica.</li>
+  <li>Chalmers, David J. (2022). <i>Reality+: mundos virtuales y los problemas de la filosofía</i>. Debate.</li>
+  <li>Cortina, Adela. (2023). <i>Ética aplicada y democracia radical</i>. Madrid: Tecnos.</li>
+  <li>Ferrater Mora, José. (1975). <i>Diccionario de Filosofía</i>. Buenos Aires: Sudamericana.</li>
+  <li>Floridi, Luciano. (2020). <i>Ética de la inteligencia artificial y los nuevos desafíos sociales</i>. Ariel.</li>
+  <li>Han, Byung-Chul. (2012). <i>La sociedad del cansancio</i>. Herder.</li>
+  <li>Harari, Yuval Noah. (2019). <i>21 lecciones para el siglo XXI</i>. Debate.</li>
+  <li>Jaspers, Karl. (1958). <i>Filosofía de la existencia</i>. Aguilar.</li>
+  <li>Jonas, Hans. (1995). <i>El principio de responsabilidad</i>. Barcelona: Herder.</li>
+  <li>Maliandi, Ricardo. (2006). <i>Ética: conceptos y problemas</i>. Buenos Aires: Biblos.</li>
+  <li>Marx, Karl. (1844). <i>Manuscritos económico-filosóficos</i>. (Múltiples ediciones)</li>
+  <li>Nietzsche, Friedrich. (1883). <i>Así habló Zaratustra</i>. (Múltiples ediciones)</li>
+  <li>Sartre, Jean-Paul. (1946). <i>El existencialismo es un humanismo</i>. (Múltiples ediciones)</li>
+  <li>Savater, Fernando. (1991). <i>Ética para Amador</i>. Barcelona: Ariel.</li>
+  <li>Savater, Fernando. (1999). <i>Las preguntas de la vida</i>. Barcelona: Ariel.</li>
+  <li>Tealdi, Juan Carlos. (2021). <i>Ética, tecnología y sociedad: desafíos actuales</i>. Buenos Aires: Siglo XXI.</li>
+</ul>
+<h4>Recursos digitales</h4>
+<ul>
+  <li>App educativa propia: Filosofía App, https://juliolaz.github.io/prueba_filo/ (acceso libre para alumnos).</li>
+  <li>Stanford Encyclopedia of Philosophy: https://plato.stanford.edu</li>
+  <li>WikiEdu: https://wikiedu.org</li>
+</ul>
+
+<script src="/prueba_filo/js/derechos.js" defer></script>
+</body>
+</html>

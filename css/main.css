@@ -1360,3 +1360,16 @@ body::before {
 .admin-fin-ciclo p { font-size: 13px; opacity: 0.9; margin: 8px 0; }
 .admin-fin-fila { display: flex; gap: 8px; flex-wrap: wrap; }
 .admin-fin-fila .admin-select { flex: 1 1 200px; }
+
+/* 2026-12-16: botón «Programa 2026» en la cabecera del inicio (violeta, sin emoji) */
+.btn-programa {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 9px 18px;
+    border-radius: 8px;
+    background: #805ad5;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}
+.btn-programa:hover { background: #6b46c1; }

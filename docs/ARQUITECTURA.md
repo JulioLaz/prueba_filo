@@ -28,6 +28,7 @@ Tres capas:
 | `resumen_conceptos.html`, `resumen_material.html`, `resumen_cuestionario.html` | alumno | Resúmenes para la carpeta (imprimir / PDF / copiar) de la caza, el material y el cuestionario. |
 | `resumen_tema.html?tema=<id>` | alumno | Resumen final del tema (lo que se evalúa en el examen), sale de `examen.json`. |
 | `progress.html` | admin | Tabla del curso: alumnos × actividades, columna GENERAL (promedio) y EXAMEN (nota). |
+| `programa.html` | todos | Programa (planificación anual) 2026 adaptado a la app: unidades con sus temas, proyectos, taller, evaluación y bibliografía. Se abre con el botón violeta «Programa 2026» de la cabecera del inicio; «Descargar PDF» baja `programa/programa_filosofia_2026.pdf`, que se genera desde la página con `node tools/programa/generar_pdf.mjs` (volver a generarlo y subirlo cada vez que cambia la página). Si cambian los temas de una unidad, actualizar el programa: `ver_programa.mjs` lo controla. |
 | `prueba_escrita.html?tema=<id>` | admin | Prueba escrita para imprimir: cuadernillo A/B, hojas de respuestas A/B y clave (`js/prueba-escrita.js`; preguntas en `themes/<id>/prueba_escrita.json`, texto tomado de `content.html`). Ver `docs/ACTIVIDADES.md` §11. |
 | `examenes.html?tema=<id>` | admin | Cada intento de examen: conversación completa, rúbrica y nota. |
 | `dialogo/chat.html` | alumno | Diálogos libres con filósofos (Cloud Function `chatFilosofo`). |

@@ -7,7 +7,8 @@
  * actividades funcionen sin internet ni cuenta real, y lo que guardarían en Firestore
  * queda en window.__saves para revisarlo.
  *
- * Versión: v1.0.0 (2026-11-19)
+ * Versión: v1.1.0 (2026-12-16) — sirve también .pdf (programa descargable)
+ * v1.0.0 (2026-11-19)
  */
 import fs from 'fs';
 import path from 'path';
@@ -32,7 +33,7 @@ export function abrirNavegador() {
 }
 
 const TIPOS = { '.js': 'application/javascript', '.mjs': 'application/javascript', '.css': 'text/css',
-  '.json': 'application/json', '.html': 'text/html', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
+  '.json': 'application/json', '.html': 'text/html', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.pdf': 'application/pdf' };
 
 /** Firebase falso: alumno "alu1" con sesión; saveProgress guarda en window.__saves. */
 export const STUB_FIREBASE = `export const app={}; export const auth={currentUser:{uid:'alu1'}}; export const db={};
