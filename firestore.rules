@@ -14,9 +14,13 @@
 //   - examenes/{uid_tema_ms} y examenes_estado/{uid_tema}: los escribe SOLO
 //     la Cloud Function del examen; el alumno lee los suyos y el admin todos.
 //     La actividad "examen" de progreso_temas tampoco la puede escribir el alumno.
+//   - dialogos_proyecto/{uid_ms} y dialogos_proyecto_estado/{uid}: «Diálogo para
+//     tu proyecto»; los escribe SOLO la Cloud Function dialogoProyecto; el alumno
+//     lee los suyos y el admin todos.
 //   - Todo lo no listado queda bloqueado. Nadie borra documentos.
 //
-// Versión: v1.1.0 (2026-10-27) — examen oral: la nota solo la guarda la función
+// Versión: v1.2.0 (2026-12-16) — diálogos para el proyecto (solo los escribe la función)
+// v1.1.0 (2026-10-27) — examen oral: la nota solo la guarda la función
 // v1.0.0 (2026-10-20) — reemplaza las reglas pegadas en consola:
 //   * list de progreso_temas restringido (antes: cualquier logueado leía todo)
 //   * ID de documento atado al uid (evita bloquear el guardado de otro)
@@ -118,6 +122,17 @@ service cloud.firestore {
     }
 
     match /examenes_estado/{estadoId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+
+    // ---------- Diálogo para tu proyecto (lo escribe solo la Cloud Function) ----------
+    match /dialogos_proyecto/{dialogoId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /dialogos_proyecto_estado/{estadoId} {
       allow read: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
       allow write: if false;
     }

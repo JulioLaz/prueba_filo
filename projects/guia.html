@@ -18,7 +18,9 @@
   Uso: projects/guia.html?tema=dios | sentido                      (Proyecto Final, Unidad III)
        projects/guia.html?proyecto=t2&tema=cuerpo_alma | libertad_destino | trabajo_tecnica |
          que_nos_hace_humanos | individuo_sociedad                       (Detective filosófico, Unidad II)
-  Versión: v1.1.0 (2026-12-16) — sirve a los dos proyectos (PROYECTOS): título, página de
+  Versión: v1.2.0 (2026-12-16) — botón «Consultar a un filósofo» (arriba y en cada pregunta de
+    debate): abre dialogo/proyecto.html con el proyecto, el caso y la pregunta ya elegidos.
+  v1.1.0 (2026-12-16) — sirve a los dos proyectos (PROYECTOS): título, página de
     entrada, pie del afiche y clave del borrador de cada uno; el tema puede renombrar la
     sección de casos (etiquetas.casos). Sin «proyecto», es el de la Unidad III, como antes.
   v1.0.0 (2026-10-28)
@@ -157,6 +159,7 @@
     <h1><span id="topIcono">🧭</span> <span id="topTitulo">Guía del Proyecto Final</span></h1>
     <div class="acciones">
       <a class="btn" id="btnOtro" href="project_t3.html">Elegir otro tema</a>
+      <a class="btn btn-primary" id="btnDialogo" href="../dialogo/proyecto.html">Consultar a un filósofo</a>
       <a class="btn btn-primary" href="../index.html">Inicio</a>
     </div>
   </div>
@@ -194,6 +197,10 @@
 
     document.getElementById('btnOtro').href = P.entrada;
     document.getElementById('btnOtro').textContent = P.otro;
+    // v1.2.0: «Diálogo para tu proyecto» con proyecto y caso ya elegidos
+    const ID_PROYECTO = params.get('proyecto') === 't2' ? 't2' : 't3';
+    const urlDialogo = (pregunta) => `../dialogo/proyecto.html?proyecto=${ID_PROYECTO}&tema=${encodeURIComponent(tema || '')}${pregunta ? `&pregunta=${encodeURIComponent(pregunta)}` : ''}`;
+    document.getElementById('btnDialogo').href = urlDialogo();
     if (!TEMAS[tema]) { location.replace(P.entrada); return; }
     Promise.all([cargarScript('guias/comun.js'), cargarScript(TEMAS[tema])])
       .then(iniciar)
@@ -258,7 +265,8 @@
         `<div class="grid g2">${T.preguntas.map((p, i) => `<div class="tarjeta">
           <h3>${i + 1}. ${esc(p.texto)}</h3><p class="muted">${esc(p.porQue)}</p>
           <p><strong>Posturas posibles:</strong></p><ul class="lista">${p.posturas.map((po) => `<li>${esc(po.nombre)}</li>`).join('')}</ul>
-          <button data-ir-pregunta="${p.id}">Trabajar esta pregunta en el asistente</button></div>`).join('')}</div>
+          <div class="acciones"><button data-ir-pregunta="${p.id}">Trabajar esta pregunta en el asistente</button>
+          <a class="btn" href="${urlDialogo(p.id)}">Consultar a un filósofo</a></div></div>`).join('')}</div>
         <div class="aviso violeta">También pueden proponer una pregunta propia sobre el tema: consúltenla con el profesor antes de empezar.</div>`);
     }
 

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<!--
+  dialogos_proyecto.html
+  Vista docente del «Diálogo para tu proyecto» (dialogo/proyecto.html): quién lo usó, en qué
+  proyecto, caso y etapa, con quién conversó y cuántos intercambios hizo. Al abrir un diálogo
+  se ve la pregunta, la postura, la conversación completa y la ficha «Lo que me llevo».
+
+  - Solo para el admin (las reglas de Firestore no dejan leer diálogos ajenos).
+  - Datos: colección dialogos_proyecto (la escribe la Cloud Function dialogoProyecto).
+  - Uso libre: no hay notas.
+
+  Uso: dialogos_proyecto.html[?proyecto=t2|t3]
+  Versión: v1.0.0 (2026-12-16)
+-->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+    <meta name="author" content="Julio Alberto Lazarte">
+    <meta name="copyright" content="© 2023–2026 Julio Alberto Lazarte. Todos los derechos reservados.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diálogos para el proyecto</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
+  <style>
+    :root { --bg:#0b1220; --card:#111827; --card2:#161f33; --line:#273250; --text:#e5e7eb; --muted:#9ca3af; --ok:#10b981; --gold:#ffd700; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height:1.5; }
+    .wrap { max-width:1050px; margin:0 auto; padding:16px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+    h1 { margin:0; font-size:1.35rem; }
+    .sub { color:var(--muted); font-size:.92rem; }
+    button, .btn, select, input { appearance:none; background-color:rgba(128,90,213,.14); border:1px solid rgba(167,139,250,.55); color:#ddd6fe; padding:.45rem .8rem; border-radius:6px; font-weight:600; font-size:.9rem; font-family:inherit; text-decoration:none; }
+    button, .btn { cursor:pointer; }
+    select option { background:#111827; }
+    input::placeholder { color:#8b8fb0; }
+    .btn-primary { background-color:#805ad5; border-color:#805ad5; color:#fff; }
+    .filtros { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+    .resumen { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin-bottom:14px; }
+    .dato { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+    .dato .n { font-size:1.35rem; font-weight:800; }
+    .dato .l { color:var(--muted); font-size:.85rem; }
+    table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+    th, td { padding:9px 10px; border-bottom:1px solid var(--line); text-align:left; font-size:.92rem; vertical-align:top; }
+    th { color:var(--muted); font-weight:600; background:var(--card2); }
+    tr.fila { cursor:pointer; }
+    tr.fila:hover { background:rgba(128,90,213,.1); }
+    .chip { font-size:.78rem; padding:2px 8px; border-radius:99px; border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
+    .chip.ok { border-color:rgba(16,185,129,.6); color:var(--ok); }
+    .detalle td { background:#0f172a; }
+    .conv { display:flex; flex-direction:column; gap:8px; margin:8px 0; }
+    .msg { padding:8px 12px; border-radius:10px; max-width:90%; white-space:pre-wrap; }
+    .msg.personaje { background:var(--card2); border:1px solid rgba(255,215,0,.25); }
+    .msg.personaje strong { color:var(--gold); }
+    .msg.alumno { align-self:flex-end; background:rgba(128,90,213,.2); border:1px solid rgba(167,139,250,.4); }
+    .msg .quien { display:block; font-size:.75rem; color:var(--muted); font-weight:600; }
+    .titulo { margin:14px 0 4px; font-weight:700; color:#c4b5fd; }
+    .ficha ul { margin:4px 0; padding-left:20px; }
+    .aviso { color:var(--muted); text-align:center; padding:30px 10px; }
+    @media (max-width:700px) { .ocultar-movil { display:none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Diálogos para el proyecto</h1>
+        <div class="sub" id="subtitulo">Cargando…</div>
+      </div>
+      <a class="btn btn-primary" href="dialogo/proyecto.html">Abrir el diálogo</a>
+    </header>
+
+    <div class="filtros">
+      <select id="selProyecto" title="Proyecto">
+        <option value="">Los dos proyectos</option>
+        <option value="t2">Detective filosófico (Unidad II)</option>
+        <option value="t3">Proyecto Final (Unidad III)</option>
+      </select>
+      <select id="selCaso" title="Caso o tema"><option value="">Todos los casos</option></select>
+      <select id="selCurso" title="Curso"><option value="">Todos los cursos</option></select>
+      <input id="buscar" type="search" placeholder="Buscar alumno…">
+    </div>
+    <div class="resumen" id="resumen"></div>
+    <div id="contenido"><p class="aviso">Cargando…</p></div>
+  </div>
+
+  <script type="module">
+    import { auth, db, collection, getDocs, onAuthStateChanged, isCurrentUserAdmin } from "/prueba_filo/firebase.js";
+
+    const $ = (id) => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+    let dialogos = [];
+
+    const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const htmlSeguro = (s) => esc(s).replace(/&lt;(\/?)(strong|em|b|i)&gt;/gi, '<$1$2>').replace(/&lt;br\s*\/?&gt;/gi, '<br>');
+    const fmtFecha = (ms) => ms ? new Date(ms).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+    const ESTADOS = { en_curso: 'Sin terminar', finalizado: 'Con ficha', cancelado: 'Cancelado' };
+    const ETAPAS = { pregunta: 'Entender la pregunta', investigacion: 'Investigar pensadores', hipotesis: 'Hipótesis', argumentos: 'Argumentos y objeciones', exposicion: 'Afiche y exposición' };
+    const LADOS = { propia: 'de su postura', contraria: 'de otra postura' };
+
+    function filtrados() {
+      const pr = $('selProyecto').value, caso = $('selCaso').value, curso = $('selCurso').value;
+      const texto = $('buscar').value.trim().toLowerCase();
+      return dialogos.filter((d) => (!pr || d.proyecto === pr) && (!caso || d.caso === caso) && (!curso || d.alumno?.curso === curso) &&
+        (!texto || `${d.alumno?.nombre} ${d.alumno?.email}`.toLowerCase().includes(texto)))
+        .sort((a, b) => (b.inicioMs || 0) - (a.inicioMs || 0));
+    }
+
+    function pintarResumen(lista) {
+      const alumnos = new Set(lista.map((d) => d.uid));
+      const etapas = {};
+      lista.forEach((d) => { etapas[d.etapa] = (etapas[d.etapa] || 0) + 1; });
+      const top = Object.entries(etapas).sort((a, b) => b[1] - a[1])[0];
+      $('resumen').innerHTML = `
+        <div class="dato"><div class="n">${alumnos.size}</div><div class="l">Alumnos que lo usaron</div></div>
+        <div class="dato"><div class="n">${lista.length}</div><div class="l">Diálogos</div></div>
+        <div class="dato"><div class="n">${lista.filter((d) => d.ficha).length}</div><div class="l">Con ficha «Lo que me llevo»</div></div>
+        <div class="dato"><div class="n" style="font-size:1rem">${top ? esc(ETAPAS[top[0]] || top[0]) : '—'}</div><div class="l">Etapa más consultada</div></div>`;
+    }
+
+    function fichaHtml(f) {
+      if (!f) return '';
+      const lista = (xs) => xs?.length ? `<ul>${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<span class="sub">—</span>';
+      return `<div class="titulo">Ficha «Lo que me llevo»</div><div class="ficha">
+        <p><b>Pregunta afinada:</b> ${esc(f.preguntaAfinada)}</p>
+        <b>Lo que aclararon:</b>${lista(f.ideas)}
+        <b>Objeciones a responder:</b>${lista(f.objeciones)}
+        <b>Pensadores para leer:</b>${lista((f.pensadores || []).map((p) => `${p.nombre}: ${p.porque}`))}
+        <b>Preguntas probables del curso:</b>${lista(f.preguntasProbables)}
+        ${f.proximoPaso ? `<p><b>Próximo paso:</b> ${esc(f.proximoPaso)}</p>` : ''}</div>`;
+    }
+
+    function detalleHtml(d) {
+      const nombre = d.personaje?.nombre || 'Filósofo';
+      const msgs = (d.turnos || []).map((t) => `<div class="msg ${t.rol === 'alumno' ? 'alumno' : 'personaje'}"><span class="quien">${t.rol === 'alumno' ? 'Alumno' : esc(nombre)}</span>${t.rol === 'alumno' ? esc(t.texto) : htmlSeguro(t.texto)}</div>`).join('');
+      return `<p class="sub"><b>Pregunta:</b> ${esc(d.pregunta)}<br><b>Postura:</b> ${esc(d.postura || 'todavía no la eligieron')}${d.modelos?.length ? `<br>Modelos: ${esc(d.modelos.join(', '))}` : ''}</p>
+        <div class="titulo">Conversación</div><div class="conv">${msgs || '<span class="sub">Sin mensajes</span>'}</div>${fichaHtml(d.ficha)}`;
+    }
+
+    function pintar() {
+      const lista = filtrados();
+      pintarResumen(lista);
+      if (!lista.length) { $('contenido').innerHTML = '<p class="aviso">Todavía no hay diálogos para mostrar.</p>'; return; }
+      $('contenido').innerHTML = `<table>
+        <thead><tr><th>Alumno</th><th class="ocultar-movil">Curso</th><th>Fecha</th><th>Caso</th><th>Etapa</th><th>Con quién</th><th>Estado</th></tr></thead>
+        <tbody>${lista.map((d) => `<tr class="fila" data-id="${esc(d.id)}">
+          <td>${esc(d.alumno?.nombre || d.uid)}<div class="sub">${esc(d.alumno?.email || '')}</div></td>
+          <td class="ocultar-movil">${esc(d.alumno?.curso || '—')}</td>
+          <td>${fmtFecha(d.inicioMs)}</td>
+          <td>${esc(d.casoTitulo || d.caso)}</td>
+          <td>${esc(ETAPAS[d.etapa] || d.etapa)}</td>
+          <td>${esc(d.personaje?.nombre || '—')}${LADOS[d.personaje?.lado] ? `<div class="sub">${LADOS[d.personaje.lado]}</div>` : ''}</td>
+          <td><span class="chip ${d.ficha ? 'ok' : ''}">${ESTADOS[d.estado] || esc(d.estado)}</span><div class="sub">${d.intercambios || 0}/8 intercambios</div></td>
+        </tr>`).join('')}</tbody></table>`;
+      $('contenido').querySelectorAll('tr.fila').forEach((tr) => tr.addEventListener('click', () => {
+        const sig = tr.nextElementSibling;
+        if (sig?.classList.contains('detalle')) { sig.remove(); return; }
+        const d = dialogos.find((x) => x.id === tr.dataset.id);
+        tr.insertAdjacentHTML('afterend', `<tr class="detalle"><td colspan="7">${detalleHtml(d)}</td></tr>`);
+      }));
+    }
+
+    function pintarCasos() {
+      const pr = $('selProyecto').value;
+      const casos = new Map();
+      dialogos.filter((d) => !pr || d.proyecto === pr).forEach((d) => casos.set(d.caso, d.casoTitulo || d.caso));
+      const actual = $('selCaso').value;
+      $('selCaso').innerHTML = '<option value="">Todos los casos</option>' + [...casos].sort((a, b) => a[1].localeCompare(b[1]))
+        .map(([id, t]) => `<option value="${esc(id)}">${esc(t)}</option>`).join('');
+      if (casos.has(actual)) $('selCaso').value = actual;
+    }
+
+    async function cargar() {
+      try {
+        const snap = await getDocs(collection(db, 'dialogos_proyecto'));
+        dialogos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      } catch (e) {
+        console.error(e);
+        $('subtitulo').textContent = 'No se pudieron leer los diálogos';
+        $('contenido').innerHTML = `<p class="aviso">${esc(e.message)}<br>Revisá que las reglas de Firestore (v1.2.0) estén pegadas en la consola.</p>`;
+        return;
+      }
+      const cursos = [...new Set(dialogos.map((d) => d.alumno?.curso).filter(Boolean))].sort();
+      $('selCurso').innerHTML = '<option value="">Todos los cursos</option>' + cursos.map((c) => `<option>${esc(c)}</option>`).join('');
+      $('subtitulo').textContent = 'Uso libre, sin nota · tocá un diálogo para ver la conversación y la ficha';
+      pintarCasos();
+      pintar();
+    }
+
+    if (['t2', 't3'].includes(params.get('proyecto'))) $('selProyecto').value = params.get('proyecto');
+    $('selProyecto').addEventListener('change', () => { pintarCasos(); pintar(); });
+    ['selCaso', 'selCurso'].forEach((id) => $(id).addEventListener('change', pintar));
+    $('buscar').addEventListener('input', pintar);
+
+    let iniciado = false;
+    onAuthStateChanged(auth, async (user) => {
+      if (iniciado) return;
+      if (!user || !(await isCurrentUserAdmin())) {
+        $('subtitulo').textContent = 'Solo el docente puede ver esta página';
+        $('contenido').innerHTML = '<p class="aviso">Iniciá sesión con la cuenta docente.</p>';
+        return;
+      }
+      iniciado = true;
+      cargar();
+    });
+  </script>
+<script src="/prueba_filo/js/derechos.js" defer></script>
+</body>
+</html>

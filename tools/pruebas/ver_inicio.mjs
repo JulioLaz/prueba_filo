@@ -8,13 +8,14 @@
  *  - que no haya errores de JavaScript;
  *  - memoria del inicio: elegir «Unidad 1», abrir un tema y volver → sigue en Unidad 1 y la
  *    página baja hasta la tarjeta del tema abierto;
- *  - filtros «Diálogos» (Diálogo con Aristóteles) y «Vocacional» (Orientación vocacional, con
+ *  - filtros «Diálogos» (Diálogo con Aristóteles y Diálogo para tu proyecto) y «Vocacional» (Orientación vocacional, con
  *    su etiqueta VOCACIONAL y que abre su presentación).
  * Guarda una captura en tools/pruebas/salida/inicio.png.
  *
  *   node tools/pruebas/ver_inicio.mjs
  *
- * Versión: v1.2.0 (2026-12-16) — filtros «Diálogos» y «Vocacional»
+ * Versión: v1.3.0 (2026-12-16) — «Diálogos» incluye el Diálogo para tu proyecto
+ * v1.2.0 (2026-12-16) — filtros «Diálogos» y «Vocacional»
  * v1.1.0 (2026-11-27) — memoria del filtro y del último tema
  * v1.0.0 (2026-11-25)
  */
@@ -81,7 +82,8 @@ async function main_ver_inicio() {
       id: c.dataset.themeId, badge: c.querySelector('.difficulty-badge')?.textContent.trim() })));
   };
   const dialogos = await tarjetas('DIALOGO');
-  check('«Diálogos» muestra el Diálogo con Aristóteles', dialogos.length === 1 && dialogos[0].id === 'dialogo_aristoteles', JSON.stringify(dialogos));
+  check('«Diálogos» muestra el Diálogo con Aristóteles y el Diálogo para tu proyecto',
+    dialogos.length === 2 && ['dialogo_aristoteles', 'dialogo_proyecto'].every((id) => dialogos.some((d) => d.id === id)), JSON.stringify(dialogos));
   const vocacional = await tarjetas('VOCACIONAL');
   check('«Vocacional» muestra la Orientación vocacional con su etiqueta',
     vocacional.length === 1 && vocacional[0].id === 'orientacion_vocacional' && vocacional[0].badge === 'VOCACIONAL', JSON.stringify(vocacional));

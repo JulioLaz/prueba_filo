@@ -16,7 +16,9 @@
  *    el borrador queda guardado con la clave propia de cada proyecto.
  *
  * Uso:  node tools/pruebas/ver_proyectos.mjs
- * Versión: v1.0.0 (2026-12-16)
+ * Versión: v1.0.1 (2026-12-16) — los enlaces a temas se buscan solo en tema.html (el diálogo
+ *   para el proyecto también lleva «tema=<caso>»)
+ * v1.0.0 (2026-12-16)
  */
 import fs from 'fs';
 import path from 'path';
@@ -96,7 +98,7 @@ async function main_ver_proyectos() {
             problemas, enlaces, preguntas: T.preguntas.map((p) => p.posturas.length),
           };
         });
-        const temasMal = d.enlaces.map((u) => (u.match(/tema=([a-z_]+)/) || [])[1]).filter((t) => t && !temaExiste(t));
+        const temasMal = d.enlaces.map((u) => (u.match(/tema\.html\?tema=([a-z_]+)/) || [])[1]).filter((t) => t && !temaExiste(t));
         check(`${pantalla} ${nombre}: carga sin errores`, err.length === 0, err.join(' | '));
         check(`${pantalla} ${nombre}: sin desborde`, d.ancho <= viewport.width + 1, `${d.ancho}px`);
         check(`${pantalla} ${nombre}: 13 secciones, título del proyecto y vuelta a su entrada`,

@@ -52,13 +52,14 @@ Web estática (HTML/CSS/JS) para estudiar Filosofía en el secundario (alumnos d
 ```
 index.html, tema.html, quiz.html, caza_conceptos.html, crossword.html   páginas principales
 resumen_*.html, progress.html, examenes.html, dialogo/examen.html        resúmenes, paneles del docente, examen
+dialogo/proyecto.html, dialogos_proyecto.html   Diálogo para tu proyecto (alumno) y su vista docente
 prueba_escrita.html  prueba escrita para imprimir (docente; js/prueba-escrita.js)
 programa.html      programa vigente para alumnos; año en programa/vigente.js; PDF en programa/ (node tools/programa/generar_pdf.mjs)
 temas_data.js      TOPICS (datos del hub), VIDEO_CONFIG, EXAMEN_CONFIG
 js/main.js         tarjetas del inicio (AVAILABLE_THEMES): unidad, título, cantidad de preguntas
 js/                motores de las actividades
 themes/<id>/       contenido de cada tema (ver docs/ACTIVIDADES.md)
-functions/         Cloud Functions (chatFilosofo, examenEstado/Iniciar/Responder)
+functions/         Cloud Functions (chatFilosofo, examenEstado/Iniciar/Responder, dialogoProyecto)
 firebase.js        login, perfiles, saveProgress (Firestore)
 tools/pruebas/     pruebas automáticas
 docs/              esta documentación

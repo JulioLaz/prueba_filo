@@ -163,6 +163,18 @@ No es un tema con hub: la tarjeta abre la presentación (`content.html`) y el bo
 - **Docente:** `planes_vocacionales.html` (fichas de la clase por curso; se abre desde la presentación o el chat con la cuenta docente).
 - **Pruebas:** `jugar_vocacional.mjs` (página) y `vocacional_funcion.cjs` (función con IA simulada).
 
+## 10 bis. Diálogo para tu proyecto — `dialogo/proyecto.html` (tarjeta en «Diálogos»)
+
+No es un tema con hub: ayuda a preparar los dos proyectos (Detective filosófico, Unidad II; Proyecto Final, Unidad III). Se abre desde la tarjeta o desde el botón «Consultar a un filósofo» de cada guía (`projects/guia.html`, con proyecto, caso y pregunta ya elegidos).
+
+- **Elegir:** proyecto, caso o tema, pregunta (de la guía o propia), postura (opcional), etapa (entender la pregunta, investigar pensadores, hipótesis, argumentos y objeciones, afiche y exposición) y con quién hablar. Los datos salen de `projects/guias/<caso>.js`.
+- **Personajes:** Sócrates tutor (viene elegido: solo pregunta y presenta a los pensadores de la guía) o un pensador del caso que tenga tema y examen en la app (su `enlace` apunta a un tema cuyo `examen.json` tiene `filosofo` igual a su nombre). Se agrupan «de su postura» y «de otra postura»; el de otra postura plantea objeciones. El personaje se arma con `intro`, `conceptosClave` y el resumen de cada eje del `examen.json`: para sumar un pensador basta con que tenga examen.
+- **Diálogo:** 8 intercambios, mínimo 10 caracteres por mensaje; desde el 2.º se puede terminar antes. Respuestas de 2 a 4 oraciones que terminan con una pregunta; no escribe la hipótesis, argumentos ni textos para copiar, y no inventa citas.
+- **Ficha «Lo que me llevo»:** pregunta afinada, lo que aclararon, objeciones a responder, pensadores para leer, preguntas probables del curso y próximo paso. Copiar o imprimir.
+- **Puntaje:** ninguno (uso libre). Límite: 3 diálogos nuevos por día (el docente sin límite). El que queda sin terminar se puede retomar (hasta 2 horas sin actividad).
+- **Guardado y docente:** la Cloud Function `dialogoProyecto` guarda conversación y ficha (`dialogos_proyecto`); el alumno ve el aviso de que el docente las lee en `dialogos_proyecto.html`.
+- **Prueba:** `ver_dialogo_proyecto.mjs`.
+
 ## 11. Prueba escrita para imprimir — `prueba_escrita.json` (opcional, la arma el docente)
 
 No es una actividad de la app: es una evaluación en papel de 100 minutos para quien no puede o no quiere hacerla en pantalla. La abre el docente desde la tarjeta «Progreso de alumnos» del inicio → «Pruebas escritas para imprimir» (`prueba_escrita.html`, solo admin; motor `js/prueba-escrita.js`). Temas que la tienen: `PRUEBAS_ESCRITAS` en `temas_data.js`.

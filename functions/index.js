@@ -10,6 +10,11 @@
  * prueba el siguiente. Si ninguno responde, devuelve "unavailable" (el chat
  * avisa al alumno; ya no hay respuestas simuladas).
  *
+ * V8.9 (2026-12-16): dialogoProyecto: «Diálogo para tu proyecto» (dialogo/proyecto.html). El grupo
+ *   conversa 8 intercambios con Sócrates tutor o con un pensador armado con la ficha de su examen
+ *   (examen.json) sobre su pregunta y la etapa del trabajo; al final, la ficha «Lo que me llevo».
+ *   La función guarda conversación y ficha (dialogos_proyecto) y controla 3 diálogos por día
+ *   (dialogos_proyecto_estado). Datos y prompts en dialogo_proyecto.js.
  * V8.8 (2026-11-28): adminBorrarAlumnos: el docente borra desde el panel la cuenta y todos los
  *   datos de alumnos (cuentas repetidas o fin del ciclo lectivo); la lógica está en alumnos.js,
  *   que también usa tools/limpieza/limpiar_progreso.cjs.
@@ -1613,6 +1618,184 @@ exports.examenCorregir = onCall({...OPCIONES_EXAMEN, timeoutSeconds: 300}, async
 function resultadoPublico(r) {
   return {nota: r.nota, aprobado: r.aprobado, puntos: r.puntos, maximo: r.maximo, devolucion: r.devolucion, porPregunta: r.porPregunta || []};
 }
+
+// ═══════════════════════════════════════════════════════════════
+// 🧭 DIÁLOGO PARA TU PROYECTO (V8.9)
+// ═══════════════════════════════════════════════════════════════
+// Página: dialogo/proyecto.html. Datos, validaciones y prompts: dialogo_proyecto.js.
+// Firestore (solo lo escribe esta función; el alumno solo lee lo suyo, el docente todo):
+//   dialogos_proyecto/{uid}_{ms}        → contexto, conversación y ficha «Lo que me llevo»
+//   dialogos_proyecto_estado/{uid}      → diálogos usados hoy y diálogo en curso
+// Uso libre (sin nota). Límite: DP.LIMITE_DIARIO diálogos nuevos por día (el docente no tiene).
+
+const DP = require("./dialogo_proyecto");
+const OPCIONES_FICHA_DIALOGO = {maxTokens: 4096, temperature: 0.4, json: true, timeoutMs: 30000, limiteMs: 50000, validar: DP.validarFicha};
+
+async function situacionDialogo(uid, admin) {
+  const est = (await db.collection("dialogos_proyecto_estado").doc(uid).get()).data() || {};
+  const usados = est.dia === hoyArgentina() ? (est.usadosHoy || 0) : 0;
+  let enCurso = null;
+  if (est.enCursoId) {
+    const snap = await db.collection("dialogos_proyecto").doc(est.enCursoId).get();
+    const d = snap.data();
+    if (d && d.estado === "en_curso" && Date.now() - (d.ultimaActividadMs || 0) < DP.MINUTOS_EN_CURSO * 60000) enCurso = {id: snap.id, d};
+  }
+  return {usados, restantes: admin ? 99 : Math.max(0, DP.LIMITE_DIARIO - usados), enCurso};
+}
+
+const dialogoPublico = (id, d) => ({
+  dialogoId: id, estado: d.estado, proyecto: d.proyecto, caso: d.caso, casoTitulo: d.casoTitulo,
+  pregunta: d.pregunta, postura: d.postura, etapa: d.etapa, personaje: d.personaje,
+  turnos: (d.turnos || []).map((t) => ({rol: t.rol, texto: t.texto})),
+  intercambios: d.intercambios || 0, total: DP.MAX_INTERCAMBIOS, ficha: d.ficha || null,
+});
+
+/** Diálogo del alumno (solo el dueño). */
+async function dialogoPropio(auth, dialogoId) {
+  if (typeof dialogoId !== "string" || !/^[A-Za-z0-9_-]{6,160}$/.test(dialogoId)) throw new HttpsError("invalid-argument", "Diálogo inválido");
+  const ref = db.collection("dialogos_proyecto").doc(dialogoId);
+  const snap = await ref.get();
+  if (!snap.exists || snap.data().uid !== auth.uid) throw new HttpsError("not-found", "No se encontró el diálogo");
+  return {ref, d: snap.data()};
+}
+
+/** Libera el «diálogo en curso» del alumno solo si es este (no pisa uno más nuevo). */
+async function liberarEnCurso(uid, dialogoId) {
+  const estadoRef = db.collection("dialogos_proyecto_estado").doc(uid);
+  await db.runTransaction(async (t) => {
+    const est = (await t.get(estadoRef)).data() || {};
+    if (est.enCursoId === dialogoId) t.set(estadoRef, {enCursoId: null}, {merge: true});
+  });
+}
+
+async function bancoPersonaje(ctx) {
+  return ctx.personaje === "tutor" ? null : cargarBanco(ctx.personaje);
+}
+
+exports.dialogoProyecto = onCall({...OPCIONES_EXAMEN, timeoutSeconds: 60}, async (request) => {
+  let lockRef = null;
+  try {
+    if (!request.auth) throw new HttpsError("unauthenticated", "Tenés que iniciar sesión para usar el diálogo");
+    const auth = request.auth;
+    const admin = esAdmin(auth);
+    const data = request.data || {};
+
+    // --- estado: diálogos que quedan hoy y diálogo sin terminar ---
+    if (data.accion === "estado") {
+      const s = await situacionDialogo(auth.uid, admin);
+      return {restantes: s.restantes, limite: DP.LIMITE_DIARIO, admin, enCurso: s.enCurso ? dialogoPublico(s.enCurso.id, s.enCurso.d) : null};
+    }
+
+    // --- iniciar: valida, controla el límite y el personaje abre el diálogo ---
+    if (data.accion === "iniciar") {
+      const {ctx, error} = DP.validarInicio(data);
+      if (error) throw new HttpsError("invalid-argument", error);
+      const banco = await bancoPersonaje(ctx);
+      const s = await situacionDialogo(auth.uid, admin);
+      if (s.enCurso) return {...dialogoPublico(s.enCurso.id, s.enCurso.d), retomado: true, restantes: s.restantes};
+      if (s.restantes <= 0) throw new HttpsError("resource-exhausted", `Ya usaste los ${DP.LIMITE_DIARIO} diálogos de hoy. Volvé mañana.`);
+
+      const user = (await db.collection("users").doc(auth.uid).get()).data() || {};
+      const nombre = String(user.nombres || "").trim().split(/\s+/)[0] || "";
+      const r = await llamarIA({
+        sistema: DP.sistemaDialogo(ctx, banco, nombre) + DP.instruccionTurno(0),
+        conversacion: DP.conversacionDialogo([]),
+        ...claves(),
+        opciones: OPCIONES_TURNO,
+      });
+      const ahora = Date.now();
+      const personaje = {id: ctx.personaje, nombre: banco ? banco.filosofo : "Sócrates (tutor)", lado: ctx.lado};
+      const turnos = [{rol: "personaje", texto: limpiarMensaje(r.texto), ts: ahora}];
+      const ref = db.collection("dialogos_proyecto").doc(`${auth.uid}_${ahora}`);
+      const estadoRef = db.collection("dialogos_proyecto_estado").doc(auth.uid);
+      const res = await db.runTransaction(async (t) => {
+        const est = (await t.get(estadoRef)).data() || {};
+        const hoy = hoyArgentina();
+        const usados = est.dia === hoy ? (est.usadosHoy || 0) : 0;
+        if (!admin && usados >= DP.LIMITE_DIARIO) return {sinCupo: true};
+        t.set(ref, {
+          uid: auth.uid,
+          alumno: {
+            nombre: `${user.nombres || ""} ${user.apellidos || ""}`.trim() || auth.token.email || "",
+            email: auth.token.email || "", curso: user.curso || "",
+          },
+          proyecto: ctx.proyecto, caso: ctx.caso, casoTitulo: ctx.casoTitulo, pregunta: ctx.pregunta,
+          postura: ctx.postura, etapa: ctx.etapa, autores: ctx.autores, personaje,
+          estado: "en_curso", turnos, intercambios: 0, ficha: null,
+          inicio: FieldValue.serverTimestamp(), inicioMs: ahora, ultimaActividadMs: ahora, procesandoHasta: 0,
+          modelos: [`${r.proveedor}/${r.modelo}`],
+        });
+        t.set(estadoRef, {uid: auth.uid, dia: hoy, usadosHoy: usados + 1, enCursoId: ref.id, actualizado: FieldValue.serverTimestamp()}, {merge: true});
+        return {restantes: admin ? 99 : DP.LIMITE_DIARIO - usados - 1};
+      });
+      if (res.sinCupo) throw new HttpsError("resource-exhausted", `Ya usaste los ${DP.LIMITE_DIARIO} diálogos de hoy. Volvé mañana.`);
+      logger.info(`🧭 Diálogo de proyecto ${ref.id} | ${ctx.proyecto}/${ctx.caso} | ${ctx.etapa} | ${ctx.personaje}`);
+      const d = (await ref.get()).data();
+      return {...dialogoPublico(ref.id, d), retomado: false, restantes: res.restantes};
+    }
+
+    // --- responder: un intercambio más (con candado para no procesar dos a la vez) ---
+    if (data.accion === "responder") {
+      const errorMensaje = DP.validarMensaje(data.mensaje);
+      if (errorMensaje) throw new HttpsError("invalid-argument", errorMensaje);
+      const {ref, d} = await dialogoPropio(auth, data.dialogoId);
+      if (d.estado !== "en_curso") throw new HttpsError("failed-precondition", "Este diálogo ya terminó");
+      if ((d.intercambios || 0) >= DP.MAX_INTERCAMBIOS) throw new HttpsError("failed-precondition", "Ya terminaron los intercambios: armá tu ficha");
+      await db.runTransaction(async (t) => {
+        const x = (await t.get(ref)).data();
+        if ((x.procesandoHasta || 0) > Date.now()) throw new HttpsError("aborted", "Esperá la respuesta anterior");
+        t.update(ref, {procesandoHasta: Date.now() + 65000});
+      });
+      lockRef = ref;
+      const ctx = {...d, proyectoNombre: DP.PROYECTOS_DIALOGO[d.proyecto].nombre, personaje: d.personaje.id, lado: d.personaje.lado || "", autores: d.autores || []};
+      const banco = await bancoPersonaje(ctx);
+      const ahora = Date.now();
+      const turnos = [...d.turnos, {rol: "alumno", texto: data.mensaje.trim(), ts: ahora}];
+      const intercambio = (d.intercambios || 0) + 1;
+      const r = await llamarIA({
+        sistema: DP.sistemaDialogo(ctx, banco) + DP.instruccionTurno(intercambio),
+        conversacion: DP.conversacionDialogo(turnos),
+        ...claves(),
+        opciones: OPCIONES_TURNO,
+      });
+      const texto = limpiarMensaje(r.texto);
+      turnos.push({rol: "personaje", texto, ts: Date.now()});
+      await ref.update({
+        turnos, intercambios: intercambio, ultimaActividadMs: Date.now(), procesandoHasta: 0,
+        modelos: FieldValue.arrayUnion(`${r.proveedor}/${r.modelo}`),
+      });
+      lockRef = null;
+      return {texto, intercambios: intercambio, total: DP.MAX_INTERCAMBIOS, terminado: intercambio >= DP.MAX_INTERCAMBIOS};
+    }
+
+    // --- cerrar: arma la ficha «Lo que me llevo» y termina el diálogo ---
+    if (data.accion === "cerrar") {
+      const {ref, d} = await dialogoPropio(auth, data.dialogoId);
+      if (d.estado === "finalizado") return {ficha: d.ficha || null};
+      if (!(d.intercambios > 0)) {
+        await ref.update({estado: "cancelado", finMs: Date.now()});
+        await liberarEnCurso(auth.uid, ref.id);
+        return {ficha: null};
+      }
+      const ctx = {...d, proyectoNombre: DP.PROYECTOS_DIALOGO[d.proyecto].nombre, personaje: d.personaje.id, lado: d.personaje.lado || "", autores: d.autores || []};
+      const r = await llamarIA({
+        sistema: DP.promptFicha(ctx, d.personaje.nombre),
+        conversacion: [{rol: "user", texto: DP.transcripcionDialogo(d.turnos, d.personaje.nombre)}],
+        ...claves(),
+        opciones: OPCIONES_FICHA_DIALOGO,
+      });
+      await ref.update({estado: "finalizado", ficha: r.valor, finMs: Date.now(), ultimaActividadMs: Date.now(),
+        modelos: FieldValue.arrayUnion(`${r.proveedor}/${r.modelo}`)});
+      await liberarEnCurso(auth.uid, ref.id);
+      return {ficha: r.valor};
+    }
+
+    throw new HttpsError("invalid-argument", "Acción inválida");
+  } catch (error) {
+    if (lockRef) await lockRef.update({procesandoHasta: 0}).catch(() => {});
+    relanzar(error, "dialogoProyecto");
+  }
+});
 
 // ═══════════════════════════════════════════════════════════════
 // 🗑️ BORRAR ALUMNOS (solo el docente): cuentas repetidas y fin del ciclo lectivo

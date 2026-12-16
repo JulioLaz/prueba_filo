@@ -5,7 +5,8 @@
  * los griegos, las religiones como concepciones de lo divino, los argumentos
  * racionales y sus críticas, hasta la conclusión de que la existencia de Dios no
  * puede demostrarse positivamente y que la creencia pertenece al plano de la fe.
- * Lo muestra projects/guia.html?tema=dios. Versión: v1.0.0 (2026-10-28)
+ * Lo muestra projects/guia.html?tema=dios. Versión: v1.0.1 (2026-12-16) — el recurso del diálogo
+ * abre dialogo/proyecto.html (antes, el chat con Aristóteles). v1.0.0 (2026-10-28)
  */
 window.GUIA_TEMA = {
   id: "dios",
@@ -279,7 +280,7 @@ window.GUIA_TEMA = {
       { texto: "Tema: Aristóteles (el motor inmóvil)", url: "../tema.html?tema=aristoteles" },
       { texto: "Tema: Hedonismo (Epicuro y los dioses)", url: "../tema.html?tema=hedonismo" },
       { texto: "Tema: Ética de Kant", url: "../tema.html?tema=etica_kant" },
-      { texto: "Diálogo con Aristóteles (para ensayar preguntas)", url: "../dialogo/chat.html?filosofo=aristoteles" }
+      { texto: "Diálogo para tu proyecto (Sócrates tutor o un pensador del tema)", url: "../dialogo/proyecto.html?proyecto=t3&tema=dios" }
     ],
     libros: [
       "Platón, Eutifrón (diálogo breve sobre la piedad).",

@@ -7,14 +7,17 @@
  *  - tools/limpieza/limpiar_progreso.cjs (--borrar-alumno y --fin-de-ciclo), desde la PC.
  *
  * Solo borra perfiles con role "student": nunca la cuenta del docente.
- * Datos del alumno: users/<uid> y, en progreso_temas, examenes, examenes_estado y sesiones,
+ * Datos del alumno: users/<uid> y, en progreso_temas, examenes, examenes_estado, sesiones,
+ * dialogos_proyecto y dialogos_proyecto_estado,
  * los documentos con uid == <uid> o cuyo id empieza con "<uid>_".
  *
- * Versión: v1.0.0 (2026-11-28)
+ * Versión: v1.1.0 (2026-12-16) — borra también los diálogos para el proyecto.
+ * v1.0.0 (2026-11-28)
  */
 const {FieldPath} = require("firebase-admin/firestore");
 
-const COLECCIONES_DEL_ALUMNO = ["progreso_temas", "examenes", "examenes_estado", "sesiones"];
+const COLECCIONES_DEL_ALUMNO = ["progreso_temas", "examenes", "examenes_estado", "sesiones",
+  "dialogos_proyecto", "dialogos_proyecto_estado"];   // v1.1.0: diálogos para el proyecto
 const UID_VALIDO = /^[A-Za-z0-9_-]{6,128}$/;
 
 /** Referencias de todos los documentos del alumno (sin users). */

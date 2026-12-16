@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<!--
+  dialogo/proyecto.html — «Diálogo para tu proyecto».
+
+  El alumno (o su grupo) prepara su proyecto conversando con la IA:
+    1) Elige proyecto (Detective filosófico, Unidad II, o Proyecto Final, Unidad III), caso o
+       tema, pregunta, postura (opcional), etapa del trabajo y con quién hablar: Sócrates tutor
+       (solo pregunta) o un pensador del caso que tenga examen en la app (se arma con su
+       themes/<tema>/examen.json). Los datos salen de las guías (projects/guias/<caso>.js).
+    2) Conversa 8 intercambios (Cloud Function dialogoProyecto, functions V8.9).
+    3) Se lleva la ficha «Lo que me llevo»: pregunta afinada, ideas, objeciones, pensadores para
+       leer, preguntas probables del curso y próximo paso. Se puede copiar o imprimir.
+  La función guarda la conversación y la ficha (el docente las ve en dialogos_proyecto.html).
+  Uso libre, sin nota. Límite: 3 diálogos nuevos por día (el docente no tiene límite).
+
+  Uso: dialogo/proyecto.html?proyecto=t2|t3&tema=<caso>&pregunta=<id>&etapa=<id>  (todo opcional)
+  Versión: v1.0.0 (2026-12-16)
+-->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+    <meta name="author" content="Julio Alberto Lazarte">
+    <meta name="copyright" content="© 2023–2026 Julio Alberto Lazarte. Todos los derechos reservados.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diálogo para tu proyecto</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
+  <style>
+    :root{
+      --bg:#0b1220; --panel:#0f172a; --panel2:#131d36; --ink:#eaf0ff; --muted:#9fb0d8;
+      --line:#223059; --violeta:#805ad5; --violeta2:#a78bfa; --ok:#10b981; --aviso:#f59e0b; --radius:14px;
+    }
+    *{box-sizing:border-box}
+    [hidden]{display:none !important}
+    html,body{height:100%}
+    body{margin:0;background:radial-gradient(1100px 480px at 70% -120px, rgba(128,90,213,.20), transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;display:flex;flex-direction:column}
+    a{color:var(--violeta2)}
+    .btn{appearance:none;border:0;border-radius:10px;padding:10px 16px;font:600 15px/1.2 inherit;font-family:inherit;cursor:pointer;background:var(--violeta);color:#fff;text-decoration:none;display:inline-block}
+    .btn:hover:not(:disabled){filter:brightness(1.1)}
+    .btn:disabled{opacity:.45;cursor:not-allowed}
+    .btn-sec{background:transparent;border:1px solid var(--violeta);color:#d6c8ff}
+    .btn-sm{padding:7px 12px;font-size:14px}
+    header{background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    header h1{margin:0;font-size:19px}
+    header .sub{margin:0;color:var(--muted);font-size:13px}
+    .acciones{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .contador{font-weight:700;color:#d6c8ff;font-size:15px;padding:0 4px}
+    .barra{height:6px;background:#0a1020;overflow:hidden}
+    .barra>div{height:100%;width:0;background:linear-gradient(90deg,#6b7cff,var(--violeta));transition:width .5s}
+    main{flex:1;display:flex;flex-direction:column;min-height:0}
+    .pantalla{display:none;flex:1;min-height:0}
+    .pantalla.activa{display:flex;flex-direction:column}
+    .scroll{flex:1;overflow-y:auto}
+    .wrap{max-width:900px;margin:0 auto;padding:16px}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:12px 0}
+    .aviso{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.45);color:#fcd34d;border-radius:12px;padding:10px 14px;font-size:14px;margin:10px 0}
+    .nota{color:var(--muted);font-size:13px}
+    h2{font-size:20px;margin:6px 0 8px}
+    h3{font-size:16px;margin:14px 0 6px;color:#d6c8ff}
+    .paso-num{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--violeta);color:#fff;font-size:14px;align-items:center;justify-content:center;margin-right:6px}
+    .opciones{display:flex;gap:8px;flex-wrap:wrap}
+    .opc{appearance:none;font:inherit;font-size:14px;text-align:left;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:#0e1730;color:var(--ink);cursor:pointer}
+    .opc:hover{border-color:var(--violeta2)}
+    .opc.sel{background:var(--violeta);border-color:var(--violeta);color:#fff}
+    .opc small{display:block;color:inherit;opacity:.8;font-size:12px}
+    .personajes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+    .personajes .opc{width:100%}
+    .grupo-titulo{font-size:13px;color:var(--muted);margin:10px 0 4px;font-weight:600}
+    input.propia{width:100%;margin-top:8px;background:#0e1730;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:15px}
+    /* Chat */
+    .contexto{font-size:13px;color:#d6c8ff;text-align:center;padding:6px 10px;background:rgba(128,90,213,.12);border-bottom:1px solid var(--line)}
+    .mensajes{display:flex;flex-direction:column;gap:12px;padding:16px;max-width:900px;margin:0 auto;width:100%}
+    .msg{display:flex;gap:10px;align-items:flex-end;max-width:88%}
+    .msg .avatar{flex:0 0 34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+    .msg .globo{padding:11px 14px;border-radius:14px;line-height:1.55;word-wrap:break-word}
+    .msg.personaje .avatar{background:var(--violeta);color:#fff}
+    .msg.personaje .globo{background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:4px}
+    .msg.alumno{align-self:flex-end;flex-direction:row-reverse}
+    .msg.alumno .avatar{background:#2a3a6b;color:#fff}
+    .msg.alumno .globo{background:#2b2160;border:1px solid #4a3a8f;border-bottom-right-radius:4px;white-space:pre-wrap}
+    .msg strong{color:#d6c8ff}
+    .escribiendo{color:var(--muted);font-style:italic;font-size:14px;padding:0 16px 8px;max-width:900px;margin:0 auto;width:100%}
+    .entrada{border-top:1px solid var(--line);background:var(--panel);padding:10px 16px}
+    .entrada .fila{display:flex;gap:8px;max-width:900px;margin:0 auto}
+    .entrada textarea{flex:1;resize:none;min-height:52px;max-height:160px;background:#0e1730;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px}
+    .entrada textarea:focus{outline:2px solid rgba(128,90,213,.6);border-color:var(--violeta)}
+    .entrada .pie{max-width:900px;margin:4px auto 0;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+    .entrada .contador-car{font-size:12px;color:var(--muted)}
+    .entrada .contador-car.falta{color:#fca5a5}
+    .cierre{max-width:900px;margin:0 auto 16px;width:calc(100% - 32px);text-align:center}
+    /* Ficha */
+    .ficha-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+    .afinada{font-size:18px;font-weight:700;color:#e9d8fd;border-left:4px solid var(--violeta);padding:6px 12px;margin:8px 0}
+    .ficha ul{padding-left:20px;margin:6px 0}
+    .ficha li{margin:4px 0}
+    .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--violeta);color:#fff;padding:10px 18px;border-radius:10px;z-index:60;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:90vw}
+    .cargando{color:var(--muted);text-align:center;padding:40px}
+    @media (max-width:560px){ header h1{font-size:17px} .msg{max-width:96%} }
+    @media print{
+      body{background:#fff;color:#111}
+      header,.barra,.no-imprimir,.toast{display:none !important}
+      .pantalla{display:none !important}
+      #pantallaFicha{display:block !important}
+      .scroll{overflow:visible}
+      .panel{background:#fff;border-color:#bbb;color:#111}
+      h2,h3,.afinada{color:#3b2a7a}
+      .nota{color:#555}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Diálogo para tu proyecto</h1>
+      <p class="sub" id="subtitulo">Pensá tu proyecto conversando con un filósofo</p>
+    </div>
+    <div class="acciones">
+      <span class="contador" id="contador" hidden>0/8</span>
+      <a class="btn btn-sec btn-sm" id="btnDocente" href="../dialogos_proyecto.html" hidden>Diálogos de la clase</a>
+      <a class="btn btn-sec btn-sm" id="btnGuia" href="../index.html">Volver a la guía</a>
+      <a class="btn btn-sec btn-sm" href="../index.html">Inicio</a>
+    </div>
+  </header>
+  <div class="barra"><div id="barra"></div></div>
+
+  <main>
+    <p class="cargando" id="cargando">Cargando...</p>
+
+    <section class="pantalla" id="pantallaSesion">
+      <div class="scroll"><div class="wrap"><div class="panel">
+        <h2>Iniciá sesión</h2>
+        <p>Para conversar sobre tu proyecto tenés que entrar con tu cuenta desde el inicio de la app.</p>
+        <a class="btn" href="../index.html">Ir al inicio</a>
+      </div></div></div>
+    </section>
+
+    <!-- 1) Elegir -->
+    <section class="pantalla" id="pantallaElegir">
+      <div class="scroll"><div class="wrap">
+        <div class="panel">
+          <h2>Prepará tu proyecto conversando</h2>
+          <p>Elegí tu proyecto, la pregunta y la etapa en la que están. Podés hablar con <strong>Sócrates</strong>, que te ayuda con preguntas, o con un <strong>pensador</strong> de tu caso que defiende sus ideas. Son <strong>8 intercambios</strong> y al final te llevás la ficha <strong>«Lo que me llevo»</strong>.</p>
+          <p class="nota">El filósofo no escribe el trabajo por ustedes: los ayuda a pensar. Es de uso libre y no lleva nota.</p>
+          <div class="aviso">El docente puede leer esta conversación y tu ficha. <span id="restantes"></span></div>
+        </div>
+
+        <div class="panel" id="panelRetomar" hidden>
+          <h2>Tenés un diálogo sin terminar</h2>
+          <p id="retomarTexto"></p>
+          <div class="opciones">
+            <button class="btn" id="btnRetomar">Retomar el diálogo</button>
+            <button class="btn btn-sec" id="btnCerrarViejo">Terminarlo y armar la ficha</button>
+          </div>
+        </div>
+
+        <div class="panel" id="panelForm">
+          <h3><span class="paso-num">1</span>¿Qué proyecto?</h3>
+          <div class="opciones" id="optProyecto"></div>
+          <div id="bloqueCaso" hidden><h3><span class="paso-num">2</span>¿Qué caso o tema?</h3><div class="opciones" id="optCaso"></div></div>
+          <div id="bloquePregunta" hidden><h3><span class="paso-num">3</span>¿Qué pregunta investigan?</h3><div class="opciones" id="optPregunta"></div>
+            <input class="propia" id="preguntaPropia" maxlength="300" placeholder="Escriban su propia pregunta..." hidden></div>
+          <div id="bloquePostura" hidden><h3><span class="paso-num">4</span>¿Qué postura defienden? <span class="nota">(si ya la eligieron)</span></h3><div class="opciones" id="optPostura"></div></div>
+          <div id="bloqueEtapa" hidden><h3><span class="paso-num">5</span>¿En qué etapa están?</h3><div class="opciones" id="optEtapa"></div></div>
+          <div id="bloquePersonaje" hidden><h3><span class="paso-num">6</span>¿Con quién quieren hablar?</h3><div id="optPersonaje"></div></div>
+          <div style="margin-top:16px;text-align:center">
+            <button class="btn" id="btnEmpezar" disabled>Empezar el diálogo</button>
+            <p class="nota" id="estadoEmpezar"></p>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- 2) Diálogo -->
+    <section class="pantalla" id="pantallaChat">
+      <div class="contexto" id="contexto"></div>
+      <div class="scroll" id="scrollChat">
+        <div class="mensajes" id="mensajes"></div>
+        <div class="escribiendo" id="escribiendo" hidden>Escribiendo...</div>
+        <div class="cierre" id="cierre" hidden>
+          <div class="panel">
+            <h2>Terminó la conversación</h2>
+            <p>Ahora se arma tu ficha <strong>«Lo que me llevo»</strong> con lo que conversaron.</p>
+            <button class="btn" id="btnFicha">Armar mi ficha</button>
+            <p class="nota" id="estadoFicha"></p>
+          </div>
+        </div>
+      </div>
+      <div class="entrada" id="entrada">
+        <div class="fila">
+          <textarea id="texto" placeholder="Escribí con tus palabras..." rows="2" maxlength="1000"></textarea>
+          <button class="btn" id="btnEnviar" disabled>Enviar</button>
+        </div>
+        <div class="pie">
+          <span class="contador-car falta" id="contadorCar">Escribí al menos 10 caracteres</span>
+          <button class="btn btn-sec btn-sm" id="btnTerminar" hidden>Terminar y armar la ficha</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3) Ficha -->
+    <section class="pantalla" id="pantallaFicha">
+      <div class="scroll"><div class="wrap" id="ficha"></div></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { app, auth, onAuthStateChanged, isCurrentUserAdmin } from '../firebase.js';
+    import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js';
+
+    const fn = httpsCallable(getFunctions(app, 'southamerica-east1'), 'dialogoProyecto', { timeout: 65000 });
+    const llamar = async (datos) => (await fn(datos)).data || {};
+    const $ = (id) => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+    const MIN = 10;
+
+    const PROYECTOS = {
+      t2: { nombre: 'Detective filosófico', detalle: 'Unidad II · Antropología Filosófica', entrada: '../projects/project_t2.html',
+        casos: { cuerpo_alma: 'Caso 1 · Cuerpo y alma', libertad_destino: 'Caso 2 · Libertad o destino', trabajo_tecnica: 'Caso 3 · Trabajo y técnica',
+          que_nos_hace_humanos: 'Caso 4 · ¿Qué nos hace humanos?', individuo_sociedad: 'Caso 5 · Individuo o sociedad' } },
+      t3: { nombre: 'Proyecto Final', detalle: 'Unidad III · Las grandes preguntas', entrada: '../projects/project_t3.html',
+        casos: { dios: 'Dios desde la filosofía', sentido: 'El sentido de la vida' } },
+    };
+    const ETAPAS = {
+      pregunta: ['Entender la pregunta', 'Qué está en juego y cómo decirla mejor'],
+      investigacion: ['Investigar pensadores', 'Entender qué sostiene cada uno'],
+      hipotesis: ['Formular la hipótesis', 'Llegar a su respuesta, con su porqué'],
+      argumentos: ['Argumentos y objeciones', 'Poner a prueba lo que piensan'],
+      exposicion: ['Afiche y exposición', 'Ensayar las preguntas del curso'],
+    };
+
+    let sel = { proyecto: null, caso: null, pregunta: null, propia: '', postura: null, etapa: null, personaje: 'tutor' };
+    let guia = null, personajes = [], dialogo = null, enviando = false;
+
+    // ---------- Utilidades ----------
+    const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const htmlSeguro = (s) => esc(s).replace(/&lt;(\/?)(strong|em|b|i)&gt;/gi, '<$1$2>').replace(/&lt;br\s*\/?&gt;/gi, '<br>')
+      .replace(/&lt;\/p&gt;\s*&lt;p(\s[^&]*)?&gt;/gi, '<br><br>').replace(/&lt;\/?p(\s[^&]*)?&gt;/gi, '')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+    const textoPlano = (html) => { const d = document.createElement('div'); d.innerHTML = String(html).replace(/<br\s*\/?>/gi, '\n'); return (d.textContent || '').trim(); };
+    function avisar(t) { document.querySelector('.toast')?.remove(); const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 4500); }
+    const mensajeError = (e) => e?.code === 'functions/unavailable' ? 'El filósofo no está disponible en este momento. Probá de nuevo en un minuto.' : (e?.message || 'Ocurrió un error. Probá de nuevo.');
+    function mostrar(id) {
+      $('cargando').hidden = true;
+      document.querySelectorAll('.pantalla').forEach((p) => p.classList.toggle('activa', p.id === id));
+      $('contador').hidden = id !== 'pantallaChat';
+    }
+    const iniciales = (n) => String(n).replace(/\(.*\)/, '').trim().split(/\s+/).map((x) => x[0]).slice(0, 2).join('').toUpperCase();
+    function linkGuia() {
+      const p = PROYECTOS[sel.proyecto];
+      if (!p) { $('btnGuia').href = '../index.html'; $('btnGuia').textContent = 'Volver al inicio'; return; }
+      $('btnGuia').textContent = sel.caso ? 'Volver a la guía' : 'Elegir caso';
+      $('btnGuia').href = sel.caso ? `../projects/guia.html?${sel.proyecto === 't2' ? 'proyecto=t2&' : ''}tema=${sel.caso}` : p.entrada;
+    }
+
+    // ---------- Guía del caso y pensadores con examen ----------
+    function cargarGuia(caso) {
+      return new Promise((ok, mal) => {
+        document.getElementById('scriptGuia')?.remove();
+        window.GUIA_TEMA = null;
+        const s = document.createElement('script');
+        s.id = 'scriptGuia'; s.src = `../projects/guias/${caso}.js`;
+        s.onload = () => (window.GUIA_TEMA ? ok(window.GUIA_TEMA) : mal(new Error('guía vacía')));
+        s.onerror = () => mal(new Error('No se pudo cargar la guía'));
+        document.head.appendChild(s);
+      });
+    }
+    const cacheExamen = new Map();
+    async function examen(tema) {
+      if (!cacheExamen.has(tema)) cacheExamen.set(tema, fetch(`../themes/${tema}/examen.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+      return cacheExamen.get(tema);
+    }
+    /** Pensadores de la guía que tienen examen en la app (el personaje se arma con esa ficha). */
+    async function buscarPersonajes(T) {
+      const lista = [];
+      for (const a of T.autores || []) {
+        const tema = String(a.enlace?.url || '').match(/tema=([a-z0-9_]+)/)?.[1];
+        if (!tema || lista.some((x) => x.tema === tema)) continue;
+        const ex = await examen(tema);
+        if (ex && ex.filosofo === a.nombre) lista.push({ tema, autorId: a.id, nombre: a.nombre, idea: a.idea, epoca: a.epoca });
+      }
+      return lista;
+    }
+
+    const preguntaSel = () => guia?.preguntas?.find((p) => p.id === sel.pregunta) || null;
+    const posturaSel = () => preguntaSel()?.posturas?.find((p) => p.id === sel.postura) || null;
+    function ladoDe(autorId) {
+      const p = preguntaSel(), pos = posturaSel();
+      if (!p || !pos) return '';
+      if (pos.autores?.includes(autorId)) return 'propia';
+      return p.posturas.some((x) => x.id !== pos.id && x.autores?.includes(autorId)) ? 'contraria' : '';
+    }
+    /** Pensadores de la pregunta (con su lado) para que el filósofo los conozca. */
+    function autoresParaIA() {
+      const p = preguntaSel();
+      const ids = p ? [...new Set(p.posturas.flatMap((x) => x.autores || []))] : (guia?.autores || []).slice(0, 8).map((a) => a.id);
+      return ids.map((id) => guia.autores.find((a) => a.id === id)).filter(Boolean)
+        .map((a) => ({ nombre: a.nombre, idea: a.idea, lado: ladoDe(a.id) }))
+        .sort((a, b) => (a.lado === 'propia' ? 0 : a.lado === 'contraria' ? 1 : 2) - (b.lado === 'propia' ? 0 : b.lado === 'contraria' ? 1 : 2))
+        .slice(0, 10);
+    }
+
+    // ---------- Formulario ----------
+    const boton = (grupo, valor, texto, detalle, activo) =>
+      `<button class="opc${activo ? ' sel' : ''}" data-grupo="${grupo}" data-valor="${esc(valor)}">${esc(texto)}${detalle ? `<small>${esc(detalle)}</small>` : ''}</button>`;
+
+    function pintarForm() {
+      linkGuia();
+      $('optProyecto').innerHTML = Object.entries(PROYECTOS).map(([id, p]) => boton('proyecto', id, p.nombre, p.detalle, sel.proyecto === id)).join('');
+      $('bloqueCaso').hidden = !sel.proyecto;
+      if (sel.proyecto) $('optCaso').innerHTML = Object.entries(PROYECTOS[sel.proyecto].casos).map(([id, t]) => boton('caso', id, t, '', sel.caso === id)).join('');
+      const conGuia = !!(sel.caso && guia);
+      $('bloquePregunta').hidden = !conGuia;
+      if (conGuia) {
+        $('optPregunta').innerHTML = guia.preguntas.map((p) => boton('pregunta', p.id, p.texto, '', sel.pregunta === p.id)).join('') +
+          boton('pregunta', 'propia', 'Otra pregunta (la escribimos nosotros)', '', sel.pregunta === 'propia');
+        $('preguntaPropia').hidden = sel.pregunta !== 'propia';
+      }
+      const p = preguntaSel();
+      $('bloquePostura').hidden = !p;
+      if (p) $('optPostura').innerHTML = p.posturas.map((x) => boton('postura', x.id, x.nombre, '', sel.postura === x.id)).join('') +
+        boton('postura', '', 'Todavía no la elegimos', '', !sel.postura);
+      const hayPregunta = !!(p || (sel.pregunta === 'propia' && sel.propia.trim().length >= 8));
+      $('bloqueEtapa').hidden = !hayPregunta;
+      if (hayPregunta) $('optEtapa').innerHTML = Object.entries(ETAPAS).map(([id, [t, d]]) => boton('etapa', id, t, d, sel.etapa === id)).join('');
+      $('bloquePersonaje').hidden = !(hayPregunta && sel.etapa);
+      if (hayPregunta && sel.etapa) pintarPersonajes();
+      $('btnEmpezar').disabled = !(hayPregunta && sel.etapa && sel.personaje);
+    }
+
+    function pintarPersonajes() {
+      if (!personajes.some((x) => x.tema === sel.personaje)) sel.personaje = 'tutor';
+      const tarjeta = (x) => boton('personaje', x.tema, x.nombre, x.idea.length > 110 ? x.idea.slice(0, 107) + '…' : x.idea, sel.personaje === x.tema);
+      const grupos = [['propia', 'Pensadores de su postura (los ayudan a entenderla y ver sus puntos débiles)'],
+        ['contraria', 'Pensadores de otra postura (les plantean objeciones)'], ['', sel.postura ? 'Otros pensadores del caso' : 'Pensadores del caso']];
+      let html = `<div class="personajes">${boton('personaje', 'tutor', 'Sócrates, tutor', 'No defiende ninguna postura: los ayuda a pensar con preguntas. Recomendado para empezar.', sel.personaje === 'tutor')}</div>`;
+      grupos.forEach(([lado, titulo]) => {
+        const lista = personajes.filter((x) => ladoDe(x.autorId) === lado);
+        if (lista.length) html += `<div class="grupo-titulo">${titulo}</div><div class="personajes">${lista.map(tarjeta).join('')}</div>`;
+      });
+      html += '<p class="nota">Solo aparecen los pensadores que tienen tema y examen en la app. A los demás de la guía se los puede presentar Sócrates.</p>';
+      $('optPersonaje').innerHTML = html;
+    }
+
+    async function elegir(grupo, valor) {
+      if (grupo === 'proyecto') { sel = { ...sel, proyecto: valor, caso: null, pregunta: null, postura: null }; guia = null; personajes = []; }
+      if (grupo === 'caso') {
+        sel = { ...sel, caso: valor, pregunta: null, postura: null };
+        guia = null; personajes = [];
+        pintarForm();
+        try { guia = await cargarGuia(valor); personajes = await buscarPersonajes(guia); }
+        catch (e) { console.error(e); avisar('No se pudo cargar la guía del caso.'); }
+      }
+      if (grupo === 'pregunta') { sel.pregunta = valor; sel.postura = null; }
+      if (grupo === 'postura') sel.postura = valor || null;
+      if (grupo === 'etapa') sel.etapa = valor;
+      if (grupo === 'personaje') sel.personaje = valor;
+      pintarForm();
+    }
+    $('panelForm').addEventListener('click', (e) => {
+      const b = e.target.closest('button.opc');
+      if (b) elegir(b.dataset.grupo, b.dataset.valor);
+    });
+    $('preguntaPropia').addEventListener('input', (e) => { sel.propia = e.target.value; pintarForm(); });
+
+    $('btnEmpezar').addEventListener('click', async () => {
+      const p = preguntaSel(), pos = posturaSel();
+      const personaje = personajes.find((x) => x.tema === sel.personaje);
+      $('btnEmpezar').disabled = true; $('estadoEmpezar').textContent = 'El filósofo se está preparando...';
+      try {
+        const r = await llamar({
+          accion: 'iniciar', proyecto: sel.proyecto, caso: sel.caso, casoTitulo: guia?.titulo || PROYECTOS[sel.proyecto].casos[sel.caso],
+          pregunta: p ? p.texto : sel.propia.trim(), postura: pos ? `${pos.nombre}: ${pos.tesis}` : '', etapa: sel.etapa,
+          personaje: sel.personaje, lado: personaje ? ladoDe(personaje.autorId) : '', autores: guia ? autoresParaIA() : [],
+        });
+        if (!r.dialogoId) throw new Error('Respuesta inválida del servidor');
+        if (r.retomado) avisar('Tenías un diálogo sin terminar: lo retomamos.');
+        abrirChat(r);
+      } catch (e) {
+        console.error(e); avisar(mensajeError(e));
+      } finally {
+        $('btnEmpezar').disabled = false; $('estadoEmpezar').textContent = '';
+      }
+    });
+
+    // ---------- Chat ----------
+    function abrirChat(d) {
+      dialogo = d;
+      sel.proyecto = d.proyecto || sel.proyecto; sel.caso = d.caso || sel.caso; linkGuia();
+      $('contexto').textContent = `${d.casoTitulo} · «${d.pregunta}» · Etapa: ${ETAPAS[d.etapa]?.[0] || d.etapa} · Con ${d.personaje?.nombre || 'el filósofo'}`;
+      $('subtitulo').textContent = `Conversando con ${d.personaje?.nombre || 'el filósofo'}`;
+      $('mensajes').innerHTML = '';
+      (d.turnos || []).forEach((t) => agregarMensaje(t.rol, t.texto));
+      pintarEstadoChat();
+      mostrar('pantallaChat');
+      $('texto').focus();
+    }
+    function agregarMensaje(rol, texto) {
+      const n = dialogo?.personaje?.nombre || 'Filósofo';
+      const div = document.createElement('div');
+      div.className = `msg ${rol === 'alumno' ? 'alumno' : 'personaje'}`;
+      div.innerHTML = `<div class="avatar">${rol === 'alumno' ? 'Yo' : esc(iniciales(n))}</div><div class="globo">${rol === 'alumno' ? esc(texto) : htmlSeguro(texto)}</div>`;
+      $('mensajes').appendChild(div);
+      $('scrollChat').scrollTop = $('scrollChat').scrollHeight;
+    }
+    function pintarEstadoChat() {
+      const n = dialogo.intercambios || 0, total = dialogo.total || 8;
+      $('contador').textContent = `${n}/${total}`;
+      $('barra').style.width = `${Math.max(3, Math.round((n / total) * 100))}%`;
+      const terminado = n >= total;
+      $('entrada').hidden = terminado;
+      $('cierre').hidden = !terminado;
+      $('btnTerminar').hidden = terminado || n < 2;
+      actualizarContador();
+    }
+    function actualizarContador() {
+      const largo = $('texto').value.trim().length;
+      $('contadorCar').textContent = largo < MIN ? `Escribí al menos ${MIN} caracteres` : `${largo}/1000`;
+      $('contadorCar').classList.toggle('falta', largo < MIN);
+      $('btnEnviar').disabled = enviando || largo < MIN;
+    }
+    $('texto').addEventListener('input', actualizarContador);
+    $('texto').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!$('btnEnviar').disabled) enviar(); } });
+    $('btnEnviar').addEventListener('click', enviar);
+
+    async function enviar() {
+      const texto = $('texto').value.trim();
+      if (texto.length < MIN || enviando) return;
+      enviando = true; actualizarContador();
+      agregarMensaje('alumno', texto);
+      $('texto').value = '';
+      $('escribiendo').hidden = false;
+      try {
+        const r = await llamar({ accion: 'responder', dialogoId: dialogo.dialogoId, mensaje: texto });
+        if (typeof r.texto !== 'string') throw new Error('Respuesta inválida del servidor');
+        dialogo.turnos.push({ rol: 'alumno', texto }, { rol: 'personaje', texto: r.texto });
+        dialogo.intercambios = r.intercambios;
+        agregarMensaje('personaje', r.texto);
+      } catch (e) {
+        console.error(e);
+        $('mensajes').lastElementChild?.remove();
+        $('texto').value = texto;
+        avisar(mensajeError(e));
+      } finally {
+        enviando = false; $('escribiendo').hidden = true; pintarEstadoChat();
+      }
+    }
+
+    // ---------- Ficha «Lo que me llevo» ----------
+    async function armarFicha(boton, estado) {
+      boton.disabled = true; if (estado) estado.textContent = 'Armando tu ficha...';
+      try {
+        const r = await llamar({ accion: 'cerrar', dialogoId: dialogo.dialogoId });
+        if (r.ficha) { dialogo.ficha = r.ficha; pintarFicha(); }
+        else { avisar('El diálogo se cerró sin intercambios.'); volverAElegir(); }
+      } catch (e) {
+        console.error(e); avisar(mensajeError(e));
+      } finally {
+        boton.disabled = false; if (estado) estado.textContent = '';
+      }
+    }
+    $('btnFicha').addEventListener('click', () => armarFicha($('btnFicha'), $('estadoFicha')));
+    $('btnTerminar').addEventListener('click', () => armarFicha($('btnTerminar')));
+
+    function textoFicha() {
+      const f = dialogo.ficha, d = dialogo;
+      const l = (t, xs) => xs?.length ? `${t}\n${xs.map((x) => `- ${x}`).join('\n')}\n` : '';
+      return `LO QUE ME LLEVO — ${d.casoTitulo}\nDiálogo con ${d.personaje?.nombre} · Etapa: ${ETAPAS[d.etapa]?.[0] || d.etapa}\n\n` +
+        `Nuestra pregunta, más precisa:\n${f.preguntaAfinada}\n\n${l('Lo que aclaramos:', f.ideas)}\n${l('Objeciones que tenemos que poder responder:', f.objeciones)}\n` +
+        `${l('Pensadores para leer:', (f.pensadores || []).map((p) => `${p.nombre}: ${p.porque}`))}\n${l('Preguntas que nos puede hacer el curso:', f.preguntasProbables)}\n` +
+        (f.proximoPaso ? `Próximo paso: ${f.proximoPaso}\n` : '');
+    }
+    function pintarFicha() {
+      const f = dialogo.ficha, d = dialogo;
+      const lista = (xs) => xs?.length ? `<ul>${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="nota">—</p>';
+      $('ficha').innerHTML = `
+        <div class="panel ficha">
+          <div class="ficha-cab">
+            <div><h2>Lo que me llevo</h2><p class="nota">${esc(d.casoTitulo)} · Diálogo con ${esc(d.personaje?.nombre)} · Etapa: ${esc(ETAPAS[d.etapa]?.[0] || d.etapa)} · ${new Date().toLocaleDateString('es-AR')}</p></div>
+          </div>
+          <h3>Nuestra pregunta, más precisa</h3>
+          <div class="afinada">${esc(f.preguntaAfinada)}</div>
+          <h3>Lo que aclaramos</h3>${lista(f.ideas)}
+          <h3>Objeciones que tenemos que poder responder</h3>${lista(f.objeciones)}
+          <h3>Pensadores para leer</h3>${lista((f.pensadores || []).map((p) => `${p.nombre}: ${p.porque}`))}
+          <h3>Preguntas que nos puede hacer el curso</h3>${lista(f.preguntasProbables)}
+          ${f.proximoPaso ? `<h3>Próximo paso</h3><p>${esc(f.proximoPaso)}</p>` : ''}
+        </div>
+        <div class="panel no-imprimir" style="text-align:center">
+          <div class="opciones" style="justify-content:center">
+            <button class="btn" id="btnCopiarFicha">Copiar la ficha</button>
+            <button class="btn btn-sec" id="btnImprimir">Imprimir o guardar en PDF</button>
+            <button class="btn btn-sec" id="btnOtro">Otro diálogo</button>
+          </div>
+          <p class="nota">La ficha y la conversación quedan guardadas: tu docente las puede ver.</p>
+        </div>`;
+      $('btnCopiarFicha').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(textoFicha()); avisar('Ficha copiada.'); } catch { avisar('No se pudo copiar: seleccioná el texto a mano.'); }
+      });
+      $('btnImprimir').addEventListener('click', () => window.print());
+      $('btnOtro').addEventListener('click', volverAElegir);
+      $('barra').style.width = '100%';
+      $('subtitulo').textContent = 'Tu ficha está lista';
+      mostrar('pantallaFicha');
+    }
+
+    async function volverAElegir() {
+      dialogo = null;
+      $('barra').style.width = '0';
+      $('subtitulo').textContent = 'Pensá tu proyecto conversando con un filósofo';
+      await cargarEstado();
+    }
+
+    // ---------- Estado e inicio ----------
+    async function cargarEstado() {
+      let est = {};
+      try { est = await llamar({ accion: 'estado' }); } catch (e) { console.error(e); avisar(mensajeError(e)); }
+      const quedan = est.restantes;
+      $('restantes').textContent = est.admin ? 'Como docente, no tenés límite de diálogos.' :
+        typeof quedan === 'number' ? (quedan > 0 ? `Hoy te ${quedan === 1 ? 'queda 1 diálogo' : `quedan ${quedan} diálogos`} (máximo ${est.limite || 3} por día).` : 'Ya usaste los diálogos de hoy: volvé mañana.') : '';
+      const ec = est.enCurso;
+      $('panelRetomar').hidden = !ec;
+      if (ec) {
+        $('retomarTexto').innerHTML = `Con <strong>${esc(ec.personaje?.nombre)}</strong> sobre «${esc(ec.pregunta)}» (${esc(ec.casoTitulo)}), ${ec.intercambios || 0} de ${ec.total || 8} intercambios.`;
+        $('btnRetomar').onclick = () => abrirChat(ec);
+        $('btnCerrarViejo').onclick = () => { dialogo = ec; armarFicha($('btnCerrarViejo')); };
+      }
+      pintarForm();
+      mostrar('pantallaElegir');
+    }
+
+    async function preseleccionar() {
+      const proyecto = params.get('proyecto') === 't2' ? 't2' : params.get('proyecto') === 't3' ? 't3' : null;
+      const caso = params.get('tema');
+      const pr = proyecto || (caso && Object.keys(PROYECTOS).find((k) => PROYECTOS[k].casos[caso]));
+      if (!pr) return;
+      sel.proyecto = pr;
+      if (caso && PROYECTOS[pr].casos[caso]) {
+        await elegir('caso', caso);
+        const pregunta = params.get('pregunta');
+        if (pregunta && guia?.preguntas.some((p) => p.id === pregunta)) sel.pregunta = pregunta;
+      }
+      if (ETAPAS[params.get('etapa')]) sel.etapa = params.get('etapa');
+    }
+
+    let iniciado = false;
+    onAuthStateChanged(auth, async (user) => {
+      if (iniciado) return;
+      if (!user) { mostrar('pantallaSesion'); return; }
+      iniciado = true;
+      isCurrentUserAdmin().then((a) => { $('btnDocente').hidden = !a; }).catch(() => {});
+      await preseleccionar();
+      await cargarEstado();
+    });
+  </script>
+<script src="/prueba_filo/js/derechos.js" defer></script>
+</body>
+</html>

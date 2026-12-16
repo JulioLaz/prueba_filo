@@ -4,7 +4,8 @@
  * Pensadores de la filosofía, la ciencia, la psicología, la literatura y las
  * tradiciones religiosas, con preguntas de debate, posturas, argumentos,
  * objeciones, casos y un afiche de muestra.
- * Lo muestra projects/guia.html?tema=sentido. Versión: v1.0.0 (2026-10-28)
+ * Lo muestra projects/guia.html?tema=sentido. Versión: v1.0.1 (2026-12-16) — el recurso del diálogo
+ * abre dialogo/proyecto.html (antes, el chat con Aristóteles). v1.0.0 (2026-10-28)
  */
 window.GUIA_TEMA = {
   id: "sentido",
@@ -270,7 +271,7 @@ window.GUIA_TEMA = {
       { texto: "Tema: Utilitarismo (Mill) y su resumen final", url: "../tema.html?tema=utilitarismo" },
       { texto: "Tema: Ética de Kant", url: "../tema.html?tema=etica_kant" },
       { texto: "Tema: Sartre", url: "../tema.html?tema=sartre" },
-      { texto: "Diálogo con Aristóteles (para ensayar preguntas)", url: "../dialogo/chat.html?filosofo=aristoteles" }
+      { texto: "Diálogo para tu proyecto (Sócrates tutor o un pensador del tema)", url: "../dialogo/proyecto.html?proyecto=t3&tema=sentido" }
     ],
     libros: [
       "Viktor Frankl, El hombre en busca de sentido.",
