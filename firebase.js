@@ -4,7 +4,11 @@
  * perfiles de usuario (users), registro de sesiones (sesiones) y
  * guardado de progreso por tema/actividad (progreso_temas).
  *
- * Versión: v1.5.0 (2026-11-26)
+ * Versión: v1.6.0 (2026-12-16)
+ *   - App Check (reCAPTCHA v3): en la web publicada, y solo cuando APP_CHECK_CLAVE_SITIO tiene
+ *     la clave del sitio, cada pedido a las Cloud Functions lleva un token que prueba que sale
+ *     de juliolaz.github.io. Sin clave (o en localhost y en las pruebas) no hace nada.
+ * v1.5.0 (2026-11-26)
  *   - metadata.planVocacional (ficha «Mi plan» de la orientación vocacional) se guarda
  *     SIEMPRE en el campo planVocacional (la última ficha, aunque no mejore el puntaje)
  * v1.4.0 (2026-10-26)
@@ -36,6 +40,7 @@ import {
   getFirestore, doc, setDoc, getDoc, updateDoc, serverTimestamp,
   collection, query, where, orderBy, limit, getDocs
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app-check.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyA8GSBbszBeBIVG3C56xfC5yao_1m2UPcQ",
@@ -49,6 +54,20 @@ const firebaseConfig = {
 };
 
 export const app = initializeApp(firebaseConfig);
+
+// App Check: clave del SITIO de reCAPTCHA v3 (es pública, va en la página). La clave SECRETA
+// nunca va acá: el docente la pega solo en Firebase Console → App Check.
+const APP_CHECK_CLAVE_SITIO = "";
+if (APP_CHECK_CLAVE_SITIO && location.hostname === "juliolaz.github.io") {
+  try {
+    initializeAppCheck(app, {
+      provider: new ReCaptchaV3Provider(APP_CHECK_CLAVE_SITIO),
+      isTokenAutoRefreshEnabled: true,
+    });
+  } catch (e) {
+    console.warn("App Check no se pudo iniciar:", e.message);
+  }
+}
 export const auth = getAuth(app);
 auth.languageCode = "es"; // emails de Firebase (recuperar contraseña) en español
 export const db = getFirestore(app);

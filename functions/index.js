@@ -10,6 +10,9 @@
  * prueba el siguiente. Si ninguno responde, devuelve "unavailable" (el chat
  * avisa al alumno; ya no hay respuestas simuladas).
  *
+ * V8.10 (2026-12-16): App Check preparado. Las funciones de IA (chatFilosofo, examen y
+ *   dialogoProyecto) anotan en los registros los pedidos sin token de App Check («🛡️ Sin App
+ *   Check») mientras APP_CHECK_OBLIGATORIO sea false; con true los rechazan (enforceAppCheck).
  * V8.9 (2026-12-16): dialogoProyecto: «Diálogo para tu proyecto» (dialogo/proyecto.html). El grupo
  *   conversa 8 intercambios con Sócrates tutor o con un pensador armado con la ficha de su examen
  *   (examen.json) sobre su pregunta y la etapa del trabajo; al final, la ficha «Lo que me llevo».
@@ -77,6 +80,17 @@ const db = getFirestore();
 
 const GOOGLE_API_KEY = defineSecret("GOOGLE_API_KEY");
 const OPENROUTER_KEY = defineSecret("OPENROUTER_KEY");
+
+// App Check (V8.10): la web (firebase.js) manda un token que prueba que el pedido sale de
+// juliolaz.github.io. Mientras APP_CHECK_OBLIGATORIO sea false, solo se anotan los pedidos que
+// llegan sin token; cuando los registros muestren que todos lo traen, se pasa a true y se publica:
+// desde ahí las funciones de IA rechazan los pedidos que no vienen de la web.
+const APP_CHECK_OBLIGATORIO = false;
+const OPCIONES_APP_CHECK = {enforceAppCheck: APP_CHECK_OBLIGATORIO};
+
+function anotarAppCheck(request, funcion) {
+  if (!request.app) logger.warn(`🛡️ Sin App Check: ${funcion} (${request.auth?.uid || "sin sesión"})`);
+}
 
 // ═══════════════════════════════════════════════════════════════
 // 🤖 MODELOS DE IA (en orden de preferencia — editar acá cuando cambien)
@@ -844,11 +858,13 @@ exports.chatFilosofo = onCall(
     memory: "256MiB",
     timeoutSeconds: 60,
     secrets: [GOOGLE_API_KEY, OPENROUTER_KEY],
+    ...OPCIONES_APP_CHECK,
   },
   async (request) => {
     const inicioTiempo = Date.now();
     const data = request.data;
     const auth = request.auth;
+    anotarAppCheck(request, "chatFilosofo");
 
     logger.info("═══════════════════════════════════════════════════");
     logger.info("📨 Nueva petición de chat recibida");
@@ -1360,10 +1376,12 @@ const OPCIONES_EXAMEN = {
   cors: true,
   memory: "256MiB",
   secrets: [GOOGLE_API_KEY, OPENROUTER_KEY],
+  ...OPCIONES_APP_CHECK,
 };
 
 function requerirAuth(request) {
   if (!request.auth) throw new HttpsError("unauthenticated", "Tenés que iniciar sesión para rendir el examen");
+  anotarAppCheck(request, "examen");
   return request.auth;
 }
 
@@ -1676,6 +1694,7 @@ exports.dialogoProyecto = onCall({...OPCIONES_EXAMEN, timeoutSeconds: 60}, async
   let lockRef = null;
   try {
     if (!request.auth) throw new HttpsError("unauthenticated", "Tenés que iniciar sesión para usar el diálogo");
+    anotarAppCheck(request, `dialogoProyecto/${request.data?.accion || "?"}`);
     const auth = request.auth;
     const admin = esAdmin(auth);
     const data = request.data || {};
