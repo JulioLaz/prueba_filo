@@ -24,7 +24,8 @@
  * copia en Firebase (users/{uid}.sorpresa, v1.2.0): en otro dispositivo se sigue igual.
  * Solo alumnos (y el docente en «Vista: Como alumno»), con al menos un tema empezado.
  *
- * Versión: v1.2.0 (2026-12-17) — copia en Firebase (users/{uid}.sorpresa): cualquier dispositivo
+ * Versión: v1.2.1 (2026-12-17) — avisa «sorpresa:lista» también al cerrar la pregunta (vitrina, js/vitrina.js)
+ * v1.2.0 (2026-12-17) — copia en Firebase (users/{uid}.sorpresa): cualquier dispositivo
  * v1.1.0 (2026-12-17) — intriga (pregunta de mañana), ideas dominadas y figurita dorada
  * v1.0.0 (2026-12-16)
  */
@@ -452,7 +453,10 @@ export async function abrirPregunta() {
     await mostrarResultado(elegida, anotado);
   }));
 
-  const cerrar = () => { modal.remove(); document.body.classList.remove('sorpresa-abierta'); document.removeEventListener('keydown', teclas); mostrarFranja(); };
+  const cerrar = () => {
+    modal.remove(); document.body.classList.remove('sorpresa-abierta'); document.removeEventListener('keydown', teclas); mostrarFranja();
+    document.dispatchEvent(new CustomEvent('sorpresa:lista'));   // la vitrina pega la estrella nueva
+  };
   const teclas = (e) => { if (e.key === 'Escape') cerrar(); };
   document.addEventListener('keydown', teclas);
   modal.querySelector('.sorpresa-x').addEventListener('click', cerrar);
@@ -469,7 +473,8 @@ async function alCargar(detalle) {
   uid = detalle?.uid || null;
   if (enModoAlumno()) await bajar();
   mostrarFranja();
-  document.dispatchEvent(new CustomEvent('sorpresa:lista'));   // el álbum vuelve a mirar las doradas
+  window.__sorpresaLista = true;
+  document.dispatchEvent(new CustomEvent('sorpresa:lista'));   // el álbum vuelve a mirar las doradas; la vitrina se dibuja
 }
 
 document.addEventListener('progreso:listo', (e) => alCargar(e.detail));
