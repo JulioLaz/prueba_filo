@@ -19,12 +19,13 @@
  * la racha sigue en juego hasta el domingo. Las vacaciones de verano (del 20 de diciembre a fines de
  * febrero) no la cortan.
  *
- * Todo se guarda en este dispositivo (localStorage filosofia.sorpresa.<uid>,
- * filosofia.sorpresa.historial.<uid> — ver js/sorpresa-datos.js — y filosofia.racha.<uid>);
- * no escribe en Firebase.
+ * Se guarda en el dispositivo (localStorage filosofia.sorpresa.<uid>,
+ * filosofia.sorpresa.historial.<uid> — ver js/sorpresa-datos.js — y filosofia.racha.<uid>) y una
+ * copia en Firebase (users/{uid}.sorpresa, v1.2.0): en otro dispositivo se sigue igual.
  * Solo alumnos (y el docente en «Vista: Como alumno»), con al menos un tema empezado.
  *
- * Versión: v1.1.0 (2026-12-17) — intriga (pregunta de mañana), ideas dominadas y figurita dorada
+ * Versión: v1.2.0 (2026-12-17) — copia en Firebase (users/{uid}.sorpresa): cualquier dispositivo
+ * v1.1.0 (2026-12-17) — intriga (pregunta de mañana), ideas dominadas y figurita dorada
  * v1.0.0 (2026-12-16)
  */
 import { ACIERTOS_DORADA, DIAS_CONFIRMAR, claveHistorial, historial, aciertosPorTema, dominio } from './sorpresa-datos.js';
@@ -99,6 +100,62 @@ const enModoAlumno = () => estado?.modo === 'alumno' && !!uid;
 const temasEmpezados = () => AVAILABLE_THEMES.filter((t) => ES_UNIDAD(t) && estado?.porTema.get(t.id)?.empezado);
 const clave = (p) => `${p.tema}/${p.id}`;
 const manana = () => { const d = new Date(); d.setDate(d.getDate() + 1); return fmt(d); };
+
+// ─── Firebase (v1.2.0): copia en users/{uid}.sorpresa para verla en cualquier dispositivo ───
+// localStorage sigue siendo la copia de trabajo; al abrir el inicio gana la copia más nueva
+// (campo «actualizado») y las semanas de la racha se unen. Las reglas ya permiten que cada
+// alumno escriba en su perfil campos que no sean rol, email, curso, DNI ni avatar.
+let fb = null;
+async function firebase() {
+  if (!fb) { try { fb = await import('/prueba_filo/firebase.js'); } catch { fb = {}; } }
+  return fb;
+}
+const kActualizado = () => `filosofia.sorpresa.actualizado.${uid}`;
+let subida = null;
+function marcarCambio() {
+  guardar(kActualizado(), Date.now());
+  clearTimeout(subida);
+  subida = setTimeout(subir, 300);
+}
+async function subir() {
+  const f = await firebase();
+  if (!uid || !f.updateDoc || !f.doc || !f.db) return;
+  const sorpresa = { dia: leer(K.dia()), hist: leer(K.hist()), racha: leer(K.racha()) || [], actualizado: leer(kActualizado()) || Date.now() };
+  try {
+    await f.updateDoc(f.doc(f.db, 'users', uid), { sorpresa });
+  } catch (e) {
+    console.warn('⚠️ Pregunta sorpresa: no se pudo guardar en Firebase', e?.code || e);
+  }
+}
+/** Trae la copia de Firebase y se queda con la más nueva (la racha se une). */
+async function bajar() {
+  const f = await firebase();
+  if (!uid || !f.getDoc || !f.doc || !f.db) return;
+  let remoto = null;
+  try {
+    const snap = await Promise.race([f.getDoc(f.doc(f.db, 'users', uid)),
+      new Promise((_, no) => setTimeout(() => no(new Error('sin respuesta')), 5000))]);
+    remoto = snap?.exists?.() ? snap.data()?.sorpresa || null : null;
+  } catch (e) {
+    console.warn('⚠️ Pregunta sorpresa: no se pudo leer de Firebase', e?.code || e?.message || e);
+    return;
+  }
+  const local = Number(leer(kActualizado())) || 0;
+  const delRemoto = Number(remoto?.actualizado) || 0;
+  const racha = [...new Set([...(leer(K.racha()) || []), ...(remoto?.racha || [])])].sort().slice(-200);
+  const faltanSemanas = racha.length !== (remoto?.racha || []).length;
+  if (remoto && delRemoto > local) {
+    if (remoto.dia) guardar(K.dia(), remoto.dia);
+    if (remoto.hist) guardar(K.hist(), remoto.hist);
+    guardar(K.racha(), racha);
+    guardar(kActualizado(), delRemoto);
+    if (faltanSemanas) await subir();
+  } else if ((leer(K.dia()) || leer(K.hist())) && (!remoto || local > delRemoto || faltanSemanas)) {
+    guardar(K.racha(), racha);
+    if (!local) guardar(kActualizado(), Date.now());
+    await subir();
+  }
+}
 
 // ─── Racha ───
 function semanasActivas() {
@@ -213,6 +270,7 @@ async function sorpresaDeHoy() {
   hist.ultimoTema = dia.tema;
   hist.proxima = null;
   guardar(K.hist(), hist);
+  marcarCambio();
   return dia;
 }
 
@@ -244,6 +302,7 @@ async function anotarRespuesta(dia, correcta) {
   if (proxima) hist.proxima = { ...proxima, fecha: manana() };
   guardar(K.hist(), hist);
   sumarSemanaDeHoy();
+  marcarCambio();
   return { logro, proxima: hist.proxima };
 }
 
@@ -405,10 +464,12 @@ export async function abrirPregunta() {
   (modal.querySelector('.sorpresa-opcion:not([disabled])') || modal.querySelector('.sorpresa-cerrar')).focus();
 }
 
-function alCargar(detalle) {
+async function alCargar(detalle) {
   estado = detalle?.estado || null;
   uid = detalle?.uid || null;
+  if (enModoAlumno()) await bajar();
   mostrarFranja();
+  document.dispatchEvent(new CustomEvent('sorpresa:lista'));   // el álbum vuelve a mirar las doradas
 }
 
 document.addEventListener('progreso:listo', (e) => alCargar(e.detail));

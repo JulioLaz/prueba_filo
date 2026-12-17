@@ -15,12 +15,16 @@
  *  - dominio: la acertada queda «en camino», vuelve a la semana como confirmación y, acertada,
  *    queda dominada («Ideas que ya dominás: N»); no se vuelve a anunciar;
  *  - figurita dorada: avance «1 de 3» y, al tercer día acertado, «¡Ganaste la figurita dorada!»;
+ *  - Firebase: al responder sube la copia a users/{uid}.sorpresa (solo ese campo); en otro
+ *    dispositivo trae la copia más nueva (respuesta de hoy, intriga, dominadas, racha, dorada);
+ *    una copia local más nueva no se pisa y se sube;
  *  - racha: semanas anteriores con actividad y nada esta semana → «en juego» con aviso; al
  *    responder, la semana suma; vacaciones de verano no la cortan;
  *  - compu y celular sin desborde; sin errores JS.
  *
  * Uso:  node tools/pruebas/ver_sorpresa.mjs
- * Versión: v1.1.0 (2026-12-17) — intriga, ideas dominadas y figurita dorada
+ * Versión: v1.2.0 (2026-12-17) — copia en Firebase (cualquier dispositivo)
+ * v1.1.0 (2026-12-17) — intriga, ideas dominadas y figurita dorada
  * v1.0.0 (2026-12-16)
  */
 import fs from 'fs';
@@ -34,7 +38,13 @@ const GET_DOCS = `export async function getDocs(q){
      return { docs, size: docs.length, empty: !docs.length, forEach: (fn) => docs.forEach(fn) };
    }`;
 const VACIO = 'export async function getDocs(){ return { docs: [], forEach(){} }; }';
-const FIREBASE = STUB_FIREBASE.replace(VACIO, GET_DOCS);
+// Perfil en Firestore (simulado): getDoc lee window.__docs y updateDoc anota en window.__updates
+const DOC_VIEJO = 'export function doc(){ return {}; } export async function getDoc(){ return { exists:()=>false, data:()=>({}) }; }';
+const DOC_NUEVO = `export function doc(d,...p){ return { path: p.join('/') }; }
+export async function getDoc(r){ const v = window.__docs?.[r?.path]; return { exists:()=>!!v, data:()=>v ? JSON.parse(JSON.stringify(v)) : ({}) }; }
+export async function updateDoc(r, datos){ (window.__updates ||= []).push({ path: r?.path, datos: JSON.parse(JSON.stringify(datos)) }); }`;
+if (!STUB_FIREBASE.includes(DOC_VIEJO)) throw new Error('El simulado de comun.mjs cambió: revisar DOC_VIEJO');
+const FIREBASE = STUB_FIREBASE.replace(VACIO, GET_DOCS).replace(DOC_VIEJO, DOC_NUEVO);
 const SIN_SESION = FIREBASE.replace("export const auth={currentUser:{uid:'alu1'}};", 'export const auth={currentUser:null};');
 const FIRESTORE = STUB_FIRESTORE.replace(VACIO, GET_DOCS);
 const gstatic = (url) => (url.includes('firestore') ? FIRESTORE : url.includes('functions') ? STUB_FUNCTIONS
@@ -60,15 +70,16 @@ function preguntas(tema) {
 const SOLO_ETICA = [doc('etica_aristoteles', 'material', 100, 0.01), doc('etica_aristoteles', 'caza', 40, 0.01)];
 const DOS_TEMAS = [...SOLO_ETICA, doc('sartre', 'quiz', 80, 30)];
 
-async function abrir(b, url, { progreso = [], viewport = { width: 1280, height: 900 }, sinSesion = false, local = null } = {}) {
+async function abrir(b, url, { progreso = [], viewport = { width: 1280, height: 900 }, sinSesion = false, local = null, docs = null } = {}) {
   const ctx = await b.newContext({ viewport });
   const page = await ctx.newPage();
   const errores = [];
   page.on('pageerror', (e) => errores.push(e.message));
-  await page.addInitScript(([p, l]) => {
+  await page.addInitScript(([p, l, d]) => {
     window.__progreso = p;
+    if (d) window.__docs = d;   // documentos de Firestore (simulado): la copia de la sorpresa en users/alu1
     try { if (l && !localStorage.getItem('__sembrado')) { Object.entries(l).forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v))); localStorage.setItem('__sembrado', '1'); } } catch {}
-  }, [progreso, local]);
+  }, [progreso, local, docs]);
   await servirRepo(page, { firebaseJs: sinSesion ? SIN_SESION : FIREBASE, gstatic });
   await page.goto(`${BASE}/${url}`);
   await page.waitForTimeout(3000);
@@ -105,6 +116,7 @@ async function main_ver_sorpresa() {
     const dia = await diaGuardado(page);
     const q = preguntas(dia.tema).find((x) => x.id === dia.id);
     const correcta = q.answers.findIndex((a) => a.correct);
+    await page.mouse.move(0, 0);   // que ningún botón quede con el color de hover
     const modal = await page.$eval('#sorpresa-modal', (m) => ({ pregunta: m.querySelector('h2').textContent, opciones: m.querySelectorAll('.sorpresa-opcion').length,
       botones: [...m.querySelectorAll('.sorpresa-ir, .sorpresa-cerrar')].map((x) => getComputedStyle(x).backgroundColor) }));
     check(`${nombre}: ventana con la pregunta y sus opciones`, modal.pregunta === q.question && modal.opciones === q.answers.length && modal.botones.every((c) => c === VIOLETA), JSON.stringify(modal));
@@ -248,6 +260,57 @@ async function main_ver_sorpresa() {
     const fig = await page.$eval('#album-modal .figurita[data-tema="etica_aristoteles"]', (e) => e.textContent.replace(/\s+/g, ' '));
     check('el álbum avisa que la dorada está lista al aprobar', /Dorada lista: aprobá el tema/.test(fig), fig);
     check('dorada: sin errores JS', propios(errores).length === 0, propios(errores).join(' | '));
+    await ctx.close();
+  }
+
+  // ---------- Firebase: copia en users/{uid}.sorpresa (cualquier dispositivo) ----------
+  {
+    // Al responder, se sube la copia
+    const { page, errores, ctx } = await abrir(b, 'index.html', { progreso: SOLO_ETICA });
+    await page.click('#sorpresa-dia .sorpresa-btn');
+    await page.waitForTimeout(500);
+    const dia = await diaGuardado(page);
+    const q = ETICA.find((x) => x.id === dia.id);
+    await page.click(`#sorpresa-modal .sorpresa-opcion[data-i="${q.answers.findIndex((a) => a.correct)}"]`);
+    await page.waitForTimeout(900);
+    const sub = await page.evaluate(() => (window.__updates || []).filter((u) => u.path === 'users/alu1' && u.datos.sorpresa).at(-1)?.datos.sorpresa);
+    check('Firebase: al responder sube la copia a users/{uid}.sorpresa', sub && sub.dia?.respondida && sub.dia.id === dia.id && sub.hist?.aConfirmar?.some((p) => p.id === dia.id)
+      && sub.hist.proxima && sub.racha?.length >= 1 && sub.actualizado > 0, JSON.stringify(sub)?.slice(0, 200));
+    const solo = await page.evaluate(() => Object.keys((window.__updates || []).at(-1)?.datos || {}));
+    check('Firebase: solo escribe el campo «sorpresa» del perfil', solo.length === 1 && solo[0] === 'sorpresa', JSON.stringify(solo));
+    check('Firebase (subir): sin errores JS', propios(errores).length === 0, propios(errores).join(' | '));
+    await ctx.close();
+  }
+  {
+    // Otro dispositivo (sin nada guardado): trae la copia más nueva de Firebase
+    const q = ETICA[2];
+    const remoto = { sorpresa: { actualizado: Date.now() - 60000, racha: [lunesDe(Date.now()), lunesDe(Date.now() - 7 * DIA)],
+      dia: { fecha: haceDias(0), tema: 'etica_aristoteles', id: q.id, tipo: 'nueva', repaso: false, orden: q.answers.map((_, i) => i), respondida: true,
+        elegida: q.answers.findIndex((a) => a.correct), correcta: true },
+      hist: { vistas: [{ tema: 'etica_aristoteles', id: q.id }], pendientes: [], aConfirmar: [], dominadas: ['etica_aristoteles/' + ETICA[0].id, 'etica_aristoteles/' + ETICA[1].id],
+        aciertos: [{ tema: 'etica_aristoteles', fecha: haceDias(10) }, { tema: 'etica_aristoteles', fecha: haceDias(5) }, { tema: 'etica_aristoteles', fecha: haceDias(0) }],
+        proxima: { tema: 'etica_aristoteles', id: ETICA[4].id, tipo: 'nueva', fecha: haceDias(-1) } } } };
+    const { page, errores, ctx } = await abrir(b, 'index.html', { progreso: SOLO_ETICA, docs: { 'users/alu1': remoto } });
+    const f = await franja(page);
+    check('otro dispositivo: trae de Firebase la respuesta de hoy, la intriga, las ideas dominadas y la racha',
+      f && /¡Hoy acertaste!/.test(f.texto) && f.texto.includes(ETICA[4].question.slice(0, 30)) && /Ideas que ya dominás: 2/.test(f.texto) && f.racha === '2', JSON.stringify(f));
+    await page.click('#album-resumen .album-btn');
+    await page.waitForTimeout(600);
+    const fig = await page.$eval('#album-modal .figurita[data-tema="etica_aristoteles"]', (e) => e.textContent.replace(/\s+/g, ' '));
+    check('otro dispositivo: el álbum ve la dorada ganada en el otro', /Dorada lista: aprobá el tema/.test(fig), fig);
+    check('Firebase (bajar): sin errores JS', propios(errores).length === 0, propios(errores).join(' | '));
+    await ctx.close();
+  }
+  {
+    // La copia local es más nueva que la de Firebase: no se pisa y se sube
+    const q = ETICA[6];
+    const local = { 'filosofia.sorpresa.historial.alu1': { vistas: [], pendientes: [], aConfirmar: [], dominadas: ['etica_aristoteles/' + q.id], aciertos: [] },
+      'filosofia.sorpresa.actualizado.alu1': Date.now() - 1000 };
+    const remoto = { sorpresa: { actualizado: Date.now() - 86400000, racha: [], dia: null, hist: { vistas: [], pendientes: [], dominadas: [] } } };
+    const { page, ctx } = await abrir(b, 'index.html', { progreso: SOLO_ETICA, local, docs: { 'users/alu1': remoto } });
+    const f = await franja(page);
+    const sub = await page.evaluate(() => (window.__updates || []).filter((u) => u.datos.sorpresa).at(-1)?.datos.sorpresa);
+    check('la copia local más nueva no se pisa y se sube a Firebase', /Ideas que ya dominás: 1/.test(f?.texto || '') && sub?.hist?.dominadas?.length === 1, JSON.stringify([f?.texto, sub?.hist?.dominadas]));
     await ctx.close();
   }
 

@@ -16,7 +16,8 @@
  * Figurita dorada (v1.1.0): 3 preguntas sorpresa acertadas de ese filósofo en días distintos
  * (js/sorpresa-datos.js). Las pegadas se ven doradas; en las demás se ve el avance («Dorada: 2 de 3»).
  *
- * Versión: v1.1.0 (2026-12-17) — figuritas doradas
+ * Versión: v1.1.1 (2026-12-17) — con el álbum abierto, las doradas se actualizan al llegar la copia de Firebase
+ * v1.1.0 (2026-12-17) — figuritas doradas
  * v1.0.0 (2026-12-16)
  */
 import { ACIERTOS_DORADA, aciertosPorTema } from './sorpresa-datos.js';
@@ -182,6 +183,19 @@ function alCargar(detalle) {
   }
 }
 
+// La copia de Firebase de la sorpresa llega después (js/sorpresa.js): si el álbum está abierto,
+// actualiza las doradas sin volver a dibujarlo (no se pierden los «¡Nueva!»)
+document.addEventListener('sorpresa:lista', () => {
+  const modal = document.getElementById('album-modal');
+  if (!modal) return;
+  modal.querySelectorAll('.figurita[data-tema]').forEach((a) => {
+    const pegada = a.classList.contains('pegada');
+    a.classList.toggle('dorada', pegada && esDorada(a.dataset.tema));
+    a.querySelector('.fig-oro')?.remove();
+    const oro = htmlOro(a.dataset.tema, pegada);
+    if (oro) a.insertAdjacentHTML('beforeend', oro);
+  });
+});
 document.addEventListener('progreso:listo', (e) => alCargar(e.detail));
 if (window.__progresoListo) alCargar(window.__progresoListo);
 window.abrirAlbum = abrirAlbum;
