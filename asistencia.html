@@ -10,7 +10,8 @@
   Lógica en js/asistencia.js; las validaciones y la hora las pone el servidor
   (functions/asistencia.js: asistenciaAlumno y asistenciaDocente).
 
-  Versión: v1.0.0 (2026-12-16)
+  Versión: v1.1.0 (2026-12-17) — nombre y apellido junto con el DNI si el perfil no los tiene
+  v1.0.0 (2026-12-16)
 -->
 <html lang="es">
 <head>
@@ -102,6 +103,9 @@
         <h2>Cargá tu DNI</h2>
         <p class="sub">Para dar el presente necesitamos tu DNI. Se carga una sola vez.</p>
         <form class="fila" id="formDni">
+          <!-- 2026-12-17: si el perfil no tiene nombre y apellido, se piden junto con el DNI -->
+          <input id="dniNombresAlu" maxlength="60" placeholder="Nombres" autocomplete="given-name" hidden>
+          <input id="dniApellidosAlu" maxlength="60" placeholder="Apellidos" autocomplete="family-name" hidden>
           <input id="dniAlumno" inputmode="numeric" maxlength="10" placeholder="DNI, sin puntos" autocomplete="off">
           <button type="submit" class="btn-violeta">Guardar DNI</button>
         </form>

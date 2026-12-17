@@ -17,7 +17,8 @@
  *  - botones violetas sin emojis, compu y celular sin desborde, sin errores JS.
  *
  * Uso:  node tools/pruebas/ver_asistencia.mjs
- * Versión: v1.0.0 (2026-12-16)
+ * Versión: v1.1.0 (2026-12-17) — cuentas sin nombre (lo piden con el DNI) y botón «Mostrar» de la contraseña
+ * v1.0.0 (2026-12-16)
  */
 import path from 'path';
 import { abrirNavegador, servirRepo, controles, BASE, SALIDA } from './comun.mjs';
@@ -62,8 +63,9 @@ export async function saveProgress(){}
 export async function login(){} export async function logout(){} export async function resetPassword(){}
 export function authErrorMessage(e, f){ return f; } export async function lockAvatar(){} export async function migrateLocalProgressToFirebase(){}
 export async function perfilSinDni(){ return !!window.__sinDni; }
+export async function faltaNombre(){ const d = window.__fake.docs['users/' + window.__usuario?.uid] || {}; return !d.nombres || !d.apellidos; }
 export async function recuperarPorDni(dni){ (window.__llamadas ||= []).push({ nombre: 'recuperarPorDni', data: { dni } }); return { enviado: true, email: 'al•••@pr•••.test' }; }
-export async function vincularDni(dni){ (window.__llamadas ||= []).push({ nombre: 'vincularDni', data: { dni } });
+export async function vincularDni(dni, nombre = null){ (window.__llamadas ||= []).push({ nombre: 'vincularDni', data: { dni, nombre } });
   const u = window.__usuario; window.__fake.set('users/' + u.uid, { ...(window.__fake.docs['users/' + u.uid] || {}), dni }); return { ok: true, dni }; }
 export async function registerStudent(email, pass, datos){ (window.__llamadas ||= []).push({ nombre: 'registerStudent', data: { email, ...datos } });
   if (datos.dni === '30111222') { const e = new Error('Ese DNI ya tiene cuenta (al•••@pr•••.test). Si es tuya, recuperala con tu DNI.'); e.code = 'dni/usado'; throw e; }
@@ -194,6 +196,21 @@ async function main_ver_asistencia() {
     check('alumno sin DNI: sin errores JS', errores.length === 0, errores.join(' | '));
     await ctx.close();
   }
+  // sin DNI y sin nombre (cuenta vieja con el perfil vacío)
+  {
+    const docs = { ...DOCS_ALUMNO, 'users/alu1': { role: 'student', curso: '6to A' } };
+    const { page, ctx, errores } = await abrir(b, 'asistencia.html', { usuario: ALUMNO, docs, numero: '4821' });
+    check('alumno sin DNI ni nombre: pide nombres, apellidos y DNI', await page.isVisible('#dniNombresAlu') && await page.isVisible('#dniApellidosAlu') && await page.isVisible('#dniAlumno'));
+    await page.fill('#dniNombresAlu', 'Viviana');
+    await page.fill('#dniApellidosAlu', 'Fuentes');
+    await page.fill('#dniAlumno', '23232323');
+    await page.click('#formDni button');
+    await page.waitForTimeout(200);
+    const v = (await llamadas(page, 'vincularDni'))[0];
+    check('alumno sin DNI ni nombre: manda el nombre con el DNI', await page.isHidden('#cardDni') && v?.nombre?.nombres === 'Viviana' && v?.nombre?.apellidos === 'Fuentes', JSON.stringify(v));
+    check('alumno sin DNI ni nombre: sin errores JS', errores.length === 0, errores.join(' | '));
+    await ctx.close();
+  }
   // sin sesión
   {
     const { page, ctx } = await abrir(b, 'asistencia.html', { usuario: null, docs: {} });
@@ -312,11 +329,28 @@ async function main_ver_asistencia() {
       document.getElementById('registerModal').style.display = 'none'; document.documentElement.setAttribute('data-logged', '1'); });
     await page.waitForTimeout(300);
     check('cuenta vieja sin DNI: ventana «Cargá tu DNI»', await page.isVisible('#dniModal'));
+    check('cuenta vieja sin nombre: pide nombres y apellidos', await page.isVisible('#dniNombres') && await page.isVisible('#dniApellidos'));
     check('con sesión: botón «Asistencia» violeta', await page.isVisible('#btnAsistencia') && (await botonesOk(page, '#btnAsistencia'))[0]?.ok);
     await page.fill('#dniInput', '30999888');
     await page.click('#dniGuardar');
     await page.waitForTimeout(200);
-    check('cuenta vieja: guarda el DNI y cierra la ventana', await page.isHidden('#dniModal') && (await llamadas(page, 'vincularDni'))[0]?.dni === '30999888');
+    check('cuenta vieja sin nombre: no guarda sin nombre', await page.isVisible('#dniModal') && (await llamadas(page, 'vincularDni')).length === 0);
+    await page.fill('#dniNombres', 'Viviana');
+    await page.fill('#dniApellidos', 'Fuentes');
+    await page.click('#dniGuardar');
+    await page.waitForTimeout(200);
+    const v = (await llamadas(page, 'vincularDni'))[0];
+    check('cuenta vieja: guarda el DNI con el nombre y cierra la ventana', await page.isHidden('#dniModal') && v?.dni === '30999888' &&
+      v?.nombre?.nombres === 'Viviana' && v?.nombre?.apellidos === 'Fuentes', JSON.stringify(v));
+    // ver la contraseña mientras se escribe
+    await page.evaluate(() => { document.getElementById('loginModal').style.display = 'flex'; });
+    await page.fill('#loginPass', 'abc"123');
+    await page.click('.ver-pass[data-pass="#loginPass"]');
+    check('ingreso: «Mostrar» deja ver la contraseña', await page.getAttribute('#loginPass', 'type') === 'text' && (await page.textContent('.ver-pass[data-pass="#loginPass"]')) === 'Ocultar');
+    await page.click('.ver-pass[data-pass="#loginPass"]');
+    check('ingreso: «Ocultar» la vuelve a tapar', await page.getAttribute('#loginPass', 'type') === 'password');
+    await page.mouse.move(0, 0);   // sin hover (al pasar el mouse se oscurece)
+    check('ingreso: botón «Mostrar» violeta y sin emojis', (await botonesOk(page, '.ver-pass[data-pass="#loginPass"]'))[0]?.ok);
     check('inicio: sin errores JS', errores.length === 0, errores.join(' | '));
     await ctx.close();
   }

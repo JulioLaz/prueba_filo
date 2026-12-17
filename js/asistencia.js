@@ -14,7 +14,8 @@
  * asistenciaAlumno y asistenciaDocente (functions/asistencia.js): el número, el plazo, el curso y
  * la hora los valida y los pone el servidor. El número solo lo lee el docente.
  *
- * Versión: v1.0.0 (2026-12-16)
+ * Versión: v1.1.0 (2026-12-17) — si el perfil no tiene nombre y apellido, se piden junto con el DNI
+ * v1.0.0 (2026-12-16)
  */
 import { app, auth, db, doc, getDoc, collection, query, where, getDocs, onAuthStateChanged, isCurrentUserAdmin, vincularDni } from "/prueba_filo/firebase.js";
 import { onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
@@ -211,10 +212,15 @@ async function iniciarAlumno(user) {
   A.config = config;
   $("subtitulo").textContent = `${config.curso} · ${p.nombreLista || [p.nombres, p.apellidos].filter(Boolean).join(" ") || user.email || ""}`;
   ver($("cardDni"), !A.dni);
+  // Perfil sin nombre o apellido: se piden junto con el DNI (v1.1.0)
+  const pideNombre = !A.dni && (!(p.nombres || "").trim() || !(p.apellidos || "").trim());
+  ver($("dniNombresAlu"), pideNombre);
+  ver($("dniApellidosAlu"), pideNombre);
   $("formDni").addEventListener("submit", async (ev) => {
     ev.preventDefault();
     try {
-      const r = await vincularDni($("dniAlumno").value);
+      const r = await vincularDni($("dniAlumno").value,
+        pideNombre ? { nombres: $("dniNombresAlu").value, apellidos: $("dniApellidosAlu").value } : null);
       A.dni = r?.dni || normalizarDni($("dniAlumno").value);
       ver($("cardDni"), false);
       pintarEstadoAlumno();

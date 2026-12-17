@@ -73,7 +73,10 @@
     <div class="modal-body auth-body">
       <form id="loginForm" class="auth-form">
         <input id="loginEmail" type="email" autocomplete="email" placeholder="Email" required>
-        <input id="loginPass" type="password" autocomplete="current-password" placeholder="Contraseña" required>
+        <div class="campo-pass">
+          <input id="loginPass" type="password" autocomplete="current-password" placeholder="Contraseña" required>
+          <button type="button" class="ver-pass" data-pass="#loginPass" aria-label="Mostrar la contraseña">Mostrar</button>
+        </div>
         <button type="submit" class="btn primary full" id="loginSubmitBtn">Ingresar</button>
         <a href="#" id="forgotPassword" style="text-align:center; font-size:0.85rem; color:#00bcd4; text-decoration:none;">¿Olvidaste tu contraseña?</a>
         <a href="#" id="recuperarDni" style="text-align:center; font-size:0.85rem; color:#00bcd4; text-decoration:none;">¿No recordás tu email? Recuperá tu cuenta con tu DNI</a>
@@ -165,13 +168,16 @@
                  class="form-input">
           <small class="form-help">Usa un email que puedas recordar fácilmente</small>
 
-          <input id="regPass" 
-                 type="password" 
-                 placeholder="Contraseña *" 
-                 required 
-                 minlength="6"
-                 autocomplete="new-password"
-                 class="form-input">
+          <div class="campo-pass">
+            <input id="regPass"
+                   type="password"
+                   placeholder="Contraseña *"
+                   required
+                   minlength="6"
+                   autocomplete="new-password"
+                   class="form-input">
+            <button type="button" class="ver-pass" data-pass="#regPass" aria-label="Mostrar la contraseña">Mostrar</button>
+          </div>
           <small class="form-help">Mínimo 6 caracteres</small>
         </div>
 
@@ -231,6 +237,11 @@
     <div class="modal-body auth-body">
       <p style="margin:0 0 10px">Lo pedimos una sola vez: sirve para la asistencia y para recuperar tu cuenta. Después no se puede cambiar.</p>
       <form id="dniForm" class="auth-form">
+        <!-- 2026-12-17: si el perfil no tiene nombre y apellido, se piden acá (si no, la lista del curso queda con el DNI) -->
+        <div id="dniNombreFila" style="display:none; gap:10px; flex-wrap:wrap">
+          <input id="dniNombres" type="text" maxlength="60" placeholder="Nombres" autocomplete="given-name" class="form-input" style="flex:1; min-width:140px">
+          <input id="dniApellidos" type="text" maxlength="60" placeholder="Apellidos" autocomplete="family-name" class="form-input" style="flex:1; min-width:140px">
+        </div>
         <input id="dniInput" type="text" inputmode="numeric" maxlength="10" placeholder="DNI, sin puntos" autocomplete="off" class="form-input" required>
         <button type="submit" id="dniGuardar" class="btn full" style="background:#805ad5;color:#fff">Guardar DNI</button>
         <div id="dniMensaje" class="error-display" style="display:none"></div>
@@ -436,6 +447,7 @@ import {
   resetPassword,
   vincularDni,
   perfilSinDni,
+  faltaNombre,
   recuperarPorDni,
   authErrorMessage,
   lockAvatar, 
@@ -504,7 +516,13 @@ const refreshAuthUI = async () => {
 
     // Cuentas creadas antes de pedir el DNI: lo cargan una sola vez (2026-12-16)
     try {
-      if (await perfilSinDni() && $("#registerModal")?.style.display !== "flex" && !sessionStorage.getItem("dni.mas-tarde")) show($("#dniModal"));
+      if (await perfilSinDni() && $("#registerModal")?.style.display !== "flex" && !sessionStorage.getItem("dni.mas-tarde")) {
+        // Perfil sin nombre o apellido: se piden junto con el DNI (2026-12-17)
+        const pide = await faltaNombre();
+        $("#dniNombreFila").style.display = pide ? "flex" : "none";
+        $("#dniNombres").required = $("#dniApellidos").required = pide;
+        show($("#dniModal"));
+      }
     } catch (e) { console.warn("No se pudo revisar el DNI:", e); }
     
     // Mostrar botón de admin si es administrador
@@ -829,7 +847,9 @@ $("#dniForm")?.addEventListener("submit", async (e) => {
   btn.disabled = true;
   btn.textContent = "Guardando...";
   try {
-    await vincularDni($("#dniInput").value);
+    const pideNombre = $("#dniNombreFila")?.style.display === "flex";
+    await vincularDni($("#dniInput").value,
+      pideNombre ? { nombres: $("#dniNombres").value, apellidos: $("#dniApellidos").value } : null);
     hide($("#dniModal"));
     toast("Listo: tu DNI quedó guardado.");
   } catch (err) {
@@ -840,6 +860,17 @@ $("#dniForm")?.addEventListener("submit", async (e) => {
     btn.textContent = "Guardar DNI";
   }
 });
+// Ver la contraseña mientras se escribe (2026-12-17): según el teclado, algunos signos cambian
+document.querySelectorAll(".ver-pass").forEach((b) => b.addEventListener("click", () => {
+  const input = document.querySelector(b.dataset.pass);
+  if (!input) return;
+  const mostrar = input.type === "password";
+  input.type = mostrar ? "text" : "password";
+  b.textContent = mostrar ? "Ocultar" : "Mostrar";
+  b.setAttribute("aria-label", mostrar ? "Ocultar la contraseña" : "Mostrar la contraseña");
+  input.focus();
+}));
+
 // Si lo cierra, no se vuelve a abrir solo hasta la próxima vez que abra la app
 $("#dniModal .close")?.addEventListener("click", () => { try { sessionStorage.setItem("dni.mas-tarde", "1"); } catch {} });
 

@@ -1,5 +1,6 @@
 /*
- * registro_completo.mjs — v1.0.0 (2026-12-17)
+ * registro_completo.mjs — v1.1.0 (2026-12-17): caso 6 (perfil vacío) y botón «Mostrar»
+ * v1.0.0 (2026-12-17)
  * Prueba de punta a punta del registro con DNI y del ingreso: la página de inicio real,
  * firebase.js real y el emulador con Auth, Firestore (reglas reales) y las Cloud Functions reales.
  * Las demás pruebas usan Firebase simulado o llaman a las funciones directamente; esta recorre
@@ -11,7 +12,9 @@
  *  3. Otro email con el mismo DNI → el mismo aviso; no se crea la cuenta.
  *  4. El mismo email con otro DNI → «Este email ya está registrado»; el DNI nuevo queda libre.
  *  5. Cuenta vieja sin DNI → al ingresar aparece «Cargá tu DNI» y lo guarda.
- *  6. Lista cerrada y DNI fuera de la lista → aviso y no se crea la cuenta.
+ *  6. Cuenta vieja con el perfil vacío → «Cargá tu DNI» pide también nombre y apellido y la lista
+ *     queda con el nombre (no con el DNI); el botón «Mostrar» deja ver la contraseña.
+ *  7. Lista cerrada y DNI fuera de la lista → aviso y no se crea la cuenta.
  *
  * Usa firebase_pruebas.json (en la raíz del repo: el emulador exige que las reglas y las funciones
  * estén dentro de la carpeta de la configuración). No es el firebase.json con el que se publica.
@@ -116,7 +119,7 @@ async function cuentaExiste(email) {
 }
 
 // Cuenta creada antes de que se pidiera el DNI: Auth + perfil sin dni
-async function crearCuentaVieja(email) {
+async function crearCuentaVieja(email, { sinNombre = false } = {}) {
   const r = await fetch(`${AUTH_URL}/accounts:signUp?key=fake`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password: 'secreto123', returnSecureToken: true }),
@@ -125,7 +128,9 @@ async function crearCuentaVieja(email) {
   const s = (v) => ({ stringValue: v });
   await fetch(`${FS_URL}/users/${localId}`, {
     method: 'PATCH', headers: ADMIN,
-    body: JSON.stringify({ fields: { email: s(email), nombres: s('Ana'), apellidos: s('Vieja'), nickname: s('Ana'), role: s('student'), curso: s('6to A'), avatarType: s('emoji'), avatarValue: s('🦉') } }),
+    body: JSON.stringify({ fields: sinNombre
+      ? { email: s(email), displayName: s(''), nombres: s(''), apellidos: s(''), nickname: s(''), role: s('student'), curso: s('6to A'), avatarType: { nullValue: null } }
+      : { email: s(email), nombres: s('Ana'), apellidos: s('Vieja'), nickname: s('Ana'), role: s('student'), curso: s('6to A'), avatarType: s('emoji'), avatarValue: s('🦉') } }),
   });
   return localId;
 }
@@ -242,7 +247,35 @@ async function main_registro_completo() {
     await ctx.close();
   }
 
-  console.log('6) Lista cerrada y DNI fuera de la lista');
+  console.log('6) Cuenta vieja con el perfil vacío (sin nombre)');
+  const emailVacio = `vacia${t}@prueba.test`;
+  const dniVacio = `6${t}5`;
+  const uidVacio = await crearCuentaVieja(emailVacio, { sinNombre: true });
+  {
+    const { ctx, page, errores } = await abrirInicio(browser, fbJs);
+    await page.click('#openLogin');
+    await page.fill('#loginEmail', emailVacio);
+    await page.fill('#loginPass', 'secreto123');
+    await page.click('.ver-pass[data-pass="#loginPass"]');
+    ok(await page.getAttribute('#loginPass', 'type') === 'text', '«Mostrar» deja ver la contraseña al ingresar');
+    await page.click('#loginSubmitBtn');
+    const aparece = await page.waitForFunction(() => document.querySelector('#dniModal')?.style.display === 'flex', null, { timeout: 30000 }).then(() => true).catch(() => false);
+    ok(aparece && await page.isVisible('#dniNombres') && await page.isVisible('#dniApellidos'), '«Cargá tu DNI» pide también nombres y apellidos');
+    if (aparece) {
+      await page.fill('#dniNombres', 'Viviana');
+      await page.fill('#dniApellidos', 'Fuentes');
+      await page.fill('#dniInput', dniVacio);
+      await page.click('#dniGuardar');
+      await page.waitForFunction(() => document.querySelector('#dniModal')?.style.display === 'none', null, { timeout: 30000 }).catch(() => {});
+      const p = await leerDoc(`users/${uidVacio}`);
+      ok(str(p, 'dni') === dniVacio && str(p, 'nombres') === 'Viviana' && str(p, 'apellidos') === 'Fuentes', 'el perfil queda con DNI, nombres y apellidos (las reglas lo permiten)');
+      ok(str(await leerDoc(`padron/${dniVacio}`), 'nombre') === 'Fuentes, Viviana', 'en la lista del curso figura «Fuentes, Viviana» (no el DNI)');
+    }
+    ok(errores.length === 0, `sin errores JS ${errores.join(' | ')}`);
+    await ctx.close();
+  }
+
+  console.log('7) Lista cerrada y DNI fuera de la lista');
   await escribirConfig(true);
   const email6 = `fuera${t}@prueba.test`;
   r = await registrar(browser, fbJs, { email: email6, dni: `5${t}4` });

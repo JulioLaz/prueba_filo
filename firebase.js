@@ -4,7 +4,9 @@
  * perfiles de usuario (users), registro de sesiones (sesiones) y
  * guardado de progreso por tema/actividad (progreso_temas).
  *
- * Versión: v1.7.0 (2026-12-16) — registro con DNI (sin selector de curso):
+ * Versión: v1.8.0 (2026-12-17) — faltaNombre() y vincularDni(dni, {nombres, apellidos}): las
+ *   cuentas sin nombre lo cargan junto con el DNI (la lista del curso no queda con el DNI como nombre)
+ * v1.7.0 (2026-12-16) — registro con DNI (sin selector de curso):
  *   - registerStudent consulta el DNI (dniConsultar) antes de crear la cuenta y lo vincula
  *     después (dniVincular); si el DNI ya tiene cuenta, error 'dni/usado' con el email enmascarado
  *   - vincularDni (cuentas viejas sin DNI), perfilSinDni y recuperarPorDni (email de nueva
@@ -768,10 +770,27 @@ function errorDesdeFuncion(error) {
   return e;
 }
 
-/** Cuentas viejas (sin DNI): lo vincula una sola vez. */
-export async function vincularDni(dniTexto) {
+/**
+ * Cuentas viejas (sin DNI): lo vincula una sola vez.
+ * v1.8.0: si el perfil no tiene nombre y apellido, se pasan en `nombre` ({nombres, apellidos}) y se
+ * guardan antes de vincular, así la lista del curso no queda con el DNI en lugar del nombre.
+ */
+export async function vincularDni(dniTexto, nombre = null) {
   const dni = normalizarDni(dniTexto);
   if (!dni) throw errorDni("dni/invalido");
+  if (nombre) {
+    const nombres = (nombre.nombres || "").trim().replace(/\s+/g, " ");
+    const apellidos = (nombre.apellidos || "").trim().replace(/\s+/g, " ");
+    if (nombres.length < 2 || apellidos.length < 2 || nombres.length > 60 || apellidos.length > 60) {
+      const e = new Error("Escribí tu nombre y tu apellido.");
+      e.code = "dni/nombre";
+      throw e;
+    }
+    const user = auth.currentUser;
+    const displayName = `${nombres} ${apellidos}`;
+    await updateDoc(doc(db, "users", user.uid), { nombres, apellidos, displayName });
+    await updateProfile(user, { displayName }).catch(() => {});
+  }
   try {
     const { data } = await llamar("dniVincular", { dni });
     return data;
@@ -786,6 +805,15 @@ export async function perfilSinDni() {
   if (!user || isAdminEmail(user.email)) return false;
   const snap = await getDoc(doc(db, "users", user.uid));
   return !snap.exists() || !snap.data().dni;
+}
+
+/** true si el usuario actual es alumno y su perfil no tiene nombre o apellido (v1.8.0). */
+export async function faltaNombre() {
+  const user = auth.currentUser;
+  if (!user || isAdminEmail(user.email)) return false;
+  const snap = await getDoc(doc(db, "users", user.uid));
+  const d = snap.exists() ? snap.data() : {};
+  return !(d.nombres || "").trim() || !(d.apellidos || "").trim();
 }
 
 /** Email de nueva contraseña a la cuenta de ese DNI. Devuelve {enviado, email enmascarado}. */
@@ -913,7 +941,7 @@ onAuthStateChanged(auth, async (user) => {
 // Funciones Firebase re-exportadas: doc, getDoc, setDoc, updateDoc, serverTimestamp, collection, query, where, orderBy, limit, getDocs, onAuthStateChanged
 // 
 // Autenticación: login, logout, registerStudent
-// DNI (v1.7.0): normalizarDni, vincularDni, perfilSinDni, recuperarPorDni
+// DNI (v1.7.0): normalizarDni, vincularDni, perfilSinDni, recuperarPorDni; v1.8.0: faltaNombre
 // 
 // Datos de usuario: getCurrentUserData, getUserBirthDate, getUserDataByUid
 // 

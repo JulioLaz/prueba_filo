@@ -1605,3 +1605,16 @@ body.sorpresa-abierta { overflow: hidden; }
     #sorpresa-modal .sorpresa-hoja { padding: 16px 14px; }
     #sorpresa-modal .sorpresa-pie > * { flex: 1 1 100%; text-align: center; }
 }
+
+/* ========================================
+   Contraseña con botón «Mostrar» (ingreso y registro, 2026-12-17)
+   ======================================== */
+.campo-pass { position: relative; display: flex; align-items: center; }
+.campo-pass input { flex: 1; width: 100%; padding-right: 92px !important; }
+.campo-pass .ver-pass {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    background: #805ad5; color: #fff; border: 0; border-radius: 8px;
+    padding: 6px 12px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+}
+.campo-pass .ver-pass:hover { background: #6b46c1; }
+#dniNombreFila .form-input { width: auto; }
