@@ -13,8 +13,13 @@
  *   álbum en este dispositivo dicen «¡Nueva!» (localStorage filosofia.album.vistas.<uid>).
  * - index.html?album=1 abre el álbum al cargar (lo usa el festejo de la página del tema).
  *
- * Versión: v1.0.0 (2026-12-16)
+ * Figurita dorada (v1.1.0): 3 preguntas sorpresa acertadas de ese filósofo en días distintos
+ * (js/sorpresa-datos.js). Las pegadas se ven doradas; en las demás se ve el avance («Dorada: 2 de 3»).
+ *
+ * Versión: v1.1.0 (2026-12-17) — figuritas doradas
+ * v1.0.0 (2026-12-16)
  */
+import { ACIERTOS_DORADA, aciertosPorTema } from './sorpresa-datos.js';
 
 const ES_UNIDAD = (t) => /^UNIDAD_/.test(t.difficulty || '');
 const UNIDADES = [['UNIDAD_I', 'Unidad 1'], ['UNIDAD_II', 'Unidad 2'], ['UNIDAD_III', 'Unidad 3']];
@@ -45,10 +50,21 @@ const enModoAlumno = () => estado?.modo === 'alumno';
 const datosDe = (id) => estado?.porTema.get(id) || null;
 const claveVistas = () => `filosofia.album.vistas.${uid || 'anonimo'}`;
 
+const aciertosDe = (id) => (uid ? aciertosPorTema(uid).get(id) || 0 : 0);
+const esDorada = (id) => aciertosDe(id) >= ACIERTOS_DORADA;
+
 function conteo() {
   const lista = figuritas();
   const pegadas = lista.filter((f) => datosDe(f.id)?.aprobado);
-  return { lista, pegadas: pegadas.length, brillantes: pegadas.filter((f) => datosDe(f.id)?.completo).length };
+  return { lista, pegadas: pegadas.length, brillantes: pegadas.filter((f) => datosDe(f.id)?.completo).length,
+    doradas: pegadas.filter((f) => esDorada(f.id)).length };
+}
+
+// Avance hacia la figurita dorada (preguntas sorpresa acertadas en días distintos)
+function htmlOro(id, pegada) {
+  const n = aciertosDe(id);
+  if (n >= ACIERTOS_DORADA) return pegada ? '<span class="fig-oro">★ Dorada</span>' : '<span class="fig-oro">Dorada lista: aprobá el tema</span>';
+  return n ? `<span class="fig-oro">Dorada: ${n} de ${ACIERTOS_DORADA}</span>` : '';
 }
 
 // ─── Franja del inicio ───
@@ -82,13 +98,14 @@ function htmlFigurita(f, vistas) {
   const d = datosDe(f.id);
   if (d?.aprobado) {
     const nueva = !vistas.has(f.id);
-    return `<a class="figurita pegada${d.completo ? ' brillante' : ''}${nueva ? ' nueva' : ''}" href="tema.html?tema=${f.id}" data-tema="${f.id}" style="--fondo:${f.fondo}">
+    return `<a class="figurita pegada${d.completo ? ' brillante' : ''}${esDorada(f.id) ? ' dorada' : ''}${nueva ? ' nueva' : ''}" href="tema.html?tema=${f.id}" data-tema="${f.id}" style="--fondo:${f.fondo}">
       <span class="fig-numero">N.º ${f.numero}</span>${nueva ? '<span class="fig-nueva">¡Nueva!</span>' : ''}
       <span class="fig-icono">${escaparHTML(f.icono)}</span>
       <span class="fig-nombre">${escaparHTML(f.nombre)}</span>
       <span class="fig-tema">${escaparHTML(f.tema)}</span>
       <span class="fig-pie">${escaparHTML([f.epoca, f.lugar].filter(Boolean).join(' · '))}</span>
       ${d.completo ? '<span class="fig-brillo">★ Brillante</span>' : ''}
+      ${htmlOro(f.id, true)}
     </a>`;
   }
   const falta = !d || !d.empezado ? 'Sin empezar'
@@ -100,13 +117,14 @@ function htmlFigurita(f, vistas) {
     <span class="fig-nombre">${escaparHTML(f.nombre)}</span>
     <span class="fig-tema">${escaparHTML(f.tema)}</span>
     <span class="fig-falta">${falta}</span>
+    ${htmlOro(f.id, false)}
   </a>`;
 }
 
 export function abrirAlbum() {
   if (!enModoAlumno()) return;
   document.getElementById('album-modal')?.remove();
-  const { lista, pegadas, brillantes } = conteo();
+  const { lista, pegadas, brillantes, doradas } = conteo();
   const vistas = new Set(leer(claveVistas()) || []);
   const modal = document.createElement('div');
   modal.id = 'album-modal';
@@ -118,7 +136,7 @@ export function abrirAlbum() {
       <header class="album-cabecera">
         <div>
           <h2 id="album-titulo">Mi álbum de filósofos</h2>
-          <p><strong>${pegadas} de ${lista.length}</strong> figuritas${brillantes ? ` · <strong>${brillantes}</strong> ${brillantes === 1 ? 'brillante' : 'brillantes'}` : ''}. Cada tema aprobado pega su figurita; con el tema al 100 % brilla.</p>
+          <p><strong>${pegadas} de ${lista.length}</strong> figuritas${brillantes ? ` · <strong>${brillantes}</strong> ${brillantes === 1 ? 'brillante' : 'brillantes'}` : ''}${doradas ? ` · <strong>${doradas}</strong> ${doradas === 1 ? 'dorada' : 'doradas'}` : ''}. Cada tema aprobado pega su figurita; con el tema al 100 % brilla. Acertá ${ACIERTOS_DORADA} preguntas sorpresa de un filósofo, en días distintos, y su figurita se vuelve dorada.</p>
           <div class="album-barra"><div style="width:${Math.round((pegadas / lista.length) * 100)}%"></div></div>
         </div>
         <button type="button" class="album-cerrar">Cerrar</button>

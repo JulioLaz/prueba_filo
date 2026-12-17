@@ -8,6 +8,11 @@
  *    no repite el tema de la última sorpresa si hay otros, ni preguntas vistas hace poco;
  *  - la que se respondió mal vuelve a salir a partir de los 2 días (hasta acertarla);
  *  - al acertar: confeti y un mensaje al azar; siempre se ve la explicación.
+ * Enganche con contenido (v1.1.0):
+ *  - intriga: al responder se anuncia la pregunta de mañana (sin las opciones) y mañana sale esa;
+ *  - dominio: una acertada vuelve a la semana para confirmarla; si se acierta otra vez queda
+ *    dominada («Ideas que ya dominás: N»); si se erra, vuelve a repaso;
+ *  - figurita dorada: 3 sorpresas acertadas de un filósofo en días distintos (se ve en el álbum).
  * Racha semanal (no diaria, para no castigar a quien falta un día): semanas seguidas (de lunes a
  * domingo) con algo hecho en la app: cualquier actividad guardada en Firebase (fechas de
  * progreso-tarjetas.js) o la pregunta sorpresa respondida. Si esta semana todavía no hay nada,
@@ -15,11 +20,14 @@
  * febrero) no la cortan.
  *
  * Todo se guarda en este dispositivo (localStorage filosofia.sorpresa.<uid>,
- * filosofia.sorpresa.historial.<uid> y filosofia.racha.<uid>); no escribe en Firebase.
+ * filosofia.sorpresa.historial.<uid> — ver js/sorpresa-datos.js — y filosofia.racha.<uid>);
+ * no escribe en Firebase.
  * Solo alumnos (y el docente en «Vista: Como alumno»), con al menos un tema empezado.
  *
- * Versión: v1.0.0 (2026-12-16)
+ * Versión: v1.1.0 (2026-12-17) — intriga (pregunta de mañana), ideas dominadas y figurita dorada
+ * v1.0.0 (2026-12-16)
  */
+import { ACIERTOS_DORADA, DIAS_CONFIRMAR, claveHistorial, historial, aciertosPorTema, dominio } from './sorpresa-datos.js';
 
 const ES_UNIDAD = (t) => /^UNIDAD_/.test(t.difficulty || '');
 const DIAS_REPASO = 2;                  // una pregunta errada vuelve a salir desde estos días
@@ -84,11 +92,13 @@ let estado = null;
 let uid = null;
 const K = {
   dia: () => `filosofia.sorpresa.${uid}`,
-  hist: () => `filosofia.sorpresa.historial.${uid}`,
+  hist: () => claveHistorial(uid),
   racha: () => `filosofia.racha.${uid}`
 };
 const enModoAlumno = () => estado?.modo === 'alumno' && !!uid;
 const temasEmpezados = () => AVAILABLE_THEMES.filter((t) => ES_UNIDAD(t) && estado?.porTema.get(t.id)?.empezado);
+const clave = (p) => `${p.tema}/${p.id}`;
+const manana = () => { const d = new Date(); d.setDate(d.getDate() + 1); return fmt(d); };
 
 // ─── Racha ───
 function semanasActivas() {
@@ -127,6 +137,7 @@ export async function preguntasDe(tema) {
   cacheQuiz.set(tema, preguntas);
   return preguntas;
 }
+const buscarPregunta = async (p) => (await preguntasDe(p.tema)).find((q) => q.id === p.id) || null;
 
 function sortearTema(candidatos, evitar) {
   const lista = candidatos.length > 1 ? candidatos.filter((t) => t.id !== evitar) : candidatos;
@@ -148,17 +159,21 @@ function mezclar(n) {
   return a;
 }
 
-/** La sorpresa de hoy (la misma todo el día en este dispositivo), o null si no hay temas empezados. */
-async function sorpresaDeHoy() {
-  const guardada = leer(K.dia());
-  if (guardada?.fecha === hoy()) return guardada;
+/**
+ * Elige la pregunta para una fecha: {tema, id, tipo}. Orden: una errada hace 2 días o más (repaso),
+ * una acertada hace una semana o más (confirmación), y si no, una nueva de un tema empezado.
+ * `excluir` evita repetir la de hoy al elegir la de mañana.
+ */
+async function elegir(hist, fecha, excluir = null) {
   const candidatos = temasEmpezados();
   if (!candidatos.length) return null;
-  const hist = leer(K.hist()) || { vistas: [], pendientes: [], ultimoTema: null };
+  const sirve = (p) => candidatos.some((t) => t.id === p.tema) && !(excluir && clave(p) === clave(excluir));
+  const repaso = hist.pendientes.find((p) => diasEntre(p.fecha, fecha) >= DIAS_REPASO && sirve(p));
+  if (repaso && await buscarPregunta(repaso)) return { tema: repaso.tema, id: repaso.id, tipo: 'repaso' };
+  const confirmar = hist.aConfirmar.find((p) => diasEntre(p.fecha, fecha) >= DIAS_CONFIRMAR && sirve(p));
+  if (confirmar && await buscarPregunta(confirmar)) return { tema: confirmar.tema, id: confirmar.id, tipo: 'confirmar' };
 
-  // Primero, una que se respondió mal hace al menos DIAS_REPASO días
-  const debida = (hist.pendientes || []).find((p) => diasEntre(p.fecha, hoy()) >= DIAS_REPASO && candidatos.some((t) => t.id === p.tema));
-  let tema = debida?.tema || sortearTema(candidatos, hist.ultimoTema).id;
+  let tema = sortearTema(candidatos, hist.ultimoTema).id;
   let preguntas = await preguntasDe(tema);
   if (!preguntas.length) {
     const otro = candidatos.find((t) => t.id !== tema);
@@ -167,31 +182,75 @@ async function sorpresaDeHoy() {
     preguntas = await preguntasDe(tema);
     if (!preguntas.length) return null;
   }
-  let pregunta = debida && preguntas.find((q) => q.id === debida.id);
-  if (!pregunta) {
-    const vistas = new Set((hist.vistas || []).map((v) => `${v.tema}/${v.id}`));
-    const libres = preguntas.filter((q) => !vistas.has(`${tema}/${q.id}`));
-    const pool = libres.length ? libres : preguntas;
-    pregunta = pool[azar(pool.length)];
-  }
-  const dia = { fecha: hoy(), tema, id: pregunta.id, orden: mezclar(pregunta.answers.length), repaso: !!(debida && debida.id === pregunta.id), respondida: false };
+  // Nueva: ni vista hace poco, ni dominada, ni esperando repaso o confirmación
+  const ocupadas = new Set([...hist.vistas, ...hist.pendientes, ...hist.aConfirmar].map(clave).concat(hist.dominadas));
+  if (excluir) ocupadas.add(clave(excluir));
+  const dominadas = new Set(hist.dominadas);
+  const libres = preguntas.filter((q) => !ocupadas.has(`${tema}/${q.id}`));
+  const sinDominar = preguntas.filter((q) => !dominadas.has(`${tema}/${q.id}`) && !(excluir && `${tema}/${q.id}` === clave(excluir)));
+  const pool = libres.length ? libres : sinDominar.length ? sinDominar : preguntas;
+  return { tema, id: pool[azar(pool.length)].id, tipo: 'nueva' };
+}
+
+/** La sorpresa de hoy (la misma todo el día en este dispositivo), o null si no hay temas empezados. */
+async function sorpresaDeHoy() {
+  const guardada = leer(K.dia());
+  if (guardada?.fecha === hoy()) return guardada;
+  if (!temasEmpezados().length) return null;
+  const hist = historial(uid);
+  // La que se anunció ayer (intriga) tiene prioridad, si su tema sigue empezado
+  const prometida = hist.proxima && temasEmpezados().some((t) => t.id === hist.proxima.tema) && await buscarPregunta(hist.proxima)
+    ? hist.proxima : null;
+  const elegida = prometida || await elegir(hist, hoy());
+  if (!elegida) return null;
+  const pregunta = await buscarPregunta(elegida);
+  if (!pregunta) return null;
+  const tipo = elegida.tipo || 'nueva';
+  const dia = { fecha: hoy(), tema: elegida.tema, id: elegida.id, tipo, repaso: tipo === 'repaso',
+    orden: mezclar(pregunta.answers.length), respondida: false };
   guardar(K.dia(), dia);
-  hist.vistas = [...(hist.vistas || []), { tema, id: pregunta.id }].slice(-MAX_VISTAS);
-  hist.ultimoTema = tema;
+  hist.vistas = [...hist.vistas, { tema: dia.tema, id: dia.id }].slice(-MAX_VISTAS);
+  hist.ultimoTema = dia.tema;
+  hist.proxima = null;
   guardar(K.hist(), hist);
   return dia;
 }
 
-function anotarRespuesta(dia, correcta) {
-  const hist = leer(K.hist()) || { vistas: [], pendientes: [] };
-  const otras = (hist.pendientes || []).filter((p) => !(p.tema === dia.tema && p.id === dia.id));
-  hist.pendientes = correcta ? otras : [...otras, { tema: dia.tema, id: dia.id, fecha: hoy() }].slice(-30);
+/**
+ * Anota la respuesta: repaso, confirmación, idea dominada y aciertos para la figurita dorada; elige
+ * la pregunta de mañana (intriga). Devuelve { logro: 'dominada' | 'enCamino' | null, proxima }.
+ */
+async function anotarRespuesta(dia, correcta) {
+  const hist = historial(uid);
+  const k = clave(dia);
+  hist.pendientes = hist.pendientes.filter((p) => clave(p) !== k);
+  hist.aConfirmar = hist.aConfirmar.filter((p) => clave(p) !== k);
+  let logro = null;
+  if (correcta) {
+    hist.aciertos = [...hist.aciertos.filter((a) => !(a.tema === dia.tema && a.fecha === hoy())), { tema: dia.tema, fecha: hoy() }].slice(-400);
+    if (dia.tipo === 'confirmar' || hist.dominadas.includes(k)) {
+      if (!hist.dominadas.includes(k)) hist.dominadas = [...hist.dominadas, k].slice(-500);
+      logro = 'dominada';
+    } else {
+      hist.aConfirmar = [...hist.aConfirmar, { tema: dia.tema, id: dia.id, fecha: hoy() }].slice(-60);
+      logro = 'enCamino';
+    }
+  } else {
+    hist.dominadas = hist.dominadas.filter((x) => x !== k);
+    hist.pendientes = [...hist.pendientes, { tema: dia.tema, id: dia.id, fecha: hoy() }].slice(-30);
+  }
+  hist.proxima = null;
+  const proxima = await elegir(hist, manana(), dia);
+  if (proxima) hist.proxima = { ...proxima, fecha: manana() };
   guardar(K.hist(), hist);
   sumarSemanaDeHoy();
+  return { logro, proxima: hist.proxima };
 }
 
-// ─── Franja del inicio ───
+// ─── Textos ───
 const tituloTema = (id) => AVAILABLE_THEMES.find((t) => t.id === id)?.title || id;
+const filosofoDe = (id) => (typeof EXAMEN_CONFIG !== 'undefined' && EXAMEN_CONFIG[id]?.filosofo) || tituloTema(id).split(':')[0];
+const recortar = (t, n) => (t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t);
 
 function textoRacha(r) {
   if (!r.actual) return 'Empezá tu racha: hacé algo en la app esta semana.';
@@ -201,6 +260,36 @@ function textoRacha(r) {
     : `Racha: ${n}${mejor}. <span class="racha-aviso">Esta semana todavía no sumaste: respondé la pregunta para no perderla.</span>`;
 }
 
+function textoDominio() {
+  const d = dominio(uid);
+  if (!d.dominadas && !d.enCamino) return '';
+  return `<span class="sorpresa-dominio">Ideas que ya dominás: <strong>${d.dominadas}</strong>${d.enCamino ? ` · ${d.enCamino} en camino` : ''}</span>`;
+}
+
+/** Anuncio de la pregunta de mañana (sin las opciones): deja la pregunta dando vueltas. */
+async function htmlIntriga(proxima, corto = false) {
+  if (!proxima) return '';
+  const q = await buscarPregunta(proxima);
+  if (!q) return '';
+  if (corto) return ` Mañana: <em>«${escaparHTML(recortar(q.question, 90))}»</em>`;
+  return `<span class="sorpresa-intriga"><strong>Mañana te espera:</strong> «${escaparHTML(q.question)}»
+    <em>Pensalo hasta mañana: ¿qué responderías?</em></span>`;
+}
+
+/** Avance de la figurita dorada del filósofo del tema, después de acertar. */
+function htmlDorada(tema, recien) {
+  const n = aciertosPorTema(uid).get(tema) || 0;
+  const nombre = escaparHTML(filosofoDe(tema));
+  if (n < ACIERTOS_DORADA) {
+    return `<span class="sorpresa-dorada">Figurita dorada de ${nombre}: <strong>${n} de ${ACIERTOS_DORADA}</strong> aciertos (uno por día).</span>`;
+  }
+  if (!recien || n > ACIERTOS_DORADA) return '';
+  const pegada = estado?.porTema.get(tema)?.aprobado;
+  return `<span class="sorpresa-dorada logro">¡Ganaste la figurita dorada de ${nombre}!
+    ${pegada ? 'Ya brilla en tu álbum.' : 'Cuando apruebes el tema, tu figurita aparece dorada en el álbum.'}</span>`;
+}
+
+// ─── Franja del inicio ───
 async function mostrarFranja() {
   let caja = document.getElementById('sorpresa-dia');
   if (!enModoAlumno()) { caja?.remove(); return; }
@@ -214,13 +303,15 @@ async function mostrarFranja() {
   // Después del álbum (o de «Seguí donde quedaste»), antes de los filtros
   const antes = document.getElementById('album-resumen') || document.getElementById('seguir-tema');
   if (antes) antes.after(caja); else document.querySelector('.search-container')?.before(caja);
+  const intro = { repaso: 'Repaso de una que se te complicó', confirmar: 'Confirmá una idea que acertaste hace una semana', nueva: 'Una pregunta para repasar' };
+  const intriga = dia.respondida ? await htmlIntriga(historial(uid).proxima, true) : '';
   const estadoHoy = !dia.respondida
-    ? `${dia.repaso ? 'Repaso de una que se te complicó' : 'Una pregunta para repasar'}: <strong>${escaparHTML(tituloTema(dia.tema))}</strong>.`
-    : dia.correcta ? '¡Hoy acertaste! Mañana hay otra.' : 'Hoy no salió: en unos días vuelve para que la repases.';
+    ? `${intro[dia.tipo] || (dia.repaso ? intro.repaso : intro.nueva)}: <strong>${escaparHTML(tituloTema(dia.tema))}</strong>.`
+    : (dia.correcta ? '¡Hoy acertaste!' : 'Hoy no salió: en unos días vuelve para que la repases.') + (intriga || (dia.correcta ? ' Mañana hay otra.' : ''));
   caja.innerHTML = `
     <div class="sorpresa-racha" aria-hidden="true"><span class="racha-num">${racha.actual}</span><span class="racha-sem">${racha.actual === 1 ? 'semana' : 'semanas'}</span></div>
     <div class="sorpresa-texto"><span class="sorpresa-titulo">Pregunta sorpresa del día</span>${estadoHoy}
-      <span class="sorpresa-racha-texto">${textoRacha(racha)}</span></div>
+      <span class="sorpresa-racha-texto">${textoRacha(racha)}</span>${textoDominio()}</div>
     <button type="button" class="sorpresa-btn">${dia.respondida ? 'Ver respuesta' : 'Responder'}</button>`;
   caja.querySelector('.sorpresa-btn').addEventListener('click', () => abrirPregunta());
 }
@@ -229,7 +320,7 @@ async function mostrarFranja() {
 export async function abrirPregunta() {
   const dia = await sorpresaDeHoy();
   if (!dia) return;
-  const pregunta = (await preguntasDe(dia.tema)).find((q) => q.id === dia.id);
+  const pregunta = await buscarPregunta(dia);
   if (!pregunta) return;
   document.getElementById('sorpresa-modal')?.remove();
   const modal = document.createElement('div');
@@ -237,9 +328,10 @@ export async function abrirPregunta() {
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
   modal.setAttribute('aria-labelledby', 'sorpresa-pregunta');
+  const marca = { repaso: ' · repaso', confirmar: ' · confirmación' }[dia.tipo] || (dia.repaso ? ' · repaso' : '');
   modal.innerHTML = `
     <div class="sorpresa-hoja">
-      <div class="sorpresa-cabecera"><span class="sorpresa-tema">${escaparHTML(tituloTema(dia.tema))}${dia.repaso ? ' · repaso' : ''}</span>
+      <div class="sorpresa-cabecera"><span class="sorpresa-tema">${escaparHTML(tituloTema(dia.tema))}${marca}</span>
         <button type="button" class="sorpresa-x" aria-label="Cerrar">×</button></div>
       <h2 id="sorpresa-pregunta">${escaparHTML(pregunta.question)}</h2>
       <div class="sorpresa-opciones">${dia.orden.map((i) => `<button type="button" class="sorpresa-opcion" data-i="${i}">${escaparHTML(pregunta.answers[i].text)}</button>`).join('')}</div>
@@ -253,7 +345,8 @@ export async function abrirPregunta() {
   document.body.classList.add('sorpresa-abierta');
 
   const resultado = modal.querySelector('.sorpresa-resultado');
-  const mostrarResultado = (elegida, recien) => {
+  const mostrarResultado = async (elegida, anotado) => {
+    const recien = !!anotado;
     const correcta = pregunta.answers.findIndex((a) => a.correct);
     modal.querySelectorAll('.sorpresa-opcion').forEach((b) => {
       const i = Number(b.dataset.i);
@@ -264,28 +357,40 @@ export async function abrirPregunta() {
     });
     const acerto = elegida === correcta;
     const elogio = recien ? ELOGIOS[azar(ELOGIOS.length)] : '¡Acertaste!';
-    resultado.innerHTML = acerto
+    let html = acerto
       ? `<strong class="ok">${elogio}</strong> ${escaparHTML((pregunta.answers[correcta].explanation || '').replace(/^¡?(correcto|exacto|muy bien)[!.]?\s*/i, ''))}`
       : `<strong class="mal">No era esa.</strong> ${escaparHTML(pregunta.answers[elegida]?.explanation || '')}
          <span class="sorpresa-correcta"><strong>La correcta:</strong> ${escaparHTML(pregunta.answers[correcta].explanation || pregunta.answers[correcta].text)}</span>
          <span class="sorpresa-vuelve">La vas a volver a ver en unos días.</span>`;
+    if (recien && acerto) {
+      const d = dominio(uid);
+      html += anotado.logro === 'dominada'
+        ? `<span class="sorpresa-domino">¡Idea dominada! Ya dominás <strong>${d.dominadas}</strong> ${d.dominadas === 1 ? 'idea' : 'ideas'}.</span>`
+        : '<span class="sorpresa-domino">Esta idea vuelve en una semana: si la acertás de nuevo, queda dominada.</span>';
+    }
+    if (acerto) html += htmlDorada(dia.tema, recien);
     if (recien) {
       const r = calcularRacha(semanasActivas());
-      resultado.insertAdjacentHTML('beforeend', `<span class="sorpresa-sumaste">Esta semana sumaste a tu racha: <strong>${r.actual} ${r.actual === 1 ? 'semana' : 'semanas'}</strong>.</span>`);
-      if (acerto) window.celebrar?.confeti(40 + azar(80));   // premio variable
+      html += `<span class="sorpresa-sumaste">Esta semana sumaste a tu racha: <strong>${r.actual} ${r.actual === 1 ? 'semana' : 'semanas'}</strong>.</span>`;
+    }
+    html += await htmlIntriga(recien ? anotado.proxima : historial(uid).proxima);
+    resultado.innerHTML = html;
+    if (recien && acerto) {
+      const gano = (aciertosPorTema(uid).get(dia.tema) || 0) === ACIERTOS_DORADA;
+      window.celebrar?.confeti(gano || anotado.logro === 'dominada' ? 160 : 40 + azar(80));   // premio variable
     }
   };
-  if (dia.respondida) mostrarResultado(dia.elegida, false);
+  if (dia.respondida) mostrarResultado(dia.elegida, null);
 
-  modal.querySelectorAll('.sorpresa-opcion').forEach((b) => b.addEventListener('click', () => {
+  modal.querySelectorAll('.sorpresa-opcion').forEach((b) => b.addEventListener('click', async () => {
     if (dia.respondida) return;
     const elegida = Number(b.dataset.i);
     dia.respondida = true;
     dia.elegida = elegida;
     dia.correcta = !!pregunta.answers[elegida]?.correct;
     guardar(K.dia(), dia);
-    anotarRespuesta(dia, dia.correcta);
-    mostrarResultado(elegida, true);
+    const anotado = await anotarRespuesta(dia, dia.correcta);
+    await mostrarResultado(elegida, anotado);
   }));
 
   const cerrar = () => { modal.remove(); document.body.classList.remove('sorpresa-abierta'); document.removeEventListener('keydown', teclas); mostrarFranja(); };

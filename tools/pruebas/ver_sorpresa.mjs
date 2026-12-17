@@ -11,12 +11,17 @@
  *  - errar: opción en rojo, la correcta, «vuelve en unos días»; queda pendiente y a los 2 días
  *    vuelve como repaso;
  *  - no repite preguntas vistas (elige la única que falta ver);
+ *  - intriga: al responder anuncia la pregunta de mañana (sin opciones) y al otro día sale esa;
+ *  - dominio: la acertada queda «en camino», vuelve a la semana como confirmación y, acertada,
+ *    queda dominada («Ideas que ya dominás: N»); no se vuelve a anunciar;
+ *  - figurita dorada: avance «1 de 3» y, al tercer día acertado, «¡Ganaste la figurita dorada!»;
  *  - racha: semanas anteriores con actividad y nada esta semana → «en juego» con aviso; al
  *    responder, la semana suma; vacaciones de verano no la cortan;
  *  - compu y celular sin desborde; sin errores JS.
  *
  * Uso:  node tools/pruebas/ver_sorpresa.mjs
- * Versión: v1.0.0 (2026-12-16)
+ * Versión: v1.1.0 (2026-12-17) — intriga, ideas dominadas y figurita dorada
+ * v1.0.0 (2026-12-16)
  */
 import fs from 'fs';
 import path from 'path';
@@ -110,13 +115,21 @@ async function main_ver_sorpresa() {
     const confeti = await page.$$eval('.festejo-confeti i', (n) => n.length);
     check(`${nombre}: acertar → verde, explicación, racha y confeti`, res.verde && res.bloqueadas && res.texto.includes(q.answers[correcta].explanation.replace(/^¡?(correcto|exacto|muy bien)[!.]?\s*/i, '').slice(0, 30)) && !/Correcto\./.test(res.texto)
       && /sumaste a tu racha: 1 semana/.test(res.texto) && confeti > 0, `${res.texto.slice(0, 160)} | confeti ${confeti}`);
+    const histA = await page.evaluate(() => JSON.parse(localStorage.getItem('filosofia.sorpresa.historial.alu1')));
+    const qProx = histA.proxima && preguntas(histA.proxima.tema).find((x) => x.id === histA.proxima.id);
+    check(`${nombre}: intriga → anuncia la pregunta de mañana (sin opciones)`, qProx && res.texto.includes('Mañana te espera') && res.texto.includes(qProx.question.slice(0, 40))
+      && !(histA.proxima.tema === dia.tema && histA.proxima.id === dia.id), JSON.stringify(histA.proxima));
+    check(`${nombre}: acertada queda «en camino» (vuelve en una semana)`, /vuelve en una semana/.test(res.texto) && histA.aConfirmar.some((p) => p.id === dia.id)
+      && histA.aciertos.some((a) => a.tema === dia.tema), res.texto.slice(-200));
+    check(`${nombre}: avance de la figurita dorada`, /Figurita dorada de .+: 1 de 3/.test(res.texto), res.texto.slice(-260));
     const ancho = await page.evaluate(() => document.documentElement.scrollWidth);
     check(`${nombre}: sin desborde`, ancho <= viewport.width, String(ancho));
     await page.screenshot({ path: path.join(SALIDA, `sorpresa_pregunta_${nombre}.png`) });
     await page.click('#sorpresa-modal .sorpresa-cerrar');
     await page.waitForTimeout(400);
     const f2 = await franja(page);
-    check(`${nombre}: la franja dice que hoy acertó`, f2 && /¡Hoy acertaste!/.test(f2.texto) && f2.boton === 'Ver respuesta', JSON.stringify(f2));
+    check(`${nombre}: la franja dice que hoy acertó, anuncia mañana y muestra las ideas en camino`, f2 && /¡Hoy acertaste!/.test(f2.texto) && /Mañana: «/.test(f2.texto)
+      && /Ideas que ya dominás: 0 · 1 en camino/.test(f2.texto) && f2.boton === 'Ver respuesta', JSON.stringify(f2));
     if (nombre === 'compu') {
       await page.reload();
       await page.waitForTimeout(3000);
@@ -150,6 +163,7 @@ async function main_ver_sorpresa() {
     await page.evaluate(([dosDias]) => {
       const h = JSON.parse(localStorage.getItem('filosofia.sorpresa.historial.alu1'));
       h.pendientes.forEach((p) => { p.fecha = dosDias; });
+      delete h.proxima;   // sin pregunta anunciada (la anunciada tiene prioridad)
       localStorage.setItem('filosofia.sorpresa.historial.alu1', JSON.stringify(h));
       const d = JSON.parse(localStorage.getItem('filosofia.sorpresa.alu1'));
       d.fecha = dosDias;
@@ -161,6 +175,79 @@ async function main_ver_sorpresa() {
     const f = await franja(page);
     check('a los 2 días vuelve la errada como repaso', nuevo.id === dia.id && nuevo.repaso && !nuevo.respondida && /Repaso de una que se te complicó/.test(f.texto), JSON.stringify(nuevo));
     check('repaso: sin errores JS', propios(errores).length === 0, propios(errores).join(' | '));
+    await ctx.close();
+  }
+
+  // ---------- Intriga: al otro día sale la pregunta anunciada ----------
+  {
+    const { page, errores, ctx } = await abrir(b, 'index.html', { progreso: DOS_TEMAS });
+    await page.click('#sorpresa-dia .sorpresa-btn');
+    await page.waitForTimeout(500);
+    await page.click('#sorpresa-modal .sorpresa-opcion');
+    await page.waitForTimeout(400);
+    const prox = (await page.evaluate(() => JSON.parse(localStorage.getItem('filosofia.sorpresa.historial.alu1')))).proxima;
+    await page.evaluate(([ayer]) => {
+      const d = JSON.parse(localStorage.getItem('filosofia.sorpresa.alu1'));
+      d.fecha = ayer;
+      localStorage.setItem('filosofia.sorpresa.alu1', JSON.stringify(d));
+    }, [haceDias(1)]);
+    await page.reload();
+    await page.waitForTimeout(3000);
+    const nuevo = await diaGuardado(page);
+    check('intriga: al otro día sale la pregunta anunciada', prox && nuevo.tema === prox.tema && nuevo.id === prox.id && !nuevo.respondida, JSON.stringify([prox, nuevo]));
+    check('intriga: sin errores JS', propios(errores).length === 0, propios(errores).join(' | '));
+    await ctx.close();
+  }
+
+  // ---------- Confirmación a la semana → idea dominada ----------
+  {
+    const q = ETICA[3];
+    const local = { 'filosofia.sorpresa.historial.alu1': { vistas: [], pendientes: [], aConfirmar: [{ tema: 'etica_aristoteles', id: q.id, fecha: haceDias(7) }], dominadas: [], aciertos: [{ tema: 'etica_aristoteles', fecha: haceDias(7) }] } };
+    const { page, errores, ctx } = await abrir(b, 'index.html', { progreso: SOLO_ETICA, local });
+    const dia = await diaGuardado(page);
+    const f = await franja(page);
+    check('a la semana vuelve la acertada para confirmarla', dia?.id === q.id && dia.tipo === 'confirmar' && /Confirmá una idea que acertaste hace una semana/.test(f?.texto || ''), JSON.stringify([dia, f?.texto]));
+    await page.click('#sorpresa-dia .sorpresa-btn');
+    await page.waitForTimeout(500);
+    const cab = await page.$eval('#sorpresa-modal .sorpresa-tema', (e) => e.textContent);
+    await page.click(`#sorpresa-modal .sorpresa-opcion[data-i="${q.answers.findIndex((a) => a.correct)}"]`);
+    await page.waitForTimeout(400);
+    const res = await page.$eval('#sorpresa-modal .sorpresa-resultado', (r) => r.textContent.replace(/\s+/g, ' '));
+    const hist = await page.evaluate(() => JSON.parse(localStorage.getItem('filosofia.sorpresa.historial.alu1')));
+    check('confirmación acertada → idea dominada', /confirmación/.test(cab) && /¡Idea dominada! Ya dominás 1 idea\./.test(res)
+      && hist.dominadas.includes(`etica_aristoteles/${q.id}`) && !hist.aConfirmar.length, res.slice(0, 200));
+    await page.click('#sorpresa-modal .sorpresa-cerrar');
+    await page.waitForTimeout(400);
+    const f2 = await franja(page);
+    check('la franja muestra las ideas dominadas', /Ideas que ya dominás: 1/.test(f2?.texto || ''), f2?.texto);
+    const nuevaDespues = hist.proxima && !(hist.proxima.tema === 'etica_aristoteles' && hist.proxima.id === q.id);
+    check('una idea dominada no se anuncia para mañana', !!nuevaDespues, JSON.stringify(hist.proxima));
+    check('dominio: sin errores JS', propios(errores).length === 0, propios(errores).join(' | '));
+    await ctx.close();
+  }
+
+  // ---------- Figurita dorada: tercer día acertado ----------
+  {
+    const local = { 'filosofia.sorpresa.historial.alu1': { vistas: [], pendientes: [], aciertos: [{ tema: 'etica_aristoteles', fecha: haceDias(9) }, { tema: 'etica_aristoteles', fecha: haceDias(4) }] } };
+    const { page, errores, ctx } = await abrir(b, 'index.html', { progreso: SOLO_ETICA, local });
+    const dia = await diaGuardado(page);
+    const q = ETICA.find((x) => x.id === dia.id);
+    await page.click('#sorpresa-dia .sorpresa-btn');
+    await page.waitForTimeout(500);
+    await page.click(`#sorpresa-modal .sorpresa-opcion[data-i="${q.answers.findIndex((a) => a.correct)}"]`);
+    await page.waitForTimeout(400);
+    const res = await page.$eval('#sorpresa-modal .sorpresa-resultado', (r) => r.textContent.replace(/\s+/g, ' '));
+    const confeti = await page.$$eval('.festejo-confeti i', (n) => n.length);
+    check('tercer día acertado → figurita dorada (tema sin aprobar: aviso)', /¡Ganaste la figurita dorada de Aristóteles!/.test(res) && /Cuando apruebes el tema/.test(res) && confeti > 0,
+      `${res.slice(-220)} | confeti ${confeti}`);
+    await page.screenshot({ path: path.join(SALIDA, 'sorpresa_dorada.png') });
+    await page.click('#sorpresa-modal .sorpresa-cerrar');
+    await page.waitForTimeout(300);
+    await page.click('#album-resumen .album-btn');
+    await page.waitForTimeout(600);
+    const fig = await page.$eval('#album-modal .figurita[data-tema="etica_aristoteles"]', (e) => e.textContent.replace(/\s+/g, ' '));
+    check('el álbum avisa que la dorada está lista al aprobar', /Dorada lista: aprobá el tema/.test(fig), fig);
+    check('dorada: sin errores JS', propios(errores).length === 0, propios(errores).join(' | '));
     await ctx.close();
   }
 

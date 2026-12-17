@@ -15,7 +15,8 @@
  *  - sin errores JS.
  *
  * Uso:  node tools/pruebas/ver_album.mjs
- * Versión: v1.0.1 (2026-12-16) — después de la franja del álbum puede ir la pregunta sorpresa
+ * Versión: v1.1.0 (2026-12-17) — figuritas doradas (preguntas sorpresa acertadas)
+ * v1.0.1 (2026-12-16) — después de la franja del álbum puede ir la pregunta sorpresa
  * v1.0.0 (2026-12-16)
  */
 import path from 'path';
@@ -51,20 +52,25 @@ const CAZA_NUEVA = [doc('etica_aristoteles', 'material', 100), doc('etica_aristo
 const TEMA_OK = tema('etica_aristoteles', 70, 70);
 const TEMA_COMPLETO = tema('etica_aristoteles', 100, 90);
 const CLAVES_HUB = ['mat', 'caza', 'video', 'cruci', 'quiz', 'mapa'];
+// Preguntas sorpresa acertadas (figurita dorada: 3 días distintos): Sartre 3 (dorada), Epicuro 2
+const HIST_ORO = { vistas: [], pendientes: [], aciertos: [
+  { tema: 'sartre', fecha: '2026-11-02' }, { tema: 'sartre', fecha: '2026-11-09' }, { tema: 'sartre', fecha: '2026-11-09' }, { tema: 'sartre', fecha: '2026-11-16' },
+  { tema: 'hedonismo', fecha: '2026-11-03' }, { tema: 'hedonismo', fecha: '2026-11-10' }] };
 
 async function abrir(b, url, { progreso = [], viewport = { width: 1280, height: 900 }, sinSesion = false, logros = null, reducir = false } = {}) {
   const ctx = await b.newContext({ viewport, reducedMotion: reducir ? 'reduce' : 'no-preference' });
   const page = await ctx.newPage();
   const errores = [];
   page.on('pageerror', (e) => errores.push(e.message));
-  await page.addInitScript(([p, l]) => {
+  await page.addInitScript(([p, l, h]) => {
     window.__progreso = p;
     try {
       sessionStorage.setItem('sinSesion.etica_aristoteles', '1');
+      localStorage.setItem('filosofia.sorpresa.historial.alu1', JSON.stringify(h));
       // Lo que «ya se vio» en este dispositivo: se siembra una sola vez (no en cada recarga)
       if (l && !localStorage.getItem('__sembrado')) { localStorage.setItem('filosofia.logros.alu1', JSON.stringify(l)); localStorage.setItem('__sembrado', '1'); }
     } catch {}
-  }, [progreso, logros]);
+  }, [progreso, logros, HIST_ORO]);
   await servirRepo(page, { firebaseJs: sinSesion ? SIN_SESION : FIREBASE, gstatic });
   await page.goto(`${BASE}/${url}`);
   await page.waitForTimeout(2500);
@@ -105,6 +111,10 @@ async function main_ver_album() {
     check(`${nombre}: pegadas con el filósofo, brillante y «¡Nueva!»`, /pegada/.test(album.etica.clase) && /brillante/.test(album.etica.clase) && /nueva/.test(album.etica.clase)
       && /Aristóteles/.test(album.etica.texto) && /Brillante/.test(album.etica.texto)
       && /pegada/.test(album.sartre.clase) && !/brillante/.test(album.sartre.clase) && /Jean-Paul Sartre/.test(album.sartre.texto), JSON.stringify([album.etica, album.sartre]));
+    const cabecera = await page.$eval('#album-modal .album-cabecera p', (e) => e.textContent.replace(/\s+/g, ' '));
+    check(`${nombre}: figurita dorada (3 sorpresas acertadas en días distintos) y avance en las otras`, /dorada/.test(album.sartre.clase) && /★ Dorada/.test(album.sartre.texto)
+      && !/dorada/.test(album.etica.clase) && /Dorada: 2 de 3/.test(album.hedonismo.texto) && /1 dorada\b/.test(cabecera) && /Acertá 3 preguntas sorpresa/.test(cabecera),
+    JSON.stringify([album.sartre.clase, album.hedonismo.texto, cabecera]));
     check(`${nombre}: vacías con lo que falta y enlace al tema`, /vacia/.test(album.hedonismo.clase) && /Epicuro/.test(album.hedonismo.texto) && /Avance 7%/.test(album.hedonismo.texto)
       && /Falta el examen/.test(album.kant.texto) && /Sin empezar/.test(album.origen.texto) && album.origen.href === 'tema.html?tema=origen',
     JSON.stringify([album.hedonismo, album.kant, album.origen]));
