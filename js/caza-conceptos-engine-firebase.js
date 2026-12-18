@@ -27,6 +27,12 @@
 //     guardada con window.saveCazaPunteria (progreso_temas …_caza.mejorPunteria) para la vitrina.
 //   La partida (aciertos, errores, puntos) se guarda en localStorage filosofia.caza.partida.<tema>
 //   hasta completar la caza. La nota de la actividad no cambia (sigue siendo % de conceptos).
+// v2.1 (2026-12-18): la definición del concepto es una ventana al centro (no un cartel que sube
+//   desde abajo) y es obligatoria: el concepto cuenta recién con «Entendido», que se habilita a
+//   los 3 a 8 s según el largo; leerla en voz alta la confirma con +10 puntos; cerrar con la X
+//   antes de tiempo no cuenta (antes saltaba a «Completá la frase» sin leer). Ya no usa
+//   js/readaloud-modal-wrapper.js. La frase para completar no pregunta nombres propios.
+//   Los «+puntos» no salen de la pantalla (en el celular hacían alejar la vista).
 // ========================================
 
 (function () {
@@ -103,8 +109,6 @@
   const existingProgress = JSON.parse(sessionStorage.getItem(`tema.${hubTemaSlug()}.caza`) || '{}');
   globalFound = new Set(Array.isArray(existingProgress.foundConcepts) ? existingProgress.foundConcepts : []);
 
-  // === SISTEMA DE LECTURA MODAL ===
-  let currentReadAloudModal = null;
 
   // === FUNCIONES DE FIREBASE ===
   function hubTemaSlug() {
@@ -435,7 +439,9 @@
     const f = document.createElement('span');
     f.className = `caza-mas${mult > 1 ? ' x' + mult : ''}`;
     f.textContent = texto;
-    f.style.left = `${r.left + window.scrollX + r.width / 2 - 14}px`;
+    // dentro de la pantalla: si se sale por la derecha, el celular aleja la vista (v2.1)
+    const x = Math.min(Math.max(4, r.left + r.width / 2 - 14), document.documentElement.clientWidth - 48);
+    f.style.left = `${x + window.scrollX}px`;
     f.style.top = `${r.top + window.scrollY - 6}px`;
     document.body.appendChild(f);
     setTimeout(() => f.remove(), 1200);
@@ -662,69 +668,170 @@
     setTimeout(() => { meta.content = original; }, 300);
   }
 
-  // === SISTEMA DE MODAL CON LECTURA ===
-  function showMeaningWithReadAloud(concept) {
+  // === v2.1: DEFINICIÓN DEL CONCEPTO (ventana al centro, lectura obligatoria) ===
+  // El concepto cuenta recién al confirmar la lectura: «Entendido» se habilita después de unos
+  // segundos según el largo de la definición; leerla en voz alta (si el navegador puede) la
+  // confirma con puntos extra. Si se cierra con la X antes de tiempo, el concepto no cuenta y
+  // hay que volver a tocarlo.
+  const PUNTOS_VOZ = 10;
+  const VOZ_UMBRAL = 0.85;
+  const Reconocedor = window.SpeechRecognition || window.webkitSpeechRecognition;
+  // Solo para las pruebas automáticas (tools/pruebas): acorta los segundos de lectura
+  const escalaTiempo = () => (typeof window.__cazaEscalaTiempo === 'number' ? window.__cazaEscalaTiempo : 1);
+  const msDefinicion = (texto) => {
+    const palabras = String(texto || '').trim().split(/\s+/).filter(Boolean).length;
+    return Math.round(Math.min(8000, Math.max(3000, palabras * 200)) * escalaTiempo());
+  };
+  const SIGNOS = /[.,;:¡!¿?()[\]«»"'“”]/g;
+  let def = null;   // { token, level, keyNorm, concept, listo, voz, intervalo, rec }
+
+  function textoEntendido(seg) {
+    closeMeaning.textContent = seg > 0 ? `Entendido (${seg})` : 'Entendido';
+  }
+
+  function showDefinicion(concept, token, level, keyNorm) {
     quitarZoom();
-    if (!window.ReadAloudModalSystem) {
-      console.error('[CazaFirebase] Sistema ReadAloudModal no encontrado');
-      showMeaningFallback(concept.term, concept.meaning);
-      return;
-    }
-
-    console.log('[CazaFirebase] Iniciando lectura obligatoria para:', concept.term);
-
-    if (currentReadAloudModal) {
-      currentReadAloudModal.destroy();
-      currentReadAloudModal = null;
-    }
-
-    // ➡️ AÑADIR CLASE PARA BLOQUEAR EL FONDO
-    document.body.classList.add("modal-open");
-
-    meaningSheet.classList.add("open");
-
-    currentReadAloudModal = new window.ReadAloudModalSystem(
-      meaningSheet, 
-      concept, 
-      {
-        onComplete: (completedConcept) => {
-          onConceptReadingComplete(completedConcept);
-        }
-      }
-    );
+    def = { token, level, keyNorm, concept, listo: false, voz: false, intervalo: null, rec: null };
+    token.classList.add('por-leer');
+    meaningSheet.classList.remove('modo-parrafo');
+    meaningSheet.classList.add('modo-def');
+    meaningTitle.innerHTML = `<span class="def-etiqueta">Concepto encontrado</span><span class="def-termino">${escapeHtml(concept.term)}</span>`;
+    const palabras = String(concept.meaning || '').split(/\s+/).filter(Boolean);
+    meaningBody.innerHTML = `
+      <p class="def-texto" id="def-texto">${palabras.map((w, i) => `<span class="def-pal" data-i="${i}">${escapeHtml(w)}</span>`).join(' ')}</p>
+      <div class="def-barra"><div id="def-fill"></div></div>
+      <p id="def-msj" class="def-msj" aria-live="polite">Leé la definición con atención.</p>
+      ${Reconocedor ? `<button type="button" id="def-voz" class="def-voz">Leer en voz alta (+${PUNTOS_VOZ} puntos)</button>` : ''}`;
+    closeMeaning.disabled = true;
+    closeMeaning.style.opacity = '';
+    closeMeaning.title = 'Leé la definición para continuar';
+    const ms = msDefinicion(concept.meaning);
+    const fill = document.getElementById('def-fill');
+    fill.style.transition = 'none';
+    fill.style.width = '0%';
+    void fill.offsetWidth;
+    fill.style.transition = `width ${ms}ms linear`;
+    fill.style.width = '100%';
+    const fin = Date.now() + ms;
+    textoEntendido(Math.ceil(ms / 1000));
+    def.intervalo = setInterval(() => {
+      textoEntendido(Math.max(0, Math.ceil((fin - Date.now()) / 1000)));
+      if (Date.now() >= fin) definicionLista();
+    }, 150);
+    const voz = document.getElementById('def-voz');
+    if (voz) voz.addEventListener('click', () => leerEnVozAlta(palabras));
+    document.body.classList.add('modal-open');
+    meaningSheet.classList.add('open');
   }
 
-  // Cartel simple (navegadores sin reconocimiento de voz): se puede cerrar siempre
-  function showMeaningFallback(term, meaning) {
-    meaningTitle.textContent = term;
-    meaningBody.textContent = meaning;
+  function definicionLista() {
+    if (!def || def.listo) return;
+    def.listo = true;
+    clearInterval(def.intervalo);
+    textoEntendido(0);
     closeMeaning.disabled = false;
-    closeMeaning.style.opacity = '1';
-    closeMeaning.title = 'Cerrar';
-    meaningSheet.classList.add("open");
+    closeMeaning.title = '';
+    const msj = document.getElementById('def-msj');
+    if (msj && !def.voz && !def.rec) msj.textContent = 'Listo: tocá «Entendido» para seguir.';
   }
 
-  // ★ REEMPLAZAR la función onConceptReadingComplete:
-function onConceptReadingComplete(concept) {
-  console.log('[CazaFirebase] Lectura completada para:', concept.term);
-  play(SND_CONCEPT_READ);
-  
-  // ★ GUARDAR PROGRESO INMEDIATAMENTE después de leer
-  saveConceptProgressFirebase({
-    total: TOTAL_CONCEPTS,
-    found: overallFoundCount,
-    completed: (overallFoundCount >= TOTAL_CONCEPTS),
-    foundConcepts: Array.from(globalFound)
-  });
-  
-  // Al cerrarse el cartel, closeMeaningModal() completa el párrafo si era el último concepto
-  setTimeout(() => {
-    closeMeaningModal();
-  }, isLastConceptReadingPending ? 1500 : 2000);
-}
+  function detenerVoz() {
+    if (!def || !def.rec) return;
+    const r = def.rec;
+    def.rec = null;
+    try { r.stop(); } catch {}
+  }
 
-  // Muestra "¡Nivel superado!" (y el resumen si es el último párrafo) cuando el último
-  // concepto del párrafo ya se encontró, se haya leído el cartel o no
+  function leerEnVozAlta(palabras) {
+    if (!def || def.rec || def.voz || !Reconocedor) return;
+    quitarZoom();
+    const btn = document.getElementById('def-voz');
+    const msj = document.getElementById('def-msj');
+    const objetivo = palabras.map((w) => normalize(w.replace(SIGNOS, '')));
+    const hechas = new Set();
+    const fallo = () => {
+      detenerVoz();
+      if (msj) msj.textContent = 'No se pudo usar el micrófono. Leé en silencio y tocá «Entendido».';
+      if (btn) { btn.disabled = false; btn.classList.remove('escuchando'); btn.textContent = `Leer en voz alta (+${PUNTOS_VOZ} puntos)`; }
+    };
+    let rec;
+    try { rec = new Reconocedor(); } catch { fallo(); return; }
+    def.rec = rec;
+    rec.lang = 'es-AR';
+    rec.continuous = true;
+    rec.interimResults = true;
+    if (btn) { btn.disabled = true; btn.classList.add('escuchando'); btn.textContent = 'Escuchando: leé en voz alta'; }
+    rec.onresult = (e) => {
+      if (!def || def.rec !== rec) return;
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        normalize(String(e.results[i][0].transcript || '').replace(SIGNOS, '')).split(' ').forEach((h) => {
+          if (!h) return;
+          objetivo.forEach((o, k) => {
+            if (hechas.has(k) || !o) return;
+            if (o === h || (o.length > 3 && h.length > 2 && (o.includes(h) || h.includes(o)))) {
+              hechas.add(k);
+              meaningBody.querySelector(`.def-pal[data-i="${k}"]`)?.classList.add('leida');
+            }
+          });
+        });
+      }
+      if (objetivo.length && hechas.size / objetivo.length >= VOZ_UMBRAL) {
+        def.voz = true;
+        detenerVoz();
+        definicionLista();
+        play(SND_CONCEPT_READ);
+        if (msj) msj.textContent = `¡Muy bien leído! +${PUNTOS_VOZ} puntos extra.`;
+        if (btn) { btn.classList.remove('escuchando'); btn.textContent = 'Leída en voz alta'; }
+        setTimeout(() => { if (meaningSheet.classList.contains('open')) closeMeaningModal(); }, 1200);
+      }
+    };
+    rec.onerror = () => { if (def && def.rec === rec) fallo(); };
+    rec.onend = () => { if (def && def.rec === rec) { try { rec.start(); } catch { fallo(); } } };
+    try { rec.start(); } catch { fallo(); }
+  }
+
+  // Al cerrar la ventana: cuenta el concepto si ya se leyó; si no, vuelve a quedar pendiente
+  function resolverDefinicion() {
+    if (!def) return;
+    const d = def;
+    clearInterval(d.intervalo);
+    detenerVoz();
+    def = null;
+    d.token.classList.remove('por-leer');
+    if (d.listo || d.voz) {
+      confirmarConcepto(d);
+    } else {
+      hintSlot.textContent = `«${d.concept.term}» no cuenta todavía: tocalo de nuevo y leé su definición.`;
+    }
+  }
+
+  function confirmarConcepto({ token, level, keyNorm, voz }) {
+    if (token.classList.contains('correct')) return;
+    token.classList.add('correct');
+    sumarAcierto(PUNTOS_CONCEPTO + (voz ? PUNTOS_VOZ : 0), token);
+    foundSet.add(keyNorm);
+    updateHeader(level);
+    updateNavButtons(level);
+    const gkey = `${idx}:${keyNorm}`;
+    if (!globalFound.has(gkey)) {
+      globalFound.add(gkey);
+      overallFoundCount = Math.min(overallFoundCount + 1, TOTAL_CONCEPTS);
+      saveConceptProgressFirebase({
+        total: TOTAL_CONCEPTS,
+        found: overallFoundCount,
+        completed: (overallFoundCount >= TOTAL_CONCEPTS),
+        foundConcepts: Array.from(globalFound)
+      });
+    }
+    // Último concepto del párrafo: al cerrarse la ventana sigue «Completá la frase»
+    if (foundSet.size >= (level.concepts || []).length) {
+      isLastConceptReadingPending = true;
+      currentLevelForCompletion = level;
+    }
+  }
+
+  // Muestra «Completá la frase» y después «¡Párrafo superado!» (y el resumen si es el último
+  // párrafo) cuando el último concepto del párrafo ya se encontró y se leyó su definición
   function completePendingLevel() {
     if (!isLastConceptReadingPending) return;
     isLastConceptReadingPending = false;
@@ -739,6 +846,7 @@ function onConceptReadingComplete(concept) {
   const LETRA = 'a-záéíóúüñA-ZÁÉÍÓÚÜÑ\\d_';
   const regexTermino = (term) => new RegExp(
     `(^|[^${LETRA}])(${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})(?=[^${LETRA}]|$)`, 'i');
+  const esNombre = (t) => /^[A-ZÁÉÍÓÚÜÑ]/.test(String(t).trim());
   const mezclar = (arr) => {
     const a = [...arr];
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
@@ -764,11 +872,17 @@ function onConceptReadingComplete(concept) {
       if (m) candidatos.push({ oracion: o, concepto: c, pos: m.index + m[1].length, largo: m[2].length });
     }));
     if (!candidatos.length) return null;
-    const e = candidatos[Math.floor(Math.random() * candidatos.length)];
+    // v2.1: la respuesta es un concepto, no un nombre de persona u obra (empieza con mayúscula);
+    // solo si el párrafo no tiene otra cosa se usa un nombre
+    const conceptuales = candidatos.filter((c) => !esNombre(c.concepto.term));
+    const pool = conceptuales.length ? conceptuales : candidatos;
+    const e = pool[Math.floor(Math.random() * pool.length)];
     const otros = cfg.levels.flatMap((lv, i) => (i === nivel ? [] : (lv.concepts || [])));
     const usados = new Set([normalize(e.concepto.term), autor]);
     const distractores = [];
-    for (const c of [...mezclar(conceptos), ...mezclar(otros)]) {
+    const sinNombres = (l) => l.filter((c) => !esNombre(c.term || ''));
+    const conNombres = (l) => l.filter((c) => esNombre(c.term || ''));
+    for (const c of [...mezclar(sinNombres(conceptos)), ...mezclar(sinNombres(otros)), ...mezclar(conNombres(conceptos)), ...mezclar(conNombres(otros))]) {
       const k = normalize(c.term || '');
       if (!k || usados.has(k) || regexTermino(c.term).test(e.oracion)) continue;
       usados.add(k);
@@ -785,6 +899,7 @@ function onConceptReadingComplete(concept) {
   }
 
   window.cazaArmarFrase = armarFrase;
+  window.cazaEsNombre = esNombre;
 
   function preguntarFrase(level, alTerminar) {
     const frase = armarFrase(level);
@@ -875,31 +990,25 @@ function onConceptReadingComplete(concept) {
       levelCompletedTimer = null;
     }
 
+    // v2.1: primero se decide si el concepto cuenta (se leyó la definición o no)
+    resolverDefinicion();
+
     meaningSheet.classList.remove("open");
 
     // ➡️ REMOVER CLASE PARA DESBLOQUEAR EL FONDO
     document.body.classList.remove("modal-open");
-    
-
-    if (currentReadAloudModal) {
-      currentReadAloudModal.destroy();
-      currentReadAloudModal = null;
-    }
 
     completePendingLevel();
   }
 
+  // «Entendido» (o «Cerrar» en el cartel del párrafo): se habilita cuando ya se puede seguir
   closeMeaning.addEventListener("click", () => {
+    if (def && !def.listo) return;
     closeMeaningModal();
   });
 
-  // X del cartel: siempre activa, vuelve al texto sin leer
+  // X del cartel: siempre activa; antes de tiempo, el concepto no cuenta (v2.1)
   if (meaningX) meaningX.addEventListener("click", () => closeMeaningModal());
-
-  // «Comenzar Lectura»: quitar el zoom antes de que aparezca el aviso del micrófono
-  meaningSheet.addEventListener("click", (e) => {
-    if (e.target.closest("#modal-mic-button")) quitarZoom();
-  }, true);
 
   // "Volver al texto" (y cualquier otro cierre del cartel) quita la clase "open" sin pasar
   // por closeMeaningModal(): eso dejaba el fondo bloqueado y el párrafo sin completar
@@ -932,6 +1041,9 @@ function onConceptReadingComplete(concept) {
       play(SND_LEVEL_DONE);
     }
 
+    meaningSheet.classList.remove('modo-def');
+    meaningSheet.classList.add('modo-parrafo');
+    closeMeaning.textContent = 'Cerrar';
     meaningTitle.textContent = "¡Párrafo superado!";
     const p = punteria();
     let html = `<p>Cazaste todos los conceptos clave. Podés avanzar.</p>
@@ -1017,55 +1129,17 @@ function onConceptReadingComplete(concept) {
     }, LEVEL_COMPLETED_AUTO_CLOSE_MS + 500);
   }
 
+  // v2.1: al tocar un concepto se abre su definición; cuenta recién cuando se lee (confirmarConcepto)
   function onCorrect(token, level, keyNorm) {
-  if (token.classList.contains("correct")) return;
-  
-  token.classList.add("correct");
-  fallosSeguidos = 0;
-  sumarAcierto(PUNTOS_CONCEPTO, token);
-
-  const concept = level.concepts.find(c => normalize(c.term) === keyNorm);
-  if (concept) {
+    if (token.classList.contains("correct") || token.classList.contains("por-leer")) return;
+    fallosSeguidos = 0;
+    // Otra aparición de un concepto ya encontrado en el párrafo: se marca sin sumar de nuevo
+    if (foundSet.has(keyNorm)) { token.classList.add("correct"); return; }
+    const concept = level.concepts.find(c => normalize(c.term) === keyNorm);
+    if (!concept) return;
     play(SND_CORRECT);
-    showMeaningWithReadAloud(concept);
+    showDefinicion(concept, token, level, keyNorm);
   }
-
-  foundSet.add(keyNorm);
-  updateHeader(level);
-  updateNavButtons(level);
-
-  // *** INTEGRACIÓN FIREBASE ***
-  const gkey = `${idx}:${keyNorm}`;
-  if (!globalFound.has(gkey)) {
-    globalFound.add(gkey);
-    overallFoundCount = Math.min(overallFoundCount + 1, TOTAL_CONCEPTS);
-    
-    console.log(`✅ [CazaFirebase] Nuevo concepto encontrado! Total: ${overallFoundCount}/${TOTAL_CONCEPTS}`);
-    
-    saveConceptProgressFirebase({
-      total: TOTAL_CONCEPTS,
-      found: overallFoundCount,
-      completed: (overallFoundCount >= TOTAL_CONCEPTS),
-      foundConcepts: Array.from(globalFound)
-    });
-  }
-
-  const total = level.concepts.length;
-  
-  // ★ NUEVO: Verificar si es el último concepto
-  if (foundSet.size >= total) {
-    console.log(`🎯 [Lectura] Último concepto encontrado. Esperando lectura...`);
-    
-    // Marcar que el último concepto requiere lectura
-    isLastConceptReadingPending = true;
-    currentLevelForCompletion = level;
-    
-    // ★ NO abrir automáticamente el modal. Esperar a que complete la lectura
-    // El modal de lectura ya está abierto desde showMeaningWithReadAloud(concept)
-    console.log(`📖 Por favor lee el último término para completar el párrafo`);
-  }
-}
-
 
   // v1.3 — Ayuda: cada 3 errores seguidos se ilumina un concepto oculto pendiente
   const FALLOS_PARA_AYUDA = 3;

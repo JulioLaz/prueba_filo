@@ -9,6 +9,8 @@
   <!-- v1.2 (2026-12-18): encabezado en una fila con íconos, ventana «Cómo se juega» la primera vez
        (js/caza-ayuda.js) en vez de las indicaciones fijas, una sola línea de datos con la puntería,
        sin corazones ni puntitos de nivel -->
+  <!-- v1.3 (2026-12-18): la definición del concepto es una ventana al centro (la arma el motor v2.1);
+       no carga js/readaloud-modal-wrapper.js -->
   <title>Caza de conceptos</title>
   <link rel="stylesheet" href="css/quiz.css" />
   <link rel="stylesheet" href="css/caza.css" />
@@ -225,8 +227,7 @@
   <!-- 3. Sistema ReadAloud base -->
   <script src="js/readaloud-system.js"></script>
   
-  <!-- 4. Wrapper ReadAloud para modales -->
-  <script src="js/readaloud-modal-wrapper.js"></script>
+  <!-- 4. (v1.3) Ya no se carga js/readaloud-modal-wrapper.js: la definición la muestra el motor -->
   
   <!-- 5. 🔥 SISTEMA DE PUNTUACIÓN FIREBASE -->
   <script type="module" src="js/caza-conceptos-score.js"></script>
@@ -328,27 +329,9 @@
         }, 10000);
       }
       
-      // Verificar Modal wrapper (sin reconocimiento de voz no existe: el motor usa
-      // un cartel simple, así que no hay que esperarlo)
-      const hayVoz = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
-      if (window.ReadAloudModalSystem || !hayVoz) {
-        dependenciesLoaded.modal = true;
-      } else {
-        const modalCheck = setInterval(() => {
-          if (window.ReadAloudModalSystem) {
-            clearInterval(modalCheck);
-            dependenciesLoaded.modal = true;
-            checkAllDependencies();
-          }
-        }, 100);
-        
-        setTimeout(() => {
-          clearInterval(modalCheck);
-          dependenciesLoaded.modal = true;   // seguir aunque no cargue: el motor tiene cartel simple
-          checkAllDependencies();
-        }, 10000);
-      }
-      
+      // v1.3: la ventana de la definición la arma el motor (no hay que esperar otro sistema)
+      dependenciesLoaded.modal = true;
+
       // Verificar Firebase Score
       setTimeout(() => {
         const firebaseCheck = setInterval(() => {

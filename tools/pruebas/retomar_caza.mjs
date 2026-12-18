@@ -8,7 +8,9 @@
  *  C) Todo completo en Firebase → al entrar aparece el resumen final con 100%.
  *
  * Uso:  node tools/pruebas/retomar_caza.mjs <tema>     (tarda ~1 minuto)
- * Versión: v1.1.0 (2026-12-18) — motor v2.0: espera los segundos de lectura y contesta
+ * Versión: v1.2.0 (2026-12-18) — motor v2.1: espera «Entendido» de cada definición (tiempos
+ *   acortados con window.__cazaEscalaTiempo).
+ * v1.1.0 (2026-12-18) — motor v2.0: espera los segundos de lectura y contesta
  *   «Completá la frase» al terminar el párrafo 1 (la ventana «Cómo se juega» se da por vista).
  * v1.0.0 (2026-11-26)
  */
@@ -37,7 +39,7 @@ async function abrir(b, T, firebaseJs) {
   page.on('pageerror', (e) => errores.push(e.message));
   page.on('dialog', (d) => d.dismiss());
   await page.addInitScript(() => { Object.defineProperty(window, 'webkitSpeechRecognition', { value: undefined }); delete window.SpeechRecognition;
-    localStorage.setItem('filosofia.caza.ayuda', '1'); });
+    localStorage.setItem('filosofia.caza.ayuda', '1'); window.__cazaEscalaTiempo = 0.05; });
   await servirRepo(page, firebaseJs ? { firebaseJs } : {});
   await page.goto(`${BASE}/caza_conceptos.html?tema=${T}&theme=${T}`);
   await page.waitForTimeout(ESPERA_CARGA);
@@ -67,7 +69,7 @@ async function encontrar(page, n) {
     });
     if (!key) break;
     await page.locator(`#paragraph .token[data-key="${key}"]`).first().click();
-    await page.waitForTimeout(900);
+    await page.waitForSelector('#close-meaning:not([disabled])', { timeout: 8000 });
     await page.click('#close-meaning');
     await page.waitForTimeout(800);
   }

@@ -8,7 +8,9 @@
  * Se juega sin micrófono (el cartel del concepto se cierra con "Cerrar").
  *
  * Uso:  node tools/pruebas/jugar_caza.mjs <tema>     (tarda ~1 minuto por tema)
- * Versión: v1.2.0 (2026-12-18) — motor v2.0: espera los segundos de lectura de cada párrafo,
+ * Versión: v1.3.0 (2026-12-18) — motor v2.1: espera «Entendido» de cada definición (tiempos
+ *   acortados con window.__cazaEscalaTiempo).
+ * v1.2.0 (2026-12-18) — motor v2.0: espera los segundos de lectura de cada párrafo,
  *   contesta «Completá la frase» al terminar cada uno y los 3 toques errados bloquean 2 s antes
  *   de iluminar la ayuda (la ventana «Cómo se juega» se da por vista).
  * v1.1.0 (2026-11-19) — en el párrafo 2 comprueba la ayuda: 3 toques errados
@@ -26,7 +28,7 @@ async function main_jugar_caza() {
   page.on('dialog', (d) => d.dismiss());
   // Sin reconocimiento de voz: el cartel del concepto se cierra con "Cerrar"
   await page.addInitScript(() => { Object.defineProperty(window, 'webkitSpeechRecognition', { value: undefined }); delete window.SpeechRecognition;
-    localStorage.setItem('filosofia.caza.ayuda', '1'); });
+    localStorage.setItem('filosofia.caza.ayuda', '1'); window.__cazaEscalaTiempo = 0.05; });
   await servirRepo(page);
   await page.goto(`${BASE}/caza_conceptos.html?tema=${T}&theme=${T}`);
   await page.waitForTimeout(12000);
@@ -49,7 +51,7 @@ async function main_jugar_caza() {
       });
       if (!key) break;
       await page.locator(`#paragraph .token[data-key="${key}"]`).first().click();
-      await page.waitForTimeout(900);
+      await page.waitForSelector('#close-meaning:not([disabled])', { timeout: 8000 });
       await page.click('#close-meaning');
       await page.waitForTimeout(800);
     }

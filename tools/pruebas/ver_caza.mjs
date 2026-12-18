@@ -18,16 +18,30 @@
  *     hacer, al completar la caza el resumen muestra la medalla de oro y se guarda mejorPunteria.
  *  C) Sin medalla: con puntería baja el resumen explica que el oro es con 90%.
  *  D) La frase se arma en cada párrafo de TODOS los temas (respuesta entre 3 opciones distintas,
- *     ninguna otra opción en la oración, oración tomada del texto).
+ *     ninguna otra opción en la oración, oración tomada del texto) y la respuesta no es un nombre
+ *     propio cuando el párrafo tiene otro concepto (ni los distractores, si la respuesta no lo es).
  *  E) Compu: encabezado en una fila y sin desborde.
- * Capturas: salida/caza_ayuda.png, caza_celu.png, caza_frase.png, caza_medalla.png, caza_compu.png.
+ *  Definición obligatoria (motor v2.1, en A con los tiempos reales):
+ *     - ventana al centro, entera dentro de la pantalla; «Entendido» desactivado con cuenta regresiva;
+ *     - la X antes de tiempo: el concepto no cuenta (sin acierto ni puntos) y lo avisa;
+ *     - pasados los segundos se habilita «Entendido» y recién ahí cuenta; sin selección de texto.
+ *  F) Celular emulado (Galaxy S9+, 320 px, con zoom del navegador): la página nunca es más ancha que
+ *     la pantalla (ni con la barra de avance llena), la definición y la frase quedan centradas.
+ * El resto de las partes acorta los segundos de la definición con window.__cazaEscalaTiempo.
+ * Capturas: salida/caza_ayuda.png, caza_celu.png, caza_definicion.png, caza_frase.png, caza_medalla.png,
+ *           caza_compu.png, caza_def_s9.png, caza_frase_s9.png.
  *
  * Uso: node tools/pruebas/ver_caza.mjs        (tarda ~2 minutos)
- * Versión: v1.0.0 (2026-12-18)
+ * Versión: v1.1.0 (2026-12-18) — definición obligatoria, X antes de tiempo, frase sin nombres y
+ *   celular emulado (motor v2.1).
+ * v1.0.0 (2026-12-18)
  */
 import fs from 'fs';
 import path from 'path';
+import { createRequire } from 'module';
 import { abrirNavegador, servirRepo, controles, BASE, SALIDA, REPO, STUB_FIREBASE } from './comun.mjs';
+
+const { devices } = createRequire(import.meta.url)('playwright');
 
 const T = 'etica_aristoteles';
 const DOC_VIEJO = 'export function doc(){ return {}; } export async function getDoc(){ return { exists:()=>false, data:()=>({}) }; }';
@@ -48,15 +62,16 @@ function configDe(tema) {
 const CFG = configDe(T);
 const CLAVES = CFG.levels.map((lv, i) => lv.concepts.map((c) => `${i}:${norm(c.term)}`));
 
-async function abrir(b, { viewport = { width: 390, height: 844 }, escala = 1, ayudaVista = false, avance = [], partida = null } = {}) {
-  const ctx = await b.newContext({ viewport, deviceScaleFactor: escala });
+async function abrir(b, { viewport = { width: 390, height: 844 }, escala = 1, ayudaVista = false, avance = [], partida = null, tiempo = 0.05, disp = null } = {}) {
+  const ctx = await b.newContext(disp ? { ...disp } : { viewport, deviceScaleFactor: escala });
   const page = await ctx.newPage();
   const errores = [];
   page.on('pageerror', (e) => errores.push(e.message));
   page.on('dialog', (d) => d.dismiss());
-  await page.addInitScript(([vista, av, part, clave]) => {
+  await page.addInitScript(([vista, av, part, clave, tiempo]) => {
     Object.defineProperty(window, 'webkitSpeechRecognition', { value: undefined }); delete window.SpeechRecognition;
     window.__avance = av;
+    if (tiempo !== 1) window.__cazaEscalaTiempo = tiempo;
     try {
       if (!sessionStorage.getItem('__sembrado')) {
         if (vista) localStorage.setItem('filosofia.caza.ayuda', '1');
@@ -67,7 +82,7 @@ async function abrir(b, { viewport = { width: 390, height: 844 }, escala = 1, ay
     window.__mas = 0;
     new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.classList?.contains('caza-mas')) window.__mas++; })))
       .observe(document, { childList: true, subtree: true });
-  }, [ayudaVista, avance, partida, PARTIDA]);
+  }, [ayudaVista, avance, partida, PARTIDA, tiempo]);
   await servirRepo(page, { firebaseJs: FIREBASE });
   await page.goto(`${BASE}/caza_conceptos.html?tema=${T}&theme=${T}`);
   await page.waitForFunction(() => document.querySelectorAll('#paragraph .token').length > 0, null, { timeout: 25000 });
@@ -84,11 +99,23 @@ async function tocarConcepto(page) {
   const key = await pendiente(page);
   if (!key) return false;
   await page.locator(`#paragraph .token[data-key="${key}"]`).first().click();
-  await page.waitForTimeout(700);
+  await page.waitForSelector('#close-meaning:not([disabled])', { timeout: 10000 });
   await page.click('#close-meaning');
   await page.waitForTimeout(600);
   return true;
 }
+// Ventana de la definición: centrada y entera dentro de la pantalla
+const ventanaDef = (page) => page.evaluate(() => {
+  const s = document.getElementById('meaning-sheet');
+  const r = s.getBoundingClientRect();
+  const b = document.getElementById('close-meaning');
+  return { abierta: s.classList.contains('open'), modo: s.classList.contains('modo-def'),
+    centro: Math.abs((r.left + r.right) / 2 - innerWidth / 2) < 3 && Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) < 40,
+    dentro: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
+    boton: b.textContent, desactivado: b.disabled, color: getComputedStyle(b).backgroundColor,
+    termino: document.querySelector('#meaning-title .def-termino')?.textContent || '',
+    ancho: document.documentElement.scrollWidth, vista: innerWidth };
+});
 const datos = (page) => page.evaluate(() => ({
   punteria: document.getElementById('punteria').textContent,
   racha: document.getElementById('streak').textContent,
@@ -118,7 +145,7 @@ async function main_ver_caza() {
 
   // ---------------- A) Celular, primera vez ----------------
   {
-    const { page, ctx, errores } = await abrir(b, { escala: 2 });
+    const { page, ctx, errores } = await abrir(b, { escala: 2, tiempo: 1 });
     const ay = await page.evaluate(() => {
       const d = document.getElementById('caza-ayuda');
       const c = d && d.querySelector('.caza-card').getBoundingClientRect();
@@ -162,8 +189,42 @@ async function main_ver_caza() {
     await esperarLectura(page);
     const dura = (Date.now() - t0) / 1000;
     check('la lectura dura entre 4 y 6 s', dura >= 3.8 && dura <= 7, `${dura.toFixed(1)} s`);
+    check('sin selección de texto en el párrafo (no salta la búsqueda del celular)',
+      await page.evaluate(() => getComputedStyle(document.getElementById('paragraph')).userSelect) === 'none');
+    // Definición obligatoria, con los tiempos reales
+    const kd = await pendiente(page);
+    const tokenD = page.locator(`#paragraph .token[data-key="${kd}"]`).first();
+    await tokenD.click();
+    await page.waitForTimeout(500);
+    let v = await ventanaDef(page);
+    check('definición: ventana al centro y entera dentro de la pantalla', v.abierta && v.modo && v.centro && v.dentro, JSON.stringify(v));
+    check('  «Entendido» desactivado con cuenta regresiva', v.desactivado && /^Entendido \(\d\)$/.test(v.boton), v.boton);
+    await page.screenshot({ path: path.join(SALIDA, 'caza_definicion.png') });
+    await page.click('#meaning-x');
+    await page.waitForTimeout(300);
+    const xAntes = await page.evaluate(() => ({ correctos: document.querySelectorAll('#paragraph .token.correct').length, porLeer: document.querySelectorAll('#paragraph .token.por-leer').length,
+      aviso: document.getElementById('hint-slot').textContent, abierta: document.getElementById('meaning-sheet').classList.contains('open'), frase: !!document.querySelector('#caza-frase:not([hidden])') }));
+    d = await datos(page);
+    check('  la X antes de tiempo: el concepto no cuenta y lo avisa', !xAntes.abierta && xAntes.correctos === 0 && xAntes.porLeer === 0 && /no cuenta todavía/.test(xAntes.aviso) && !xAntes.frase, JSON.stringify(xAntes));
+    check('  ni suma acierto ni puntos', d.racha === '0' && d.mas === 0, JSON.stringify(d));
+    await tokenD.click();
+    const t1 = Date.now();
+    await page.waitForTimeout(1200);
+    await page.click('#close-meaning', { force: true });
+    await page.waitForTimeout(200);
+    v = await ventanaDef(page);
+    check('  tocar «Entendido» antes de tiempo no hace nada', v.abierta && v.desactivado, JSON.stringify(v));
+    await page.waitForSelector('#close-meaning:not([disabled])', { timeout: 10000 });
+    const espera = (Date.now() - t1) / 1000;
+    v = await ventanaDef(page);
+    check('  pasados unos segundos (3 a 8) se habilita «Entendido» violeta (o el violeta del hover)', espera >= 2.8 && espera <= 8.6 && v.boton === 'Entendido' && ['rgb(128, 90, 213)', 'rgb(107, 70, 193)'].includes(v.color), `${espera.toFixed(1)} s · ${v.boton} · ${v.color}`);
+    await page.click('#close-meaning');
+    await page.waitForTimeout(500);
+    d = await datos(page);
+    check('  con «Entendido» el concepto cuenta', await page.evaluate(() => document.querySelectorAll('#paragraph .token.correct').length) === 1 && d.racha === '1' && d.mas === 1, JSON.stringify(d));
+    await page.evaluate(() => { window.__cazaEscalaTiempo = 0.05; });
     // 3 aciertos: racha ×2, puntos flotan, puntería 100%
-    for (let i = 0; i < 3; i++) await tocarConcepto(page);
+    for (let i = 0; i < 2; i++) await tocarConcepto(page);
     d = await datos(page);
     check('3 aciertos seguidos: racha 3 con ×2', d.racha === '3' && d.multi === '×2', JSON.stringify(d));
     check('  el ×2 se ve', await page.evaluate(() => getComputedStyle(document.getElementById('multi')).display) !== 'none');
@@ -267,9 +328,13 @@ async function main_ver_caza() {
     const { page, ctx } = await abrir(b, { ayudaVista: true });
     const temas = fs.readdirSync(path.join(REPO, 'themes')).filter((t) => fs.existsSync(path.join(REPO, 'themes', t, 'conceptos.js')));
     const fallas = [];
+    const fallasNombre = [];
+    const soloNombres = [];
     for (const t of temas) {
       const cfg = configDe(t);
       const res = await page.evaluate((c) => c.levels.map((lv, i) => {
+        const respuestas = [];
+        const nombres = [];
         const div = document.createElement('div'); div.innerHTML = lv.html;
         const texto = div.textContent.replace(/\s+/g, ' ');
         const malos = [];
@@ -283,12 +348,23 @@ async function main_ver_caza() {
           const otrasEnOracion = f.opciones.filter((o) => o !== f.respuesta && esta(o));
           if (f.opciones.length !== 3 || new Set(f.opciones).size !== 3 || !f.opciones.includes(f.respuesta) || otrasEnOracion.length
             || !texto.toLowerCase().includes(oracion.toLowerCase())) malos.push(JSON.stringify(f));
+          respuestas.push(f.respuesta);
+          if (!window.cazaEsNombre(f.respuesta) && f.opciones.some((o) => window.cazaEsNombre(o))) nombres.push(`distractor nombre: ${JSON.stringify(f.opciones)}`);
         }
-        return malos;
+        // si alguna vez salió un concepto, nunca debe salir un nombre como respuesta
+        const conNombre = respuestas.filter((r) => window.cazaEsNombre(r));
+        if (conNombre.length && conNombre.length < respuestas.length) nombres.push(`respuesta nombre: ${conNombre[0]}`);
+        return { malos, nombres, soloNombres: respuestas.length > 0 && conNombre.length === respuestas.length };
       }), cfg);
-      res.forEach((m, i) => { if (m.length) fallas.push(`${t} párrafo ${i + 1}: ${m[0]}`); });
+      res.forEach((m, i) => {
+        if (m.malos.length) fallas.push(`${t} párrafo ${i + 1}: ${m.malos[0]}`);
+        if (m.nombres.length) fallasNombre.push(`${t} párrafo ${i + 1}: ${m.nombres[0]}`);
+        if (m.soloNombres) soloNombres.push(`${t} ${i + 1}`);
+      });
     }
     check(`D) la frase se arma bien en todos los párrafos de ${temas.length} temas`, fallas.length === 0, fallas.slice(0, 4).join(' | '));
+    check('D) sin nombres propios: ni de respuesta (si hay otro concepto) ni de distractor', fallasNombre.length === 0, fallasNombre.slice(0, 4).join(' | '));
+    if (soloNombres.length) console.log(`   (párrafos cuya frase solo puede preguntar un nombre: ${soloNombres.join(', ')})`);
     await ctx.close();
   }
 
@@ -299,6 +375,40 @@ async function main_ver_caza() {
     check('E) compu: encabezado de una fila y sin desborde', g.barra <= 60 && g.ancho <= 1280, JSON.stringify(g));
     await page.screenshot({ path: path.join(SALIDA, 'caza_compu.png') });
     check('E) sin errores JS', errores.length === 0, JSON.stringify(errores.slice(0, 3)));
+    await ctx.close();
+  }
+
+  // ---------------- F) Celular emulado (Galaxy S9+) ----------------
+  {
+    const { page, ctx, errores } = await abrir(b, { disp: devices['Galaxy S9+'], ayudaVista: true });
+    await esperarLectura(page);
+    const anchos = [];
+    const medir = async (cuando) => anchos.push({ cuando, ...(await page.evaluate(() => ({ ancho: document.documentElement.scrollWidth, vista: innerWidth }))) });
+    await medir('inicio');
+    const kd = await pendiente(page);
+    await page.locator(`#paragraph .token[data-key="${kd}"]`).first().click();
+    await page.waitForTimeout(400);
+    const v = await ventanaDef(page);
+    check('F) celular: la definición centrada y entera', v.abierta && v.centro && v.dentro, JSON.stringify(v));
+    await page.screenshot({ path: path.join(SALIDA, 'caza_def_s9.png') });
+    await page.waitForSelector('#close-meaning:not([disabled])', { timeout: 10000 });
+    await page.click('#close-meaning');
+    await page.waitForTimeout(500);
+    await medir('1 concepto');
+    while (await tocarConcepto(page)) await medir('concepto');
+    await page.waitForSelector('#caza-frase:not([hidden])', { timeout: 6000 }).catch(() => {});
+    await page.waitForTimeout(400);
+    await medir('frase');
+    const f = await frase(page);
+    const centrada = await page.evaluate(() => {
+      const c = document.querySelector('#caza-frase .caza-card')?.getBoundingClientRect();
+      return c && Math.abs((c.left + c.right) / 2 - innerWidth / 2) < 3;
+    });
+    check('F) celular: «Completá la frase» centrada y entera', f && f.tapa && f.dentro && centrada, JSON.stringify(f && { tapa: f.tapa, dentro: f.dentro, centrada }));
+    await page.screenshot({ path: path.join(SALIDA, 'caza_frase_s9.png') });
+    const anchas = anchos.filter((a) => a.ancho > a.vista);
+    check(`F) celular: la página nunca es más ancha que la pantalla (${anchos.length} medidas)`, anchas.length === 0, JSON.stringify(anchas.slice(0, 3)));
+    check('F) sin errores JS', errores.length === 0, JSON.stringify(errores.slice(0, 3)));
     await ctx.close();
   }
 
