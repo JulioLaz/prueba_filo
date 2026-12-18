@@ -8,7 +8,8 @@
  * Se juega sin micrófono (el cartel del concepto se cierra con "Cerrar").
  *
  * Uso:  node tools/pruebas/jugar_caza.mjs <tema>     (tarda ~1 minuto por tema)
- * Versión: v1.4.0 (2026-12-18) — sin micrófono (motor v2.3: si no, graba la lectura).
+ * Versión: v1.5.0 (2026-12-18) — «Continuar» en el cartel de párrafo superado (motor v2.5, sin cierre automático).
+ * v1.4.0 (2026-12-18) — sin micrófono (motor v2.3: si no, graba la lectura).
  * v1.3.0 (2026-12-18) — motor v2.1: espera «Entendido» de cada definición (tiempos
  *   acortados con window.__cazaEscalaTiempo).
  * v1.2.0 (2026-12-18) — motor v2.0: espera los segundos de lectura de cada párrafo,
@@ -58,6 +59,15 @@ async function main_jugar_caza() {
     }
   };
 
+  // v1.5.0: el cartel «¡Párrafo superado!» ya no se cierra solo: se toca «Continuar»
+  const continuar = async () => {
+    await page.waitForSelector('#meaning-sheet.open.modo-parrafo', { timeout: 8000 });
+    const t = await page.textContent('#close-meaning');
+    if (t !== 'Continuar') check('el cartel del párrafo tiene «Continuar»', false, t);
+    await page.click('#close-meaning');
+    await page.waitForTimeout(600);
+  };
+
   const niveles = await page.evaluate(() => window.CONCEPT_HUNT_CONFIG.levels.map((l) => l.concepts.length));
   check(`carga ${niveles.length} niveles`, niveles.length > 0, niveles.join('/'));
   for (let i = 0; i < niveles.length - 1; i++) {
@@ -71,14 +81,15 @@ async function main_jugar_caza() {
     }
     await encontrar(niveles[i]);
     await responderFrase();
-    await page.waitForTimeout(4000);
+    await continuar();
     check(`nivel ${i + 1}: pantalla desbloqueada tras cerrar el cartel`, !(await bloqueada()));
     await page.click('#next-btn');
     await page.waitForTimeout(500);
   }
   await encontrar(niveles.at(-1));
   await responderFrase();
-  await page.waitForTimeout(2500);
+  await continuar();
+  await page.waitForTimeout(1200);
 
   const total = niveles.reduce((a, n) => a + n, 0);
   check('último nivel: aparece el resumen final', await page.locator('#summary-dialog').isVisible().catch(() => false));

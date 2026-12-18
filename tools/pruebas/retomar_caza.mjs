@@ -8,7 +8,8 @@
  *  C) Todo completo en Firebase → al entrar aparece el resumen final con 100%.
  *
  * Uso:  node tools/pruebas/retomar_caza.mjs <tema>     (tarda ~1 minuto)
- * Versión: v1.3.0 (2026-12-18) — sin micrófono (motor v2.3: si no, graba la lectura).
+ * Versión: v1.4.0 (2026-12-18) — «Continuar» en el cartel de párrafo superado (motor v2.5).
+ * v1.3.0 (2026-12-18) — sin micrófono (motor v2.3: si no, graba la lectura).
  * v1.2.0 (2026-12-18) — motor v2.1: espera «Entendido» de cada definición (tiempos
  *   acortados con window.__cazaEscalaTiempo).
  * v1.1.0 (2026-12-18) — motor v2.0: espera los segundos de lectura y contesta
@@ -87,7 +88,9 @@ async function main_retomar_caza() {
   const { page, errores } = await abrir(b, T);
   await encontrar(page, claves[0].length);
   await responderFrase(page);
-  await page.waitForTimeout(4000);
+  await page.waitForSelector('#meaning-sheet.open.modo-parrafo', { timeout: 8000 });
+  await page.click('#close-meaning');   // «Continuar» (motor v2.5: ya no se cierra solo)
+  await page.waitForTimeout(600);
   await page.click('#next-btn'); await page.waitForTimeout(500);
   await encontrar(page, 2);
   await page.waitForTimeout(1500);

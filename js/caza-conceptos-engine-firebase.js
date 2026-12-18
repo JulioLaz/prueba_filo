@@ -47,6 +47,10 @@
 //   se sigue escuchando y la ventana se cierra al terminar (última palabra o 2 s de silencio).
 //   Sin música al terminar la lectura. El botón de lectura late hasta que se toca y lleva la
 //   indicación (sin textos aparte); «Entendido» no se muestra hasta que la lectura cuenta.
+// v2.5 (2026-12-18): sin «Entendido» al leer en voz alta (la ventana se cierra sola al terminar;
+//   solo queda en aparatos sin micrófono). «¡Párrafo superado!» sin cierre automático ni barra de
+//   cuenta regresiva: botón «Continuar»; muestra puntos y puntería en una línea y las frases clave
+//   (sin «Cazaste todos los conceptos…»). En el último párrafo, «Continuar» abre el resumen final.
 // ========================================
 
 (function () {
@@ -75,8 +79,8 @@
 
   // Retardos para efectos
   const FINAL_MODAL_DELAY_MS = 1400;
-  const SUMMARY_DIALOG_DELAY_MS = 1000;
-  const LEVEL_COMPLETED_AUTO_CLOSE_MS = 4000;
+  const SUMMARY_DIALOG_DELAY_MS = 300;   // v2.5: tras «Continuar» del último párrafo
+  let resumenAlCerrar = false;
 
   // Rutas de sonidos
   const SND_CORRECT = "sound/collect_points.mp3";
@@ -789,7 +793,7 @@
     clearInterval(def.intervalo);
     textoEntendido(0);
     closeMeaning.disabled = false;
-    closeMeaning.hidden = false;
+    closeMeaning.hidden = def.modo !== 'tiempo';   // v2.5: al leer en voz alta la ventana se cierra sola
     closeMeaning.title = '';
     if (!def.voz && !def.rec && !def.grab) msjDef('Listo: tocá «Entendido» para seguir.');
   }
@@ -1216,6 +1220,12 @@
     document.body.classList.remove("modal-open");
 
     completePendingLevel();
+
+    // v2.5: el cartel del último párrafo abre el resumen final al tocar «Continuar»
+    if (resumenAlCerrar && !meaningSheet.classList.contains('open')) {
+      resumenAlCerrar = false;
+      setTimeout(() => showSummaryDialog(CFG), SUMMARY_DIALOG_DELAY_MS);
+    }
   }
 
   // «Entendido» (o «Cerrar» en el cartel del párrafo): se habilita cuando ya se puede seguir
@@ -1260,16 +1270,16 @@
 
     meaningSheet.classList.remove('modo-def');
     meaningSheet.classList.add('modo-parrafo');
-    closeMeaning.textContent = 'Cerrar';
+    closeMeaning.textContent = 'Continuar';
     closeMeaning.hidden = false;
     meaningTitle.textContent = "¡Párrafo superado!";
     const p = punteria();
-    let html = `<p>Cazaste todos los conceptos clave. Podés avanzar.</p>
-      <p class="caza-parcial"><strong>Puntos:</strong> ${partida.puntos} · <strong>Puntería:</strong> ${p == null ? '—' : p + '%'}</p>`;
+    // v2.5: solo lo útil: puntos y puntería en una línea y las frases clave del párrafo
+    let html = `<p class="caza-parcial">${partida.puntos} puntos · puntería ${p == null ? '—' : p + '%'}</p>`;
     // v2.0: si con este párrafo se completó toda la caza, se cierra la partida (medalla)
     const todoCompleto = overallFoundCount >= TOTAL_CONCEPTS;
     if (todoCompleto) cerrarPartida();
-    
+
     if (corollary.length > 0) {
       const list = corollary.map(fr => `<li>${escapeHtml(fr)}</li>`).join("");
       html += `
@@ -1278,14 +1288,6 @@
           <ul class="corollary-list">${list}</ul>
         </div>`;
     }
-
-    html += `
-      <div class="auto-close-indicator" id="auto-close-progress">
-        <div class="auto-close-text">Se cerrará automáticamente en <span id="countdown">4</span>s</div>
-        <div class="auto-close-bar">
-          <div class="auto-close-fill" id="auto-close-fill"></div>
-        </div>
-      </div>`;
 
     meaningBody.innerHTML = html;
     meaningSheet.classList.add("open");
@@ -1299,53 +1301,10 @@
 
     updateNavButtons(level, { isLastLevel });
 
-    startAutoCloseCountdown();
-
-    levelCompletedTimer = setTimeout(() => {
-      console.log('📄 Auto-cerrando modal de nivel completado');
-      closeMeaningModal();
-      levelCompletedTimer = null;
-    }, LEVEL_COMPLETED_AUTO_CLOSE_MS);
-
-    if (isLastLevel || todoCompleto) {
-      setTimeout(() => {
-        showSummaryDialog(CFG);
-      }, SUMMARY_DIALOG_DELAY_MS);
-    }
+    // v2.5: sin cierre automático; en el último párrafo, «Continuar» abre el resumen final
+    resumenAlCerrar = isLastLevel || todoCompleto;
   }
 
-  function startAutoCloseCountdown() {
-    const countdownEl = document.getElementById('countdown');
-    const fillEl = document.getElementById('auto-close-fill');
-    
-    if (!countdownEl || !fillEl) return;
-
-    let timeLeft = 4;
-    const interval = 100;
-    const totalSteps = LEVEL_COMPLETED_AUTO_CLOSE_MS / interval;
-    let currentStep = 0;
-
-    const countdownInterval = setInterval(() => {
-      currentStep++;
-      
-      const progress = (currentStep / totalSteps) * 100;
-      fillEl.style.width = `${progress}%`;
-      
-      const newTimeLeft = Math.ceil((totalSteps - currentStep) * interval / 1000);
-      if (newTimeLeft !== timeLeft) {
-        timeLeft = newTimeLeft;
-        countdownEl.textContent = timeLeft;
-      }
-      
-      if (currentStep >= totalSteps) {
-        clearInterval(countdownInterval);
-      }
-    }, interval);
-
-    setTimeout(() => {
-      clearInterval(countdownInterval);
-    }, LEVEL_COMPLETED_AUTO_CLOSE_MS + 500);
-  }
 
   // v2.1: al tocar un concepto se abre su definición; cuenta recién cuando se lee (confirmarConcepto)
   function onCorrect(token, level, keyNorm) {

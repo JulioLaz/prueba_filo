@@ -41,7 +41,9 @@
  *           caza_compu.png, caza_def_s9.png, caza_frase_s9.png.
  *
  * Uso: node tools/pruebas/ver_caza.mjs        (tarda ~2 minutos)
- * Versión: v1.4.0 (2026-12-18) — motor v2.4: sin barra de tiempo en el párrafo; al 70% no se corta la
+ * Versión: v1.5.0 (2026-12-18) — motor v2.5: sin «Entendido» al leer en voz alta; «¡Párrafo superado!»
+ *   con «Continuar», sin cierre automático ni cuenta regresiva y sin texto repetido.
+ * v1.4.0 (2026-12-18) — motor v2.4: sin barra de tiempo en el párrafo; al 70% no se corta la
  *   lectura (sigue escuchando, cierra con la última palabra o 2 s de silencio); sin música; botón
  *   que late con la indicación; «Entendido» oculto hasta que la lectura cuenta.
  * v1.3.0 (2026-12-18) — H) lectura grabada con Gemini, I) del reconocimiento a la grabación;
@@ -300,7 +302,12 @@ async function main_ver_caza() {
     await page.waitForTimeout(2000);
     const cartel = await page.evaluate(() => ({ frase: document.getElementById('caza-frase').hidden, titulo: document.getElementById('meaning-title').textContent,
       cuerpo: document.getElementById('meaning-body').textContent, abierto: document.getElementById('meaning-sheet').classList.contains('open') }));
-    check('después: «¡Párrafo superado!» con puntos y puntería', cartel.frase && cartel.abierto && cartel.titulo === '¡Párrafo superado!' && /Puntos: \d+/.test(cartel.cuerpo) && /Puntería: \d+%/.test(cartel.cuerpo), JSON.stringify(cartel));
+    check('después: «¡Párrafo superado!» con puntos y puntería en una línea', cartel.frase && cartel.abierto && cartel.titulo === '¡Párrafo superado!' && /\d+ puntos · puntería \d+%/.test(cartel.cuerpo), JSON.stringify(cartel));
+    await page.waitForTimeout(5000);
+    const cartel2 = await page.evaluate(() => ({ abierto: document.getElementById('meaning-sheet').classList.contains('open'), boton: document.getElementById('close-meaning').textContent,
+      visible: !document.getElementById('close-meaning').hidden, cuenta: !!document.getElementById('countdown') || !!document.querySelector('.auto-close-bar'),
+      repetido: /Cazaste todos/.test(document.getElementById('meaning-body').textContent) }));
+    check('  no se cierra solo, sin cuenta regresiva ni texto repetido: botón «Continuar»', cartel2.abierto && cartel2.boton === 'Continuar' && cartel2.visible && !cartel2.cuenta && !cartel2.repetido, JSON.stringify(cartel2));
     const punteriaFinal = (await datos(page)).punteria;
     // Sonido on/off con ícono
     await page.click('#close-meaning').catch(() => {});
@@ -333,7 +340,11 @@ async function main_ver_caza() {
     while (await tocarConcepto(page)) { /* sigue */ }
     await page.waitForSelector('#caza-frase:not([hidden]) .caza-opc[data-ok="1"]', { timeout: 6000 });
     await page.click('#caza-frase .caza-opc[data-ok="1"]');
-    await page.waitForTimeout(4500);
+    await page.waitForSelector('#meaning-sheet.open.modo-parrafo', { timeout: 6000 });
+    await page.waitForTimeout(1500);
+    check(`  ${nombre}: el resumen final espera a «Continuar»`, await page.evaluate(() => getComputedStyle(document.getElementById('summary-dialog') || document.body).display !== 'flex'));
+    await page.click('#close-meaning');
+    await page.waitForTimeout(1500);
     const r = await page.evaluate((clave) => {
       const m = document.getElementById('caza-medalla');
       return { resumen: getComputedStyle(document.getElementById('summary-dialog') || document.body).display === 'flex',
@@ -474,7 +485,7 @@ async function main_ver_caza() {
     await page.waitForTimeout(800);
     r = await page.evaluate(() => ({ abierta: document.getElementById('meaning-sheet').classList.contains('open'), escuchando: !!window.__rec,
       entendido: !document.getElementById('close-meaning').hidden && !document.getElementById('close-meaning').disabled, sonidos: window.__sonidos.slice() }));
-    check('G) al 70% no corta: sigue escuchando y aparece «Entendido», sin música', r.abierta && r.escuchando && r.entendido && !r.sonidos.includes('celebration.mp3'), JSON.stringify(r));
+    check('G) al 70% no corta: sigue escuchando, sin «Entendido» y sin música', r.abierta && r.escuchando && !r.entendido && !r.sonidos.includes('celebration.mp3'), JSON.stringify(r));
     await page.evaluate((t) => window.__decir(t), palabras.slice(0, Math.ceil(palabras.length * 0.85)).join(' '));
     await page.waitForTimeout(1500);
     check('G) mientras sigue leyendo, la ventana no se cierra', await page.evaluate(() => document.getElementById('meaning-sheet').classList.contains('open')));

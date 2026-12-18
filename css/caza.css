@@ -8,6 +8,7 @@
  * v1.4 (2026-12-18): el botón de lectura en voz alta se oculta en el modo sin micrófono
  * v1.5 (2026-12-18): botón de lectura violeta que late hasta que se toca; «Entendido» oculto
  *   hasta que la lectura cuenta; sin barra de tiempo al empezar el párrafo
+ * v1.6 (2026-12-18): «¡Párrafo superado!» con la línea de puntos centrada (sin cuenta regresiva)
  * v1.1 (2026-12-02): la ventana de lectura no se sale de la pantalla en el celular
  *   (sin zoom por doble toque, ancho fijo al de la pantalla, alto con dvh) y botón X violeta
  */
@@ -383,3 +384,4 @@ body.modal-open > .caza-mas { filter:none !important; }
 .def-msj:empty { display:none; }
 .meaning-sheet #close-meaning[hidden] { display:none !important; }
 @media (prefers-reduced-motion: reduce) { .meaning-sheet .def-voz.llamar { animation:none; } }
+.meaning-sheet.modo-parrafo .caza-parcial { text-align:center; font-weight:700; color:#d6bcfa; margin:4px 0 10px; }
