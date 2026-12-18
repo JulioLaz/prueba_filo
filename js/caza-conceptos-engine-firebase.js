@@ -42,6 +42,11 @@
 //   transcribirLectura la transcribe con Gemini (window.cazaTranscribir, caza-conceptos-score.js).
 //   Alcanza con el 70% de las palabras (antes 85%). El tiempo de 3 a 8 s queda solo para
 //   aparatos sin micrófono.
+// v2.4 (2026-12-18): sin barra de tiempo al empezar cada párrafo (distraía; el bloqueo de 4-6 s
+//   sigue, sin verse). Al leer en voz alta, el 70% ya hace contar el concepto pero no interrumpe:
+//   se sigue escuchando y la ventana se cierra al terminar (última palabra o 2 s de silencio).
+//   Sin música al terminar la lectura. El botón de lectura late hasta que se toca y lleva la
+//   indicación (sin textos aparte); «Entendido» no se muestra hasta que la lectura cuenta.
 // ========================================
 
 (function () {
@@ -99,7 +104,6 @@
   const multiEl = document.getElementById("multi");
   const lecturaEl = document.getElementById("lectura");
   const lecturaTextoEl = document.getElementById("lectura-texto");
-  const lecturaFillEl = document.getElementById("lectura-fill");
 
   // === VARIABLES DE PROGRESO GLOBAL CON FIREBASE ===
   const TOTAL_CONCEPTS = CFG.levels.reduce((acc, lv) => acc + ((lv.concepts || []).length), 0);
@@ -498,11 +502,7 @@
     lecturaTextoEl.textContent = texto;
     lecturaEl.classList.toggle('error', error);
     lecturaEl.hidden = false;
-    lecturaFillEl.style.transition = 'none';
-    lecturaFillEl.style.width = '0%';
-    void lecturaFillEl.offsetWidth;
-    lecturaFillEl.style.transition = `width ${ms}ms linear`;
-    lecturaFillEl.style.width = '100%';
+    // v2.4: sin barra de tiempo (distraía de la lectura); el bloqueo dura lo mismo
     bloqueoTimer = setTimeout(() => { cancelarBloqueo(); alTerminar && alTerminar(); }, ms);
   }
   // Tiempo de lectura: 4 a 6 s según la cantidad de palabras del párrafo
@@ -700,9 +700,11 @@
   let def = null;   // { token, level, keyNorm, concept, listo, voz, intervalo, rec, modo, palabras, objetivo, hechas, grab }
 
   const TEXTO_BOTON = {
-    voz: `Leer en voz alta (+${PUNTOS_VOZ} puntos)`,
-    grabar: `Grabar mi lectura (+${PUNTOS_VOZ} puntos)`
+    voz: `Tocá y leé en voz alta (+${PUNTOS_VOZ})`,
+    grabar: `Tocá y leé en voz alta (+${PUNTOS_VOZ})`
   };
+  const SILENCIO_FIN_MS = 2000;   // v2.4: con la lectura ya contada, 2 s sin hablar la terminan
+  function botonLlama(btn, si) { if (btn) btn.classList.toggle('llamar', si); }
 
   function textoEntendido(seg) {
     closeMeaning.textContent = seg > 0 ? `Entendido (${seg})` : 'Entendido';
@@ -730,6 +732,7 @@
     closeMeaning.disabled = true;
     closeMeaning.style.opacity = '';
     closeMeaning.title = 'Leé la definición en voz alta para continuar';
+    closeMeaning.hidden = modo !== 'tiempo';
     document.getElementById('def-voz').addEventListener('click', () => {
       if (!def) return;
       if (def.modo === 'voz') leerEnVozAlta();
@@ -748,6 +751,7 @@
     const fill = document.getElementById('def-fill');
     if (modo === 'tiempo') {
       btn.hidden = true;
+      closeMeaning.hidden = false;
       msjDef('Este aparato no tiene micrófono: leé la definición con atención.');
       empezarTiempo();
       return;
@@ -755,13 +759,12 @@
     btn.hidden = false;
     btn.disabled = false;
     btn.classList.remove('escuchando');
+    botonLlama(btn, true);
     btn.textContent = TEXTO_BOTON[modo];
     fill.style.transition = 'width .3s ease';
     fill.style.width = '0%';
-    closeMeaning.textContent = 'Leé en voz alta para seguir';
-    msjDef(modo === 'voz'
-      ? 'Tocá «Leer en voz alta» y leé toda la definición.'
-      : 'Tocá «Grabar mi lectura», leé toda la definición en voz alta y tocá «Terminé de leer».');
+    closeMeaning.hidden = true;   // v2.4: la única indicación es el botón que late
+    msjDef('');
   }
 
   function empezarTiempo() {
@@ -786,6 +789,7 @@
     clearInterval(def.intervalo);
     textoEntendido(0);
     closeMeaning.disabled = false;
+    closeMeaning.hidden = false;
     closeMeaning.title = '';
     if (!def.voz && !def.rec && !def.grab) msjDef('Listo: tocá «Entendido» para seguir.');
   }
@@ -811,16 +815,24 @@
     return prop;
   }
 
-  function lecturaLograda() {
+  // La lectura ya cuenta (70%). v2.4: sin música. Con la grabación (ya terminó de leer) se cierra
+  // enseguida; con el reconocimiento se sigue escuchando hasta que termine (ver alcanzoVoz).
+  function lecturaLograda({ seguirEscuchando = false } = {}) {
     if (!def) return;
     def.voz = true;
-    detenerVoz();
     definicionLista();
-    play(SND_CONCEPT_READ);
+    if (seguirEscuchando) return;
+    terminarLectura();
+  }
+
+  function terminarLectura() {
+    if (!def) return;
+    clearTimeout(def.silencio);
+    detenerVoz();
     msjDef(`¡Muy bien leído! +${PUNTOS_VOZ} puntos extra.`);
     const btn = document.getElementById('def-voz');
-    if (btn) { btn.disabled = true; btn.classList.remove('escuchando'); btn.textContent = 'Leída en voz alta'; }
-    setTimeout(() => { if (meaningSheet.classList.contains('open')) closeMeaningModal(); }, 1200);
+    if (btn) { btn.disabled = true; btn.classList.remove('escuchando'); botonLlama(btn, false); btn.textContent = 'Leída en voz alta'; }
+    setTimeout(() => { if (meaningSheet.classList.contains('open')) closeMeaningModal(); }, 900);
   }
 
   function detenerVoz() {
@@ -844,9 +856,10 @@
       if (!def) return;
       // Sin permiso de micrófono: hay que permitirlo. Otro error (el navegador dice tener
       // reconocimiento pero no anda): se pasa a grabar la lectura.
+      if (def.voz) { terminarLectura(); return; }   // ya contaba: se termina sin cambiar de modo
       if (motivo === 'not-allowed' || (motivo === 'service-not-allowed' && !puedeGrabar())) {
-        msjDef('No se pudo usar el micrófono. Permitilo en el navegador y tocá «Leer en voz alta» de nuevo.');
-        if (btn) { btn.disabled = false; btn.classList.remove('escuchando'); btn.textContent = TEXTO_BOTON.voz; }
+        msjDef('No se pudo usar el micrófono. Permitilo en el navegador y tocá el botón de nuevo.');
+        if (btn) { btn.disabled = false; btn.classList.remove('escuchando'); botonLlama(btn, true); btn.textContent = TEXTO_BOTON.voz; }
       } else if (puedeGrabar()) {
         ponerModo('grabar');
       } else {
@@ -859,12 +872,19 @@
     rec.lang = 'es-AR';
     rec.continuous = true;
     rec.interimResults = true;
-    if (btn) { btn.disabled = true; btn.classList.add('escuchando'); btn.textContent = 'Escuchando: leé en voz alta'; }
+    if (btn) { btn.disabled = true; botonLlama(btn, false); btn.classList.add('escuchando'); btn.textContent = 'Te escucho: leé la definición'; }
     rec.onresult = (e) => {
       if (!def || def.rec !== rec) return;
       let prop = 0;
       for (let i = e.resultIndex; i < e.results.length; i++) prop = marcarLeidas(e.results[i][0].transcript);
-      if (prop >= VOZ_UMBRAL) lecturaLograda();
+      // v2.4: el 70% hace contar el concepto, pero no se corta la lectura: termina con la última
+      // palabra o con 2 s de silencio
+      if (prop >= VOZ_UMBRAL && !def.voz) lecturaLograda({ seguirEscuchando: true });
+      if (def.voz) {
+        clearTimeout(def.silencio);
+        if (def.hechas.size >= def.objetivo.filter(Boolean).length) def.silencio = setTimeout(terminarLectura, 600);
+        else def.silencio = setTimeout(terminarLectura, SILENCIO_FIN_MS);
+      }
     };
     rec.onerror = (e) => {
       if (!def || def.rec !== rec) return;
@@ -888,7 +908,7 @@
     } catch (e) {
       if (def !== d) return;
       if (e && (e.name === 'NotFoundError' || e.name === 'OverconstrainedError')) { ponerModo('tiempo'); return; }
-      msjDef('No se pudo usar el micrófono. Permitilo en el navegador y tocá «Grabar mi lectura» de nuevo.');
+      msjDef('No se pudo usar el micrófono. Permitilo en el navegador y tocá el botón de nuevo.');
       btn.disabled = false;
       return;
     }
@@ -904,9 +924,10 @@
     g.tope = setTimeout(() => { if (def && def.grab === g) terminarGrabacion(); }, MAX_GRABACION_MS);
     d.grab = g;
     btn.disabled = false;
+    botonLlama(btn, false);
     btn.classList.add('escuchando');
-    btn.textContent = 'Terminé de leer';
-    msjDef('Grabando: leé la definición en voz alta y tocá «Terminé de leer».');
+    btn.textContent = 'Te escucho: tocá al terminar de leer';
+    msjDef('');
   }
 
   function cerrarGrabacion(g) {
@@ -926,14 +947,15 @@
     btn.classList.remove('escuchando');
     btn.disabled = true;
     btn.textContent = 'Revisando tu lectura…';
-    msjDef('Revisando tu lectura…');
+    msjDef('');
     const reintentar = (t) => {
       if (def !== d) return;
       msjDef(t);
       btn.disabled = false;
+      botonLlama(btn, true);
       btn.textContent = TEXTO_BOTON.grabar;
     };
-    if (Date.now() - g.inicio < 1200) { reintentar('La grabación fue muy corta. Tocá «Grabar mi lectura» y leé toda la definición.'); return; }
+    if (Date.now() - g.inicio < 1200) { reintentar('La grabación fue muy corta: leé toda la definición y después tocá el botón.'); return; }
     try {
       if (typeof window.cazaTranscribir !== 'function') throw new Error('sin función');
       const texto = await window.cazaTranscribir(wavBase64(g.trozos, g.frecuencia));
@@ -987,6 +1009,7 @@
     if (!def) return;
     const d = def;
     clearInterval(d.intervalo);
+    clearTimeout(d.silencio);
     detenerVoz();
     def = null;
     d.token.classList.remove('por-leer');
@@ -1238,6 +1261,7 @@
     meaningSheet.classList.remove('modo-def');
     meaningSheet.classList.add('modo-parrafo');
     closeMeaning.textContent = 'Cerrar';
+    closeMeaning.hidden = false;
     meaningTitle.textContent = "¡Párrafo superado!";
     const p = punteria();
     let html = `<p>Cazaste todos los conceptos clave. Podés avanzar.</p>

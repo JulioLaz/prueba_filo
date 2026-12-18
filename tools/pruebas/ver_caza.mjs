@@ -41,7 +41,10 @@
  *           caza_compu.png, caza_def_s9.png, caza_frase_s9.png.
  *
  * Uso: node tools/pruebas/ver_caza.mjs        (tarda ~2 minutos)
- * Versión: v1.3.0 (2026-12-18) — H) lectura grabada con Gemini, I) del reconocimiento a la grabación;
+ * Versión: v1.4.0 (2026-12-18) — motor v2.4: sin barra de tiempo en el párrafo; al 70% no se corta la
+ *   lectura (sigue escuchando, cierra con la última palabra o 2 s de silencio); sin música; botón
+ *   que late con la indicación; «Entendido» oculto hasta que la lectura cuenta.
+ * v1.3.0 (2026-12-18) — H) lectura grabada con Gemini, I) del reconocimiento a la grabación;
  *   70% de la definición alcanza.
  * v1.2.0 (2026-12-18) — G) lectura en voz alta obligatoria con reconocimiento de voz.
  * v1.1.0 (2026-12-18) — definición obligatoria, X antes de tiempo, frase sin nombres y
@@ -95,6 +98,9 @@ async function abrir(b, { viewport = { width: 390, height: 844 }, escala = 1, ay
     window.__decir = (t) => window.__rec && window.__rec.onresult({ resultIndex: 0, results: [[{ transcript: t }]] });
     window.__avance = av;
     if (tiempo !== 1) window.__cazaEscalaTiempo = tiempo;
+    window.__sonidos = [];
+    const playOriginal = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () { window.__sonidos.push(this.src.split('/').pop()); return playOriginal.call(this); };
     try {
       if (!sessionStorage.getItem('__sembrado')) {
         if (vista) localStorage.setItem('filosofia.caza.ayuda', '1');
@@ -135,7 +141,7 @@ const ventanaDef = (page) => page.evaluate(() => {
   return { abierta: s.classList.contains('open'), modo: s.classList.contains('modo-def'),
     centro: Math.abs((r.left + r.right) / 2 - innerWidth / 2) < 3 && Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) < 40,
     dentro: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
-    boton: b.textContent, desactivado: b.disabled, color: getComputedStyle(b).backgroundColor,
+    boton: b.textContent, desactivado: b.disabled, oculto: b.hidden, color: getComputedStyle(b).backgroundColor,
     termino: document.querySelector('#meaning-title .def-termino')?.textContent || '',
     ancho: document.documentElement.scrollWidth, vista: innerWidth };
 });
@@ -200,6 +206,7 @@ async function main_ver_caza() {
     check('datos en una sola línea', new Set(geo.chips).size === 1 && geo.chips.length === 4, JSON.stringify(geo.chips));
     check('el párrafo empieza arriba (≤ 170 px)', geo.parrafo <= 170, `${geo.parrafo}px`);
     check('sin desborde horizontal', geo.ancho <= 390, `${geo.ancho}px`);
+    check('al empezar el párrafo: aviso sin barra de tiempo', await page.evaluate(() => !document.getElementById('lectura-fill') && !document.querySelector('.caza-lectura-barra')));
     check('sin racha no se muestra el multiplicador', await page.evaluate(() => getComputedStyle(document.getElementById('multi')).display) === 'none');
     await page.screenshot({ path: path.join(SALIDA, 'caza_celu.png') });
     // Tocar durante la lectura: no cuenta
@@ -444,25 +451,46 @@ async function main_ver_caza() {
     await tok.click();
     await page.waitForTimeout(1500);   // con el tiempo acortado, el viejo «Entendido» ya se habría habilitado
     let v = await ventanaDef(page);
-    check('G) con voz: «Entendido» no se habilita con el tiempo', v.abierta && v.desactivado && v.boton === 'Leé en voz alta para seguir', JSON.stringify(v));
+    check('G) con voz: «Entendido» oculto y no se habilita con el tiempo', v.abierta && v.desactivado && v.oculto, JSON.stringify(v));
+    const bv = await page.evaluate(() => { const x = document.getElementById('def-voz'); return { t: x.textContent, late: x.classList.contains('llamar'),
+      anim: getComputedStyle(x).animationName, color: getComputedStyle(x).backgroundColor, msj: document.getElementById('def-msj').textContent }; });
+    check('G) un solo llamado: el botón violeta late y dice qué hacer, sin otro aviso', /^Tocá y leé en voz alta/.test(bv.t) && bv.late && bv.anim === 'defLlamar' && bv.color === 'rgb(128, 90, 213)' && bv.msj === '', JSON.stringify(bv));
     await page.click('#meaning-x');
     await page.waitForTimeout(300);
     let r = await page.evaluate(() => ({ correctos: document.querySelectorAll('#paragraph .token.correct').length, aviso: document.getElementById('hint-slot').textContent }));
     check('G) la X sin leer en voz alta no cuenta', r.correctos === 0 && /en voz alta/.test(r.aviso), JSON.stringify(r));
     await tok.click();
     await page.waitForTimeout(300);
-    await page.click('#def-voz');
+    await page.click('#def-voz', { force: true });
     const palabras = await page.$$eval('#meaning-body .def-pal', (ps) => ps.map((p) => p.textContent));
     await page.evaluate((t) => window.__decir(t), palabras.slice(0, Math.floor(palabras.length / 2)).join(' '));
     await page.waitForTimeout(300);
     r = await page.evaluate(() => ({ leidas: document.querySelectorAll('#meaning-body .def-pal.leida').length, barra: document.getElementById('def-fill').style.width,
       desactivado: document.getElementById('close-meaning').disabled }));
     check('G) leyendo la mitad: se marcan las palabras y avanza la barra, pero no alcanza', r.leidas > 0 && parseInt(r.barra, 10) > 0 && parseInt(r.barra, 10) < 100 && r.desactivado, JSON.stringify(r));
-    await page.evaluate((t) => window.__decir(t), palabras.join(' '));
-    await page.waitForTimeout(1800);
+    check('G) escuchando, el botón deja de latir', await page.evaluate(() => !document.getElementById('def-voz').classList.contains('llamar') && /escucho/.test(document.getElementById('def-voz').textContent)));
+    // 75%: ya cuenta, pero no se corta la lectura
+    await page.evaluate((t) => window.__decir(t), palabras.slice(0, Math.ceil(palabras.length * 0.75)).join(' '));
+    await page.waitForTimeout(800);
+    r = await page.evaluate(() => ({ abierta: document.getElementById('meaning-sheet').classList.contains('open'), escuchando: !!window.__rec,
+      entendido: !document.getElementById('close-meaning').hidden && !document.getElementById('close-meaning').disabled, sonidos: window.__sonidos.slice() }));
+    check('G) al 70% no corta: sigue escuchando y aparece «Entendido», sin música', r.abierta && r.escuchando && r.entendido && !r.sonidos.includes('celebration.mp3'), JSON.stringify(r));
+    await page.evaluate((t) => window.__decir(t), palabras.slice(0, Math.ceil(palabras.length * 0.85)).join(' '));
+    await page.waitForTimeout(1500);
+    check('G) mientras sigue leyendo, la ventana no se cierra', await page.evaluate(() => document.getElementById('meaning-sheet').classList.contains('open')));
+    await page.waitForTimeout(1600);   // 2 s de silencio
     r = await page.evaluate(() => ({ abierta: document.getElementById('meaning-sheet').classList.contains('open'), correctos: document.querySelectorAll('#paragraph .token.correct').length,
-      mas: document.querySelector('.caza-mas')?.textContent || '', racha: document.getElementById('streak').textContent }));
-    check('G) leída en voz alta: cuenta con +20 y la ventana se cierra sola', !r.abierta && r.correctos === 1 && /20/.test(r.mas) && r.racha === '1', JSON.stringify(r));
+      mas: document.querySelector('.caza-mas')?.textContent || '', racha: document.getElementById('streak').textContent, sonidos: window.__sonidos.slice(), escuchando: !!window.__rec }));
+    check('G) con 2 s de silencio termina: cuenta +20, se cierra y deja de escuchar, sin música', !r.abierta && r.correctos === 1 && /20/.test(r.mas) && r.racha === '1' && !r.escuchando && !r.sonidos.includes('celebration.mp3'), JSON.stringify(r));
+    // otro concepto leído completo: cierra enseguida de la última palabra
+    const k2 = await pendiente(page);
+    await page.locator(`#paragraph .token[data-key="${k2}"]`).first().click();
+    await page.waitForTimeout(300);
+    await page.click('#def-voz', { force: true });
+    const pal2 = await page.$$eval('#meaning-body .def-pal', (ps) => ps.map((p) => p.textContent));
+    await page.evaluate((t) => window.__decir(t), pal2.join(' '));
+    await page.waitForTimeout(1800);
+    check('G) leída hasta la última palabra: se cierra enseguida', await page.evaluate(() => !document.getElementById('meaning-sheet').classList.contains('open') && document.querySelectorAll('#paragraph .token.correct').length === 2));
     check('G) sin errores JS', errores.length === 0, JSON.stringify(errores.slice(0, 3)));
     await ctx.close();
   }
@@ -481,25 +509,25 @@ async function main_ver_caza() {
     await tok.click();
     await page.waitForTimeout(1200);
     const estado = () => page.evaluate(() => ({ boton: document.getElementById('def-voz').textContent, oculto: document.getElementById('def-voz').hidden,
-      entendido: document.getElementById('close-meaning').textContent, desactivado: document.getElementById('close-meaning').disabled,
+      entendido: document.getElementById('close-meaning').textContent, desactivado: document.getElementById('close-meaning').disabled, entendidoOculto: document.getElementById('close-meaning').hidden,
       msj: document.getElementById('def-msj').textContent, leidas: document.querySelectorAll('#meaning-body .def-pal.leida').length,
       abierta: document.getElementById('meaning-sheet').classList.contains('open'), correctos: document.querySelectorAll('#paragraph .token.correct').length }));
     let e = await estado();
-    check('H) sin reconocimiento: «Grabar mi lectura» y sin tiempo que habilite «Entendido»', !e.oculto && /^Grabar mi lectura/.test(e.boton) && e.desactivado && e.entendido === 'Leé en voz alta para seguir', JSON.stringify(e));
+    check('H) sin reconocimiento: «Grabar mi lectura» y sin tiempo que habilite «Entendido»', !e.oculto && /^Tocá y leé en voz alta/.test(e.boton) && e.desactivado && e.entendidoOculto && e.msj === '', JSON.stringify(e));
     const palabras = await page.$$eval('#meaning-body .def-pal', (ps) => ps.map((p) => p.textContent));
     const grabar = async (ms, texto) => {
       await page.evaluate((t) => { window.__transcripcion = t; }, texto);
-      await page.click('#def-voz');
+      await page.click('#def-voz', { force: true });
       await page.waitForTimeout(250);
       const g = await estado();
       await page.waitForTimeout(ms);
-      await page.click('#def-voz');
+      await page.click('#def-voz', { force: true });
       await page.waitForTimeout(500);
       return g;
     };
     // grabación muy corta
     let g = await grabar(200, palabras.join(' '));
-    check('H) grabando: el botón dice «Terminé de leer»', g.boton === 'Terminé de leer', g.boton);
+    check('H) grabando: el botón dice que se toca al terminar', /tocá al terminar de leer/.test(g.boton), g.boton);
     e = await estado();
     check('H) grabación muy corta: pide grabar de nuevo y no llama a Gemini', /muy corta/.test(e.msj) && await page.evaluate(() => window.__audios.length) === 0 && e.desactivado, e.msj);
     // lectura incompleta (60%)
@@ -507,17 +535,17 @@ async function main_ver_caza() {
     e = await estado();
     const wav = await page.evaluate(() => { const a = window.__audios[0] || ''; const b = atob(a.slice(0, 64)); return { largo: a.length, riff: b.slice(0, 4), frec: b.charCodeAt(24) | (b.charCodeAt(25) << 8) }; });
     check('H) se manda un WAV de 16 kHz con la grabación', wav.riff === 'RIFF' && wav.frec === 16000 && wav.largo > 20000, JSON.stringify(wav));
-    check('H) leyendo el 60%: marca lo leído, avisa que falta y no cuenta', e.leidas > 0 && /hace falta el 70%/.test(e.msj) && e.desactivado && /^Grabar mi lectura/.test(e.boton), JSON.stringify(e));
+    check('H) leyendo el 60%: marca lo leído, avisa que falta y no cuenta', e.leidas > 0 && /hace falta el 70%/.test(e.msj) && e.desactivado && /^Tocá y leé en voz alta/.test(e.boton), JSON.stringify(e));
     // error de conexión
     await grabar(1300, null);
     e = await estado();
     check('H) sin conexión con Gemini: pide probar de nuevo', /No se pudo revisar/.test(e.msj) && e.desactivado, e.msj);
     // sin permiso de micrófono
     await page.evaluate(() => { window.__micError = 'NotAllowedError'; });
-    await page.click('#def-voz');
+    await page.click('#def-voz', { force: true });
     await page.waitForTimeout(300);
     e = await estado();
-    check('H) sin permiso de micrófono: pide permitirlo', /Permitilo/.test(e.msj) && /^Grabar mi lectura/.test(e.boton) && e.desactivado, e.msj);
+    check('H) sin permiso de micrófono: pide permitirlo', /Permitilo/.test(e.msj) && /^Tocá y leé en voz alta/.test(e.boton) && e.desactivado, e.msj);
     await page.evaluate(() => { window.__micError = null; });
     // la X sin leer no cuenta
     await page.click('#meaning-x');
@@ -530,7 +558,8 @@ async function main_ver_caza() {
     await page.waitForTimeout(1500);
     e = await estado();
     const mas = await page.evaluate(() => document.querySelector('.caza-mas')?.textContent || '');
-    check('H) con el 75% leído: cuenta (+20) y la ventana se cierra sola', !e.abierta && e.correctos === 1 && /20/.test(mas), JSON.stringify({ ...e, mas }));
+    const sonidos = await page.evaluate(() => window.__sonidos.slice());
+    check('H) con el 75% leído: cuenta (+20) y la ventana se cierra sola, sin música', !e.abierta && e.correctos === 1 && /20/.test(mas) && !sonidos.includes('celebration.mp3'), JSON.stringify({ ...e, mas, sonidos }));
     check('H) sin errores JS', errores.length === 0, JSON.stringify(errores.slice(0, 3)));
     await ctx.close();
   }
@@ -542,11 +571,11 @@ async function main_ver_caza() {
     const kd = await pendiente(page);
     await page.locator(`#paragraph .token[data-key="${kd}"]`).first().click();
     await page.waitForTimeout(300);
-    await page.click('#def-voz');
+    await page.click('#def-voz', { force: true });
     await page.evaluate(() => window.__rec.onerror({ error: 'network' }));
     await page.waitForTimeout(200);
     const t = await page.textContent('#def-voz');
-    check('I) si el reconocimiento de voz falla, ofrece grabar la lectura', /^Grabar mi lectura/.test(t), t);
+    check('I) si el reconocimiento de voz falla, pasa a grabar la lectura', /^Tocá y leé en voz alta/.test(t) && await page.evaluate(() => !window.__rec), t);
     check('I) sin errores JS', errores.length === 0, JSON.stringify(errores.slice(0, 3)));
     await ctx.close();
   }

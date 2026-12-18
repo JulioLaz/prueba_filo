@@ -16,9 +16,10 @@
        puntaje o los conceptos, subir ese número en TODOS los ?v= de esta página. -->
   <!-- v1.5 (2026-12-18): ?v=2.2.0 (motor v2.2: con reconocimiento de voz se lee en voz alta) -->
   <!-- v1.6 (2026-12-18): ?v=2.3.0 (motor v2.3: lectura grabada con Gemini en todo celular) -->
+  <!-- v1.7 (2026-12-18): ?v=2.4.0; sin barra de tiempo al empezar cada párrafo -->
   <title>Caza de conceptos</title>
-  <link rel="stylesheet" href="css/quiz.css?v=2.3.0" />
-  <link rel="stylesheet" href="css/caza.css?v=2.3.0" />
+  <link rel="stylesheet" href="css/quiz.css?v=2.4.0" />
+  <link rel="stylesheet" href="css/caza.css?v=2.4.0" />
 
 </head>
 <body>
@@ -62,7 +63,6 @@
     <div id="paragraph" class="hunt-paragraph" aria-live="polite">Cargando contenido...</div>
     <div id="lectura" class="caza-lectura" hidden>
       <span id="lectura-texto">Leé el párrafo</span>
-      <div class="caza-lectura-barra"><div id="lectura-fill"></div></div>
     </div>
     <div class="mini" id="hint-slot"></div>
     <div class="hunt-controls">
@@ -166,7 +166,7 @@
       
       // CORREGIDO: Buscar primero conceptos.js, luego fallbacks
       const rutasConfiguracion = [
-        `themes/${tema}/conceptos.js?v=2.3.0`,           // PRIMERA OPCIÓN - tu archivo actual
+        `themes/${tema}/conceptos.js?v=2.4.0`,           // PRIMERA OPCIÓN - tu archivo actual
         `js/conceptos.js`,                       // Fallback 1
         `js/caza_conceptos_${tema}.js`,         // Fallback 2  
         `themes/${tema}/conceptos_enhanced.js`   // Fallback 3
@@ -227,15 +227,15 @@
   </script>
 
   <!-- 2b. Ventana «Cómo se juega» (la primera vez y con el botón ?) -->
-  <script src="js/caza-ayuda.js?v=2.3.0"></script>
+  <script src="js/caza-ayuda.js?v=2.4.0"></script>
 
   <!-- 3. Sistema ReadAloud base -->
-  <script src="js/readaloud-system.js?v=2.3.0"></script>
+  <script src="js/readaloud-system.js?v=2.4.0"></script>
   
   <!-- 4. (v1.3) Ya no se carga js/readaloud-modal-wrapper.js: la definición la muestra el motor -->
   
   <!-- 5. 🔥 SISTEMA DE PUNTUACIÓN FIREBASE -->
-  <script type="module" src="js/caza-conceptos-score.js?v=2.3.0"></script>
+  <script type="module" src="js/caza-conceptos-score.js?v=2.4.0"></script>
   
   <!-- 6. Motor integrado con Firebase (MEJORADO) -->
   <script>
@@ -279,7 +279,7 @@
         }
         
         const engineScript = document.createElement('script');
-        engineScript.src = 'js/caza-conceptos-engine-firebase.js?v=2.3.0';
+        engineScript.src = 'js/caza-conceptos-engine-firebase.js?v=2.4.0';
         
         engineScript.onload = () => {
           console.log('✅ Motor Firebase iniciado correctamente');
