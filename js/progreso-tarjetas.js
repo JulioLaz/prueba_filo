@@ -12,7 +12,9 @@
  * Una sola consulta al cargar (todo el progreso del alumno o, para el admin, del curso).
  * main.js llama a window.aplicarProgresoTarjetas() cada vez que vuelve a dibujar las tarjetas.
  *
- * Versión: v1.9.0 (2026-12-16) — el estado del alumno lleva también `fechas` (updatedAt de todos sus
+ * Versión: v1.10.0 (2026-12-18) — cada tema lleva `medalla` (true si la caza de conceptos tiene
+ *   mejorPunteria ≥ 90): las medallas de puntería de la vitrina del inicio (js/vitrina.js)
+ * v1.9.0 (2026-12-16) — el estado del alumno lleva también `fechas` (updatedAt de todos sus
  *   documentos) para la racha semanal (js/sorpresa.js)
  * v1.8.0 (2026-12-16) — avisa con el evento «progreso:listo» (y window.__progresoListo)
  *   cuando termina de cargar, para el álbum de figuritas (js/album.js)
@@ -60,6 +62,9 @@ function actividadesDe(temaId) {
   return conVideo ? [...ACTIVIDADES_BASE, 'video'] : ACTIVIDADES_BASE;
 }
 
+// Medalla de oro de la caza de conceptos: puntería final de 90% o más (js/caza-conceptos-engine-firebase.js)
+const MEDALLA_PUNTERIA = 90;
+
 // Examen oral del tema (o null si el tema no tiene): ver temas_data.js
 const examenDe = (temaId) => (typeof EXAMEN_CONFIG !== 'undefined' && EXAMEN_CONFIG[temaId]) || null;
 
@@ -74,9 +79,11 @@ function resumenAlumno(temaId, docs) {
   let segundos = 0;
   let notaExamen = 0;
   let ultimo = 0;
+  let medalla = false;
   docs.forEach((d) => {
     ultimo = Math.max(ultimo, msDe(d.updatedAt));
     const act = ALIAS[d.lessonId] || d.lessonId;
+    if (act === 'caza' && Number(d.mejorPunteria) >= MEDALLA_PUNTERIA) medalla = true;
     if (act === 'examen') {
       notaExamen = Math.max(notaExamen, puntaje(d) / 10);   // score = nota × 10
       segundos += Number(d.timeSpentSeconds) || 0;
@@ -108,6 +115,7 @@ function resumenAlumno(temaId, docs) {
     aprobado: actividadesOk && examenOk,
     completo: avance >= 100 && examenOk,
     siguiente: pendiente || (examen && !examenOk ? 'examen' : null),
+    medalla,
     ultimo
   };
 }

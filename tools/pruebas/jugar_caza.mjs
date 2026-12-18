@@ -8,7 +8,10 @@
  * Se juega sin micrófono (el cartel del concepto se cierra con "Cerrar").
  *
  * Uso:  node tools/pruebas/jugar_caza.mjs <tema>     (tarda ~1 minuto por tema)
- * Versión: v1.1.0 (2026-11-19) — en el párrafo 2 comprueba la ayuda: 3 toques errados
+ * Versión: v1.2.0 (2026-12-18) — motor v2.0: espera los segundos de lectura de cada párrafo,
+ *   contesta «Completá la frase» al terminar cada uno y los 3 toques errados bloquean 2 s antes
+ *   de iluminar la ayuda (la ventana «Cómo se juega» se da por vista).
+ * v1.1.0 (2026-11-19) — en el párrafo 2 comprueba la ayuda: 3 toques errados
  *   iluminan un concepto oculto pendiente (motor v1.3).
  */
 import { abrirNavegador, servirRepo, controles, temaDeArgs, BASE, SALIDA } from './comun.mjs';
@@ -22,13 +25,22 @@ async function main_jugar_caza() {
   page.on('pageerror', (e) => errores.push(e.message));
   page.on('dialog', (d) => d.dismiss());
   // Sin reconocimiento de voz: el cartel del concepto se cierra con "Cerrar"
-  await page.addInitScript(() => { Object.defineProperty(window, 'webkitSpeechRecognition', { value: undefined }); delete window.SpeechRecognition; });
+  await page.addInitScript(() => { Object.defineProperty(window, 'webkitSpeechRecognition', { value: undefined }); delete window.SpeechRecognition;
+    localStorage.setItem('filosofia.caza.ayuda', '1'); });
   await servirRepo(page);
   await page.goto(`${BASE}/caza_conceptos.html?tema=${T}&theme=${T}`);
   await page.waitForTimeout(12000);
 
   const bloqueada = () => page.evaluate(() => document.body.classList.contains('modal-open'));
+  const esperarLectura = () => page.waitForFunction(() => !document.getElementById('paragraph').classList.contains('leyendo'), null, { timeout: 15000 });
+  // «Completá la frase» al terminar el párrafo: elige la opción correcta
+  const responderFrase = async () => {
+    await page.waitForSelector('#caza-frase:not([hidden]) .caza-opc[data-ok="1"]', { timeout: 6000 });
+    await page.click('#caza-frase .caza-opc[data-ok="1"]');
+    await page.waitForSelector('#caza-frase', { state: 'hidden', timeout: 5000 });
+  };
   const encontrar = async (n) => {
+    await esperarLectura();
     for (let k = 0; k < n; k++) {
       const key = await page.evaluate(() => {
         const hechos = new Set([...document.querySelectorAll('#paragraph .token.correct')].map((t) => t.dataset.key));
@@ -48,17 +60,21 @@ async function main_jugar_caza() {
   for (let i = 0; i < niveles.length - 1; i++) {
     if (i === 1) {
       const errados = page.locator('#paragraph .token:not([data-correct])');
+      await esperarLectura();
       for (let k = 0; k < 3; k++) { await errados.nth(k + 1).click(); await page.waitForTimeout(250); }
+      await page.waitForTimeout(2400);
       const ayuda = await page.$$eval('#paragraph .ayuda-caza', (ts) => ts.map((t) => t.className + ' ' + t.textContent));
       check('nivel 2: 3 errores iluminan un concepto oculto que falta', ayuda.length === 1 && ayuda[0].includes('hidden-concept'), JSON.stringify(ayuda));
     }
     await encontrar(niveles[i]);
+    await responderFrase();
     await page.waitForTimeout(4000);
     check(`nivel ${i + 1}: pantalla desbloqueada tras cerrar el cartel`, !(await bloqueada()));
     await page.click('#next-btn');
     await page.waitForTimeout(500);
   }
   await encontrar(niveles.at(-1));
+  await responderFrase();
   await page.waitForTimeout(2500);
 
   const total = niveles.reduce((a, n) => a + n, 0);

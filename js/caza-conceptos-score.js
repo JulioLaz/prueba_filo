@@ -3,6 +3,9 @@
 // Integración Firebase para caza de conceptos
 // v1.1 (2026-11-26): loadCazaFoundConcepts() lee de Firestore los conceptos ya
 //   encontrados, para que el motor retome donde el alumno dejó (en cualquier dispositivo)
+// v1.2 (2026-12-18): saveCazaPunteria(pct) guarda la mejor puntería de la caza en
+//   progreso_temas/{uid}_{tema}_caza.mejorPunteria (90% o más = medalla de oro en la vitrina
+//   del inicio). Espera a que termine el último guardado del avance (el documento ya existe).
 // ========================================
 
 import { saveProgress, db, doc, getDoc, onAuthStateChanged } from "/prueba_filo/firebase.js";
@@ -23,7 +26,14 @@ const auth = getAuth();
  * @param {number} timeSpent - Tiempo gastado en segundos
  * @param {Array} foundConceptsList - Lista de conceptos encontrados (opcional)
  */
-window.saveCazaProgress = async (conceptsFound, totalConcepts, timeSpent = 0, foundConceptsList = []) => {
+let ultimoGuardado = Promise.resolve();
+window.saveCazaProgress = (...args) => {
+  const p = guardarCaza(...args);
+  ultimoGuardado = p.catch(() => false);
+  return p;
+};
+
+async function guardarCaza(conceptsFound, totalConcepts, timeSpent = 0, foundConceptsList = []) {
   const user = auth.currentUser;
   if (!user) {
     console.warn('⚠️ [CazaScore] No hay usuario autenticado');
@@ -56,6 +66,38 @@ window.saveCazaProgress = async (conceptsFound, totalConcepts, timeSpent = 0, fo
     
   } catch (error) {
     console.error('❌ [CazaScore] Error guardando en Firebase:', error);
+    return false;
+  }
+}
+
+// ====================================
+// PUNTERÍA (medalla de oro)
+// ====================================
+
+/**
+ * Guarda la puntería final de una caza completa si supera la mejor guardada.
+ * Solo agrega mejorPunteria al documento de la caza (no toca score ni bestScore).
+ * @param {number} punteria - porcentaje de toques acertados (0 a 100)
+ */
+window.saveCazaPunteria = async (punteria) => {
+  const user = auth.currentUser;
+  const valor = Math.max(0, Math.min(100, Math.round(Number(punteria) || 0)));
+  if (!user) return false;
+  try {
+    await ultimoGuardado;
+    const ref = doc(db, 'progreso_temas', `${user.uid}_${getActiveTema()}_caza`);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) return false;
+    const previa = Number(snap.data()?.mejorPunteria) || 0;
+    if (valor <= previa) return true;
+    // setDoc por import dinámico: las pruebas con el módulo de Firebase simulado (sin setDoc) siguen cargando
+    const fb = await import('/prueba_filo/firebase.js');
+    if (typeof fb.setDoc !== 'function') return false;
+    await fb.setDoc(ref, { uid: user.uid, mejorPunteria: valor }, { merge: true });
+    console.log(`🏅 [CazaScore] Mejor puntería guardada: ${valor}%`);
+    return true;
+  } catch (error) {
+    console.warn('⚠️ [CazaScore] No se pudo guardar la puntería:', error);
     return false;
   }
 };

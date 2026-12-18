@@ -15,6 +15,18 @@
 //   quedó con zoom, se quita al abrir el cartel o al tocar «Comenzar Lectura»
 // v1.6 (2026-12-14): conceptos resaltados sin relleno lateral (el color se extiende con
 //   box-shadow): la coma o el punto pegados ya no quedan separados («Platón ,»)
+// v2.0 (2026-12-18): para que lean el párrafo y no solo busquen palabras:
+//   - unos segundos de lectura al empezar cada párrafo (4 a 6 s según el largo; no corren
+//     mientras está abierta la ventana «Cómo se juega» de js/caza-ayuda.js);
+//   - al terminar el párrafo, «Completá la frase»: una oración del mismo párrafo con un concepto
+//     tapado y tres opciones (se arma sola con el texto; la ventana tapa el párrafo);
+//   - sin corazones: puntería (aciertos / toques) y 3 toques errados seguidos bloquean el
+//     párrafo 2 s («Leé de nuevo») antes de iluminar la ayuda;
+//   - racha ×2 (3 seguidos) y ×3 (5 seguidos) con «+puntos» que flotan; la racha sigue entre párrafos;
+//   - al completar la caza: puntería final y medalla de oro con 90% o más (al menos 5 aciertos),
+//     guardada con window.saveCazaPunteria (progreso_temas …_caza.mejorPunteria) para la vitrina.
+//   La partida (aciertos, errores, puntos) se guarda en localStorage filosofia.caza.partida.<tema>
+//   hasta completar la caza. La nota de la actividad no cambia (sigue siendo % de conceptos).
 // ========================================
 
 (function () {
@@ -66,10 +78,13 @@
   const meaningBody = document.getElementById("meaning-body");
   const closeMeaning = document.getElementById("close-meaning");
   const meaningX = document.getElementById("meaning-x");
-  const cooldown = document.getElementById("cooldown");
   const muteBtn = document.getElementById("mute-btn");
-  const livesEls = Array.from(document.querySelectorAll(".life"));
   const hintSlot = document.getElementById("hint-slot");
+  const punteriaEl = document.getElementById("punteria");
+  const multiEl = document.getElementById("multi");
+  const lecturaEl = document.getElementById("lectura");
+  const lecturaTextoEl = document.getElementById("lectura-texto");
+  const lecturaFillEl = document.getElementById("lectura-fill");
 
   // === VARIABLES DE PROGRESO GLOBAL CON FIREBASE ===
   const TOTAL_CONCEPTS = CFG.levels.reduce((acc, lv) => acc + ((lv.concepts || []).length), 0);
@@ -338,10 +353,16 @@
       dlg.querySelector('.summary-body').prepend(progEl);
     }
     progEl.innerHTML = pendientes.length === 0
-      ? `🏆 Encontraste los ${TOTAL_CONCEPTS} conceptos (100%). ¡Actividad completa!`
-      : `📊 Encontraste ${overallFoundCount} de ${TOTAL_CONCEPTS} conceptos (${pctTotal}%). ` +
+      ? `Encontraste los ${TOTAL_CONCEPTS} conceptos (100%). ¡Actividad completa!`
+      : `Encontraste ${overallFoundCount} de ${TOTAL_CONCEPTS} conceptos (${pctTotal}%). ` +
         `Para completar la actividad, volvé a ${pendientes.length === 1 ? 'el párrafo' : 'los párrafos'} ` +
-        `${pendientes.join(', ')} con el botón ◀.`;
+        `${pendientes.join(', ')} con el botón «Anterior».`;
+
+    // v2.0: puntería final y medalla (solo si la caza se completó en esta visita)
+    const viejo = dlg.querySelector('#caza-medalla');
+    if (viejo) viejo.remove();
+    const med = htmlMedalla(resultadoPartida);
+    if (med) progEl.insertAdjacentHTML('afterend', med);
 
     dlg.style.display = 'flex';
   }
@@ -350,7 +371,6 @@
   let idx = 0;
   let foundSet = new Set();
   let streak = 0;
-  let lives = 10;
   let muted = false;
   let levelCompletedTimer = null;
 
@@ -384,20 +404,112 @@
     timestamp: new Date().toISOString()
   }));
 
-  function markLives() {
-    livesEls.forEach((el, i) => {
-      if (i < lives) {
-        el.classList.add("alive");
-        el.textContent = "❤️";
-      } else {
-        el.classList.remove("alive");
-        el.textContent = "💔";
-      }
-    });
+  // === v2.0: PARTIDA (puntería, puntos) ===
+  const MEDALLA_ORO = 90;          // puntería mínima para la medalla de oro
+  const MIN_ACIERTOS_MEDALLA = 5;  // con menos toques no se mide la puntería
+  const PUNTOS_CONCEPTO = 10;
+  const PUNTOS_FRASE = 20;
+  const CLAVE_PARTIDA = `filosofia.caza.partida.${hubTemaSlug()}`;
+  const leerPartida = () => {
+    try {
+      const p = JSON.parse(localStorage.getItem(CLAVE_PARTIDA) || 'null');
+      if (p && typeof p === 'object') return { aciertos: +p.aciertos || 0, errores: +p.errores || 0, puntos: +p.puntos || 0 };
+    } catch {}
+    return { aciertos: 0, errores: 0, puntos: 0 };
+  };
+  let partida = leerPartida();
+  let resultadoPartida = null;   // puntería final y medalla, cuando se completa la caza en esta visita
+  function guardarPartida() {
+    try { localStorage.setItem(CLAVE_PARTIDA, JSON.stringify(partida)); } catch {}
+  }
+  const punteria = () => {
+    const t = partida.aciertos + partida.errores;
+    return t ? Math.round((partida.aciertos / t) * 100) : null;
+  };
+  const multiplicador = () => (streak >= 5 ? 3 : streak >= 3 ? 2 : 1);
+
+  // «+20» que flota sobre el concepto acertado
+  function flotar(el, texto, mult) {
+    if (!el || !el.getBoundingClientRect) return;
+    const r = el.getBoundingClientRect();
+    const f = document.createElement('span');
+    f.className = `caza-mas${mult > 1 ? ' x' + mult : ''}`;
+    f.textContent = texto;
+    f.style.left = `${r.left + window.scrollX + r.width / 2 - 14}px`;
+    f.style.top = `${r.top + window.scrollY - 6}px`;
+    document.body.appendChild(f);
+    setTimeout(() => f.remove(), 1200);
   }
 
-  function setCooldown(on) {
-    cooldown.classList.toggle("on", on);
+  function sumarAcierto(puntosBase, el) {
+    const multAntes = multiplicador();
+    streak++;
+    partida.aciertos++;
+    const mult = multiplicador();
+    const pts = puntosBase * mult;
+    partida.puntos += pts;
+    guardarPartida();
+    flotar(el, `+${pts}`, mult);
+    if (mult > multAntes && multiEl) {
+      multiEl.classList.remove('pop'); void multiEl.offsetWidth; multiEl.classList.add('pop');
+    }
+    return pts;
+  }
+
+  function sumarError() {
+    streak = 0;
+    partida.errores++;
+    guardarPartida();
+  }
+
+  // === v2.0: BLOQUEO DEL PÁRRAFO (segundos de lectura o 3 errores seguidos) ===
+  let bloqueado = false;
+  let bloqueoTimer = null;
+  let esperaAyuda = null;
+  function cancelarBloqueo() {
+    if (bloqueoTimer) clearTimeout(bloqueoTimer);
+    bloqueoTimer = null;
+    if (esperaAyuda) document.removeEventListener('caza:ayuda-cerrada', esperaAyuda);
+    esperaAyuda = null;
+    bloqueado = false;
+    paragraphEl.classList.remove('leyendo');
+    if (lecturaEl) { lecturaEl.hidden = true; lecturaEl.classList.remove('error'); }
+  }
+  function bloquear(ms, texto, { error = false, alTerminar = null } = {}) {
+    cancelarBloqueo();
+    bloqueado = true;
+    paragraphEl.classList.add('leyendo');
+    if (!lecturaEl) { bloqueoTimer = setTimeout(() => { cancelarBloqueo(); alTerminar && alTerminar(); }, ms); return; }
+    lecturaTextoEl.textContent = texto;
+    lecturaEl.classList.toggle('error', error);
+    lecturaEl.hidden = false;
+    lecturaFillEl.style.transition = 'none';
+    lecturaFillEl.style.width = '0%';
+    void lecturaFillEl.offsetWidth;
+    lecturaFillEl.style.transition = `width ${ms}ms linear`;
+    lecturaFillEl.style.width = '100%';
+    bloqueoTimer = setTimeout(() => { cancelarBloqueo(); alTerminar && alTerminar(); }, ms);
+  }
+  // Tiempo de lectura: 4 a 6 s según la cantidad de palabras del párrafo
+  const msLectura = () => {
+    const palabras = (paragraphEl.textContent || '').trim().split(/\s+/).filter(Boolean).length;
+    return Math.min(6000, Math.max(4000, palabras * 60));
+  };
+  function iniciarLectura() {
+    const empezar = () => bloquear(msLectura(), 'Leé el párrafo con atención. En unos segundos podés tocar.');
+    if (window.CazaAyuda && window.CazaAyuda.abierta()) {
+      cancelarBloqueo();
+      bloqueado = true;
+      paragraphEl.classList.add('leyendo');
+      esperaAyuda = () => { esperaAyuda = null; empezar(); };
+      document.addEventListener('caza:ayuda-cerrada', esperaAyuda, { once: true });
+    } else {
+      empezar();
+    }
+  }
+  function llamarAtencion() {
+    if (!lecturaEl || lecturaEl.hidden) return;
+    lecturaEl.classList.remove('llamar'); void lecturaEl.offsetWidth; lecturaEl.classList.add('llamar');
   }
 
   function getAdvanceThreshold(level) {
@@ -415,11 +527,19 @@
     streakEl.textContent = streak;
     const pct = total === 0 ? 0 : Math.round((foundSet.size / total) * 100);
     progressFillEl.style.width = `${pct}%`;
-    hintSlot.textContent = level.hint ? `💡 Pista: ${level.hint}` : "";
-    
-    // Actualizar indicador de dificultad si existe
-    if (window.updateDifficultyIndicator) {
-      window.updateDifficultyIndicator(idx);
+    hintSlot.textContent = level.hint ? `Pista: ${level.hint}` : "";
+    actualizarDatos();
+  }
+
+  // Puntería y multiplicador de la racha en la línea de datos
+  function actualizarDatos() {
+    streakEl.textContent = streak;
+    const p = punteria();
+    if (punteriaEl) punteriaEl.textContent = p == null ? '—' : `${p}%`;
+    if (multiEl) {
+      const m = multiplicador();
+      multiEl.hidden = m === 1;
+      multiEl.textContent = `×${m}`;
     }
   }
 
@@ -488,8 +608,8 @@
   function renderLevel() {
     const level = CFG.levels[idx];
     foundSet = new Set();
-    streak = 0;
     fallosSeguidos = 0;
+    cancelarBloqueo();
     updateHeader(level);
 
     console.log(`📄 Renderizando nivel ${idx + 1}: ${level.concepts?.length || 0} conceptos`);
@@ -517,8 +637,8 @@
     });
     updateHeader(level);
 
-    markLives();
-    setCooldown(false);
+    // v2.0: unos segundos para leer antes de tocar (si quedan conceptos por encontrar)
+    if (foundSet.size < (level.concepts || []).length) iniciarLectura();
     updateNavButtons(level);
     
     // Guardar progreso actualizado
@@ -611,16 +731,142 @@ function onConceptReadingComplete(concept) {
     const level = currentLevelForCompletion || CFG.levels[idx];
     currentLevelForCompletion = null;
     const isLastLevel = idx >= (CFG.levels.length - 1);
-    setTimeout(() => showLevelCompleted(level, { isLastLevel }), 500);
+    // v2.0: antes del cartel del párrafo, «Completá la frase»
+    setTimeout(() => preguntarFrase(level, () => showLevelCompleted(level, { isLastLevel })), 500);
   }
 
-  function onConceptReadingComplete_01(concept) {
-    console.log('[CazaFirebase] Lectura completada para:', concept.term);
-    play(SND_CONCEPT_READ);
-    
-    setTimeout(() => {
-      closeMeaningModal();
-    }, 2000);
+  // === v2.0: «COMPLETÁ LA FRASE» (una oración del párrafo con un concepto tapado) ===
+  const LETRA = 'a-záéíóúüñA-ZÁÉÍÓÚÜÑ\\d_';
+  const regexTermino = (term) => new RegExp(
+    `(^|[^${LETRA}])(${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})(?=[^${LETRA}]|$)`, 'i');
+  const mezclar = (arr) => {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  };
+
+  // Pura (sin tocar la pantalla): también la usa la prueba tools/pruebas/ver_caza.mjs con todos los temas
+  function armarFrase(level, cfg = CFG, nivel = idx) {
+    const cont = document.createElement('div');
+    cont.innerHTML = level.html || '';
+    const bloques = [...cont.querySelectorAll('p, li')].map((e) => e.textContent);
+    const textos = bloques.length ? bloques : [cont.textContent];
+    const oraciones = textos
+      .flatMap((t) => t.replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+/))   // oraciones completas (no se corta en «;»: quedaba sin sujeto)
+      .map((o) => o.trim())
+      .filter((o) => o.split(' ').length >= 6);
+    const conceptos = level.concepts || [];
+    const autor = normalize(cfg.author || '');
+    const candidatos = [];
+    oraciones.forEach((o) => conceptos.forEach((c) => {
+      if (!c || !c.term || normalize(c.term) === autor) return;
+      const m = regexTermino(c.term).exec(o);
+      if (m) candidatos.push({ oracion: o, concepto: c, pos: m.index + m[1].length, largo: m[2].length });
+    }));
+    if (!candidatos.length) return null;
+    const e = candidatos[Math.floor(Math.random() * candidatos.length)];
+    const otros = cfg.levels.flatMap((lv, i) => (i === nivel ? [] : (lv.concepts || [])));
+    const usados = new Set([normalize(e.concepto.term), autor]);
+    const distractores = [];
+    for (const c of [...mezclar(conceptos), ...mezclar(otros)]) {
+      const k = normalize(c.term || '');
+      if (!k || usados.has(k) || regexTermino(c.term).test(e.oracion)) continue;
+      usados.add(k);
+      distractores.push(c.term);
+      if (distractores.length === 2) break;
+    }
+    if (distractores.length < 2) return null;
+    return {
+      antes: e.oracion.slice(0, e.pos),
+      despues: e.oracion.slice(e.pos + e.largo),
+      respuesta: e.concepto.term,
+      opciones: mezclar([e.concepto.term, ...distractores])
+    };
+  }
+
+  window.cazaArmarFrase = armarFrase;
+
+  function preguntarFrase(level, alTerminar) {
+    const frase = armarFrase(level);
+    if (!frase) { alTerminar(); return; }
+    let dlg = document.getElementById('caza-frase');
+    if (!dlg) {
+      dlg = document.createElement('div');
+      dlg.id = 'caza-frase';
+      dlg.className = 'caza-dlg';
+      dlg.setAttribute('role', 'dialog');
+      dlg.setAttribute('aria-modal', 'true');
+      dlg.setAttribute('aria-labelledby', 'caza-frase-titulo');
+      document.body.appendChild(dlg);
+    }
+    dlg.innerHTML = `
+      <div class="caza-card">
+        <h2 id="caza-frase-titulo">Completá la frase</h2>
+        <p class="caza-sub">Elegí el concepto que falta, con lo que leíste en el párrafo.</p>
+        <p class="caza-frase">${escapeHtml(frase.antes)}<span class="caza-hueco">&nbsp;</span>${escapeHtml(frase.despues)}</p>
+        <div class="caza-opciones">
+          ${frase.opciones.map((o) => `<button type="button" class="caza-opc"${o === frase.respuesta ? ' data-ok="1"' : ''}>${escapeHtml(o)}</button>`).join('')}
+        </div>
+        <p class="caza-msj" aria-live="polite"></p>
+      </div>`;
+    dlg.hidden = false;
+    const msj = dlg.querySelector('.caza-msj');
+    const hueco = dlg.querySelector('.caza-hueco');
+    let resuelta = false;
+    dlg.querySelectorAll('.caza-opc').forEach((b) => b.addEventListener('click', () => {
+      if (resuelta || b.disabled) return;
+      if (b.dataset.ok === '1') {
+        resuelta = true;
+        const pts = sumarAcierto(PUNTOS_FRASE, hueco);
+        b.classList.add('bien');
+        hueco.textContent = frase.respuesta;
+        hueco.classList.add('ok');
+        msj.className = 'caza-msj bien';
+        msj.textContent = `¡Bien! Leíste con atención. +${pts} puntos`;
+        play(SND_CORRECT);
+        actualizarDatos();
+        dlg.querySelectorAll('.caza-opc').forEach((x) => { x.disabled = true; });
+        setTimeout(() => { dlg.hidden = true; alTerminar(); }, 1600);
+      } else {
+        sumarError();
+        b.classList.add('mal');
+        b.disabled = true;
+        msj.className = 'caza-msj mal';
+        msj.textContent = 'No es ese. Pensá en lo que leíste y probá otra vez.';
+        play(SND_WRONG);
+        actualizarDatos();
+      }
+    }));
+    const primera = dlg.querySelector('.caza-opc');
+    if (primera) primera.focus();
+  }
+
+  // === v2.0: CIERRE DE LA PARTIDA (puntería final y medalla) ===
+  const SVG_MEDALLA = (oro) => `<svg viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M12 2h7l-4 14h-7zM28 2h-7l4 14h7z" fill="${oro ? '#805ad5' : '#4a5568'}"/>
+      <circle cx="20" cy="25" r="12" fill="${oro ? '#f6c443' : '#718096'}" stroke="${oro ? '#8a5a00' : '#2d3748'}" stroke-width="2"/>
+      <path d="M20 18l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="${oro ? '#fff3b0' : '#a0aec0'}"/>
+    </svg>`;
+
+  function cerrarPartida() {
+    if (resultadoPartida || overallFoundCount < TOTAL_CONCEPTS) return resultadoPartida;
+    const p = punteria();
+    const medible = partida.aciertos >= MIN_ACIERTOS_MEDALLA && p != null;
+    resultadoPartida = { punteria: p, puntos: partida.puntos, medible, oro: medible && p >= MEDALLA_ORO };
+    if (medible && typeof window.saveCazaPunteria === 'function') {
+      window.saveCazaPunteria(p).catch(() => {});
+    }
+    // La próxima partida (si vuelve a jugar) empieza de cero
+    partida = { aciertos: 0, errores: 0, puntos: 0 };
+    try { localStorage.removeItem(CLAVE_PARTIDA); } catch {}
+    return resultadoPartida;
+  }
+
+  function htmlMedalla(r) {
+    if (!r || !r.medible) return '';
+    return r.oro
+      ? `<div class="caza-medalla oro" id="caza-medalla">${SVG_MEDALLA(true)}<span>Puntería ${r.punteria}% · ${r.puntos} puntos. ¡Medalla de oro para tu vitrina del inicio!</span></div>`
+      : `<div class="caza-medalla" id="caza-medalla">${SVG_MEDALLA(false)}<span>Puntería ${r.punteria}% · ${r.puntos} puntos. La medalla de oro se gana con ${MEDALLA_ORO}% o más: tocá solo cuando estés seguro.</span></div>`;
   }
 
   function closeMeaningModal() {
@@ -686,8 +932,13 @@ function onConceptReadingComplete(concept) {
       play(SND_LEVEL_DONE);
     }
 
-    meaningTitle.textContent = "¡Nivel superado!";
-    let html = `<p>🎉 Cazaste todos los conceptos clave. Podés avanzar.</p>`;
+    meaningTitle.textContent = "¡Párrafo superado!";
+    const p = punteria();
+    let html = `<p>Cazaste todos los conceptos clave. Podés avanzar.</p>
+      <p class="caza-parcial"><strong>Puntos:</strong> ${partida.puntos} · <strong>Puntería:</strong> ${p == null ? '—' : p + '%'}</p>`;
+    // v2.0: si con este párrafo se completó toda la caza, se cierra la partida (medalla)
+    const todoCompleto = overallFoundCount >= TOTAL_CONCEPTS;
+    if (todoCompleto) cerrarPartida();
     
     if (corollary.length > 0) {
       const list = corollary.map(fr => `<li>${escapeHtml(fr)}</li>`).join("");
@@ -726,7 +977,7 @@ function onConceptReadingComplete(concept) {
       levelCompletedTimer = null;
     }, LEVEL_COMPLETED_AUTO_CLOSE_MS);
 
-    if (isLastLevel) {
+    if (isLastLevel || todoCompleto) {
       setTimeout(() => {
         showSummaryDialog(CFG);
       }, SUMMARY_DIALOG_DELAY_MS);
@@ -770,8 +1021,8 @@ function onConceptReadingComplete(concept) {
   if (token.classList.contains("correct")) return;
   
   token.classList.add("correct");
-  streak++;
   fallosSeguidos = 0;
+  sumarAcierto(PUNTOS_CONCEPTO, token);
 
   const concept = level.concepts.find(c => normalize(c.term) === keyNorm);
   if (concept) {
@@ -816,51 +1067,6 @@ function onConceptReadingComplete(concept) {
 }
 
 
-  function onCorrect_00(token, level, keyNorm) {
-    if (token.classList.contains("correct")) return;
-    
-    token.classList.add("correct");
-    streak++;
-
-    const concept = level.concepts.find(c => normalize(c.term) === keyNorm);
-    if (concept) {
-      play(SND_CORRECT);
-      showMeaningWithReadAloud(concept);
-    }
-
-    foundSet.add(keyNorm);
-    updateHeader(level);
-    updateNavButtons(level);
-
-    // *** AQUÍ LA INTEGRACIÓN FIREBASE PRINCIPAL ***
-    const gkey = `${idx}:${keyNorm}`;
-    if (!globalFound.has(gkey)) {
-      globalFound.add(gkey);
-      overallFoundCount = Math.min(overallFoundCount + 1, TOTAL_CONCEPTS);
-      
-      console.log(`✅ [CazaFirebase] Nuevo concepto encontrado! Total: ${overallFoundCount}/${TOTAL_CONCEPTS}`);
-      
-      // Guardar inmediatamente en Firebase
-      saveConceptProgressFirebase({
-        total: TOTAL_CONCEPTS,
-        found: overallFoundCount,
-        completed: (overallFoundCount >= TOTAL_CONCEPTS),
-        foundConcepts: Array.from(globalFound)
-      });
-    }
-
-    const total = level.concepts.length;
-    if (foundSet.size >= total) {
-      setCooldown(false);
-      const isLastLevel = idx >= (CFG.levels.length - 1);
-      setTimeout(() => {
-        showLevelCompleted(level, { isLastLevel });
-      }, FINAL_MODAL_DELAY_MS);
-    }
-  }
-
-  let cooling = false;
-
   // v1.3 — Ayuda: cada 3 errores seguidos se ilumina un concepto oculto pendiente
   const FALLOS_PARA_AYUDA = 3;
   let fallosSeguidos = 0;
@@ -874,36 +1080,28 @@ function onConceptReadingComplete(concept) {
     void pendiente.offsetWidth;
     pendiente.classList.add("ayuda-caza");
     setTimeout(() => pendiente.classList.remove("ayuda-caza"), 3500);
-    hintSlot.textContent = "💡 Ayuda: mirá la palabra que se ilumina.";
+    hintSlot.textContent = "Ayuda: mirá la palabra que se ilumina.";
   }
 
+  // v2.0: cada 3 errores seguidos, el párrafo se bloquea 2 s para releer y después se ilumina la ayuda
+  const MS_BLOQUEO_ERRORES = 2000;
   function onWrong(token) {
-    if (cooling) return;
     token.classList.add("wrong", "shake");
     setTimeout(() => token.classList.remove("shake"), 250);
 
     play(SND_WRONG);
+    sumarError();
+    actualizarDatos();
 
     fallosSeguidos++;
-    if (fallosSeguidos % FALLOS_PARA_AYUDA === 0) mostrarAyudaOculto();
-
-    streak = 0;
-    lives = Math.max(0, lives - 1);
-    markLives();
-    if (lives === 0) {
-      cooling = true;
-      setCooldown(true);
-      setTimeout(() => {
-        setCooldown(false);
-        cooling = false;
-        lives = 3;
-        markLives();
-      }, 1500);
+    if (fallosSeguidos % FALLOS_PARA_AYUDA === 0) {
+      bloquear(MS_BLOQUEO_ERRORES, 'Tocaste 3 palabras que no son conceptos. Leé de nuevo el párrafo.',
+        { error: true, alTerminar: mostrarAyudaOculto });
     }
   }
 
   function onTokenTap(token, level) {
-    if (cooling) return;
+    if (bloqueado) { llamarAtencion(); return; }
     const isCorrect = token.dataset.correct === "1";
     if (isCorrect) {
       const keyNorm = decodeURIComponent(token.dataset.key || "").trim();
@@ -934,7 +1132,10 @@ function onConceptReadingComplete(concept) {
 
   muteBtn.addEventListener("click", () => {
     muted = !muted;
-    muteBtn.textContent = muted ? "🔇" : "🔊";
+    muteBtn.classList.toggle("silenciado", muted);
+    const t = muted ? "Activar efectos" : "Silenciar efectos";
+    muteBtn.setAttribute("aria-label", t);
+    muteBtn.title = t;
   });
 
   function updateNavButtons(level, options = {}) {
@@ -1046,6 +1247,7 @@ function onConceptReadingComplete(concept) {
   }
 
   retomarAvance().then((todoCompleto) => {
+    actualizarDatos();
     renderLevel();
     if (todoCompleto) showSummaryDialog(CFG);
   });

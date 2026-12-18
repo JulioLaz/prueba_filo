@@ -8,7 +8,9 @@
  *  C) Todo completo en Firebase → al entrar aparece el resumen final con 100%.
  *
  * Uso:  node tools/pruebas/retomar_caza.mjs <tema>     (tarda ~1 minuto)
- * Versión: v1.0.0 (2026-11-26)
+ * Versión: v1.1.0 (2026-12-18) — motor v2.0: espera los segundos de lectura y contesta
+ *   «Completá la frase» al terminar el párrafo 1 (la ventana «Cómo se juega» se da por vista).
+ * v1.0.0 (2026-11-26)
  */
 import { createRequire } from 'module';
 import { abrirNavegador, servirRepo, controles, temaDeArgs, BASE, SALIDA, STUB_FIREBASE, REPO } from './comun.mjs';
@@ -34,7 +36,8 @@ async function abrir(b, T, firebaseJs) {
   const errores = [];
   page.on('pageerror', (e) => errores.push(e.message));
   page.on('dialog', (d) => d.dismiss());
-  await page.addInitScript(() => { Object.defineProperty(window, 'webkitSpeechRecognition', { value: undefined }); delete window.SpeechRecognition; });
+  await page.addInitScript(() => { Object.defineProperty(window, 'webkitSpeechRecognition', { value: undefined }); delete window.SpeechRecognition;
+    localStorage.setItem('filosofia.caza.ayuda', '1'); });
   await servirRepo(page, firebaseJs ? { firebaseJs } : {});
   await page.goto(`${BASE}/caza_conceptos.html?tema=${T}&theme=${T}`);
   await page.waitForTimeout(ESPERA_CARGA);
@@ -49,7 +52,14 @@ const estado = (page) => page.evaluate(() => ({
   progreso: document.getElementById('summary-progress')?.innerText || '',
 }));
 
+async function responderFrase(page) {
+  await page.waitForSelector('#caza-frase:not([hidden]) .caza-opc[data-ok="1"]', { timeout: 6000 });
+  await page.click('#caza-frase .caza-opc[data-ok="1"]');
+  await page.waitForSelector('#caza-frase', { state: 'hidden', timeout: 5000 });
+}
+
 async function encontrar(page, n) {
+  await page.waitForFunction(() => !document.getElementById('paragraph').classList.contains('leyendo'), null, { timeout: 15000 });
   for (let k = 0; k < n; k++) {
     const key = await page.evaluate(() => {
       const hechos = new Set([...document.querySelectorAll('#paragraph .token.correct')].map((t) => t.dataset.key));
@@ -73,6 +83,7 @@ async function main_retomar_caza() {
   // A) Misma pestaña
   const { page, errores } = await abrir(b, T);
   await encontrar(page, claves[0].length);
+  await responderFrase(page);
   await page.waitForTimeout(4000);
   await page.click('#next-btn'); await page.waitForTimeout(500);
   await encontrar(page, 2);

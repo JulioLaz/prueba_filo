@@ -1,4 +1,7 @@
 /* css/caza.css — estilos de la caza de conceptos
+ * v1.2 (2026-12-18): encabezado en una fila con íconos, línea de datos única (con puntería y ×2/×3),
+ *   aviso de lectura con barra violeta, botones Anterior/Siguiente violetas, ventana «Cómo se juega»,
+ *   frase para completar al terminar cada párrafo y «+puntos» que flotan al acertar
  * v1.1 (2026-12-02): la ventana de lectura no se sale de la pantalla en el celular
  *   (sin zoom por doble toque, ancho fijo al de la pantalla, alto con dvh) y botón X violeta
  */
@@ -211,3 +214,110 @@ html { touch-action: manipulation; }
     cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.25); padding: 0;
 }
 .sheet-x:hover { background: #6b46c1; }
+
+/* ================= v1.2 (2026-12-18) ================= */
+.caza-barra { display:flex; align-items:center; gap:6px; padding:8px 10px; margin:6px 10px 0;
+  background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15); border-radius:14px; }
+.caza-titulo { flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.2; text-align:center; }
+.caza-titulo-act { font-size:.72rem; letter-spacing:.04em; text-transform:uppercase; opacity:.75; }
+.caza-titulo-tema { font-weight:700; font-size:1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.caza-ico { flex:none; width:38px; height:38px; border-radius:10px; border:1px solid rgba(255,255,255,.22);
+  background:transparent; color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer;
+  font-size:1.15rem; font-weight:700; padding:0; }
+.caza-ico:hover { background:rgba(128,90,213,.35); border-color:#805ad5; }
+.caza-ico:focus-visible, .caza-nav-btn:focus-visible { outline:3px solid #b794f4; outline-offset:2px; }
+.caza-ico svg { width:22px; height:22px; }
+#mute-btn .caza-cruz { display:none; }
+#mute-btn.silenciado .caza-cruz { display:inline; }
+#mute-btn.silenciado .caza-ondas { display:none; }
+.caza-barra .firebase-status { position:static; flex:none; width:8px; height:8px; padding:0; border-radius:50%;
+  font-size:0; opacity:.9; transform:none; }
+.caza-barra .firebase-status:hover { transform:none; }
+
+.caza-datos { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:8px 10px 0; }
+.caza-datos .chip { padding:3px 10px; font-size:.82rem; border:1px solid rgba(255,255,255,.35); border-radius:999px; white-space:nowrap; }
+.caza-multi { display:inline-block; margin-left:5px; padding:0 6px; border-radius:999px; background:#805ad5; color:#fff;
+  font-weight:800; font-size:.78rem; }
+.caza-multi[hidden] { display:none; }
+.caza-multi.pop { animation:cazaPop .5s cubic-bezier(.2,1.6,.4,1); }
+@keyframes cazaPop { 0% { transform:scale(2.2); } 100% { transform:scale(1); } }
+.progress-line { height:8px; margin:8px 12px 0; border-radius:999px; }
+
+/* Aviso de lectura (antes de poder tocar) y bloqueo por 3 errores seguidos */
+.caza-lectura { margin-top:8px; padding:8px 12px; border-radius:10px; background:rgba(128,90,213,.18);
+  border:1px solid rgba(128,90,213,.6); font-size:.9rem; font-weight:600; }
+.caza-lectura[hidden] { display:none; }
+.caza-lectura.error { background:rgba(223,48,48,.15); border-color:rgba(223,48,48,.6); }
+.caza-lectura.llamar { animation:cazaLlamar .45s ease; }
+@keyframes cazaLlamar { 0%,100% { transform:none; } 30% { transform:translateX(-4px); } 70% { transform:translateX(4px); } }
+.caza-lectura-barra { height:5px; margin-top:6px; border-radius:999px; background:rgba(255,255,255,.15); overflow:hidden; }
+#lectura-fill { height:100%; width:0; background:#805ad5; }
+.caza-lectura.error #lectura-fill { background:#df3030; }
+.hunt-paragraph.leyendo .token { cursor:default; }
+.hunt-paragraph.leyendo .token:hover, .hunt-paragraph.leyendo .hidden-concept:hover { background:transparent; box-shadow:none; }
+.hunt-paragraph.leyendo .highlighted-concept:hover { transform:none; }
+.caza-lectura:not([hidden]) + #hint-slot { display:none; }
+
+/* Botones Anterior / Siguiente (violetas, sin emojis) */
+.hunt-controls .caza-nav-btn { flex:1; max-width:220px; font-size:.95rem; font-weight:700; padding:12px 14px;
+  border-radius:12px; border:2px solid #805ad5; background:#805ad5; color:#fff; cursor:pointer; }
+.hunt-controls .caza-nav-btn.caza-nav-sec { background:transparent; color:#d6bcfa; }
+.hunt-controls .caza-nav-btn:disabled { opacity:.4; cursor:not-allowed; }
+.hunt-controls .caza-nav-btn:not(:disabled):hover { background:#6b46c1; border-color:#6b46c1; color:#fff; }
+
+/* «+20» que flota sobre el concepto acertado */
+.caza-mas { position:absolute; z-index:60; pointer-events:none; font-weight:800; font-size:1rem; color:#9ae6b4;
+  text-shadow:0 1px 3px rgba(0,0,0,.7); animation:cazaMas 1.1s ease-out forwards; }
+.caza-mas.x2 { color:#d6bcfa; font-size:1.15rem; } .caza-mas.x3 { color:#fbd38d; font-size:1.3rem; }
+@keyframes cazaMas { 0% { opacity:0; transform:translateY(4px) scale(.8); } 20% { opacity:1; } 100% { opacity:0; transform:translateY(-34px) scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .caza-mas, .caza-multi.pop, .caza-lectura.llamar { animation:none; } .caza-mas { display:none; } }
+
+/* Ventanas centrales: «Cómo se juega» y «Completá la frase» */
+.caza-dlg { position:fixed; inset:0; z-index:9000; display:flex; align-items:center; justify-content:center;
+  padding:16px; background:rgba(5,5,20,.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); }
+.caza-dlg[hidden] { display:none; }
+.caza-card { width:min(460px,100%); max-height:calc(100dvh - 32px); overflow:auto; box-sizing:border-box;
+  background:#151530; color:#f1f1f7; border:1px solid rgba(183,148,244,.45); border-radius:18px; padding:20px 18px;
+  box-shadow:0 18px 50px rgba(0,0,0,.55); animation:cazaEntrar .3s ease-out; }
+@keyframes cazaEntrar { from { opacity:0; transform:translateY(14px) scale(.97); } to { opacity:1; transform:none; } }
+.caza-card h2 { margin:0 0 4px; font-size:1.3rem; text-align:center; }
+.caza-card .caza-sub { margin:0 0 14px; text-align:center; opacity:.8; font-size:.9rem; }
+.caza-pasos { list-style:none; margin:0 0 12px; padding:0; display:flex; flex-direction:column; gap:10px; }
+.caza-pasos li { display:flex; gap:10px; align-items:flex-start; font-size:.95rem; line-height:1.4; }
+.caza-num { flex:none; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-weight:800; background:#805ad5; color:#fff; }
+.caza-reglas { margin:0 0 16px; padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.06); font-size:.86rem; line-height:1.45; }
+.caza-reglas p { margin:0; } .caza-reglas p + p { margin-top:6px; }
+.caza-btn { display:block; width:100%; padding:12px; border:none; border-radius:12px; background:#805ad5; color:#fff;
+  font-size:1rem; font-weight:700; cursor:pointer; }
+.caza-btn:hover { background:#6b46c1; }
+.caza-btn:focus-visible, .caza-opc:focus-visible { outline:3px solid #b794f4; outline-offset:2px; }
+
+.caza-frase { margin:0 0 14px; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,.07);
+  font-size:1.02rem; line-height:1.6; }
+.caza-hueco { display:inline-block; min-width:90px; border-bottom:2px solid #b794f4; text-align:center; font-weight:700; color:#d6bcfa; }
+.caza-hueco.ok { color:#9ae6b4; border-color:#9ae6b4; }
+.caza-opciones { display:flex; flex-direction:column; gap:8px; }
+.caza-opc { padding:11px 12px; border-radius:12px; border:2px solid #805ad5; background:transparent; color:#fff;
+  font-size:1rem; font-weight:600; cursor:pointer; text-align:center; }
+.caza-opc:not(:disabled):hover { background:rgba(128,90,213,.35); }
+.caza-opc.mal { border-color:#df3030; background:rgba(223,48,48,.2); color:#feb2b2; text-decoration:line-through; cursor:not-allowed; }
+.caza-opc.bien { border-color:#38a169; background:#2f855a; color:#fff; }
+.caza-msj { min-height:1.4em; margin:10px 0 0; text-align:center; font-weight:600; font-size:.92rem; }
+.caza-msj.mal { color:#feb2b2; } .caza-msj.bien { color:#9ae6b4; }
+
+/* Medalla de puntería (resumen final y cartel de párrafo) */
+.caza-medalla { display:flex; align-items:center; gap:10px; margin:0 0 12px; padding:10px 12px; border-radius:10px;
+  background:#1f2937; font-weight:600; }
+.caza-medalla svg { flex:none; width:40px; height:40px; }
+.caza-medalla.oro { border:1px solid rgba(246,196,67,.6); }
+
+@media (max-width:480px) {
+  .caza-barra { margin:4px 8px 0; padding:6px 8px; gap:5px; }
+  .caza-ico { width:34px; height:34px; }
+  .caza-titulo-tema { font-size:.92rem; }
+  .caza-datos { gap:5px; padding-top:6px; }
+  .caza-datos .chip { font-size:.76rem; padding:2px 8px; }
+  .hunt-container { padding:10px 12px; }
+}
+body.modal-open > .caza-mas { filter:none !important; }

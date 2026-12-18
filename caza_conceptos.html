@@ -6,50 +6,46 @@
     <meta name="copyright" content="© 2023–2026 Julio Alberto Lazarte. Todos los derechos reservados.">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
   <!-- v1.1 (2026-12-02): sin zoom del celular (la ventana de lectura se agrandaba y se corría) y botón X para cerrarla -->
-  <title>🔎 Caza de Conceptos - Versión Firebase</title>
+  <!-- v1.2 (2026-12-18): encabezado en una fila con íconos, ventana «Cómo se juega» la primera vez
+       (js/caza-ayuda.js) en vez de las indicaciones fijas, una sola línea de datos con la puntería,
+       sin corazones ni puntitos de nivel -->
+  <title>Caza de conceptos</title>
   <link rel="stylesheet" href="css/quiz.css" />
   <link rel="stylesheet" href="css/caza.css" />
 
 </head>
 <body>
-  <!-- Indicador de estado Firebase -->
-  <div class="firebase-status disconnected" id="firebase-status">🔥 Cargando...</div>
-
   <!-- Indicador de carga -->
   <div class="loading-indicator" id="loading-indicator">
-    <div>📊 Cargando configuración...</div>
+    <div>Cargando configuración...</div>
     <div style="margin-top:8px;font-size:0.9rem;opacity:0.7;">Por favor espera</div>
   </div>
 
-  <header class="quiz-header">
-    <div class="quiz-nav">
-      <button id="back-btn" class="nav-btn">Volver</button>
-      <div class="theme-info">
-        <span class="theme-icon">🔎</span>
-        <!-- <span class="theme-title">Caza de conceptos</span> -->
-        <span class="theme-title">Caza de conceptos: <br><span id="tema-activo" class="theme-title-topic" style="font-weight: bold; margin-left: 5px;"></span></span>
-        <!-- <span class="version-badge" style="background:#10b981;color:white;padding:2px 6px;border-radius:8px;font-size:0.7rem;">FIREBASE</span> -->
-      </div>
-      <button id="resumen-btn" class="nav-btn" title="Resumen de conceptos para la carpeta">Resumen</button>
-      <button id="mute-btn" class="nav-btn" aria-label="Silenciar efectos">🔊</button>
+  <!-- v1.2: encabezado en una sola fila (volver, título, ayuda, resumen, sonido) -->
+  <header class="caza-barra">
+    <button id="back-btn" class="caza-ico" type="button" aria-label="Volver al tema" title="Volver al tema">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="caza-titulo">
+      <span class="caza-titulo-act">Caza de conceptos</span>
+      <span id="tema-activo" class="caza-titulo-tema"></span>
     </div>
+    <span class="firebase-status disconnected" id="firebase-status" title="Sin conexión"></span>
+    <button id="ayuda-btn" class="caza-ico" type="button" aria-label="Cómo se juega" title="Cómo se juega">?</button>
+    <button id="resumen-btn" class="caza-ico" type="button" aria-label="Resumen de conceptos para la carpeta" title="Resumen de conceptos para la carpeta">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 11h5M10 15h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <button id="mute-btn" class="caza-ico" type="button" aria-label="Silenciar efectos" title="Silenciar efectos">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="caza-ondas" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="caza-cruz" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
   </header>
 
-  <div class="instructions-compact" >
-    <span style="color: #f59e0b;">1. Lee</span> el párrafo. <span style="color: #10b981;">2. Toca</span> las palabras importantes. <span style="color: #3b82f6;">3. Lee</span> el término seleccionado para continuar.
-  </div>
-
-  <div class="hunt-header">
-    <div class="meta">
-      <div class="chip"><span class="icon">📄</span><span id="level-label">Párrafo 1</span></div>
-      <div class="chip"><span class="icon">🎯</span>Por descubrir: <strong id="remaining">0</strong></div>
-      <div class="chip"><span class="icon">🔥</span>Racha: <strong id="streak">0</strong></div>
-      <!-- <div class="chip"><span class="icon">📖</span><strong id="reading-mode">Lectura Activa</strong></div> -->
-    </div>
-    <div class="lives" aria-label="Vidas">
-      <span class="life alive">❤️</span><span class="life alive">❤️</span><span class="life alive">❤️</span><span class="life alive">❤️</span><span class="life alive">❤️</span>
-      <span class="life alive">❤️</span><span class="life alive">❤️</span><span class="life alive">❤️</span><span class="life alive">❤️</span><span class="life alive">❤️</span>
-    </div>
+  <!-- v1.2: una sola línea de datos (sin corazones ni puntitos de nivel) -->
+  <div class="caza-datos">
+    <span class="chip" id="level-label">Párrafo 1</span>
+    <span class="chip">Faltan <strong id="remaining">0</strong></span>
+    <span class="chip chip-racha">Racha <strong id="streak">0</strong><span id="multi" class="caza-multi" hidden></span></span>
+    <span class="chip" title="Toques acertados sobre el total">Puntería <strong id="punteria">—</strong></span>
   </div>
   <div class="progress-line">
     <div id="progress-fill" class="progress-fill"></div>
@@ -57,18 +53,18 @@
 
   <main class="hunt-container">
     <div id="paragraph" class="hunt-paragraph" aria-live="polite">Cargando contenido...</div>
+    <div id="lectura" class="caza-lectura" hidden>
+      <span id="lectura-texto">Leé el párrafo</span>
+      <div class="caza-lectura-barra"><div id="lectura-fill"></div></div>
+    </div>
     <div class="mini" id="hint-slot"></div>
     <div class="hunt-controls">
-      <button id="prev-btn" class="secondary-btn">⬅ Anterior</button>
-      <div class="difficulty-indicator" style="text-align: center;">
-        <span class="sr-only" >Nivel</span>
-        <div id="difficulty-dots"></div>
-      </div>
-      <button id="next-btn" class="primary-btn">Siguiente ➡</button>
+      <button id="prev-btn" class="caza-nav-btn caza-nav-sec" type="button">Anterior</button>
+      <button id="next-btn" class="caza-nav-btn" type="button">Siguiente</button>
     </div>
   </main>
 
-    <div id="modal-overlay" class="modal-overlay" aria-hidden="true"></div>
+  <div id="modal-overlay" class="modal-overlay" aria-hidden="true"></div>
 
 
   <!-- Modal de significado con lectura obligatoria -->
@@ -81,14 +77,6 @@
       <button id="close-meaning" class="ghost-btn" disabled title="Completa la lectura para continuar">Cerrar</button>
     </div>
   </section>
-
-  <!-- Overlay de cooldown mejorado -->
-  <div id="cooldown" class="cooldown" aria-hidden="true">
-    <div class="cooldown-message">
-      <div>💫 Procesando...</div>
-      <div style="margin-top:8px;font-size:0.9rem;opacity:0.7;">Espera un momento</div>
-    </div>
-  </div>
 
   <!-- ====================================== -->
   <!-- 🔥 SCRIPTS FIREBASE (ORDEN CORREGIDO) -->
@@ -120,26 +108,6 @@
       window.location.href = `tema.html?tema=${encodeURIComponent(tema)}&theme=${encodeURIComponent(tema)}`;
     });
 
-    // Indicador de dificultad
-    function updateDifficultyIndicator(level) {
-      const container = document.getElementById('difficulty-dots');
-      const totalLevels = 8;
-      const currentLevel = level + 1;
-      
-      let html = '';
-      for (let i = 1; i <= totalLevels; i++) {
-        if (i < currentLevel) {
-          html += `<span style="color:#10b981;">●</span>`;
-        } else if (i === currentLevel) {
-          html += `<span style="color:#f59e0b;">●</span>`;
-        } else {
-          html += `<span style="color:#d1d5db;">○</span>`;
-        }
-      }
-      container.innerHTML = html;
-    }
-    window.updateDifficultyIndicator = updateDifficultyIndicator;
-
     // Firebase Status Indicator
     function updateFirebaseStatus(status) {
       const indicator = document.getElementById('firebase-status');
@@ -150,16 +118,16 @@
       switch (status) {
         case 'connected':
           indicator.classList.add('connected');
-          indicator.textContent = '🔥';
+          indicator.title = 'Guardado en la nube';
           break;
         case 'saving':
           indicator.classList.add('saving');
-          indicator.textContent = '🔥 Guardando...';
+          indicator.title = 'Guardando...';
           break;
         case 'disconnected':
         default:
           indicator.classList.add('disconnected');
-          indicator.textContent = '🔥 Desconectado';
+          indicator.title = 'Sin conexión: el avance no se guarda en la nube';
           break;
       }
     }
@@ -250,6 +218,9 @@
       cargarSiguienteRuta();
     })();
   </script>
+
+  <!-- 2b. Ventana «Cómo se juega» (la primera vez y con el botón ?) -->
+  <script src="js/caza-ayuda.js"></script>
 
   <!-- 3. Sistema ReadAloud base -->
   <script src="js/readaloud-system.js"></script>

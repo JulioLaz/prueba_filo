@@ -61,21 +61,30 @@ Números de los temas ya revisados (salen de `node tools/pruebas/verificar_tema.
 
 ## 3. Caza de conceptos — `conceptos.js`
 
-- **Motor:** `caza_conceptos.html` + `js/caza-conceptos-engine-firebase.js` + `js/caza-conceptos-score.js`.
+- **Motor:** `caza_conceptos.html` + `js/caza-conceptos-engine-firebase.js` + `js/caza-conceptos-score.js` (+ `js/caza-ayuda.js`, ventana «Cómo se juega»).
 - **Formato:** `window.CONCEPT_HUNT_CONFIG = { author, menuUrl: 'tema.html?tema=<id>', levels: [...] }`. Cada nivel: `{ html, hint, concepts: [{ term, meaning }], corollary: [dos frases] }`. El `html` del primer nivel es un `<p>`; los demás, `<div class="highlight-box"><h4>emoji Título</h4><p>...</p></div>`.
-- **Mecánica:** el alumno toca las palabras importantes del párrafo. El motor resalta una parte de los conceptos como ayuda (70% en el nivel 1, 60%, 40%, 30% y 20% desde el 5). Al encontrar un concepto se abre un cartel con su significado para leerlo en voz alta (se puede omitir pasados 30 s; la X violeta de arriba a la derecha lo cierra siempre y vuelve al texto). En el celular la página no se amplía con doble toque y, si quedó con zoom, se quita al abrir el cartel (motor v1.5). Hay que encontrar **todos** los conceptos del nivel para avanzar. 10 vidas: cada palabra equivocada resta una; en 0, una pausa breve y vuelve con 3. **Ayuda (motor v1.3):** cada 3 toques errados seguidos, un concepto oculto que falta se ilumina unos segundos, para que nadie quede trabado.
+- **Mecánica:** el alumno toca las palabras importantes del párrafo. El motor resalta una parte de los conceptos como ayuda (70% en el nivel 1, 60%, 40%, 30% y 20% desde el 5). Al encontrar un concepto se abre un cartel con su significado para leerlo en voz alta (se puede omitir pasados 30 s; la X violeta de arriba a la derecha lo cierra siempre y vuelve al texto). En el celular la página no se amplía con doble toque y, si quedó con zoom, se quita al abrir el cartel (motor v1.5). Hay que encontrar **todos** los conceptos del nivel para avanzar. **Ayuda (motor v1.3):** cada 3 toques errados seguidos, un concepto oculto que falta se ilumina unos segundos, para que nadie quede trabado.
+- **Para que lean el párrafo (motor v2.0, 2026-12-18):**
+  - *Ventana «Cómo se juega»* al centro la primera vez en el dispositivo (`localStorage` `filosofia.caza.ayuda`); después, botón «?» del encabezado. Reemplaza las indicaciones fijas.
+  - *Segundos de lectura:* al abrir cada párrafo con conceptos pendientes, 4 a 6 s (según el largo) solo para leer, con una barra violeta debajo del texto; tocar no cuenta (no corren mientras está abierta la ayuda).
+  - *«Completá la frase»* al terminar cada párrafo: una oración completa del mismo párrafo con un concepto tapado y tres opciones (la correcta y dos conceptos que no están en la oración, primero del mismo párrafo). Se arma sola con el texto (`cazaArmarFrase`); la ventana tapa el párrafo, así se responde con lo leído. La errada se tacha y hay que elegir otra.
+  - *Puntería* en lugar de las 10 vidas: aciertos ÷ toques (conceptos y frase). 3 toques errados seguidos bloquean el párrafo 2 s («Leé de nuevo el párrafo») y después se ilumina la ayuda.
+  - *Racha:* 3 aciertos seguidos valen ×2 y 5, ×3 (10 puntos por concepto y 20 por frase, con «+puntos» que flotan). La racha sigue entre párrafos.
+  - *Medalla de oro:* al completar la caza, puntería final de 90% o más (con al menos 5 aciertos). Se guarda la mejor en `progreso_temas/{uid}_{tema}_caza.mejorPunteria` (`saveCazaPunteria`) y suma una medalla a la vitrina del inicio. La partida (aciertos, errores, puntos) se guarda en `localStorage` `filosofia.caza.partida.<tema>` hasta completar la caza. **La nota de la actividad no cambia** (sigue siendo % de conceptos).
+  - *Pantalla:* encabezado en una fila con íconos (volver, ?, resumen, sonido), una línea de datos (párrafo, faltan, racha, puntería), botones Anterior/Siguiente violetas.
 - **Puntaje (`caza`):** conceptos encontrados ÷ total (los encontrados se acumulan entre intentos y dispositivos).
-- **Retomar (motor v1.4):** al entrar se juntan los conceptos ya encontrados (pestaña + `foundConcepts` de Firestore, leídos con `loadCazaFoundConcepts()` de `js/caza-conceptos-score.js`); el juego abre en el primer párrafo con conceptos pendientes y muestra marcados los ya encontrados (también al volver con ◀). Si ya estaba todo, abre el resumen final. Las vidas vuelven a 10. Prueba: `retomar_caza.mjs`.
+- **Retomar (motor v1.4):** al entrar se juntan los conceptos ya encontrados (pestaña + `foundConcepts` de Firestore, leídos con `loadCazaFoundConcepts()` de `js/caza-conceptos-score.js`); el juego abre en el primer párrafo con conceptos pendientes y muestra marcados los ya encontrados (también al volver con ◀). Si ya estaba todo, abre el resumen final. Prueba: `retomar_caza.mjs`.
 - **Estándar (Aristóteles, revisado en v2):**
   - **8 niveles** de unos 6 conceptos (entre 44 y 55 en total), siguiendo el orden de las secciones del material.
-  - **Sin `<strong>` ni `<b>`** en el texto: el motor resalta solo, y las negritas sueltas confunden y restan vidas.
+  - **Sin `<strong>` ni `<b>`** en el texto: el motor resalta solo, y las negritas sueltas confunden y bajan la puntería.
+  - Oraciones completas con punto: «Completá la frase» toma una oración (de punto a punto) que tenga un concepto; si son muy cortas (menos de 6 palabras) no se usan.
   - Los conceptos ocultos son los de término más corto: que sean conceptos reconocibles (no «latín» o «mos» sueltos), y si una palabra parecida del párrafo no es concepto, reformular (p. ej. «griego» no y «latín» sí confunde).
   - Cada `term` aparece **literal** en el texto de su nivel, como palabra completa (sin distinguir mayúsculas). Términos de varias palabras **con espacios**, no con guiones (`virtudes éticas`, no `virtudes-eticas`).
   - Sin términos repetidos en un nivel y, en lo posible, sin uno contenido en otro.
   - `meaning` claro para un alumno de 17 años; pista en voseo («Identificá…»); dos corolarios.
 - **Errores ya vistos:** cazas viejas de 2 o 3 niveles, negritas en todo el texto, términos con guiones que no coincidían con el texto, niveles sobre otro tema.
 - **Resumen para la carpeta:** `resumen_conceptos.html`.
-- **Pruebas:** `verificar_caza.js` (texto) y `jugar_caza.mjs` (la juega completa).
+- **Pruebas:** `verificar_caza.js` (texto), `jugar_caza.mjs` (la juega completa) y `ver_caza.mjs` (pantalla, ayuda, lectura, puntería, frase en todos los temas, medalla).
 
 ## 4. Crucigrama — `crossword_config.js`
 
