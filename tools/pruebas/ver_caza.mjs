@@ -27,12 +27,16 @@
  *     - pasados los segundos se habilita «Entendido» y recién ahí cuenta; sin selección de texto.
  *  F) Celular emulado (Galaxy S9+, 320 px, con zoom del navegador): la página nunca es más ancha que
  *     la pantalla (ni con la barra de avance llena), la definición y la frase quedan centradas.
+ *  G) Con reconocimiento de voz (simulado, motor v2.2): no hay tiempo que habilite «Entendido»; la
+ *     X sin leer no cuenta; leyendo la mitad la barra avanza pero no alcanza; con el 85% leído el
+ *     concepto cuenta (+20: 10 + 10 de la voz) y la ventana se cierra sola.
  * El resto de las partes acorta los segundos de la definición con window.__cazaEscalaTiempo.
  * Capturas: salida/caza_ayuda.png, caza_celu.png, caza_definicion.png, caza_frase.png, caza_medalla.png,
  *           caza_compu.png, caza_def_s9.png, caza_frase_s9.png.
  *
  * Uso: node tools/pruebas/ver_caza.mjs        (tarda ~2 minutos)
- * Versión: v1.1.0 (2026-12-18) — definición obligatoria, X antes de tiempo, frase sin nombres y
+ * Versión: v1.2.0 (2026-12-18) — G) lectura en voz alta obligatoria con reconocimiento de voz.
+ * v1.1.0 (2026-12-18) — definición obligatoria, X antes de tiempo, frase sin nombres y
  *   celular emulado (motor v2.1).
  * v1.0.0 (2026-12-18)
  */
@@ -62,14 +66,18 @@ function configDe(tema) {
 const CFG = configDe(T);
 const CLAVES = CFG.levels.map((lv, i) => lv.concepts.map((c) => `${i}:${norm(c.term)}`));
 
-async function abrir(b, { viewport = { width: 390, height: 844 }, escala = 1, ayudaVista = false, avance = [], partida = null, tiempo = 0.05, disp = null } = {}) {
+async function abrir(b, { viewport = { width: 390, height: 844 }, escala = 1, ayudaVista = false, avance = [], partida = null, tiempo = 0.05, disp = null, voz = false } = {}) {
   const ctx = await b.newContext(disp ? { ...disp } : { viewport, deviceScaleFactor: escala });
   const page = await ctx.newPage();
   const errores = [];
   page.on('pageerror', (e) => errores.push(e.message));
   page.on('dialog', (d) => d.dismiss());
-  await page.addInitScript(([vista, av, part, clave, tiempo]) => {
-    Object.defineProperty(window, 'webkitSpeechRecognition', { value: undefined }); delete window.SpeechRecognition;
+  await page.addInitScript(([vista, av, part, clave, tiempo, voz]) => {
+    delete window.SpeechRecognition;
+    // Reconocimiento de voz simulado: la prueba «dice» texto con window.__decir(texto)
+    class RecFalso { start() { window.__rec = this; } stop() { if (window.__rec === this) window.__rec = null; } }
+    Object.defineProperty(window, 'webkitSpeechRecognition', { value: voz ? RecFalso : undefined });
+    window.__decir = (t) => window.__rec && window.__rec.onresult({ resultIndex: 0, results: [[{ transcript: t }]] });
     window.__avance = av;
     if (tiempo !== 1) window.__cazaEscalaTiempo = tiempo;
     try {
@@ -82,7 +90,7 @@ async function abrir(b, { viewport = { width: 390, height: 844 }, escala = 1, ay
     window.__mas = 0;
     new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.classList?.contains('caza-mas')) window.__mas++; })))
       .observe(document, { childList: true, subtree: true });
-  }, [ayudaVista, avance, partida, PARTIDA, tiempo]);
+  }, [ayudaVista, avance, partida, PARTIDA, tiempo, voz]);
   await servirRepo(page, { firebaseJs: FIREBASE });
   await page.goto(`${BASE}/caza_conceptos.html?tema=${T}&theme=${T}`);
   await page.waitForFunction(() => document.querySelectorAll('#paragraph .token').length > 0, null, { timeout: 25000 });
@@ -409,6 +417,38 @@ async function main_ver_caza() {
     const anchas = anchos.filter((a) => a.ancho > a.vista);
     check(`F) celular: la página nunca es más ancha que la pantalla (${anchos.length} medidas)`, anchas.length === 0, JSON.stringify(anchas.slice(0, 3)));
     check('F) sin errores JS', errores.length === 0, JSON.stringify(errores.slice(0, 3)));
+    await ctx.close();
+  }
+
+  // ---------------- G) Con reconocimiento de voz: hay que leer en voz alta ----------------
+  {
+    const { page, ctx, errores } = await abrir(b, { ayudaVista: true, voz: true });
+    await esperarLectura(page);
+    const kd = await pendiente(page);
+    const tok = page.locator(`#paragraph .token[data-key="${kd}"]`).first();
+    await tok.click();
+    await page.waitForTimeout(1500);   // con el tiempo acortado, el viejo «Entendido» ya se habría habilitado
+    let v = await ventanaDef(page);
+    check('G) con voz: «Entendido» no se habilita con el tiempo', v.abierta && v.desactivado && v.boton === 'Leé en voz alta para seguir', JSON.stringify(v));
+    await page.click('#meaning-x');
+    await page.waitForTimeout(300);
+    let r = await page.evaluate(() => ({ correctos: document.querySelectorAll('#paragraph .token.correct').length, aviso: document.getElementById('hint-slot').textContent }));
+    check('G) la X sin leer en voz alta no cuenta', r.correctos === 0 && /en voz alta/.test(r.aviso), JSON.stringify(r));
+    await tok.click();
+    await page.waitForTimeout(300);
+    await page.click('#def-voz');
+    const palabras = await page.$$eval('#meaning-body .def-pal', (ps) => ps.map((p) => p.textContent));
+    await page.evaluate((t) => window.__decir(t), palabras.slice(0, Math.floor(palabras.length / 2)).join(' '));
+    await page.waitForTimeout(300);
+    r = await page.evaluate(() => ({ leidas: document.querySelectorAll('#meaning-body .def-pal.leida').length, barra: document.getElementById('def-fill').style.width,
+      desactivado: document.getElementById('close-meaning').disabled }));
+    check('G) leyendo la mitad: se marcan las palabras y avanza la barra, pero no alcanza', r.leidas > 0 && parseInt(r.barra, 10) > 0 && parseInt(r.barra, 10) < 100 && r.desactivado, JSON.stringify(r));
+    await page.evaluate((t) => window.__decir(t), palabras.join(' '));
+    await page.waitForTimeout(1800);
+    r = await page.evaluate(() => ({ abierta: document.getElementById('meaning-sheet').classList.contains('open'), correctos: document.querySelectorAll('#paragraph .token.correct').length,
+      mas: document.querySelector('.caza-mas')?.textContent || '', racha: document.getElementById('streak').textContent }));
+    check('G) leída en voz alta: cuenta con +20 y la ventana se cierra sola', !r.abierta && r.correctos === 1 && /20/.test(r.mas) && r.racha === '1', JSON.stringify(r));
+    check('G) sin errores JS', errores.length === 0, JSON.stringify(errores.slice(0, 3)));
     await ctx.close();
   }
 

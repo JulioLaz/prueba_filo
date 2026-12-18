@@ -11,9 +11,13 @@
        sin corazones ni puntitos de nivel -->
   <!-- v1.3 (2026-12-18): la definición del concepto es una ventana al centro (la arma el motor v2.1);
        no carga js/readaloud-modal-wrapper.js -->
+  <!-- v1.4 (2026-12-18): número de versión en los archivos de la caza (?v=2.2.0) para que el celular
+       no use los guardados ni mezcle viejos con nuevos. Al cambiar el motor, el CSS, la ayuda, el
+       puntaje o los conceptos, subir ese número en TODOS los ?v= de esta página. -->
+  <!-- v1.5 (2026-12-18): ?v=2.2.0 (motor v2.2: con reconocimiento de voz se lee en voz alta) -->
   <title>Caza de conceptos</title>
-  <link rel="stylesheet" href="css/quiz.css" />
-  <link rel="stylesheet" href="css/caza.css" />
+  <link rel="stylesheet" href="css/quiz.css?v=2.2.0" />
+  <link rel="stylesheet" href="css/caza.css?v=2.2.0" />
 
 </head>
 <body>
@@ -161,7 +165,7 @@
       
       // CORREGIDO: Buscar primero conceptos.js, luego fallbacks
       const rutasConfiguracion = [
-        `themes/${tema}/conceptos.js`,           // PRIMERA OPCIÓN - tu archivo actual
+        `themes/${tema}/conceptos.js?v=2.2.0`,           // PRIMERA OPCIÓN - tu archivo actual
         `js/conceptos.js`,                       // Fallback 1
         `js/caza_conceptos_${tema}.js`,         // Fallback 2  
         `themes/${tema}/conceptos_enhanced.js`   // Fallback 3
@@ -222,15 +226,15 @@
   </script>
 
   <!-- 2b. Ventana «Cómo se juega» (la primera vez y con el botón ?) -->
-  <script src="js/caza-ayuda.js"></script>
+  <script src="js/caza-ayuda.js?v=2.2.0"></script>
 
   <!-- 3. Sistema ReadAloud base -->
-  <script src="js/readaloud-system.js"></script>
+  <script src="js/readaloud-system.js?v=2.2.0"></script>
   
   <!-- 4. (v1.3) Ya no se carga js/readaloud-modal-wrapper.js: la definición la muestra el motor -->
   
   <!-- 5. 🔥 SISTEMA DE PUNTUACIÓN FIREBASE -->
-  <script type="module" src="js/caza-conceptos-score.js"></script>
+  <script type="module" src="js/caza-conceptos-score.js?v=2.2.0"></script>
   
   <!-- 6. Motor integrado con Firebase (MEJORADO) -->
   <script>
@@ -274,7 +278,7 @@
         }
         
         const engineScript = document.createElement('script');
-        engineScript.src = 'js/caza-conceptos-engine-firebase.js';
+        engineScript.src = 'js/caza-conceptos-engine-firebase.js?v=2.2.0';
         
         engineScript.onload = () => {
           console.log('✅ Motor Firebase iniciado correctamente');

@@ -33,6 +33,10 @@
 //   antes de tiempo no cuenta (antes saltaba a «Completá la frase» sin leer). Ya no usa
 //   js/readaloud-modal-wrapper.js. La frase para completar no pregunta nombres propios.
 //   Los «+puntos» no salen de la pantalla (en el celular hacían alejar la vista).
+// v2.2 (2026-12-18): para practicar la lectura, si el navegador tiene reconocimiento de voz el
+//   concepto cuenta SOLO leyendo la definición en voz alta (85% de las palabras captadas): no hay
+//   tiempo que habilite «Entendido». La barra muestra cuánto se leyó. Sin reconocimiento de voz
+//   (provisorio) sigue el tiempo de 3 a 8 s.
 // ========================================
 
 (function () {
@@ -691,7 +695,8 @@
 
   function showDefinicion(concept, token, level, keyNorm) {
     quitarZoom();
-    def = { token, level, keyNorm, concept, listo: false, voz: false, intervalo: null, rec: null };
+    const conVoz = !!Reconocedor;
+    def = { token, level, keyNorm, concept, listo: false, voz: false, intervalo: null, rec: null, conVoz };
     token.classList.add('por-leer');
     meaningSheet.classList.remove('modo-parrafo');
     meaningSheet.classList.add('modo-def');
@@ -700,11 +705,21 @@
     meaningBody.innerHTML = `
       <p class="def-texto" id="def-texto">${palabras.map((w, i) => `<span class="def-pal" data-i="${i}">${escapeHtml(w)}</span>`).join(' ')}</p>
       <div class="def-barra"><div id="def-fill"></div></div>
-      <p id="def-msj" class="def-msj" aria-live="polite">Leé la definición con atención.</p>
-      ${Reconocedor ? `<button type="button" id="def-voz" class="def-voz">Leer en voz alta (+${PUNTOS_VOZ} puntos)</button>` : ''}`;
+      <p id="def-msj" class="def-msj" aria-live="polite">${conVoz ? 'Tocá «Leer en voz alta» y leé toda la definición.' : 'Leé la definición con atención.'}</p>
+      ${conVoz ? `<button type="button" id="def-voz" class="def-voz">Leer en voz alta (+${PUNTOS_VOZ} puntos)</button>` : ''}`;
     closeMeaning.disabled = true;
     closeMeaning.style.opacity = '';
     closeMeaning.title = 'Leé la definición para continuar';
+    const voz = document.getElementById('def-voz');
+    if (voz) voz.addEventListener('click', () => leerEnVozAlta(palabras));
+    document.body.classList.add('modal-open');
+    meaningSheet.classList.add('open');
+    // v2.2: con reconocimiento de voz no hay tiempo: «Entendido» se habilita solo al leer en voz alta
+    if (conVoz) {
+      closeMeaning.textContent = 'Leé en voz alta para seguir';
+      document.getElementById('def-fill').style.width = '0%';
+      return;
+    }
     const ms = msDefinicion(concept.meaning);
     const fill = document.getElementById('def-fill');
     fill.style.transition = 'none';
@@ -718,10 +733,6 @@
       textoEntendido(Math.max(0, Math.ceil((fin - Date.now()) / 1000)));
       if (Date.now() >= fin) definicionLista();
     }, 150);
-    const voz = document.getElementById('def-voz');
-    if (voz) voz.addEventListener('click', () => leerEnVozAlta(palabras));
-    document.body.classList.add('modal-open');
-    meaningSheet.classList.add('open');
   }
 
   function definicionLista() {
@@ -751,7 +762,9 @@
     const hechas = new Set();
     const fallo = () => {
       detenerVoz();
-      if (msj) msj.textContent = 'No se pudo usar el micrófono. Leé en silencio y tocá «Entendido».';
+      if (msj) msj.textContent = def && def.conVoz
+        ? 'No se pudo usar el micrófono. Permitilo en el navegador y tocá «Leer en voz alta» de nuevo.'
+        : 'No se pudo usar el micrófono. Leé en silencio y tocá «Entendido».';
       if (btn) { btn.disabled = false; btn.classList.remove('escuchando'); btn.textContent = `Leer en voz alta (+${PUNTOS_VOZ} puntos)`; }
     };
     let rec;
@@ -775,6 +788,8 @@
           });
         });
       }
+      const fillVoz = document.getElementById('def-fill');
+      if (fillVoz && def.conVoz && objetivo.length) fillVoz.style.width = `${Math.min(100, Math.round((hechas.size / objetivo.length / VOZ_UMBRAL) * 100))}%`;
       if (objetivo.length && hechas.size / objetivo.length >= VOZ_UMBRAL) {
         def.voz = true;
         detenerVoz();
@@ -801,7 +816,9 @@
     if (d.listo || d.voz) {
       confirmarConcepto(d);
     } else {
-      hintSlot.textContent = `«${d.concept.term}» no cuenta todavía: tocalo de nuevo y leé su definición.`;
+      hintSlot.textContent = d.conVoz
+        ? `«${d.concept.term}» no cuenta todavía: tocalo de nuevo y leé su definición en voz alta.`
+        : `«${d.concept.term}» no cuenta todavía: tocalo de nuevo y leé su definición.`;
     }
   }
 
