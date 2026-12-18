@@ -6,6 +6,8 @@
 // v1.2 (2026-12-18): saveCazaPunteria(pct) guarda la mejor puntería de la caza en
 //   progreso_temas/{uid}_{tema}_caza.mejorPunteria (90% o más = medalla de oro en la vitrina
 //   del inicio). Espera a que termine el último guardado del avance (el documento ya existe).
+// v1.3 (2026-12-18): cazaTranscribir(wavBase64) llama a la Cloud Function transcribirLectura
+//   (Gemini) para los navegadores sin reconocimiento de voz; devuelve el texto leído.
 // ========================================
 
 import { saveProgress, db, doc, getDoc, onAuthStateChanged } from "/prueba_filo/firebase.js";
@@ -100,6 +102,23 @@ window.saveCazaPunteria = async (punteria) => {
     console.warn('⚠️ [CazaScore] No se pudo guardar la puntería:', error);
     return false;
   }
+};
+
+// ====================================
+// LECTURA EN VOZ ALTA GRABADA (v1.3)
+// ====================================
+
+/**
+ * Transcribe con la Cloud Function transcribirLectura (Gemini) una lectura grabada en WAV.
+ * @param {string} audio - WAV en base64
+ * @returns {Promise<string>} el texto que se escuchó ('' si no habló nadie)
+ */
+window.cazaTranscribir = async (audio) => {
+  const fb = await import('/prueba_filo/firebase.js');
+  const { getFunctions, httpsCallable } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js');
+  const fn = httpsCallable(getFunctions(fb.app, 'southamerica-east1'), 'transcribirLectura', { timeout: 50000 });
+  const r = await fn({ audio });
+  return String(r.data?.texto || '');
 };
 
 // ====================================

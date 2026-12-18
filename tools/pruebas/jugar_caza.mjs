@@ -8,7 +8,8 @@
  * Se juega sin micrófono (el cartel del concepto se cierra con "Cerrar").
  *
  * Uso:  node tools/pruebas/jugar_caza.mjs <tema>     (tarda ~1 minuto por tema)
- * Versión: v1.3.0 (2026-12-18) — motor v2.1: espera «Entendido» de cada definición (tiempos
+ * Versión: v1.4.0 (2026-12-18) — sin micrófono (motor v2.3: si no, graba la lectura).
+ * v1.3.0 (2026-12-18) — motor v2.1: espera «Entendido» de cada definición (tiempos
  *   acortados con window.__cazaEscalaTiempo).
  * v1.2.0 (2026-12-18) — motor v2.0: espera los segundos de lectura de cada párrafo,
  *   contesta «Completá la frase» al terminar cada uno y los 3 toques errados bloquean 2 s antes
@@ -27,7 +28,7 @@ async function main_jugar_caza() {
   page.on('pageerror', (e) => errores.push(e.message));
   page.on('dialog', (d) => d.dismiss());
   // Sin reconocimiento de voz: el cartel del concepto se cierra con "Cerrar"
-  await page.addInitScript(() => { Object.defineProperty(window, 'webkitSpeechRecognition', { value: undefined }); delete window.SpeechRecognition;
+  await page.addInitScript(() => { Object.defineProperty(window, 'webkitSpeechRecognition', { value: undefined }); delete window.SpeechRecognition; Object.defineProperty(navigator, 'mediaDevices', { value: undefined });
     localStorage.setItem('filosofia.caza.ayuda', '1'); window.__cazaEscalaTiempo = 0.05; });
   await servirRepo(page);
   await page.goto(`${BASE}/caza_conceptos.html?tema=${T}&theme=${T}`);

@@ -10,6 +10,9 @@
  * prueba el siguiente. Si ninguno responde, devuelve "unavailable" (el chat
  * avisa al alumno; ya no hay respuestas simuladas).
  *
+ * V8.12 (2026-12-18): transcribirLectura (lectura.js): la caza de conceptos graba al alumno leyendo
+ *   una definición en los navegadores sin reconocimiento de voz y Gemini la transcribe (el
+ *   navegador controla el 70% de las palabras). Hasta 400 por alumno y por día (lectura_voz/{uid}).
  * V8.11 (2026-12-16): DNI y asistencia (asistencia.js): dniConsultar, dniVincular y dniRecuperar
  *   (registro con DNI, un DNI por cuenta, recuperar la cuenta por DNI) y asistenciaAlumno /
  *   asistenciaDocente (número de 4 cifras con 30 s, lista del curso, calendario y fin del ciclo).
@@ -1878,6 +1881,24 @@ exports.dniVincular = llamable("dniVincular", ASIS.dniVincular);
 exports.dniRecuperar = llamable("dniRecuperar", ASIS.dniRecuperar);
 exports.asistenciaAlumno = llamable("asistenciaAlumno", ASIS.asistenciaAlumno);
 exports.asistenciaDocente = llamable("asistenciaDocente", ASIS.asistenciaDocente, {timeoutSeconds: 300});
+
+// ═══════════════════════════════════════════════════════════════
+// 🎙️ LECTURA EN VOZ ALTA DE LA CAZA (V8.12) — la lógica está en lectura.js
+// ═══════════════════════════════════════════════════════════════
+
+const LECTURA = require("./lectura").crearLectura({db, HttpsError, logger, modelos: MODELOS_GEMINI});
+
+exports.transcribirLectura = onCall({
+  region: "southamerica-east1", cors: true, memory: "256MiB", timeoutSeconds: 60,
+  secrets: [GOOGLE_API_KEY], ...OPCIONES_APP_CHECK,
+}, async (request) => {
+  try {
+    anotarAppCheck(request, "transcribirLectura");
+    return await LECTURA.transcribirLectura(request, GOOGLE_API_KEY.value());
+  } catch (error) {
+    relanzar(error, "transcribirLectura");
+  }
+});
 
 // ═══════════════════════════════════════════════════════════════
 // 🔧 HEALTH CHECK

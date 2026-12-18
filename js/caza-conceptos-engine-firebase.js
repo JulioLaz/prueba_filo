@@ -37,6 +37,11 @@
 //   concepto cuenta SOLO leyendo la definición en voz alta (85% de las palabras captadas): no hay
 //   tiempo que habilite «Entendido». La barra muestra cuánto se leyó. Sin reconocimiento de voz
 //   (provisorio) sigue el tiempo de 3 a 8 s.
+// v2.3 (2026-12-18): lectura en voz alta en TODO celular: sin reconocimiento de voz (Firefox,
+//   Safari, navegadores de apps) o si falla, se graba la lectura (WAV 16 kHz) y la Cloud Function
+//   transcribirLectura la transcribe con Gemini (window.cazaTranscribir, caza-conceptos-score.js).
+//   Alcanza con el 70% de las palabras (antes 85%). El tiempo de 3 a 8 s queda solo para
+//   aparatos sin micrófono.
 // ========================================
 
 (function () {
@@ -672,14 +677,19 @@
     setTimeout(() => { meta.content = original; }, 300);
   }
 
-  // === v2.1: DEFINICIÓN DEL CONCEPTO (ventana al centro, lectura obligatoria) ===
-  // El concepto cuenta recién al confirmar la lectura: «Entendido» se habilita después de unos
-  // segundos según el largo de la definición; leerla en voz alta (si el navegador puede) la
-  // confirma con puntos extra. Si se cierra con la X antes de tiempo, el concepto no cuenta y
-  // hay que volver a tocarlo.
+  // === DEFINICIÓN DEL CONCEPTO (v2.1 ventana al centro; v2.3 lectura en voz alta en todo celular) ===
+  // El concepto cuenta recién cuando el alumno lee la definición EN VOZ ALTA (70% de las palabras):
+  //  - modo 'voz': reconocimiento de voz del navegador (Chrome, Edge…), palabra por palabra;
+  //  - modo 'grabar': sin reconocimiento (Firefox, Safari, navegadores de apps) se graba la lectura
+  //    (WAV 16 kHz) y la Cloud Function transcribirLectura la transcribe con Gemini;
+  //  - modo 'tiempo': solo si el aparato no tiene micrófono, «Entendido» se habilita a los 3-8 s.
+  // Si se cierra con la X sin leer, el concepto no cuenta y hay que volver a tocarlo.
   const PUNTOS_VOZ = 10;
-  const VOZ_UMBRAL = 0.85;
+  const VOZ_UMBRAL = 0.70;
+  const MAX_GRABACION_MS = 45000;
   const Reconocedor = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const ContextoAudio = window.AudioContext || window.webkitAudioContext;
+  const puedeGrabar = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && ContextoAudio);
   // Solo para las pruebas automáticas (tools/pruebas): acorta los segundos de lectura
   const escalaTiempo = () => (typeof window.__cazaEscalaTiempo === 'number' ? window.__cazaEscalaTiempo : 1);
   const msDefinicion = (texto) => {
@@ -687,40 +697,75 @@
     return Math.round(Math.min(8000, Math.max(3000, palabras * 200)) * escalaTiempo());
   };
   const SIGNOS = /[.,;:¡!¿?()[\]«»"'“”]/g;
-  let def = null;   // { token, level, keyNorm, concept, listo, voz, intervalo, rec }
+  let def = null;   // { token, level, keyNorm, concept, listo, voz, intervalo, rec, modo, palabras, objetivo, hechas, grab }
+
+  const TEXTO_BOTON = {
+    voz: `Leer en voz alta (+${PUNTOS_VOZ} puntos)`,
+    grabar: `Grabar mi lectura (+${PUNTOS_VOZ} puntos)`
+  };
 
   function textoEntendido(seg) {
     closeMeaning.textContent = seg > 0 ? `Entendido (${seg})` : 'Entendido';
   }
+  function msjDef(t) {
+    const m = document.getElementById('def-msj');
+    if (m) m.textContent = t;
+  }
 
   function showDefinicion(concept, token, level, keyNorm) {
     quitarZoom();
-    const conVoz = !!Reconocedor;
-    def = { token, level, keyNorm, concept, listo: false, voz: false, intervalo: null, rec: null, conVoz };
+    const palabras = String(concept.meaning || '').split(/\s+/).filter(Boolean);
+    const modo = Reconocedor ? 'voz' : (puedeGrabar() ? 'grabar' : 'tiempo');
+    def = { token, level, keyNorm, concept, listo: false, voz: false, intervalo: null, rec: null, grab: null,
+      modo, palabras, objetivo: palabras.map((w) => normalize(w.replace(SIGNOS, ''))), hechas: new Set() };
     token.classList.add('por-leer');
     meaningSheet.classList.remove('modo-parrafo');
     meaningSheet.classList.add('modo-def');
     meaningTitle.innerHTML = `<span class="def-etiqueta">Concepto encontrado</span><span class="def-termino">${escapeHtml(concept.term)}</span>`;
-    const palabras = String(concept.meaning || '').split(/\s+/).filter(Boolean);
     meaningBody.innerHTML = `
       <p class="def-texto" id="def-texto">${palabras.map((w, i) => `<span class="def-pal" data-i="${i}">${escapeHtml(w)}</span>`).join(' ')}</p>
       <div class="def-barra"><div id="def-fill"></div></div>
-      <p id="def-msj" class="def-msj" aria-live="polite">${conVoz ? 'Tocá «Leer en voz alta» y leé toda la definición.' : 'Leé la definición con atención.'}</p>
-      ${conVoz ? `<button type="button" id="def-voz" class="def-voz">Leer en voz alta (+${PUNTOS_VOZ} puntos)</button>` : ''}`;
+      <p id="def-msj" class="def-msj" aria-live="polite"></p>
+      <button type="button" id="def-voz" class="def-voz" hidden></button>`;
     closeMeaning.disabled = true;
     closeMeaning.style.opacity = '';
-    closeMeaning.title = 'Leé la definición para continuar';
-    const voz = document.getElementById('def-voz');
-    if (voz) voz.addEventListener('click', () => leerEnVozAlta(palabras));
+    closeMeaning.title = 'Leé la definición en voz alta para continuar';
+    document.getElementById('def-voz').addEventListener('click', () => {
+      if (!def) return;
+      if (def.modo === 'voz') leerEnVozAlta();
+      else if (def.modo === 'grabar') (def.grab ? terminarGrabacion() : empezarGrabacion());
+    });
     document.body.classList.add('modal-open');
     meaningSheet.classList.add('open');
-    // v2.2: con reconocimiento de voz no hay tiempo: «Entendido» se habilita solo al leer en voz alta
-    if (conVoz) {
-      closeMeaning.textContent = 'Leé en voz alta para seguir';
-      document.getElementById('def-fill').style.width = '0%';
+    ponerModo(modo);
+  }
+
+  // Prepara la ventana para un modo (también al pasar de 'voz' a 'grabar' si el reconocimiento falla)
+  function ponerModo(modo) {
+    if (!def) return;
+    def.modo = modo;
+    const btn = document.getElementById('def-voz');
+    const fill = document.getElementById('def-fill');
+    if (modo === 'tiempo') {
+      btn.hidden = true;
+      msjDef('Este aparato no tiene micrófono: leé la definición con atención.');
+      empezarTiempo();
       return;
     }
-    const ms = msDefinicion(concept.meaning);
+    btn.hidden = false;
+    btn.disabled = false;
+    btn.classList.remove('escuchando');
+    btn.textContent = TEXTO_BOTON[modo];
+    fill.style.transition = 'width .3s ease';
+    fill.style.width = '0%';
+    closeMeaning.textContent = 'Leé en voz alta para seguir';
+    msjDef(modo === 'voz'
+      ? 'Tocá «Leer en voz alta» y leé toda la definición.'
+      : 'Tocá «Grabar mi lectura», leé toda la definición en voz alta y tocá «Terminé de leer».');
+  }
+
+  function empezarTiempo() {
+    const ms = msDefinicion(def.concept.meaning);
     const fill = document.getElementById('def-fill');
     fill.style.transition = 'none';
     fill.style.width = '0%';
@@ -742,33 +787,74 @@
     textoEntendido(0);
     closeMeaning.disabled = false;
     closeMeaning.title = '';
-    const msj = document.getElementById('def-msj');
-    if (msj && !def.voz && !def.rec) msj.textContent = 'Listo: tocá «Entendido» para seguir.';
+    if (!def.voz && !def.rec && !def.grab) msjDef('Listo: tocá «Entendido» para seguir.');
+  }
+
+  // Marca las palabras de la definición que aparecen en lo leído; devuelve la proporción leída
+  function marcarLeidas(texto) {
+    if (!def) return 0;
+    const { objetivo, hechas } = def;
+    normalize(String(texto || '').replace(SIGNOS, '')).split(' ').forEach((h) => {
+      if (!h) return;
+      objetivo.forEach((o, k) => {
+        if (hechas.has(k) || !o) return;
+        if (o === h || (o.length > 3 && h.length > 2 && (o.includes(h) || h.includes(o)))) {
+          hechas.add(k);
+          meaningBody.querySelector(`.def-pal[data-i="${k}"]`)?.classList.add('leida');
+        }
+      });
+    });
+    const total = objetivo.filter(Boolean).length || 1;
+    const prop = hechas.size / total;
+    const fill = document.getElementById('def-fill');
+    if (fill) fill.style.width = `${Math.min(100, Math.round((prop / VOZ_UMBRAL) * 100))}%`;
+    return prop;
+  }
+
+  function lecturaLograda() {
+    if (!def) return;
+    def.voz = true;
+    detenerVoz();
+    definicionLista();
+    play(SND_CONCEPT_READ);
+    msjDef(`¡Muy bien leído! +${PUNTOS_VOZ} puntos extra.`);
+    const btn = document.getElementById('def-voz');
+    if (btn) { btn.disabled = true; btn.classList.remove('escuchando'); btn.textContent = 'Leída en voz alta'; }
+    setTimeout(() => { if (meaningSheet.classList.contains('open')) closeMeaningModal(); }, 1200);
   }
 
   function detenerVoz() {
-    if (!def || !def.rec) return;
-    const r = def.rec;
-    def.rec = null;
-    try { r.stop(); } catch {}
+    if (!def) return;
+    if (def.rec) {
+      const r = def.rec;
+      def.rec = null;
+      try { r.stop(); } catch {}
+    }
+    if (def.grab) cerrarGrabacion(def.grab);
+    def.grab = null;
   }
 
-  function leerEnVozAlta(palabras) {
+  // --- Modo 'voz': reconocimiento del navegador ---
+  function leerEnVozAlta() {
     if (!def || def.rec || def.voz || !Reconocedor) return;
     quitarZoom();
     const btn = document.getElementById('def-voz');
-    const msj = document.getElementById('def-msj');
-    const objetivo = palabras.map((w) => normalize(w.replace(SIGNOS, '')));
-    const hechas = new Set();
-    const fallo = () => {
+    const fallo = (motivo) => {
       detenerVoz();
-      if (msj) msj.textContent = def && def.conVoz
-        ? 'No se pudo usar el micrófono. Permitilo en el navegador y tocá «Leer en voz alta» de nuevo.'
-        : 'No se pudo usar el micrófono. Leé en silencio y tocá «Entendido».';
-      if (btn) { btn.disabled = false; btn.classList.remove('escuchando'); btn.textContent = `Leer en voz alta (+${PUNTOS_VOZ} puntos)`; }
+      if (!def) return;
+      // Sin permiso de micrófono: hay que permitirlo. Otro error (el navegador dice tener
+      // reconocimiento pero no anda): se pasa a grabar la lectura.
+      if (motivo === 'not-allowed' || (motivo === 'service-not-allowed' && !puedeGrabar())) {
+        msjDef('No se pudo usar el micrófono. Permitilo en el navegador y tocá «Leer en voz alta» de nuevo.');
+        if (btn) { btn.disabled = false; btn.classList.remove('escuchando'); btn.textContent = TEXTO_BOTON.voz; }
+      } else if (puedeGrabar()) {
+        ponerModo('grabar');
+      } else {
+        ponerModo('tiempo');
+      }
     };
     let rec;
-    try { rec = new Reconocedor(); } catch { fallo(); return; }
+    try { rec = new Reconocedor(); } catch { fallo('crear'); return; }
     def.rec = rec;
     rec.lang = 'es-AR';
     rec.continuous = true;
@@ -776,33 +862,124 @@
     if (btn) { btn.disabled = true; btn.classList.add('escuchando'); btn.textContent = 'Escuchando: leé en voz alta'; }
     rec.onresult = (e) => {
       if (!def || def.rec !== rec) return;
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        normalize(String(e.results[i][0].transcript || '').replace(SIGNOS, '')).split(' ').forEach((h) => {
-          if (!h) return;
-          objetivo.forEach((o, k) => {
-            if (hechas.has(k) || !o) return;
-            if (o === h || (o.length > 3 && h.length > 2 && (o.includes(h) || h.includes(o)))) {
-              hechas.add(k);
-              meaningBody.querySelector(`.def-pal[data-i="${k}"]`)?.classList.add('leida');
-            }
-          });
-        });
-      }
-      const fillVoz = document.getElementById('def-fill');
-      if (fillVoz && def.conVoz && objetivo.length) fillVoz.style.width = `${Math.min(100, Math.round((hechas.size / objetivo.length / VOZ_UMBRAL) * 100))}%`;
-      if (objetivo.length && hechas.size / objetivo.length >= VOZ_UMBRAL) {
-        def.voz = true;
-        detenerVoz();
-        definicionLista();
-        play(SND_CONCEPT_READ);
-        if (msj) msj.textContent = `¡Muy bien leído! +${PUNTOS_VOZ} puntos extra.`;
-        if (btn) { btn.classList.remove('escuchando'); btn.textContent = 'Leída en voz alta'; }
-        setTimeout(() => { if (meaningSheet.classList.contains('open')) closeMeaningModal(); }, 1200);
-      }
+      let prop = 0;
+      for (let i = e.resultIndex; i < e.results.length; i++) prop = marcarLeidas(e.results[i][0].transcript);
+      if (prop >= VOZ_UMBRAL) lecturaLograda();
     };
-    rec.onerror = () => { if (def && def.rec === rec) fallo(); };
-    rec.onend = () => { if (def && def.rec === rec) { try { rec.start(); } catch { fallo(); } } };
-    try { rec.start(); } catch { fallo(); }
+    rec.onerror = (e) => {
+      if (!def || def.rec !== rec) return;
+      if (e && (e.error === 'no-speech' || e.error === 'aborted')) return;   // onend lo vuelve a arrancar
+      fallo(e && e.error);
+    };
+    rec.onend = () => { if (def && def.rec === rec) { try { rec.start(); } catch { fallo('reinicio'); } } };
+    try { rec.start(); } catch { fallo('inicio'); }
+  }
+
+  // --- Modo 'grabar': se graba la lectura y Gemini la transcribe (Cloud Function) ---
+  async function empezarGrabacion() {
+    if (!def || def.grab || def.voz) return;
+    quitarZoom();
+    const d = def;
+    const btn = document.getElementById('def-voz');
+    btn.disabled = true;
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    } catch (e) {
+      if (def !== d) return;
+      if (e && (e.name === 'NotFoundError' || e.name === 'OverconstrainedError')) { ponerModo('tiempo'); return; }
+      msjDef('No se pudo usar el micrófono. Permitilo en el navegador y tocá «Grabar mi lectura» de nuevo.');
+      btn.disabled = false;
+      return;
+    }
+    if (def !== d) { stream.getTracks().forEach((t) => t.stop()); return; }
+    const ctx = new ContextoAudio();
+    try { await ctx.resume(); } catch {}
+    const fuente = ctx.createMediaStreamSource(stream);
+    const proc = ctx.createScriptProcessor(4096, 1, 1);
+    const g = { stream, ctx, fuente, proc, trozos: [], frecuencia: ctx.sampleRate, inicio: Date.now(), tope: null };
+    proc.onaudioprocess = (ev) => { g.trozos.push(new Float32Array(ev.inputBuffer.getChannelData(0))); };
+    fuente.connect(proc);
+    proc.connect(ctx.destination);
+    g.tope = setTimeout(() => { if (def && def.grab === g) terminarGrabacion(); }, MAX_GRABACION_MS);
+    d.grab = g;
+    btn.disabled = false;
+    btn.classList.add('escuchando');
+    btn.textContent = 'Terminé de leer';
+    msjDef('Grabando: leé la definición en voz alta y tocá «Terminé de leer».');
+  }
+
+  function cerrarGrabacion(g) {
+    clearTimeout(g.tope);
+    try { g.proc.disconnect(); g.fuente.disconnect(); } catch {}
+    g.stream.getTracks().forEach((t) => t.stop());
+    try { g.ctx.close(); } catch {}
+  }
+
+  async function terminarGrabacion() {
+    if (!def || !def.grab) return;
+    const d = def;
+    const g = d.grab;
+    d.grab = null;
+    cerrarGrabacion(g);
+    const btn = document.getElementById('def-voz');
+    btn.classList.remove('escuchando');
+    btn.disabled = true;
+    btn.textContent = 'Revisando tu lectura…';
+    msjDef('Revisando tu lectura…');
+    const reintentar = (t) => {
+      if (def !== d) return;
+      msjDef(t);
+      btn.disabled = false;
+      btn.textContent = TEXTO_BOTON.grabar;
+    };
+    if (Date.now() - g.inicio < 1200) { reintentar('La grabación fue muy corta. Tocá «Grabar mi lectura» y leé toda la definición.'); return; }
+    try {
+      if (typeof window.cazaTranscribir !== 'function') throw new Error('sin función');
+      const texto = await window.cazaTranscribir(wavBase64(g.trozos, g.frecuencia));
+      if (def !== d) return;
+      const prop = marcarLeidas(texto);
+      if (prop >= VOZ_UMBRAL) { lecturaLograda(); return; }
+      reintentar(texto
+        ? `Se entendió el ${Math.round(prop * 100)}% de la definición y hace falta el ${Math.round(VOZ_UMBRAL * 100)}%. Grabá de nuevo, leyendo más claro.`
+        : 'No se escuchó la lectura. Grabá de nuevo, más cerca del micrófono.');
+    } catch (e) {
+      const msj = e && e.code === 'functions/resource-exhausted' ? e.message
+        : e && e.code === 'functions/unauthenticated' ? 'Iniciá sesión para que tu lectura cuente.'
+          : 'No se pudo revisar la lectura (¿hay conexión?). Probá de nuevo.';
+      reintentar(msj);
+    }
+  }
+
+  // WAV mono de 16 bits a 16 kHz, en base64 (formato que Gemini acepta en todos los navegadores)
+  function wavBase64(trozos, frecuencia) {
+    const largo = trozos.reduce((n, t) => n + t.length, 0);
+    const datos = new Float32Array(largo);
+    let o = 0;
+    trozos.forEach((t) => { datos.set(t, o); o += t.length; });
+    const destino = 16000;
+    const paso = frecuencia / destino;
+    const n = Math.floor(largo / paso);
+    const buf = new ArrayBuffer(44 + n * 2);
+    const v = new DataView(buf);
+    const txt = (p, s) => { for (let i = 0; i < s.length; i++) v.setUint8(p + i, s.charCodeAt(i)); };
+    txt(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); txt(8, 'WAVE'); txt(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, destino, true); v.setUint32(28, destino * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    txt(36, 'data'); v.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) {
+      // promedio de las muestras que caen en este paso (evita ruido al bajar la frecuencia)
+      const a = Math.floor(i * paso);
+      const b = Math.min(largo, Math.max(a + 1, Math.floor((i + 1) * paso)));
+      let s = 0;
+      for (let k = a; k < b; k++) s += datos[k];
+      const x = Math.max(-1, Math.min(1, s / (b - a)));
+      v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true);
+    }
+    const bytes = new Uint8Array(buf);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
   }
 
   // Al cerrar la ventana: cuenta el concepto si ya se leyó; si no, vuelve a quedar pendiente
@@ -816,9 +993,9 @@
     if (d.listo || d.voz) {
       confirmarConcepto(d);
     } else {
-      hintSlot.textContent = d.conVoz
-        ? `«${d.concept.term}» no cuenta todavía: tocalo de nuevo y leé su definición en voz alta.`
-        : `«${d.concept.term}» no cuenta todavía: tocalo de nuevo y leé su definición.`;
+      hintSlot.textContent = d.modo === 'tiempo'
+        ? `«${d.concept.term}» no cuenta todavía: tocalo de nuevo y leé su definición.`
+        : `«${d.concept.term}» no cuenta todavía: tocalo de nuevo y leé su definición en voz alta.`;
     }
   }
 

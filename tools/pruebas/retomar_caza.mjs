@@ -8,7 +8,8 @@
  *  C) Todo completo en Firebase → al entrar aparece el resumen final con 100%.
  *
  * Uso:  node tools/pruebas/retomar_caza.mjs <tema>     (tarda ~1 minuto)
- * Versión: v1.2.0 (2026-12-18) — motor v2.1: espera «Entendido» de cada definición (tiempos
+ * Versión: v1.3.0 (2026-12-18) — sin micrófono (motor v2.3: si no, graba la lectura).
+ * v1.2.0 (2026-12-18) — motor v2.1: espera «Entendido» de cada definición (tiempos
  *   acortados con window.__cazaEscalaTiempo).
  * v1.1.0 (2026-12-18) — motor v2.0: espera los segundos de lectura y contesta
  *   «Completá la frase» al terminar el párrafo 1 (la ventana «Cómo se juega» se da por vista).
@@ -38,7 +39,7 @@ async function abrir(b, T, firebaseJs) {
   const errores = [];
   page.on('pageerror', (e) => errores.push(e.message));
   page.on('dialog', (d) => d.dismiss());
-  await page.addInitScript(() => { Object.defineProperty(window, 'webkitSpeechRecognition', { value: undefined }); delete window.SpeechRecognition;
+  await page.addInitScript(() => { Object.defineProperty(window, 'webkitSpeechRecognition', { value: undefined }); delete window.SpeechRecognition; Object.defineProperty(navigator, 'mediaDevices', { value: undefined });
     localStorage.setItem('filosofia.caza.ayuda', '1'); window.__cazaEscalaTiempo = 0.05; });
   await servirRepo(page, firebaseJs ? { firebaseJs } : {});
   await page.goto(`${BASE}/caza_conceptos.html?tema=${T}&theme=${T}`);

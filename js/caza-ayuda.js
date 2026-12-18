@@ -11,7 +11,8 @@
  * mientras esta ventana está abierta: pregunta window.CazaAyuda.abierta() y espera el evento
  * «caza:ayuda-cerrada».
  *
- * Versión: v1.0.0 (2026-12-18)
+ * Versión: v1.1.0 (2026-12-18) — el paso 3 pide leer la definición en voz alta.
+ * v1.0.0 (2026-12-18)
  */
 (function () {
   const CLAVE = 'filosofia.caza.ayuda';
@@ -36,7 +37,7 @@
         <ol class="caza-pasos">
           <li><span class="caza-num">1</span><span><strong>Leé el párrafo.</strong> Los primeros segundos son solo para leer; después podés tocar.</span></li>
           <li><span class="caza-num">2</span><span><strong>Tocá los conceptos importantes.</strong> Algunos están marcados en amarillo; otros están escondidos en el texto.</span></li>
-          <li><span class="caza-num">3</span><span><strong>Leé la definición</strong> de cada concepto que encontrás.</span></li>
+          <li><span class="caza-num">3</span><span><strong>Leé la definición en voz alta</strong> de cada concepto que encontrás: recién ahí cuenta.</span></li>
           <li><span class="caza-num">4</span><span><strong>Completá la frase</strong> al terminar el párrafo, con lo que leíste.</span></li>
         </ol>
         <div class="caza-reglas">

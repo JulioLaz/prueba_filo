@@ -30,12 +30,20 @@
  *  G) Con reconocimiento de voz (simulado, motor v2.2): no hay tiempo que habilite «Entendido»; la
  *     X sin leer no cuenta; leyendo la mitad la barra avanza pero no alcanza; con el 85% leído el
  *     concepto cuenta (+20: 10 + 10 de la voz) y la ventana se cierra sola.
+ *  H) Sin reconocimiento pero con micrófono (simulado, motor v2.3): se graba la lectura y se manda
+ *     un WAV de 16 kHz a window.cazaTranscribir (Gemini, simulado); sin tiempo; grabación muy
+ *     corta, lectura incompleta (menos del 70%) y error de conexión piden grabar de nuevo; sin
+ *     permiso de micrófono lo avisa; con el 70% leído cuenta (+20) y se cierra sola.
+ *  I) Si el reconocimiento de voz del navegador falla (error «network»), pasa a grabar la lectura.
+ * Las partes A a F simulan un aparato sin micrófono (modo de 3 a 8 s).
  * El resto de las partes acorta los segundos de la definición con window.__cazaEscalaTiempo.
  * Capturas: salida/caza_ayuda.png, caza_celu.png, caza_definicion.png, caza_frase.png, caza_medalla.png,
  *           caza_compu.png, caza_def_s9.png, caza_frase_s9.png.
  *
  * Uso: node tools/pruebas/ver_caza.mjs        (tarda ~2 minutos)
- * Versión: v1.2.0 (2026-12-18) — G) lectura en voz alta obligatoria con reconocimiento de voz.
+ * Versión: v1.3.0 (2026-12-18) — H) lectura grabada con Gemini, I) del reconocimiento a la grabación;
+ *   70% de la definición alcanza.
+ * v1.2.0 (2026-12-18) — G) lectura en voz alta obligatoria con reconocimiento de voz.
  * v1.1.0 (2026-12-18) — definición obligatoria, X antes de tiempo, frase sin nombres y
  *   celular emulado (motor v2.1).
  * v1.0.0 (2026-12-18)
@@ -66,14 +74,21 @@ function configDe(tema) {
 const CFG = configDe(T);
 const CLAVES = CFG.levels.map((lv, i) => lv.concepts.map((c) => `${i}:${norm(c.term)}`));
 
-async function abrir(b, { viewport = { width: 390, height: 844 }, escala = 1, ayudaVista = false, avance = [], partida = null, tiempo = 0.05, disp = null, voz = false } = {}) {
+async function abrir(b, { viewport = { width: 390, height: 844 }, escala = 1, ayudaVista = false, avance = [], partida = null, tiempo = 0.05, disp = null, voz = false, micro = false } = {}) {
   const ctx = await b.newContext(disp ? { ...disp } : { viewport, deviceScaleFactor: escala });
   const page = await ctx.newPage();
   const errores = [];
   page.on('pageerror', (e) => errores.push(e.message));
   page.on('dialog', (d) => d.dismiss());
-  await page.addInitScript(([vista, av, part, clave, tiempo, voz]) => {
+  await page.addInitScript(([vista, av, part, clave, tiempo, voz, micro]) => {
     delete window.SpeechRecognition;
+    // Micrófono: sin él, la caza usa el tiempo de 3 a 8 s; con él (simulado: un tono), graba la lectura
+    if (!micro) Object.defineProperty(navigator, 'mediaDevices', { value: undefined });
+    else navigator.mediaDevices.getUserMedia = async () => {
+      if (window.__micError) { const e = new Error('denegado'); e.name = window.__micError; throw e; }
+      const c = new AudioContext(); const o = c.createOscillator(); const d = c.createMediaStreamDestination();
+      o.connect(d); o.start(); return d.stream;
+    };
     // Reconocimiento de voz simulado: la prueba «dice» texto con window.__decir(texto)
     class RecFalso { start() { window.__rec = this; } stop() { if (window.__rec === this) window.__rec = null; } }
     Object.defineProperty(window, 'webkitSpeechRecognition', { value: voz ? RecFalso : undefined });
@@ -90,7 +105,7 @@ async function abrir(b, { viewport = { width: 390, height: 844 }, escala = 1, ay
     window.__mas = 0;
     new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.classList?.contains('caza-mas')) window.__mas++; })))
       .observe(document, { childList: true, subtree: true });
-  }, [ayudaVista, avance, partida, PARTIDA, tiempo, voz]);
+  }, [ayudaVista, avance, partida, PARTIDA, tiempo, voz, micro]);
   await servirRepo(page, { firebaseJs: FIREBASE });
   await page.goto(`${BASE}/caza_conceptos.html?tema=${T}&theme=${T}`);
   await page.waitForFunction(() => document.querySelectorAll('#paragraph .token').length > 0, null, { timeout: 25000 });
@@ -449,6 +464,90 @@ async function main_ver_caza() {
       mas: document.querySelector('.caza-mas')?.textContent || '', racha: document.getElementById('streak').textContent }));
     check('G) leída en voz alta: cuenta con +20 y la ventana se cierra sola', !r.abierta && r.correctos === 1 && /20/.test(r.mas) && r.racha === '1', JSON.stringify(r));
     check('G) sin errores JS', errores.length === 0, JSON.stringify(errores.slice(0, 3)));
+    await ctx.close();
+  }
+
+  // ---------------- H) Sin reconocimiento, con micrófono: se graba y Gemini transcribe ----------------
+  {
+    const { page, ctx, errores } = await abrir(b, { ayudaVista: true, micro: true });
+    await esperarLectura(page);
+    // Gemini simulado: devuelve window.__transcripcion (o falla si es null) y anota lo que recibe
+    await page.evaluate(() => {
+      window.__audios = [];
+      window.cazaTranscribir = async (a) => { window.__audios.push(a); if (window.__transcripcion === null) throw new Error('sin red'); return window.__transcripcion; };
+    });
+    const kd = await pendiente(page);
+    const tok = page.locator(`#paragraph .token[data-key="${kd}"]`).first();
+    await tok.click();
+    await page.waitForTimeout(1200);
+    const estado = () => page.evaluate(() => ({ boton: document.getElementById('def-voz').textContent, oculto: document.getElementById('def-voz').hidden,
+      entendido: document.getElementById('close-meaning').textContent, desactivado: document.getElementById('close-meaning').disabled,
+      msj: document.getElementById('def-msj').textContent, leidas: document.querySelectorAll('#meaning-body .def-pal.leida').length,
+      abierta: document.getElementById('meaning-sheet').classList.contains('open'), correctos: document.querySelectorAll('#paragraph .token.correct').length }));
+    let e = await estado();
+    check('H) sin reconocimiento: «Grabar mi lectura» y sin tiempo que habilite «Entendido»', !e.oculto && /^Grabar mi lectura/.test(e.boton) && e.desactivado && e.entendido === 'Leé en voz alta para seguir', JSON.stringify(e));
+    const palabras = await page.$$eval('#meaning-body .def-pal', (ps) => ps.map((p) => p.textContent));
+    const grabar = async (ms, texto) => {
+      await page.evaluate((t) => { window.__transcripcion = t; }, texto);
+      await page.click('#def-voz');
+      await page.waitForTimeout(250);
+      const g = await estado();
+      await page.waitForTimeout(ms);
+      await page.click('#def-voz');
+      await page.waitForTimeout(500);
+      return g;
+    };
+    // grabación muy corta
+    let g = await grabar(200, palabras.join(' '));
+    check('H) grabando: el botón dice «Terminé de leer»', g.boton === 'Terminé de leer', g.boton);
+    e = await estado();
+    check('H) grabación muy corta: pide grabar de nuevo y no llama a Gemini', /muy corta/.test(e.msj) && await page.evaluate(() => window.__audios.length) === 0 && e.desactivado, e.msj);
+    // lectura incompleta (60%)
+    await grabar(1600, palabras.slice(0, Math.floor(palabras.length * 0.6)).join(' '));
+    e = await estado();
+    const wav = await page.evaluate(() => { const a = window.__audios[0] || ''; const b = atob(a.slice(0, 64)); return { largo: a.length, riff: b.slice(0, 4), frec: b.charCodeAt(24) | (b.charCodeAt(25) << 8) }; });
+    check('H) se manda un WAV de 16 kHz con la grabación', wav.riff === 'RIFF' && wav.frec === 16000 && wav.largo > 20000, JSON.stringify(wav));
+    check('H) leyendo el 60%: marca lo leído, avisa que falta y no cuenta', e.leidas > 0 && /hace falta el 70%/.test(e.msj) && e.desactivado && /^Grabar mi lectura/.test(e.boton), JSON.stringify(e));
+    // error de conexión
+    await grabar(1300, null);
+    e = await estado();
+    check('H) sin conexión con Gemini: pide probar de nuevo', /No se pudo revisar/.test(e.msj) && e.desactivado, e.msj);
+    // sin permiso de micrófono
+    await page.evaluate(() => { window.__micError = 'NotAllowedError'; });
+    await page.click('#def-voz');
+    await page.waitForTimeout(300);
+    e = await estado();
+    check('H) sin permiso de micrófono: pide permitirlo', /Permitilo/.test(e.msj) && /^Grabar mi lectura/.test(e.boton) && e.desactivado, e.msj);
+    await page.evaluate(() => { window.__micError = null; });
+    // la X sin leer no cuenta
+    await page.click('#meaning-x');
+    await page.waitForTimeout(300);
+    check('H) la X sin leer no cuenta', await page.evaluate(() => document.querySelectorAll('#paragraph .token.correct').length) === 0 && /en voz alta/.test(await page.textContent('#hint-slot')));
+    // lectura completa (75%)
+    await tok.click();
+    await page.waitForTimeout(400);
+    await grabar(1300, palabras.slice(0, Math.ceil(palabras.length * 0.75)).join(' '));
+    await page.waitForTimeout(1500);
+    e = await estado();
+    const mas = await page.evaluate(() => document.querySelector('.caza-mas')?.textContent || '');
+    check('H) con el 75% leído: cuenta (+20) y la ventana se cierra sola', !e.abierta && e.correctos === 1 && /20/.test(mas), JSON.stringify({ ...e, mas }));
+    check('H) sin errores JS', errores.length === 0, JSON.stringify(errores.slice(0, 3)));
+    await ctx.close();
+  }
+
+  // ---------------- I) El reconocimiento falla: pasa a grabar ----------------
+  {
+    const { page, ctx, errores } = await abrir(b, { ayudaVista: true, voz: true, micro: true });
+    await esperarLectura(page);
+    const kd = await pendiente(page);
+    await page.locator(`#paragraph .token[data-key="${kd}"]`).first().click();
+    await page.waitForTimeout(300);
+    await page.click('#def-voz');
+    await page.evaluate(() => window.__rec.onerror({ error: 'network' }));
+    await page.waitForTimeout(200);
+    const t = await page.textContent('#def-voz');
+    check('I) si el reconocimiento de voz falla, ofrece grabar la lectura', /^Grabar mi lectura/.test(t), t);
+    check('I) sin errores JS', errores.length === 0, JSON.stringify(errores.slice(0, 3)));
     await ctx.close();
   }
 

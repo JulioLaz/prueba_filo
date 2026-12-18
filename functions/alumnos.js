@@ -8,12 +8,13 @@
  *
  * Solo borra perfiles con role "student": nunca la cuenta del docente.
  * Datos del alumno: users/<uid> y, en progreso_temas, examenes, examenes_estado, sesiones,
- * dialogos_proyecto, dialogos_proyecto_estado y asistencia_intentos,
+ * dialogos_proyecto, dialogos_proyecto_estado, asistencia_intentos y lectura_voz,
  * los documentos con uid == <uid> o cuyo id empieza con "<uid>_".
  * Su DNI (colección dni) queda libre y en la lista del curso (padron) sigue el alumno, sin cuenta:
  * la asistencia es del DNI y no se borra (se borra en el fin del ciclo, desde la página de asistencia).
  *
- * Versión: v1.2.0 (2026-12-16) — asistencia: libera el DNI y desata la lista del curso.
+ * Versión: v1.3.0 (2026-12-18) — borra también el contador de lecturas grabadas (lectura_voz).
+ * v1.2.0 (2026-12-16) — asistencia: libera el DNI y desata la lista del curso.
  * v1.1.0 (2026-12-16) — borra también los diálogos para el proyecto.
  * v1.0.0 (2026-11-28)
  */
@@ -21,7 +22,8 @@ const {FieldPath} = require("firebase-admin/firestore");
 
 const COLECCIONES_DEL_ALUMNO = ["progreso_temas", "examenes", "examenes_estado", "sesiones",
   "dialogos_proyecto", "dialogos_proyecto_estado",   // v1.1.0: diálogos para el proyecto
-  "asistencia_intentos"];                              // v1.2.0: asistencia
+  "asistencia_intentos",                               // v1.2.0: asistencia
+  "lectura_voz"];                                      // v1.3.0: lecturas grabadas de la caza
 const UID_VALIDO = /^[A-Za-z0-9_-]{6,128}$/;
 
 /** Referencias de todos los documentos del alumno (sin users). */

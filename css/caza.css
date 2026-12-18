@@ -5,6 +5,7 @@
  * v1.3 (2026-12-18): el cartel del concepto y el de «¡Párrafo superado!» son una ventana al centro;
  *   sin búsqueda de Google al tocar palabras (sin selección de texto); el brillo de la barra de avance
  *   no se sale (en el celular hacía alejar la vista y la ventana de la frase quedaba corrida)
+ * v1.4 (2026-12-18): el botón de lectura en voz alta se oculta en el modo sin micrófono
  * v1.1 (2026-12-02): la ventana de lectura no se sale de la pantalla en el celular
  *   (sin zoom por doble toque, ancho fijo al de la pantalla, alto con dvh) y botón X violeta
  */
@@ -369,3 +370,4 @@ body.modal-open > .caza-mas { filter:none !important; }
 .token.por-leer { box-shadow:0 0 0 2px #b794f4; border-radius:4px; }
 .meaning-sheet .caza-parcial { margin:8px 0 0; }
 @media (prefers-reduced-motion: reduce) { .meaning-sheet, .meaning-sheet.open { transition:none; } .def-voz.escuchando { animation:none; } }
+.def-voz[hidden] { display:none !important; }
