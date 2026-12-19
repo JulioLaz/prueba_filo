@@ -1,13 +1,15 @@
 /**
  * js/vitrina.js — Vitrina de logros debajo del título del inicio (index.html).
  *
- * Cuatro grupos de íconos dorados (dibujos propios en SVG, no emojis):
+ * Cinco grupos de íconos dorados (dibujos propios en SVG, no emojis):
  *  - coronas:   temas de unidad aprobados (los íconos más grandes);
  *  - trofeos:   actividades aprobadas (y exámenes) de todos los temas;
+ *  - relojes:   relojes de arena, uno cada 30 min de estudio (tiempo activo de todas las actividades,
+ *               con el tope por intento de js/progreso-tarjetas.js);
  *  - medallas:  cazas de conceptos terminadas con 90% de puntería o más (medalla de oro);
  *  - estrellas: preguntas sorpresa acertadas (las más chicas).
- * Para que no se llene, se juntan por niveles: cada 5 coronas, 5 trofeos, 5 medallas o 10 estrellas se
- * convierten en un ícono grande con brillo; con muchos grandes se muestra uno solo con «×N».
+ * Para que no se llene, se juntan por niveles: cada 5 coronas, 5 trofeos, 5 relojes, 5 medallas o 10
+ * estrellas se convierten en un ícono grande con brillo; con muchos grandes se muestra uno solo con «×N».
  * Un grupo vacío muestra su ícono en gris (lo que se puede ganar).
  * Lo nuevo desde la última visita en este dispositivo «se pega» con una animación
  * (localStorage filosofia.vitrina.<uid>; sin animación la primera vez en el dispositivo y con
@@ -17,15 +19,18 @@
  * que js/sorpresa.js ya trajo de Firebase cuando avisa «sorpresa:lista». No consulta ni guarda nada
  * en Firebase. Solo alumnos (y el docente en «Vista: Como alumno»).
  *
- * Versión: v1.1.0 (2026-12-18) — medallas de puntería de la caza de conceptos (`medalla` de cada
+ * Versión: v1.2.0 (2026-12-19) — relojes de arena por el tiempo invertido en estudiar (`segundos` de
+ *   cada tema en js/progreso-tarjetas.js; uno cada MINUTOS_RELOJ), entre los trofeos y las medallas
+ * v1.1.0 (2026-12-18) — medallas de puntería de la caza de conceptos (`medalla` de cada
  *   tema en js/progreso-tarjetas.js, que viene de progreso_temas …_caza.mejorPunteria)
  * v1.0.0 (2026-12-17)
  */
 import { historial } from './sorpresa-datos.js';
 
-export const NIVELES = { coronas: 5, trofeos: 5, medallas: 5, estrellas: 10 };
-const GRUPOS = ['coronas', 'trofeos', 'medallas', 'estrellas'];
-const SINGULAR = { coronas: 'corona', trofeos: 'trofeo', medallas: 'medalla', estrellas: 'estrella' };   // cuántos chicos forman uno grande
+export const NIVELES = { coronas: 5, trofeos: 5, relojes: 5, medallas: 5, estrellas: 10 };
+export const MINUTOS_RELOJ = 30;   // minutos de estudio por reloj de arena
+const GRUPOS = ['coronas', 'trofeos', 'relojes', 'medallas', 'estrellas'];
+const SINGULAR = { coronas: 'corona', trofeos: 'trofeo', relojes: 'reloj', medallas: 'medalla', estrellas: 'estrella' };   // cuántos chicos forman uno grande
 const MAX_GRANDES = 3;   // con más grandes que esto se muestra uno solo con «×N»
 const leer = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -47,6 +52,13 @@ const ICONOS = `
       <path d="M9 6H4v2a6 6 0 0 0 6 6M23 6h5v2a6 6 0 0 1-6 6" fill="none" stroke="currentColor" stroke-width="2.2"/>
       <path d="M14 18h4v5h-4z" fill="currentColor"/>
       <rect x="9" y="23" width="14" height="6" rx="1.5" fill="currentColor" stroke="#8a5a00" stroke-width="1.2"/>
+    </symbol>
+    <symbol id="vit-reloj" viewBox="0 0 24 32">
+      <rect x="2" y="1" width="20" height="4" rx="1.5" fill="currentColor" stroke="#8a5a00" stroke-width="1.2"/>
+      <rect x="2" y="27" width="20" height="4" rx="1.5" fill="currentColor" stroke="#8a5a00" stroke-width="1.2"/>
+      <path d="M5 5h14c0 6-5 8-5 11s5 5 5 11H5c0-6 5-8 5-11S5 11 5 5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M8 10h8c-1 2-3 3.5-4 4.5-1-1-3-2.5-4-4.5zM7 26c0-2.5 3-4.5 5-6 2 1.5 5 3.5 5 6z" fill="currentColor"/>
+      <path d="M12 15v5" stroke="currentColor" stroke-width="1"/>
     </symbol>
     <symbol id="vit-medalla" viewBox="0 0 28 32">
       <path d="M7 1h6l-3 11H4zM21 1h-6l3 11h6z" fill="#805ad5" stroke="#44337a" stroke-width="1"/>
@@ -76,6 +88,7 @@ const ESTILO = `
 .vit-vacio use{fill:currentColor}
 .vit-corona{width:34px;height:28px}.vit-corona.vit-grande{width:50px;height:41px}
 .vit-trofeo{width:24px;height:24px}.vit-trofeo.vit-grande{width:36px;height:36px}
+.vit-reloj{width:18px;height:24px}.vit-reloj.vit-grande{width:27px;height:36px}
 .vit-medalla{width:20px;height:23px}.vit-medalla.vit-grande{width:31px;height:35px}
 .vit-estrella{width:16px;height:16px}.vit-estrella.vit-grande{width:28px;height:28px}
 .vit-por{font-size:.8rem;font-weight:700;color:#f6c443;margin:0 4px 2px 1px}
@@ -95,12 +108,15 @@ export function niveles(n, nivel) {
   return { grandes: Math.floor(n / nivel), chicos: n % nivel };
 }
 
-/** Coronas, trofeos, medallas y estrellas del alumno, con los totales posibles. */
+/** Coronas, trofeos, relojes, medallas y estrellas del alumno, con los totales posibles. */
 export function contar(estado, uid) {
   const temas = [...(estado?.porTema?.values() || [])];
+  const segundos = temas.reduce((s, t) => s + (t.segundos || 0), 0);
   return {
     coronas: temas.filter((t) => t.aprobado).length,
     trofeos: temas.reduce((s, t) => s + (t.aprobadas || 0), 0),
+    relojes: Math.floor(segundos / (MINUTOS_RELOJ * 60)),
+    minutosEstudio: Math.floor(segundos / 60),
     medallas: temas.filter((t) => t.medalla).length,
     estrellas: historial(uid).aciertos.length,
     totalTemas: temas.length,
@@ -131,15 +147,21 @@ function htmlGrupo(tipo, n, antes) {
 }
 
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+// «4 h 20 min», «45 min», «2 h»
+export function duracion(minutos) {
+  const h = Math.floor(minutos / 60), m = minutos % 60;
+  return h ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min`;
+}
 
 function htmlDetalle(c) {
   return `<ul>
     <li><strong>Coronas:</strong> ${c.coronas} de ${plural(c.totalTemas, 'tema aprobado', 'temas aprobados')}.</li>
     <li><strong>Trofeos:</strong> ${c.trofeos} de ${plural(c.totalActividades, 'actividad aprobada', 'actividades aprobadas')} (con los exámenes).</li>
+    <li><strong>Relojes de arena:</strong> ${duracion(c.minutosEstudio)} invertidos en estudiar (uno cada ${MINUTOS_RELOJ} minutos de trabajo).</li>
     <li><strong>Medallas:</strong> ${c.medallas} de ${plural(c.totalTemas, 'caza de conceptos', 'cazas de conceptos')} con puntería de oro (90% o más).</li>
     <li><strong>Estrellas:</strong> ${plural(c.estrellas, 'pregunta sorpresa acertada', 'preguntas sorpresa acertadas')}.</li>
   </ul>
-  <p class="vit-regla">Cada ${NIVELES.coronas} coronas, ${NIVELES.trofeos} trofeos, ${NIVELES.medallas} medallas o ${NIVELES.estrellas} estrellas se juntan en uno grande que brilla.</p>`;
+  <p class="vit-regla">Cada ${NIVELES.coronas} coronas, ${NIVELES.trofeos} trofeos, ${NIVELES.relojes} relojes, ${NIVELES.medallas} medallas o ${NIVELES.estrellas} estrellas se juntan en uno grande que brilla.</p>`;
 }
 
 function preparar() {
@@ -180,11 +202,11 @@ function mostrar() {
   const clave = `filosofia.vitrina.${uid}`;
   const antes = leer(clave);   // null la primera vez en este dispositivo: sin animación
   caja.innerHTML = GRUPOS.map((t) => htmlGrupo(t, c[t], antes ? (antes[t] ?? 0) : null)).join('');
-  caja.setAttribute('aria-label', `Tu vitrina: ${plural(c.coronas, 'corona', 'coronas')}, ${plural(c.trofeos, 'trofeo', 'trofeos')}, ${plural(c.medallas, 'medalla', 'medallas')} y ${plural(c.estrellas, 'estrella', 'estrellas')}. Tocá para ver el detalle.`);
+  caja.setAttribute('aria-label', `Tu vitrina: ${plural(c.coronas, 'corona', 'coronas')}, ${plural(c.trofeos, 'trofeo', 'trofeos')}, ${plural(c.relojes, 'reloj de arena', 'relojes de arena')}, ${plural(c.medallas, 'medalla', 'medallas')} y ${plural(c.estrellas, 'estrella', 'estrellas')}. Tocá para ver el detalle.`);
   caja.title = 'Tu vitrina de logros: tocá para ver el detalle';
   det.innerHTML = htmlDetalle(c);
   caja.hidden = false;
-  guardar(clave, { coronas: c.coronas, trofeos: c.trofeos, medallas: c.medallas, estrellas: c.estrellas });
+  guardar(clave, { coronas: c.coronas, trofeos: c.trofeos, relojes: c.relojes, medallas: c.medallas, estrellas: c.estrellas });
 }
 
 // js/sorpresa.js avisa «sorpresa:lista» después de «progreso:listo» (con la copia de Firebase ya traída)

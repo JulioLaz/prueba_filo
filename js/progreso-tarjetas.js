@@ -12,7 +12,11 @@
  * Una sola consulta al cargar (todo el progreso del alumno o, para el admin, del curso).
  * main.js llama a window.aplicarProgresoTarjetas() cada vez que vuelve a dibujar las tarjetas.
  *
- * Versión: v1.10.0 (2026-12-18) — cada tema lleva `medalla` (true si la caza de conceptos tiene
+ * Versión: v1.11.0 (2026-12-19) — tiempo de estudio con tope: cada actividad cuenta como mucho
+ *   45 min por intento (segundosDoc), para que el tiempo guardado antes de medir solo el tiempo
+ *   activo (página abierta sin usar) no infle los «Minutos dedicados» ni los relojes de arena;
+ *   cada tema lleva `segundos` (js/vitrina.js)
+ * v1.10.0 (2026-12-18) — cada tema lleva `medalla` (true si la caza de conceptos tiene
  *   mejorPunteria ≥ 90): las medallas de puntería de la vitrina del inicio (js/vitrina.js)
  * v1.9.0 (2026-12-16) — el estado del alumno lleva también `fechas` (updatedAt de todos sus
  *   documentos) para la racha semanal (js/sorpresa.js)
@@ -70,6 +74,10 @@ const examenDe = (temaId) => (typeof EXAMEN_CONFIG !== 'undefined' && EXAMEN_CON
 
 // El mayor entre bestScore y score (como el servidor del examen): si alguno se
 // editó a mano en la consola, no queda un valor viejo tapando al otro
+// Tiempo de una actividad con tope: como mucho TOPE_INTENTO_S por intento (apertura de la actividad)
+const TOPE_INTENTO_S = 45 * 60;
+const segundosDoc = (d) => Math.min(Number(d.timeSpentSeconds) || 0, Math.max(1, Number(d.attempts) || 0) * TOPE_INTENTO_S);
+
 const puntaje = (d) => Math.max(0, Math.min(100, Math.max(Number(d.bestScore) || 0, Number(d.score) || 0)));
 
 // Avance de UN alumno en UN tema a partir de sus documentos de progreso
@@ -86,12 +94,12 @@ function resumenAlumno(temaId, docs) {
     if (act === 'caza' && Number(d.mejorPunteria) >= MEDALLA_PUNTERIA) medalla = true;
     if (act === 'examen') {
       notaExamen = Math.max(notaExamen, puntaje(d) / 10);   // score = nota × 10
-      segundos += Number(d.timeSpentSeconds) || 0;
+      segundos += segundosDoc(d);
       return;
     }
     if (!acts.includes(act)) return;
     mejor[act] = Math.max(mejor[act] || 0, puntaje(d));
-    segundos += Number(d.timeSpentSeconds) || 0;
+    segundos += segundosDoc(d);
   });
   const scores = acts.map((a) => mejor[a] || 0);
   const minimo = examenDe(temaId) ? (examenDe(temaId).minimoActividad ?? 60) : UMBRAL_APROBADO;
@@ -109,6 +117,7 @@ function resumenAlumno(temaId, docs) {
     // En temas con examen, una actividad cuenta como aprobada desde el mínimo (60%)
     aprobadas: scores.filter((s) => s >= (examen ? (examen.minimoActividad ?? 60) : UMBRAL_APROBADO)).length + (examen && examenOk ? 1 : 0),
     avance,
+    segundos,
     minutos: Math.round(segundos / 60),
     empezado: docs.length > 0,
     faltaExamen: actividadesOk && !examenOk,

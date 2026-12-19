@@ -4,7 +4,10 @@
  * perfiles de usuario (users), registro de sesiones (sesiones) y
  * guardado de progreso por tema/actividad (progreso_temas).
  *
- * Versión: v1.8.0 (2026-12-17) — faltaNombre() y vincularDni(dni, {nombres, apellidos}): las
+ * Versión: v1.9.0 (2026-12-19) — tiempo ACTIVO: saveProgress no guarda más segundos que los que
+ *   el alumno estuvo activo en la página (js/tiempo-activo.js: pausa con la pestaña oculta o tras
+ *   90 s sin acciones); es la base de los relojes de arena de la vitrina
+ * v1.8.0 (2026-12-17) — faltaNombre() y vincularDni(dni, {nombres, apellidos}): las
  *   cuentas sin nombre lo cargan junto con el DNI (la lista del curso no queda con el DNI como nombre)
  * v1.7.0 (2026-12-16) — registro con DNI (sin selector de curso):
  *   - registerStudent consulta el DNI (dniConsultar) antes de crear la cuenta y lo vincula
@@ -53,6 +56,10 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app-check.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";
+import { instalarReloj } from "./js/tiempo-activo.js";
+
+// Reloj del tiempo activo de esta página (una apertura = un intento): ver js/tiempo-activo.js
+const RELOJ_ACTIVO = typeof window !== "undefined" ? instalarReloj(window) : null;
 
 const firebaseConfig = {
   apiKey: "AIzaSyA8GSBbszBeBIVG3C56xfC5yao_1m2UPcQ",
@@ -318,7 +325,9 @@ async function saveProgressToFirebase({ uid, moduleId, lessonId = null, status =
     const isNewAttempt = existingData.lastAttemptId !== ATTEMPT_ID;
     const attempts = previousAttempts + (isNewAttempt ? 1 : 0);
     const prevAttemptSeconds = isNewAttempt ? 0 : (existingData.lastAttemptSeconds || 0);
-    const attemptSeconds = Math.max(Math.round(seconds) || 0, prevAttemptSeconds);
+    // Los segundos que manda la actividad, pero nunca más que el tiempo activo de la página
+    const activos = RELOJ_ACTIVO ? RELOJ_ACTIVO.segundos() : Infinity;
+    const attemptSeconds = Math.max(Math.min(Math.round(seconds) || 0, activos), prevAttemptSeconds);
     const deltaSeconds = attemptSeconds - prevAttemptSeconds;
     
     const newScore = Math.max(0, Math.min(score, 100));
