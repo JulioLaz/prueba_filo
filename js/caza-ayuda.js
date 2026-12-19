@@ -11,7 +11,8 @@
  * mientras esta ventana está abierta: pregunta window.CazaAyuda.abierta() y espera el evento
  * «caza:ayuda-cerrada».
  *
- * Versión: v1.1.0 (2026-12-18) — el paso 3 pide leer la definición en voz alta.
+ * Versión: v1.2.0 (2026-12-19) — la medalla de oro de puntería ya no va a la vitrina del inicio.
+ * v1.1.0 (2026-12-18) — el paso 3 pide leer la definición en voz alta.
  * v1.0.0 (2026-12-18)
  */
 (function () {
@@ -43,7 +44,7 @@
         <div class="caza-reglas">
           <p><strong>Puntería:</strong> cuenta cuántas veces acertás. Si tocás 3 palabras al azar seguidas, el párrafo se bloquea un momento para que lo vuelvas a leer.</p>
           <p><strong>Racha:</strong> 3 aciertos seguidos valen el doble (×2) y 5, el triple (×3).</p>
-          <p><strong>Medalla de oro:</strong> terminá la caza con 90% de puntería o más y se suma a tu vitrina del inicio.</p>
+          <p><strong>Medalla de oro:</strong> terminá la caza con 90% de puntería o más.</p>
         </div>
         <button type="button" class="caza-btn" id="caza-ayuda-empezar">Empezar</button>
       </div>`;

@@ -4,8 +4,8 @@
 // v1.1 (2026-11-26): loadCazaFoundConcepts() lee de Firestore los conceptos ya
 //   encontrados, para que el motor retome donde el alumno dejó (en cualquier dispositivo)
 // v1.2 (2026-12-18): saveCazaPunteria(pct) guarda la mejor puntería de la caza en
-//   progreso_temas/{uid}_{tema}_caza.mejorPunteria (90% o más = medalla de oro en la vitrina
-//   del inicio). Espera a que termine el último guardado del avance (el documento ya existe).
+//   progreso_temas/{uid}_{tema}_caza.mejorPunteria (90% o más = medalla de oro
+//   de puntería, solo dentro de la caza). Espera a que termine el último guardado del avance (el documento ya existe).
 // v1.3 (2026-12-18): cazaTranscribir(wavBase64) llama a la Cloud Function transcribirLectura
 //   (Gemini) para los navegadores sin reconocimiento de voz; devuelve el texto leído.
 // ========================================

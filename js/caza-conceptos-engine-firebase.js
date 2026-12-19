@@ -24,7 +24,7 @@
 //     párrafo 2 s («Leé de nuevo») antes de iluminar la ayuda;
 //   - racha ×2 (3 seguidos) y ×3 (5 seguidos) con «+puntos» que flotan; la racha sigue entre párrafos;
 //   - al completar la caza: puntería final y medalla de oro con 90% o más (al menos 5 aciertos),
-//     guardada con window.saveCazaPunteria (progreso_temas …_caza.mejorPunteria) para la vitrina.
+//     guardada con window.saveCazaPunteria (progreso_temas …_caza.mejorPunteria).
 //   La partida (aciertos, errores, puntos) se guarda en localStorage filosofia.caza.partida.<tema>
 //   hasta completar la caza. La nota de la actividad no cambia (sigue siendo % de conceptos).
 // v2.1 (2026-12-18): la definición del concepto es una ventana al centro (no un cartel que sube
@@ -51,6 +51,8 @@
 //   solo queda en aparatos sin micrófono). «¡Párrafo superado!» sin cierre automático ni barra de
 //   cuenta regresiva: botón «Continuar»; muestra puntos y puntería en una línea y las frases clave
 //   (sin «Cazaste todos los conceptos…»). En el último párrafo, «Continuar» abre el resumen final.
+// v2.6 (2026-12-19): la medalla de oro de puntería queda solo en la caza (la vitrina del inicio da
+//   medallas por la nota del examen oral); se sigue guardando mejorPunteria.
 // ========================================
 
 (function () {
@@ -1201,7 +1203,7 @@
   function htmlMedalla(r) {
     if (!r || !r.medible) return '';
     return r.oro
-      ? `<div class="caza-medalla oro" id="caza-medalla">${SVG_MEDALLA(true)}<span>Puntería ${r.punteria}% · ${r.puntos} puntos. ¡Medalla de oro para tu vitrina del inicio!</span></div>`
+      ? `<div class="caza-medalla oro" id="caza-medalla">${SVG_MEDALLA(true)}<span>Puntería ${r.punteria}% · ${r.puntos} puntos. ¡Medalla de oro en puntería!</span></div>`
       : `<div class="caza-medalla" id="caza-medalla">${SVG_MEDALLA(false)}<span>Puntería ${r.punteria}% · ${r.puntos} puntos. La medalla de oro se gana con ${MEDALLA_ORO}% o más: tocá solo cuando estés seguro.</span></div>`;
   }
 

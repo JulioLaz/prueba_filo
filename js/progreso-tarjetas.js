@@ -12,7 +12,9 @@
  * Una sola consulta al cargar (todo el progreso del alumno o, para el admin, del curso).
  * main.js llama a window.aplicarProgresoTarjetas() cada vez que vuelve a dibujar las tarjetas.
  *
- * Versión: v1.11.0 (2026-12-19) — tiempo de estudio con tope: cada actividad cuenta como mucho
+ * Versión: v1.12.0 (2026-12-19) — cada tema lleva también `notaExamen`, `tieneExamen`, `examenAprobado`
+ *   y `unidad` (UNIDAD_I…): medallas de bronce/plata/oro por examen y laureles por unidad de la vitrina
+ * v1.11.0 (2026-12-19) — tiempo de estudio con tope: cada actividad cuenta como mucho
  *   45 min por intento (segundosDoc), para que el tiempo guardado antes de medir solo el tiempo
  *   activo (página abierta sin usar) no infle los «Minutos dedicados» ni los relojes de arena;
  *   cada tema lleva `segundos` (js/vitrina.js)
@@ -125,6 +127,9 @@ function resumenAlumno(temaId, docs) {
     completo: avance >= 100 && examenOk,
     siguiente: pendiente || (examen && !examenOk ? 'examen' : null),
     medalla,
+    notaExamen,
+    tieneExamen: !!examen,
+    examenAprobado: !!examen && examenOk,
     ultimo
   };
 }
@@ -145,7 +150,7 @@ async function cargarAlumno(user) {
   const datos = snap.docs.map((d) => d.data());
   const porModulo = agrupar(datos, 'moduleId');
   const porTema = new Map();
-  AVAILABLE_THEMES.filter(ES_UNIDAD).forEach((t) => porTema.set(t.id, resumenAlumno(t.id, porModulo.get(t.id) || [])));
+  AVAILABLE_THEMES.filter(ES_UNIDAD).forEach((t) => porTema.set(t.id, { ...resumenAlumno(t.id, porModulo.get(t.id) || []), unidad: t.difficulty }));
   // Fechas de todo lo guardado (cualquier actividad o tema): las usa la racha semanal
   const fechas = datos.map((d) => msDe(d.updatedAt)).filter(Boolean);
   return { modo: 'alumno', porTema, fechas };
