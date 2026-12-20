@@ -22,9 +22,15 @@
 //     y el docente todas; padron y asistencia_secreto (el número) solo el docente.
 //     Todo lo escribe SOLO la Cloud Function. dni, asistencia_intentos y asistencia_limites
 //     no los lee nadie (no tienen regla).
-//   - Todo lo no listado queda bloqueado. Nadie borra documentos.
+//   - Shorts filosóficos (v1.4.0): shorts/{uid}_{tema}: el alumno crea y edita SOLO el suyo y
+//     siempre queda «pendiente» (no se aprueba solo); el docente solo cambia estado, motivo y
+//     revisado. Lo leen el dueño, el docente y, si está aprobado, cualquiera que ingresó.
+//     reacciones_shorts/{shortId}__{uid}__{tipo}: «me hizo pensar» / «lo voy a aplicar» en
+//     shorts aprobados ajenos; cada alumno pone o saca (borra) solo las suyas.
+//   - Todo lo no listado queda bloqueado. Nadie borra documentos (salvo sus propias reacciones).
 //
-// Versión: v1.3.0 (2026-12-16) — asistencia y DNI: el alumno ya no cambia su curso ni su DNI
+// Versión: v1.4.0 (2026-12-19) — shorts filosóficos y sus reacciones
+// v1.3.0 (2026-12-16) — asistencia y DNI: el alumno ya no cambia su curso ni su DNI
 //   (los pone la función al vincular el DNI); colecciones de la asistencia
 // v1.2.0 (2026-12-16) — diálogos para el proyecto (solo los escribe la función)
 // v1.1.0 (2026-10-27) — examen oral: la nota solo la guarda la función
@@ -177,6 +183,76 @@ service cloud.firestore {
     match /asistencia_secreto/{fecha} {
       allow read: if isAdmin();
       allow write: if false;
+    }
+
+    // ---------- Shorts filosóficos (uno por alumno y tema) ----------
+    match /shorts/{shortId} {
+      function texto(v, min, max) {
+        return v is string && v.size() >= min && v.size() <= max;
+      }
+      // Lo que escribe el alumno: siempre queda «pendiente» y sin motivo
+      function validShort(shortId) {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['uid', 'tema', 'videoId', 'url', 'titulo', 'autor', 'idea', 'valor',
+                                 'ejemplo', 'ia', 'sinRostro', 'canal', 'estado', 'motivo', 'creado', 'actualizado'])
+          && d.uid == request.auth.uid
+          && texto(d.tema, 2, 60)
+          && shortId == request.auth.uid + '_' + d.tema
+          && d.videoId is string && d.videoId.matches('[A-Za-z0-9_-]{11}')
+          && texto(d.url, 10, 200)
+          && texto(d.titulo, 3, 80)
+          && texto(d.autor, 1, 30)
+          && texto(d.idea, 80, 700)
+          && texto(d.valor, 3, 60)
+          && texto(d.ejemplo, 20, 400)
+          && texto(d.ia, 20, 500)
+          && d.sinRostro == true
+          && d.canal is bool
+          && d.estado == 'pendiente'
+          && d.motivo == ''
+          && d.actualizado == request.time;
+      }
+
+      allow get: if isSignedIn()
+        && (resource == null || resource.data.uid == request.auth.uid
+            || resource.data.estado == 'aprobado' || isAdmin());
+      allow list: if isSignedIn()
+        && (isAdmin() || resource.data.uid == request.auth.uid || resource.data.estado == 'aprobado');
+
+      allow create: if isSignedIn() && validShort(shortId)
+        && request.resource.data.creado == request.time;
+
+      // El alumno corrige el suyo (vuelve a «pendiente»); el docente solo revisa
+      allow update: if isSignedIn() && (
+        (resource.data.uid == request.auth.uid && validShort(shortId)
+          && request.resource.data.creado == resource.data.creado)
+        || (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'motivo', 'revisado'])
+          && request.resource.data.estado in ['aprobado', 'cambios', 'pendiente']
+          && request.resource.data.motivo is string && request.resource.data.motivo.size() <= 300));
+
+      allow delete: if false;
+    }
+
+    // ---------- Reacciones a los shorts aprobados ----------
+    match /reacciones_shorts/{id} {
+      function validReaccion(id) {
+        let d = request.resource.data;
+        let s = get(/databases/$(database)/documents/shorts/$(d.shortId)).data;
+        return d.keys().hasOnly(['uid', 'shortId', 'de', 'tema', 'tipo', 'ts'])
+          && d.uid == request.auth.uid
+          && d.tipo in ['pensar', 'aplicar']
+          && id == d.shortId + '__' + request.auth.uid + '__' + d.tipo
+          && s.estado == 'aprobado'
+          && d.de == s.uid && d.tema == s.tema
+          && s.uid != request.auth.uid
+          && d.ts == request.time;
+      }
+
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && validReaccion(id);
+      allow update: if false;
+      allow delete: if isSignedIn() && resource.data.uid == request.auth.uid;
     }
 
     // ---------- Registro de sesiones ----------

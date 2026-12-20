@@ -8,12 +8,14 @@
  *
  * Solo borra perfiles con role "student": nunca la cuenta del docente.
  * Datos del alumno: users/<uid> y, en progreso_temas, examenes, examenes_estado, sesiones,
- * dialogos_proyecto, dialogos_proyecto_estado, asistencia_intentos y lectura_voz,
- * los documentos con uid == <uid> o cuyo id empieza con "<uid>_".
+ * dialogos_proyecto, dialogos_proyecto_estado, asistencia_intentos, lectura_voz, shorts y
+ * reacciones_shorts, los documentos con uid == <uid> o cuyo id empieza con "<uid>_"; además,
+ * las reacciones que otros alumnos dejaron en sus shorts (reacciones_shorts con de == <uid>).
  * Su DNI (colección dni) queda libre y en la lista del curso (padron) sigue el alumno, sin cuenta:
  * la asistencia es del DNI y no se borra (se borra en el fin del ciclo, desde la página de asistencia).
  *
- * Versión: v1.3.0 (2026-12-18) — borra también el contador de lecturas grabadas (lectura_voz).
+ * Versión: v1.4.0 (2026-12-19) — borra también sus shorts filosóficos y las reacciones.
+ * v1.3.0 (2026-12-18) — borra también el contador de lecturas grabadas (lectura_voz).
  * v1.2.0 (2026-12-16) — asistencia: libera el DNI y desata la lista del curso.
  * v1.1.0 (2026-12-16) — borra también los diálogos para el proyecto.
  * v1.0.0 (2026-11-28)
@@ -23,7 +25,8 @@ const {FieldPath} = require("firebase-admin/firestore");
 const COLECCIONES_DEL_ALUMNO = ["progreso_temas", "examenes", "examenes_estado", "sesiones",
   "dialogos_proyecto", "dialogos_proyecto_estado",   // v1.1.0: diálogos para el proyecto
   "asistencia_intentos",                               // v1.2.0: asistencia
-  "lectura_voz"];                                      // v1.3.0: lecturas grabadas de la caza
+  "lectura_voz",                                       // v1.3.0: lecturas grabadas de la caza
+  "shorts", "reacciones_shorts"];                      // v1.4.0: shorts filosóficos
 const UID_VALIDO = /^[A-Za-z0-9_-]{6,128}$/;
 
 /** Referencias de todos los documentos del alumno (sin users). */
@@ -35,6 +38,9 @@ async function documentosDelAlumno(db, uid) {
     const porId = await col.where(FieldPath.documentId(), ">=", `${uid}_`).where(FieldPath.documentId(), "<", `${uid}_`).get();
     [...porCampo.docs, ...porId.docs].forEach((d) => refs.set(d.ref.path, d.ref));
   }
+  // v1.4.0: reacciones de otros alumnos en los shorts de este alumno
+  const recibidas = await db.collection("reacciones_shorts").where("de", "==", uid).get();
+  recibidas.docs.forEach((d) => refs.set(d.ref.path, d.ref));
   return [...refs.values()];
 }
 

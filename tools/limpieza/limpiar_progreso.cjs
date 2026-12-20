@@ -15,7 +15,7 @@
  *
  *   node tools/limpieza/limpiar_progreso.cjs --borrar-anteriores-a 2026
  *       Borra lo anterior a ese año en progreso_temas, sesiones, examenes, examenes_estado,
- *       dialogos_proyecto y dialogos_proyecto_estado
+ *       dialogos_proyecto, dialogos_proyecto_estado, shorts y reacciones_shorts
  *       (nunca toca users: los alumnos no pierden su cuenta). Pide escribir SI.
  *
  *   node tools/limpieza/limpiar_progreso.cjs --reiniciar linea_tiempo explorar
@@ -35,7 +35,8 @@
  *       (CSV para Excel; esa carpeta no se sube a git) y pide escribir SI.
  *       Nunca borra la cuenta del docente. Lo mismo se puede hacer desde el panel de la app.
  *
- * Versión: v1.3.0 (2026-12-16) — también cuenta y borra por año los diálogos para el proyecto
+ * Versión: v1.4.0 (2026-12-19) — también cuenta y borra por año los shorts filosóficos y sus reacciones
+ * v1.3.0 (2026-12-16) — también cuenta y borra por año los diálogos para el proyecto
  * v1.2.0 (2026-11-28) — --borrar-alumno y --fin-de-ciclo (usa functions/alumnos.js)
  * v1.1.0 (2026-11-27) — --reiniciar; las actividades de la línea del tiempo
  *   (explorar, ordenar, simultaneo, termometro) ya no se toman como obsoletas
@@ -50,8 +51,10 @@ const admin = require(path.join(REPO, 'functions/node_modules/firebase-admin'));
 const { borrarAlumno, documentosDelAlumno, respaldoCSV } = require(path.join(REPO, 'functions/alumnos.js'));
 const RESPALDOS = process.env.RESPALDOS_DIR || path.join(__dirname, 'respaldos');   // RESPALDOS_DIR: solo para las pruebas
 
-const COLECCIONES = ['progreso_temas', 'sesiones', 'examenes', 'examenes_estado', 'dialogos_proyecto', 'dialogos_proyecto_estado', 'users'];
-const BORRABLES = ['progreso_temas', 'sesiones', 'examenes', 'examenes_estado', 'dialogos_proyecto', 'dialogos_proyecto_estado'];
+const COLECCIONES = ['progreso_temas', 'sesiones', 'examenes', 'examenes_estado', 'dialogos_proyecto', 'dialogos_proyecto_estado',
+  'shorts', 'reacciones_shorts', 'users'];
+const BORRABLES = ['progreso_temas', 'sesiones', 'examenes', 'examenes_estado', 'dialogos_proyecto', 'dialogos_proyecto_estado',
+  'shorts', 'reacciones_shorts'];
 const ACTIVIDADES = ['quiz', 'caza', 'video', 'cruci', 'material', 'mapa', 'examen', 'dialogo',
   'explorar', 'ordenar', 'simultaneo', 'termometro'];
 const CAMPOS_FECHA = ['updatedAt', 'lastActivityAt', 'timestamp', 'fin', 'actualizado', 'lastLogin', 'createdAt', 'inicioMs', 'ts'];

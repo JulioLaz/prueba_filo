@@ -1,4 +1,6 @@
 <!-- tema.html — hub del tema: tarjetas de actividades, material, video + ejercicio (cloze) y examen.
+     v3.0 (2026-12-19): tarjeta «Short filosófico» antes del examen (js/short-hub.js): estado del short
+       del alumno y enlace a short.html; no cuenta en el avance ni bloquea el examen.
      v2.9 (2026-12-16): festejos al aprobar (js/celebrar.js): confeti y cartel al aprobar una actividad;
        al aprobar el tema, ventana con la figurita nueva del filósofo y «Ver mi álbum».
      v2.8 (2026-12-16): arriba de las actividades, «Tu avance» y la siguiente actividad (la primera del hub
@@ -175,6 +177,17 @@
         <div class="status">
           <small id="statusMapa">—</small>
           <button class="btn btn-primary" id="goMapa">Abrir</button>
+        </div>
+      </article>
+
+      <!-- v3.0 (2026-12-19): Short filosófico, cierre antes del examen (solo temas con EXAMEN_CONFIG;
+           no cuenta en el avance ni bloquea el examen): js/short-hub.js -->
+      <article class="card" id="shortCard" style="display:none;">
+        <div class="card-icon">🎞️ Short filosófico</div>
+        <p>Contá una idea del tema en un video corto, con un valor universal. Podés usar IA.</p>
+        <div class="status">
+          <small id="statusShort">—</small>
+          <button class="btn btn-primary" id="goShort">Abrir</button>
         </div>
       </article>
 
@@ -3671,6 +3684,7 @@ console.log('🎯 Cloze OBLIGATORIO (≥80%) para aprobar');
 <script src="js/material-progreso.js"></script>
 
 <script type="module" src="/prueba_filo/js/requiere-sesion.js"></script>
+<script type="module" src="/prueba_filo/js/short-hub.js"></script>   <!-- v3.0: tarjeta del short filosófico -->
 <script src="/prueba_filo/js/derechos.js" defer></script>
 </body>
 </html>

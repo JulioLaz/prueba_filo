@@ -5,7 +5,7 @@
  * Revisa:
  *  - Cloud Function adminBorrarAlumnos (functions/index.js): solo el docente; lista inválida o de
  *    más de 50; borra cuenta de ingreso, perfil y documentos del alumno en progreso_temas,
- *    examenes, examenes_estado y sesiones; no toca a los demás alumnos; nunca borra perfiles que
+ *    examenes, examenes_estado, sesiones, shorts y reacciones_shorts (dadas y recibidas); no toca a los demás alumnos; nunca borra perfiles que
  *    no son "student" ni la propia cuenta;
  *  - respaldoCSV (functions/alumnos.js);
  *  - script tools/limpieza/limpiar_progreso.cjs: --borrar-alumno y --fin-de-ciclo (respaldo en una
@@ -16,7 +16,8 @@
  *   2) en otra:          node tools/pruebas/borrar_alumnos.cjs
  * El email del docente se lee de functions/index.js (no se escribe en este archivo).
  *
- * Versión: v1.0.0 (2026-11-28)
+ * Versión: v1.1.0 (2026-12-19) — también sus shorts filosóficos y las reacciones (alumnos.js v1.4.0)
+ * v1.0.0 (2026-11-28)
  */
 process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8080';
 process.env.FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099';
@@ -52,7 +53,7 @@ const existe = async (ruta) => (await db.doc(ruta).get()).exists;
 const cuentaExiste = (uid) => authAdmin.getUser(uid).then(() => true, () => false);
 
 async function limpiarEmulador() {
-  for (const c of ['users', 'progreso_temas', 'examenes', 'examenes_estado', 'sesiones']) {
+  for (const c of ['users', 'progreso_temas', 'examenes', 'examenes_estado', 'sesiones', 'shorts', 'reacciones_shorts']) {
     const docs = (await db.collection(c).get()).docs;
     for (const d of docs) await d.ref.delete();
   }
@@ -68,6 +69,10 @@ async function alumno(uid, curso, apellidos, conCuenta = true) {
   await db.doc(`examenes/ex_${uid}`).set({ uid, tema: 'etica' });
   await db.doc(`examenes_estado/${uid}_etica`).set({ uid, mejorNota: 7.5 });
   await db.doc(`sesiones/${uid}_1700000000000`).set({ uid, tipo: 'login' });
+  // v1.1.0: su short, una reacción que dejó y una que recibió de otro alumno
+  await db.doc(`shorts/${uid}_etica`).set({ uid, tema: 'etica', estado: 'aprobado' });
+  await db.doc(`reacciones_shorts/otro_etica__${uid}__pensar`).set({ uid, shortId: 'otro_etica', de: 'otro', tema: 'etica', tipo: 'pensar' });
+  await db.doc(`reacciones_shorts/${uid}_etica__ajeno__aplicar`).set({ uid: 'ajeno', shortId: `${uid}_etica`, de: uid, tema: 'etica', tipo: 'aplicar' });
 }
 
 async function sembrar() {
@@ -85,6 +90,7 @@ async function sembrar() {
 const datosDe = async (uid) => [
   `users/${uid}`, `progreso_temas/${uid}_etica_quiz`, `progreso_temas/${uid}_etica_examen`,
   `examenes/ex_${uid}`, `examenes_estado/${uid}_etica`, `sesiones/${uid}_1700000000000`,
+  `shorts/${uid}_etica`, `reacciones_shorts/otro_etica__${uid}__pensar`, `reacciones_shorts/${uid}_etica__ajeno__aplicar`,
 ].filter(Boolean).reduce(async (n, r) => (await n) + (await existe(r) ? 1 : 0), Promise.resolve(0));
 
 function script(args, respuesta) {
@@ -108,7 +114,7 @@ async function main_borrar_alumnos() {
   const r = await llamar(docente, { uids: ['alumnoA2', 'docente01', 'otroAdmin1', 'noExiste99', 'alumnoSinCuenta'] });
   const borrados = r.borrados.map((b) => b.uid).sort();
   check('borra los alumnos pedidos', JSON.stringify(borrados) === '["alumnoA2","alumnoSinCuenta"]', JSON.stringify(r));
-  check('borra los 6 documentos del alumno', (await datosDe('alumnoA2')) === 0 && r.borrados.find((b) => b.uid === 'alumnoA2').documentos === 6);
+  check('borra los 9 documentos del alumno (con su short y las reacciones dadas y recibidas)', (await datosDe('alumnoA2')) === 0 && r.borrados.find((b) => b.uid === 'alumnoA2').documentos === 9);
   check('borra su cuenta de ingreso', !(await cuentaExiste('alumnoA2')));
   check('alumno sin cuenta de ingreso: borra sus datos igual', (await datosDe('alumnoSinCuenta')) === 0 && r.borrados.find((b) => b.uid === 'alumnoSinCuenta').cuenta === false);
   check('no borra la cuenta de quien pide el borrado', await existe('users/docente01') && await cuentaExiste('docente01') &&
@@ -116,9 +122,9 @@ async function main_borrar_alumnos() {
   check('no borra perfiles que no son alumnos', await existe('users/otroAdmin1') && await cuentaExiste('otroAdmin1') &&
     r.errores.some((e) => e.uid === 'otroAdmin1' && /no es un alumno/.test(e.motivo)));
   check('id inexistente: error, sin cortar el resto', r.errores.some((e) => e.uid === 'noExiste99'));
-  check('no toca a los demás alumnos', (await datosDe('alumnoA1')) === 6 && (await datosDe('alumnoB1')) === 6 && await cuentaExiste('alumnoA1'));
+  check('no toca a los demás alumnos', (await datosDe('alumnoA1')) === 9 && (await datosDe('alumnoB1')) === 9 && await cuentaExiste('alumnoA1'));
   const propia = await llamar({ ...docente, uid: 'alumnoA1' }, { uids: ['alumnoA1'] });
-  check('nunca borra la propia cuenta', propia.borrados.length === 0 && (await datosDe('alumnoA1')) === 6);
+  check('nunca borra la propia cuenta', propia.borrados.length === 0 && (await datosDe('alumnoA1')) === 9);
 
   // --- respaldo CSV
   const csv = respaldoCSV([{ id: 'x1', apellidos: 'Pérez; hijo', nombres: 'Ana', curso: '5° A', email: 'x@y' }, { id: 'x2', apellidos: 'Sin', nombres: 'Datos' }],
@@ -131,14 +137,14 @@ async function main_borrar_alumnos() {
   await sembrar();
   const cancelado = script(['--fin-de-ciclo', '5° A'], 'no');
   check('script --fin-de-ciclo: lista el curso y cancela sin SI', /Borrar 2 alumnos/.test(cancelado.stdout) && /Cancelado/.test(cancelado.stdout) &&
-    (await datosDe('alumnoA1')) === 6, cancelado.stdout.slice(-200) + cancelado.stderr);
+    (await datosDe('alumnoA1')) === 9, cancelado.stdout.slice(-200) + cancelado.stderr);
   const respaldos = fs.readdirSync(RESPALDOS_DIR);
   check('script: guarda el respaldo antes de preguntar', /Respaldo de notas guardado en:/.test(cancelado.stdout) && respaldos.length === 1 &&
     /^respaldo_\d{4}-\d{2}-\d{2}_5a\.csv$/.test(respaldos[0]) &&
     fs.readFileSync(path.join(RESPALDOS_DIR, respaldos[0]), 'utf8').includes('alumnoA1;Pérez;Nombre;5° A'), respaldos.join(', '));
   const finCiclo = script(['--fin-de-ciclo', '5°a'], 'SI');
   check('script --fin-de-ciclo con SI: borra el curso (sin importar tildes ni espacios)', /se borraron 2 de 2/.test(finCiclo.stdout) &&
-    (await datosDe('alumnoA1')) === 0 && (await datosDe('alumnoA2')) === 0 && (await datosDe('alumnoB1')) === 6, finCiclo.stdout.slice(-200) + finCiclo.stderr);
+    (await datosDe('alumnoA1')) === 0 && (await datosDe('alumnoA2')) === 0 && (await datosDe('alumnoB1')) === 9, finCiclo.stdout.slice(-200) + finCiclo.stderr);
   const uno = script(['--borrar-alumno', 'alumnoB1', 'docente01'], 'SI');
   check('script --borrar-alumno: borra ese alumno y omite al docente', /no es alumno \(se omite\)/.test(uno.stdout) && /se borraron 1 de 1/.test(uno.stdout) &&
     (await datosDe('alumnoB1')) === 0 && !(await cuentaExiste('alumnoB1')) && await existe('users/docente01'), uno.stdout.slice(-300) + uno.stderr);

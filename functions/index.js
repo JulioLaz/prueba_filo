@@ -10,6 +10,8 @@
  * prueba el siguiente. Si ninguno responde, devuelve "unavailable" (el chat
  * avisa al alumno; ya no hay respuestas simuladas).
  *
+ * V8.13 (2026-12-19): short filosófico (shorts.js): si el alumno entregó el short del tema, el
+ *   examen reemplaza la pregunta de reflexión personal por una sobre su short (idea, valor y ejemplo).
  * V8.12 (2026-12-18): transcribirLectura (lectura.js): la caza de conceptos graba al alumno leyendo
  *   una definición en los navegadores sin reconocimiento de voz y Gemini la transcribe (el
  *   navegador controla el 70% de las palabras). Hasta 400 por alumno y por día (lectura_voz/{uid}).
@@ -80,6 +82,7 @@ const {initializeApp} = require("firebase-admin/app");
 const {getFirestore, FieldValue} = require("firebase-admin/firestore");
 const {getAuth} = require("firebase-admin/auth");
 const {borrarAlumno, UID_VALIDO} = require("./alumnos");
+const {conShort} = require("./shorts");
 
 initializeApp();
 const db = getFirestore();
@@ -1440,7 +1443,9 @@ exports.examenIniciar = onCall({...OPCIONES_EXAMEN, timeoutSeconds: 90}, async (
     const userSnap = await db.collection("users").doc(auth.uid).get();
     const user = userSnap.exists ? userSnap.data() : {};
     const nombre = String(user.nombres || "").trim().split(/\s+/)[0] || "";
-    const plan = armarPlan(banco, s.estado.ultimosEjes || [], s.estado.ejesARepetir || []);
+    const shortSnap = await db.collection("shorts").doc(`${auth.uid}_${tema}`).get();
+    const plan = conShort(armarPlan(banco, s.estado.ultimosEjes || [], s.estado.ejesARepetir || []),
+      shortSnap.exists ? shortSnap.data() : null, banco.conceptosClave);
     const r = await llamarIA({
       sistema: sistemaExamen(banco, plan, nombre) + "\n\n" + instruccionTurno(plan, -1, false),
       conversacion: conversacionExamen([]),

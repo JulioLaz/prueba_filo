@@ -27,6 +27,7 @@ Que alumnos de los últimos años del secundario **comprendan los grandes proble
 | **Mapa conceptual** | Ver la estructura del tema: cómo se relacionan los conceptos entre sí. | Árbol desde el concepto raíz hasta los ejemplos, y juego de pares concepto–definición. |
 | **Video + cloze** | Escuchar el tema explicado por otra voz y retener sus ideas. | Completar frases del video, con pistas que llevan al minuto exacto. |
 | **Examen oral** | Explicar con palabras propias, aplicar a casos de su vida y argumentar. | Diálogo con el filósofo: 4 ideas centrales, un caso y una reflexión, corregido con rúbrica (comprensión, vocabulario, aplicación, argumentación). |
+| **Short filosófico** | Transmitir una idea del filósofo con un valor universal y un ejemplo propio, como autor y no como copista de la IA. | Video corto sin su cara ni su voz, ficha con la idea, el valor, el ejemplo y lo que hizo la IA; revisión del docente, galería del curso con reacciones y pregunta sobre su short en el examen oral. |
 | **Resumen final** | Prepararse para el examen y dejar registro en la carpeta. | Las 12 ideas centrales con explicación, palabras clave, ejemplo y preguntas para practicar. |
 
 ## Criterios que se derivan de estos objetivos

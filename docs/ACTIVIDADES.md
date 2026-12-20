@@ -142,6 +142,20 @@ Números de los temas ya revisados (salen de `node tools/pruebas/verificar_tema.
 - **Devolución:** al terminar, el alumno ve la nota, un mensaje general y la devolución de cada pregunta (qué estuvo bien, para mejorar, nivel por criterio, qué idea repasar del resumen final). Las 2 ideas más flojas vuelven en el intento siguiente, junto con 2 nuevas.
 - **Sin corregir:** si la IA no responde al terminar, el examen queda «Sin corregir» con las respuestas guardadas; lo puede corregir el alumno («Reintentar corrección») o el docente desde `examenes.html` (botón «Corregir», functions V8.4).
 - **Pruebas:** `hub_examen.mjs` y `examen_funciones.cjs` (con el emulador; la IA está simulada). El examen con la IA real hay que probarlo a mano, en «Vista: Como alumno».
+- **Con short filosófico:** si el alumno entregó el short del tema (§7 bis), la pregunta de reflexión se reemplaza por una sobre su short (V8.13).
+
+## 7 bis. Short filosófico — `short.html?tema=<id>` (solo temas con examen, antes del examen)
+
+Cierre creativo del tema: el alumno hace un video corto (30 a 60 s, vertical) que transmite una idea del filósofo, un valor moral universal y un ejemplo de la vida diaria. Puede usar IA para el guion, la voz, las imágenes o la edición, pero la idea la elige y la explica él.
+
+- **Cuidado de la identidad (alumnos de 17 años):** sin su cara, sin su voz (voz de IA o solo texto) y sin su nombre completo; firma con el nombre de pila o un seudónimo. Lo declara con una casilla obligatoria. Así no hace falta la autorización de los padres. Música sin derechos de autor.
+- **Dónde queda el video:** en el YouTube del alumno como «No listado»; pega el enlace (shorts, youtu.be, watch, embed o live) y se ve dentro de la app (youtube-nocookie). Casilla opcional: acepta que se publique en el canal del curso si es elegido.
+- **Ficha:** título (3-80), firma (1-30), idea con sus palabras (80-700), valor (3-60, con sugerencias), ejemplo (20-400) y qué hizo la IA y qué hizo él (20-500). Contadores y errores claros antes de enviar.
+- **Revisión:** queda «En revisión»; el docente lo aprueba o pide cambios con un motivo en `shorts_docente.html`. Cada corrección vuelve a revisión. Aprobado, aparece en la galería del tema.
+- **Galería:** los shorts aprobados del tema, primero los más reaccionados; reacciones «Me hizo pensar» y «Lo voy a aplicar» (no en el propio). No hay «me gusta» ni comentarios.
+- **Puntaje:** ninguno; no cuenta en el avance del tema ni bloquea el examen. Cada short aprobado suma una claqueta a la vitrina del inicio. En el examen oral, el filósofo le pregunta por su short (en lugar de la reflexión personal).
+- **Datos:** `shorts/{uid}_{tema}` y `reacciones_shorts` (ver `docs/ARQUITECTURA.md` §4). Reglas en `firestore.rules` v1.4.0.
+- **Pruebas:** `ver_shorts.mjs`, `shorts_reglas.cjs` y `shorts_examen.cjs`; la claqueta, en `ver_vitrina.mjs`.
 
 ## 8. Resumen final del tema — `resumen_tema.html` (solo temas con examen)
 

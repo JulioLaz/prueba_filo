@@ -1,16 +1,17 @@
 /**
  * js/vitrina.js — Vitrina de logros debajo del título del inicio (index.html).
  *
- * Seis grupos de íconos (dibujos propios en SVG, no emojis), de mayor a menor:
+ * Siete grupos de íconos (dibujos propios en SVG, no emojis), de mayor a menor:
  *  - laureles:  unidades completas (todos los temas de la unidad aprobados): el gran premio;
  *  - coronas:   temas de unidad aprobados;
  *  - medallas:  exámenes orales aprobados, de bronce (aprobado), plata (8) u oro (9 o 10) según la
  *               mejor nota; se muestra una de cada color con «×N»;
+ *  - claquetas: shorts filosóficos aprobados por el docente (uno por tema; short.html);
  *  - trofeos:   actividades aprobadas de todos los temas (sin los exámenes, que dan medalla);
  *  - relojes:   relojes de arena, uno cada 30 min de estudio (tiempo activo de todas las actividades,
  *               con el tope por intento de js/progreso-tarjetas.js);
  *  - estrellas: preguntas sorpresa acertadas (las más chicas).
- * Para que no se llene, se juntan por niveles: cada 5 coronas, 5 trofeos, 5 relojes o 10 estrellas
+ * Para que no se llene, se juntan por niveles: cada 5 coronas, 5 claquetas, 5 trofeos, 5 relojes o 10 estrellas
  * se convierten en un ícono grande con brillo; con muchos grandes se muestra uno solo con «×N».
  * Un grupo vacío muestra su ícono en gris (lo que se puede ganar).
  * Lo nuevo desde la última visita en este dispositivo «se pega» con una animación
@@ -18,10 +19,11 @@
  * «reducir movimiento»). Al tocarla muestra el detalle («3 de 21 temas aprobados»…).
  *
  * Datos: el progreso de js/progreso-tarjetas.js y el historial de la sorpresa (js/sorpresa-datos.js),
- * que js/sorpresa.js ya trajo de Firebase cuando avisa «sorpresa:lista». No consulta ni guarda nada
- * en Firebase. Solo alumnos (y el docente en «Vista: Como alumno»).
+ * que js/sorpresa.js ya trajo de Firebase cuando avisa «sorpresa:lista»; solo consulta la cantidad de
+ * shorts aprobados del alumno (js/shorts-datos.js). Solo alumnos (y el docente en «Vista: Como alumno»).
  *
- * Versión: v1.3.0 (2026-12-19) — laureles por unidad completa y medallas de bronce/plata/oro por la
+ * Versión: v1.4.0 (2026-12-19) — claquetas por short filosófico aprobado, después de las medallas
+ * v1.3.0 (2026-12-19) — laureles por unidad completa y medallas de bronce/plata/oro por la
  *   nota del examen oral (antes: medalla por puntería de la caza, que queda solo dentro de la caza);
  *   los exámenes ya no suman trofeos
  * v1.2.0 (2026-12-19) — relojes de arena por el tiempo invertido en estudiar (`segundos` de
@@ -31,14 +33,15 @@
  * v1.0.0 (2026-12-17)
  */
 import { historial } from './sorpresa-datos.js';
+import { contarAprobados } from './shorts-datos.js';
 
-export const NIVELES = { coronas: 5, trofeos: 5, relojes: 5, estrellas: 10 };   // cuántos chicos forman uno grande
+export const NIVELES = { coronas: 5, claquetas: 5, trofeos: 5, relojes: 5, estrellas: 10 };   // cuántos chicos forman uno grande
 export const MINUTOS_RELOJ = 30;   // minutos de estudio por reloj de arena
 export const NOTA_ORO = 9;         // medalla del examen: oro con 9 o 10, plata con 8, bronce al aprobar
 export const NOTA_PLATA = 8;
 const COLORES = ['oro', 'plata', 'bronce'];
-const GRUPOS = ['laureles', 'coronas', 'medallas', 'trofeos', 'relojes', 'estrellas'];
-const SINGULAR = { laureles: 'laurel', coronas: 'corona', medallas: 'medalla', trofeos: 'trofeo', relojes: 'reloj', estrellas: 'estrella' };
+const GRUPOS = ['laureles', 'coronas', 'medallas', 'claquetas', 'trofeos', 'relojes', 'estrellas'];
+const SINGULAR = { laureles: 'laurel', coronas: 'corona', medallas: 'medalla', claquetas: 'claqueta', trofeos: 'trofeo', relojes: 'reloj', estrellas: 'estrella' };
 const NOMBRE_UNIDAD = (u) => `Unidad ${String(u).replace(/^UNIDAD_/, '')}`;
 const MAX_GRANDES = 3;   // con más grandes que esto se muestra uno solo con «×N»
 const leer = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
@@ -67,6 +70,13 @@ const ICONOS = `
       <use href="#vit-rama"/>
       <use href="#vit-rama" transform="translate(40 0) scale(-1 1)"/>
       <path d="M15 28.5l5 2.5 5-2.5-1.5 3.5-3.5-1.4-3.5 1.4z" fill="#d6336c"/>
+    </symbol>
+    <symbol id="vit-claqueta" viewBox="0 0 30 28">
+      <rect x="2" y="11" width="26" height="15" rx="2" fill="currentColor" stroke="#8a5a00" stroke-width="1.2"/>
+      <path d="M2 7.2L26.4 2.4l1.1 4.8L3.1 12z" fill="currentColor" stroke="#8a5a00" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M7.2 6.2l3.1 4.4M13.2 5l3.1 4.4M19.2 3.8l3.1 4.4" stroke="#44337a" stroke-width="2.4"/>
+      <path d="M2.6 15.5h24.8" stroke="#8a5a00" stroke-width="1"/>
+      <path d="M12.5 18v5.5l4.8-2.75z" fill="#805ad5"/>
     </symbol>
     <symbol id="vit-corona" viewBox="0 0 32 26">
       <path d="M2 8l7 6 7-11 7 11 7-6-3 14H5z" fill="currentColor" stroke="#8a5a00" stroke-width="1.2" stroke-linejoin="round"/>
@@ -116,6 +126,7 @@ const ESTILO = `
 .vit-laurel{width:46px;height:37px}
 .vit-medalla.vit-plata{color:#d9e2ec}.vit-medalla.vit-bronce{color:#d08a4a}
 .vit-medalla.vit-plata use,.vit-medalla.vit-bronce use{fill:currentColor}
+.vit-claqueta{width:26px;height:24px}.vit-claqueta.vit-grande{width:38px;height:35px}
 .vit-corona{width:34px;height:28px}.vit-corona.vit-grande{width:50px;height:41px}
 .vit-trofeo{width:24px;height:24px}.vit-trofeo.vit-grande{width:36px;height:36px}
 .vit-reloj{width:18px;height:24px}.vit-reloj.vit-grande{width:27px;height:36px}
@@ -146,7 +157,7 @@ export function colorMedalla(t) {
 }
 
 /** Laureles, coronas, medallas, trofeos, relojes y estrellas del alumno, con los totales posibles. */
-export function contar(estado, uid) {
+export function contar(estado, uid, claquetas = 0) {
   const temas = [...(estado?.porTema?.values() || [])];
   const segundos = temas.reduce((s, t) => s + (t.segundos || 0), 0);
   const unidades = new Map();
@@ -160,6 +171,7 @@ export function contar(estado, uid) {
     totalUnidades: unidades.size,
     coronas: temas.filter((t) => t.aprobado).length,
     medallas,
+    claquetas,
     totalExamenes: temas.filter((t) => t.tieneExamen).length,
     trofeos: temas.reduce((s, t) => s + (t.aprobadas || 0) - (t.examenAprobado ? 1 : 0), 0),
     relojes: Math.floor(segundos / (MINUTOS_RELOJ * 60)),
@@ -222,11 +234,12 @@ function htmlDetalle(c) {
     <li><strong>Laureles:</strong> ${c.laureles} de ${plural(c.totalUnidades, 'unidad completa', 'unidades completas')}${unidades}: se gana con todos los temas de la unidad aprobados.</li>
     <li><strong>Coronas:</strong> ${c.coronas} de ${plural(c.totalTemas, 'tema aprobado', 'temas aprobados')}.</li>
     <li><strong>Medallas:</strong> ${c.medallas.oro} de oro, ${c.medallas.plata} de plata y ${c.medallas.bronce} de bronce en ${c.totalExamenes} exámenes orales (bronce al aprobar, plata con ${NOTA_PLATA}, oro con ${NOTA_ORO} o 10; si volvés a rendir, queda la mejor nota).</li>
+    <li><strong>Claquetas:</strong> ${plural(c.claquetas, 'short filosófico aprobado', 'shorts filosóficos aprobados')} (uno por tema, antes del examen).</li>
     <li><strong>Trofeos:</strong> ${c.trofeos} de ${plural(c.totalActividades, 'actividad aprobada', 'actividades aprobadas')}.</li>
     <li><strong>Relojes de arena:</strong> ${duracion(c.minutosEstudio)} invertidos en estudiar (uno cada ${MINUTOS_RELOJ} minutos de trabajo).</li>
     <li><strong>Estrellas:</strong> ${plural(c.estrellas, 'pregunta sorpresa acertada', 'preguntas sorpresa acertadas')}.</li>
   </ul>
-  <p class="vit-regla">Cada ${NIVELES.coronas} coronas, ${NIVELES.trofeos} trofeos, ${NIVELES.relojes} relojes o ${NIVELES.estrellas} estrellas se juntan en uno grande que brilla.</p>`;
+  <p class="vit-regla">Cada ${NIVELES.coronas} coronas, ${NIVELES.claquetas} claquetas, ${NIVELES.trofeos} trofeos, ${NIVELES.relojes} relojes o ${NIVELES.estrellas} estrellas se juntan en uno grande que brilla.</p>`;
 }
 
 function preparar() {
@@ -252,7 +265,20 @@ function preparar() {
   return caja;
 }
 
-function mostrar() {
+// Shorts aprobados del alumno (Firestore): se pide una vez por uid y por carga de página.
+// Si falla la lectura, cuenta 0 y la vitrina igual se dibuja.
+const shortsCache = new Map();
+function claquetasDe(uid) {
+  if (!shortsCache.has(uid)) {
+    shortsCache.set(uid, contarAprobados(uid).catch((e) => {
+      console.warn('[vitrina] no se pudieron contar los shorts:', e?.message || e);
+      return 0;
+    }));
+  }
+  return shortsCache.get(uid);
+}
+
+async function mostrar() {
   const { estado, uid } = window.__progresoListo || {};
   const caja = preparar();
   if (!caja) return;
@@ -263,18 +289,19 @@ function mostrar() {
     caja.setAttribute('aria-expanded', 'false');
     return;
   }
-  const c = contar(estado, uid);
+  const claquetas = await claquetasDe(uid);
+  const c = contar(estado, uid, claquetas);
   const clave = `filosofia.vitrina.${uid}`;
   const antes = leer(clave);   // null la primera vez en este dispositivo: sin animación
   caja.innerHTML = GRUPOS.map((t) => (t === 'laureles' ? htmlLaureles(c.laureles, antes ? (antes.laureles ?? 0) : null)
     : t === 'medallas' ? htmlMedallas(c.medallas, antes ? (antes.medallasExamen || {}) : null)
     : htmlGrupo(t, c[t], antes ? (antes[t] ?? 0) : null))).join('');
   const nMed = COLORES.reduce((s, k) => s + c.medallas[k], 0);
-  caja.setAttribute('aria-label', `Tu vitrina: ${plural(c.laureles, 'laurel', 'laureles')}, ${plural(c.coronas, 'corona', 'coronas')}, ${plural(nMed, 'medalla de examen', 'medallas de examen')}, ${plural(c.trofeos, 'trofeo', 'trofeos')}, ${plural(c.relojes, 'reloj de arena', 'relojes de arena')} y ${plural(c.estrellas, 'estrella', 'estrellas')}. Tocá para ver el detalle.`);
+  caja.setAttribute('aria-label', `Tu vitrina: ${plural(c.laureles, 'laurel', 'laureles')}, ${plural(c.coronas, 'corona', 'coronas')}, ${plural(nMed, 'medalla de examen', 'medallas de examen')}, ${plural(c.claquetas, 'claqueta', 'claquetas')}, ${plural(c.trofeos, 'trofeo', 'trofeos')}, ${plural(c.relojes, 'reloj de arena', 'relojes de arena')} y ${plural(c.estrellas, 'estrella', 'estrellas')}. Tocá para ver el detalle.`);
   caja.title = 'Tu vitrina de logros: tocá para ver el detalle';
   det.innerHTML = htmlDetalle(c);
   caja.hidden = false;
-  guardar(clave, { laureles: c.laureles, coronas: c.coronas, medallasExamen: c.medallas, trofeos: c.trofeos, relojes: c.relojes, estrellas: c.estrellas });
+  guardar(clave, { laureles: c.laureles, coronas: c.coronas, medallasExamen: c.medallas, claquetas: c.claquetas, trofeos: c.trofeos, relojes: c.relojes, estrellas: c.estrellas });
 }
 
 // js/sorpresa.js avisa «sorpresa:lista» después de «progreso:listo» (con la copia de Firebase ya traída)
