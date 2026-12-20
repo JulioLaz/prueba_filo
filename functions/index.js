@@ -10,6 +10,12 @@
  * prueba el siguiente. Si ninguno responde, devuelve "unavailable" (el chat
  * avisa al alumno; ya no hay respuestas simuladas).
  *
+ * V8.15 (2026-12-20): cadena de modelos en ia.js v1.0.0: memoria de salud (un modelo que falla
+ *   pasa al final de la fila un rato; el que no existe, 6 h; si un proveedor falla 2 veces en 2 min,
+ *   va después del otro) y respaldo en paralelo (si el modelo tarda 2,5 veces lo normal —sin datos,
+ *   8 s; en la corrección, el 60% de su tiempo— se pide al otro proveedor y gana el primero).
+ *   Antes, con Gemini lento el examen fallaba (45 s sin llegar a OpenRouter); ahora responde en 10 s
+ *   y después en 2 s. Prueba: tools/pruebas/ia_failover.cjs.
  * V8.14 (2026-12-20): short como ficha mínima (shorts.js v1.1.0): la pregunta usa título, idea y el
  *   campo de la unidad (banco.unidad: pregunta filosófica, ser humano o valor moral).
  *   companerosCurso (companeros.js): nombre y apellido de los alumnos del mismo curso, para elegir
@@ -106,32 +112,11 @@ function anotarAppCheck(request, funcion) {
 }
 
 // ═══════════════════════════════════════════════════════════════
-// 🤖 MODELOS DE IA (en orden de preferencia — editar acá cuando cambien)
+// 🤖 MODELOS DE IA: la lista y la cadena de respaldo están en ia.js (V8.15)
 // ═══════════════════════════════════════════════════════════════
-// Gemini: los alias *-latest apuntan siempre a la versión vigente.
-// V8.7 (2026-11-26): flash-lite-latest → 3.5 Flash-Lite y flash-latest → 3.8 Flash; los 2.x
-// fueron dados de baja en 2026 y se quitaron. Si alguno deja de existir, falla al instante
-// (404) y se pasa al siguiente.
-const MODELOS_GEMINI = [
-  "gemini-flash-lite-latest",
-  "gemini-3.5-flash-lite",
-  "gemini-flash-latest",
-  "gemini-3.8-flash",
-  "gemini-3.1-flash-lite",
-];
-// OpenRouter: los modelos ":free" cambian seguido; ver la lista con
-// GET https://openrouter.ai/api/v1/models y actualizar si hace falta.
-const MODELOS_OPENROUTER = [
-  "google/gemma-4-31b-it:free",
-  "google/gemma-4-26b-a4b-it:free",
-  "nvidia/nemotron-3.5-super-vl:free",
-  "openrouter/free",   // V8.7: enrutador de OpenRouter que elige un modelo gratis disponible
-];
+const {crearIA, fetchConTimeout, MODELOS_GEMINI} = require("./ia");
 const MAX_MENSAJES_HISTORIAL = 20;   // contexto que se envía a la IA
 const MAX_MENSAJES_VOCACIONAL = 26;  // V8.7: el orientador necesita los 10 intercambios completos
-const TIMEOUT_MODELO_MS = 20000;     // si un modelo tarda más, se pasa al siguiente
-const LIMITE_TOTAL_MS = 45000;       // la función tiene 60 s: después de 45 s deja de probar
-const MAX_TOKENS_RESPUESTA = 1024;   // margen para modelos que "piensan" antes de responder
 
 // ═══════════════════════════════════════════════════════════════
 // 📋 REGLAS COMUNES PARA TODOS LOS FILÓSOFOS
@@ -535,159 +520,9 @@ function armarConversacion(historial, mensaje, maxMensajes = MAX_MENSAJES_HISTOR
   return conversacion;
 }
 
-async function fetchConTimeout(url, opciones, timeoutMs = TIMEOUT_MODELO_MS) {
-  const control = new AbortController();
-  const timer = setTimeout(() => control.abort(), timeoutMs);
-  try {
-    return await fetch(url, {...opciones, signal: control.signal});
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-function errorModelo(motivo, status) {
-  const e = new Error(motivo);
-  e.status = status;
-  return e;
-}
-
-// opciones: {maxTokens, temperature, json, timeoutMs}
-// V8.7: los Gemini 3.x (y los alias *-latest, que apuntan a ellos) «piensan» antes de
-// responder y ese pensamiento consume tokens de salida: se les da al menos 2048. Google
-// recomienda no cambiarles la temperatura (con menos de 1.0 pueden repetirse).
-const esGemini3 = (modelo) => /^gemini-(3|flash-latest|flash-lite-latest)/.test(modelo);
-
-async function llamarGemini(modelo, clave, sistema, conversacion, opciones = {}) {
-  const pedidos = opciones.maxTokens || MAX_TOKENS_RESPUESTA;
-  const generationConfig = esGemini3(modelo) ?
-    {maxOutputTokens: Math.max(pedidos, 2048)} :
-    {maxOutputTokens: pedidos, temperature: opciones.temperature ?? 0.7};
-  if (opciones.json) generationConfig.responseMimeType = "application/json";
-  const res = await fetchConTimeout(
-    `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${clave}`,
-    {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({
-        contents: conversacion.map((t) => ({
-          role: t.rol === "assistant" ? "model" : "user",
-          parts: [{text: t.texto}],
-        })),
-        systemInstruction: {parts: [{text: sistema}]},
-        generationConfig,
-      }),
-    },
-    opciones.timeoutMs
-  );
-  if (!res.ok) throw errorModelo(`HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`, res.status);
-  const datos = await res.json();
-  const candidato = datos.candidates?.[0];
-  const texto = (candidato?.content?.parts || []).map((p) => p.text || "").join("").trim();
-  if (!texto) throw errorModelo(`respuesta vacía (${candidato?.finishReason || "sin candidatos"})`, "vacia");
-  return {
-    texto,
-    tokens: (datos.usageMetadata?.promptTokenCount || 0) + (datos.usageMetadata?.candidatesTokenCount || 0),
-    finishReason: candidato.finishReason === "MAX_TOKENS" ? "length" : "stop",
-  };
-}
-
-async function llamarOpenRouter(modelo, clave, sistema, conversacion, opciones = {}) {
-  const res = await fetchConTimeout("https://openrouter.ai/api/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${clave}`,
-      "HTTP-Referer": "https://juliolaz.github.io/prueba_filo/",
-      "X-Title": "Filosofia App",
-    },
-    body: JSON.stringify({
-      model: modelo,
-      messages: [
-        {role: "system", content: sistema},
-        ...conversacion.map((t) => ({role: t.rol, content: t.texto})),
-      ],
-      max_tokens: opciones.maxTokens || MAX_TOKENS_RESPUESTA,
-      temperature: opciones.temperature ?? 0.7,
-      // V8.5: los modelos que «piensan» (p. ej. Nemotron) gastaban todo en razonar y
-      // devolvían vacío; con esfuerzo bajo y sin devolver el razonamiento llegan a responder.
-      reasoning: {effort: "low", exclude: true},
-    }),
-  }, opciones.timeoutMs);
-  if (!res.ok) throw errorModelo(`HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`, res.status);
-  const datos = await res.json();
-  const eleccion = datos.choices?.[0];
-  const texto = (eleccion?.message?.content || "").trim();
-  if (!texto) throw errorModelo(`respuesta vacía (${eleccion?.finish_reason || "sin opciones"})`, "vacia");
-  return {
-    texto,
-    tokens: datos.usage?.total_tokens || 0,
-    finishReason: eleccion.finish_reason === "length" ? "length" : "stop",
-  };
-}
-
-/**
- * Prueba los modelos en orden (Gemini y luego OpenRouter) hasta que uno responda.
- * V8.5: si un modelo está saturado (503, 429 o 500), espera unos segundos y le da otra
- * vuelta (hasta 3 vueltas, sin pasar el límite de tiempo). Cada intento usa como máximo
- * el tiempo que queda, así la función no se pasa de su límite.
- * Devuelve {texto, tokens, finishReason, proveedor, modelo, ms}; si ninguno
- * responde lanza HttpsError("unavailable").
- * opciones: {maxTokens, temperature, json, timeoutMs, limiteMs, validar}.
- *   validar(texto) → valor o null: si devuelve null, la respuesta se descarta
- *   (formato inválido) y se prueba el modelo siguiente; el valor queda en r.valor.
- */
-const ESPERAS_ENTRE_VUELTAS_MS = [4000, 10000];  // antes de la 2ª y de la 3ª vuelta
-const MIN_TIEMPO_INTENTO_MS = 4000;              // con menos tiempo restante no se empieza otro intento
-const esSaturado = (error) => [429, 500, 503].includes(error.status);
-const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
-
-async function llamarIA({sistema, conversacion, claveGemini, claveOpenRouter, opciones = {}}) {
-  let pendientes = [
-    ...(claveGemini ? MODELOS_GEMINI.map((m) => ({proveedor: "gemini", modelo: m})) : []),
-    ...(claveOpenRouter ? MODELOS_OPENROUTER.map((m) => ({proveedor: "openrouter", modelo: m})) : []),
-  ];
-  const fallas = [];
-  const limite = opciones.limiteMs || LIMITE_TOTAL_MS;
-  const inicioTotal = Date.now();
-  const restante = () => limite - (Date.now() - inicioTotal);
-
-  for (let vuelta = 0; pendientes.length && vuelta <= ESPERAS_ENTRE_VUELTAS_MS.length; vuelta++) {
-    if (vuelta > 0) {
-      const espera = ESPERAS_ENTRE_VUELTAS_MS[vuelta - 1];
-      if (restante() - espera < MIN_TIEMPO_INTENTO_MS) break;
-      logger.info(`🔁 Modelos saturados: vuelta ${vuelta + 1} en ${espera / 1000} s (${pendientes.length} modelo/s)`);
-      await esperar(espera);
-    }
-    const saturados = [];
-    for (const {proveedor, modelo} of pendientes) {
-      if (restante() < MIN_TIEMPO_INTENTO_MS) {
-        fallas.push("límite de tiempo total alcanzado");
-        break;
-      }
-      const inicio = Date.now();
-      const opcionesIntento = {...opciones, timeoutMs: Math.min(opciones.timeoutMs || TIMEOUT_MODELO_MS, restante())};
-      try {
-        const r = proveedor === "gemini" ?
-          await llamarGemini(modelo, claveGemini, sistema, conversacion, opcionesIntento) :
-          await llamarOpenRouter(modelo, claveOpenRouter, sistema, conversacion, opcionesIntento);
-        if (opciones.validar) {
-          r.valor = opciones.validar(r.texto);
-          if (r.valor == null) throw errorModelo("formato de respuesta inválido", "formato");
-        }
-        if (fallas.length) logger.info(`↪️ Respondió el respaldo ${proveedor}/${modelo} tras ${fallas.length} falla(s)`);
-        return {...r, proveedor, modelo, ms: Date.now() - inicio};
-      } catch (error) {
-        const motivo = error.name === "AbortError" ? "timeout" : error.message;
-        logger.warn(`⚠️ ${proveedor}/${modelo} no respondió (vuelta ${vuelta + 1}): ${motivo}`);
-        fallas.push(`${modelo}: ${motivo}`);
-        if (esSaturado(error)) saturados.push({proveedor, modelo});
-      }
-    }
-    pendientes = saturados;
-  }
-  logger.error(`❌ Ningún modelo respondió: ${fallas.join(" | ")}`);
-  throw new HttpsError("unavailable", "El filósofo no está disponible en este momento. Probá de nuevo en un minuto.");
-}
+// V8.15: la cadena de modelos (Gemini y OpenRouter, failover, saturados, validar) está en ia.js:
+// memoria de salud de los modelos y respaldo en paralelo cuando el que responde tarda de más.
+const {llamarIA} = crearIA({logger, HttpsError});
 
 // ═══════════════════════════════════════════════════════════════
 // 🎓 ORIENTACIÓN VOCACIONAL (V8.7)

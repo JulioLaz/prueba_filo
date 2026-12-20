@@ -1,7 +1,7 @@
 /*
  * tools/pruebas/probar_modelos.cjs — prueba de verdad los modelos de IA de las Cloud Functions.
  *
- * Lee las listas MODELOS_GEMINI y MODELOS_OPENROUTER de functions/index.js y le manda a cada
+ * Lee las listas MODELOS_GEMINI y MODELOS_OPENROUTER de functions/ia.js (antes de V8.15, index.js) y le manda a cada
  * modelo un mensaje corto. Muestra cuáles responden, cuánto tardan y el error de los que no
  * (404 = ya no existe, 429/503 = saturado o sin cuota, 400 = pedido rechazado).
  *
@@ -9,12 +9,13 @@
  * en el chat). En Git Bash:
  *   GOOGLE_API_KEY=... OPENROUTER_KEY=... node tools/pruebas/probar_modelos.cjs
  * (alcanza con una de las dos; la otra lista se saltea).
- * Versión: v1.0.0 (2026-11-26)
+ * Versión: v1.1.0 (2026-12-20) — las listas se leen de functions/ia.js
+ * v1.0.0 (2026-11-26)
  */
 const fs = require('fs');
 const path = require('path');
 
-const fuente = fs.readFileSync(path.resolve(__dirname, '../../functions/index.js'), 'utf8');
+const fuente = fs.readFileSync(path.resolve(__dirname, '../../functions/ia.js'), 'utf8');   // V8.15: las listas están en ia.js
 const lista = (nombre) => {
   const m = fuente.match(new RegExp(`const ${nombre} = \\[([\\s\\S]*?)\\];`));
   return m ? [...m[1].matchAll(/^\s*"([^"]+)"/gm)].map((x) => x[1]) : [];
