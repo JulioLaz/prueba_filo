@@ -14,7 +14,9 @@
   Uso libre, sin nota. Límite: 3 diálogos nuevos por día (el docente no tiene límite).
 
   Uso: dialogo/proyecto.html?proyecto=t2|t3&tema=<caso>&pregunta=<id>&etapa=<id>  (todo opcional)
-  Versión: v1.0.0 (2026-12-16)
+  Versión: v1.1.0 (2026-12-20) — acepta «postura» en la dirección (la manda «Discutir el video con un
+    filósofo» de la guía), así los pensadores de la otra postura aparecen agrupados.
+  v1.0.0 (2026-12-16)
 -->
 <html lang="es">
 <head>
@@ -537,6 +539,9 @@
         await elegir('caso', caso);
         const pregunta = params.get('pregunta');
         if (pregunta && guia?.preguntas.some((p) => p.id === pregunta)) sel.pregunta = pregunta;
+        // v1.1.0: postura ya elegida (viene del video de la guía)
+        const postura = params.get('postura');
+        if (postura && preguntaSel()?.posturas?.some((p) => p.id === postura)) sel.postura = postura;
       }
       if (ETAPAS[params.get('etapa')]) sel.etapa = params.get('etapa');
     }

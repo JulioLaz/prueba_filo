@@ -14,11 +14,16 @@
  *  - los enlaces a la app (pensadores y recursos) llevan a temas que existen;
  *  - video de introducción: la guía del sentido de la vida lo muestra al principio (miniatura que
  *    se convierte en el video de youtube-nocookie al tocarla); las guías sin video no muestran nada;
+ *  - lectura crítica del video (v1.2.0): aviso «defiende una postura» antes del video; recuadro
+ *    «Poné en duda el video» con la tesis, la postura de la guía, las 5 preguntas generales, cada
+ *    afirmación con su minuto (abre el video en ese segundo) y pensadores que existen a favor y en
+ *    contra, lo que deja afuera y «Discutir el video con un filósofo» con pregunta, postura y etapa;
  *  - (compu) el asistente arma todas las posturas, «Llevar al afiche» carga la postura y
  *    el borrador queda guardado con la clave propia de cada proyecto.
  *
  * Uso:  node tools/pruebas/ver_proyectos.mjs
- * Versión: v1.1.0 (2026-12-20) — video de introducción de la guía
+ * Versión: v1.2.0 (2026-12-20) — lectura crítica del video de introducción
+ * v1.1.0 (2026-12-20) — video de introducción de la guía
  * v1.0.1 (2026-12-16) — los enlaces a temas se buscan solo en tema.html (el diálogo
  *   para el proyecto también lleva «tema=<caso>»)
  * v1.0.0 (2026-12-16)
@@ -114,10 +119,31 @@ async function main_ver_proyectos() {
         });
         if (vid.esperado) {
           check(`${pantalla} ${nombre}: video de introducción al principio (16:9)`, vid.hay && vid.id === vid.esperado && vid.antesIntro && Math.abs(vid.ancho / vid.alto - 16 / 9) < 0.05, JSON.stringify(vid));
+          // v1.2.0: lectura crítica
+          const du = await page.evaluate(() => {
+            const V = window.GUIA_TEMA.video, d = document.getElementById('dudarVideo'), av = document.getElementById('avisoVideo');
+            const chips = d ? [...d.querySelectorAll('.quienes a.chip')].map((a) => a.getAttribute('href')) : [];
+            return { hay: !!d, aviso: av?.textContent || '', avisoAntes: !!av && !!(av.compareDocumentPosition(document.querySelector('#videoIntro .miniatura')) & Node.DOCUMENT_POSITION_FOLLOWING),
+              tesis: document.getElementById('tesisVideo')?.textContent === V.tesis, generales: d?.querySelectorAll('ol li').length || 0,
+              afirm: d?.querySelectorAll('.afirmacion').length || 0, esperadas: V.afirmaciones.length, saltos: d?.querySelectorAll('.salto').length || 0,
+              chips: chips.length, chipsRotos: chips.filter((h) => !document.querySelector(h)), afuera: d?.querySelectorAll('ul.lista li').length || 0,
+              postura: /Se acerca a la postura/.test(d?.textContent || ''), dialogo: document.getElementById('btnDudarDialogo')?.getAttribute('href') || '',
+              fondo: getComputedStyle(document.getElementById('btnDudarDialogo')).backgroundColor, pregunta: V.pregunta, post: V.postura };
+          });
+          check(`${pantalla} ${nombre}: aviso «defiende una postura» antes del video`, /defiende una postura/.test(du.aviso) && du.avisoAntes, JSON.stringify(du.aviso));
+          check(`${pantalla} ${nombre}: «Poné en duda el video» con tesis, postura, 5 preguntas, afirmaciones con minuto y lo que deja afuera`, du.hay && du.tesis && du.postura && du.generales === 5
+            && du.afirm === du.esperadas && du.afirm >= 4 && du.saltos === du.afirm && du.afuera >= 3 && du.chips >= 2 * du.afirm && du.chipsRotos.length === 0, JSON.stringify(du));
+          check(`${pantalla} ${nombre}: «Discutir el video con un filósofo» violeta con pregunta, postura y etapa`, du.fondo === VIOLETA
+            && du.dialogo === `../dialogo/proyecto.html?proyecto=t3&tema=${nombre}&pregunta=${du.pregunta}&postura=${du.post}&etapa=argumentos`, du.dialogo);
           await page.click('#videoIntro .miniatura');
           await page.waitForTimeout(200);
           const src = await page.evaluate(() => document.querySelector('#videoIntro iframe')?.src || '');
           check(`${pantalla} ${nombre}: al tocarla se abre el video (youtube-nocookie)`, src.startsWith(`https://www.youtube-nocookie.com/embed/${vid.esperado}`), src);
+          await page.locator('#dudarVideo .salto').nth(2).click();
+          await page.waitForTimeout(300);
+          const salto = await page.evaluate(() => ({ src: document.querySelector('#videoIntro iframe')?.src || '', seg: document.querySelectorAll('#dudarVideo .salto')[2].dataset.seg }));
+          check(`${pantalla} ${nombre}: tocar el minuto abre el video en ese segundo`, salto.src.includes(`start=${salto.seg}`) && Number(salto.seg) > 0, JSON.stringify(salto));
+          if (pantalla === 'compu') await page.locator('#dudarVideo').screenshot({ path: path.join(REPO, `tools/pruebas/salida/guia_dudar_${nombre}.png`) });
           if (pantalla === 'compu') await page.screenshot({ path: path.join(REPO, 'tools/pruebas/salida/guia_video_intro.png'), clip: { x: 0, y: 0, width: 1280, height: 800 } });
         } else {
           check(`${pantalla} ${nombre}: sin video, no muestra el recuadro`, !vid.hay);

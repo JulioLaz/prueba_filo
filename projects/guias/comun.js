@@ -4,9 +4,22 @@
  * ruta, cómo formular la hipótesis, tipos de argumento, falacias, guion de la
  * exposición, guía para el público, rúbrica y estructura del afiche.
  * Lo usa projects/guia.html junto con el archivo de cada tema (dios.js, sentido.js).
- * Versión: v1.0.0 (2026-10-28)
+ * Versión: v1.1.0 (2026-12-20) — lecturaVideo: aviso y preguntas para poner en duda el video de
+ *   introducción de cada tema (sirven para cualquier video).
+ * v1.0.0 (2026-10-28)
  */
 window.GUIA_COMUN = {
+  // v1.1.0: lectura crítica del video de introducción
+  lecturaVideo: {
+    aviso: "Este video defiende una postura. Miralo como un argumento más, no como la respuesta.",
+    preguntas: [
+      "¿Qué <strong>tesis</strong> defiende el video? Escribila en una oración.",
+      "¿Con qué <strong>argumentos</strong> la sostiene? ¿Son razones, ejemplos, autoridades o emociones (música, imágenes, frases lindas)?",
+      "¿Qué <strong>posturas o pensadores deja afuera</strong>? Buscalos en «Preguntas de debate» y «Pensadores».",
+      "¿Usa alguna <strong>falacia</strong>? Revisá la lista en «Cómo demostrar».",
+      "¿Qué le respondería un pensador de <strong>la otra postura</strong>? Probalo con «Discutir el video con un filósofo»."
+    ]
+  },
   requisitos: [
     "Grupos de <strong>2 o 3 integrantes</strong>.",
     "Elegir <strong>una pregunta</strong> de debate del tema (o proponer una propia y consultarla con el profesor).",

@@ -5,8 +5,9 @@
  * los griegos, las religiones como concepciones de lo divino, los argumentos
  * racionales y sus críticas, hasta la conclusión de que la existencia de Dios no
  * puede demostrarse positivamente y que la creencia pertenece al plano de la fe.
- * Lo muestra projects/guia.html?tema=dios. Versión: v1.1.0 (2026-12-20) — video de introducción
- *   (video: id de YouTube; se ve al principio de la guía). v1.0.1 (2026-12-16) — el recurso del diálogo
+ * Lo muestra projects/guia.html?tema=dios. Versión: v1.2.0 (2026-12-20) — lectura crítica del video:
+ *   tesis, postura a la que se acerca, afirmaciones para discutir y lo que deja afuera.
+ * v1.1.0 (2026-12-20) — video de introducción (video: id de YouTube; se ve al principio de la guía). v1.0.1 (2026-12-16) — el recurso del diálogo
  * abre dialogo/proyecto.html (antes, el chat con Aristóteles). v1.0.0 (2026-10-28)
  */
 window.GUIA_TEMA = {
@@ -15,7 +16,36 @@ window.GUIA_TEMA = {
   icono: "⛪",
   granPregunta: "¿Qué puede decir la razón sobre Dios?",
   // v1.1.0: video de introducción (YouTube); se mira dentro de la guía, al principio
-  video: { id: "nPzuBBMBv9w", texto: "Mirá este video para entrar en el tema antes de empezar a investigar." },
+  video: {
+    id: "nPzuBBMBv9w", titulo: "¿Existe Dios?", canal: "Atrévete a buscar",
+    texto: "Mirá este video para entrar en el tema antes de empezar a investigar.",
+    // v1.2.0: lectura crítica (la guía arma el recuadro «Poné en duda el video»)
+    pregunta: "razon", postura: "no",
+    tesis: "La ciencia no puede probar ni refutar que Dios existe; para buscarlo hay otras vías: la propia interioridad, los demás y la experiencia.",
+    afirmaciones: [
+      { t: "01:05", dice: "Todos partimos de alguna creencia, también quien niega que Dios exista.",
+        apoyan: ["pascal", "kierkegaard"], discuten: ["russell", "huxley"],
+        pensa: "¿Es lo mismo creer que Dios no existe que no creer que existe? ¿Quién tiene que probar lo que afirma? (pensá en la «tetera celeste» de Russell y en el agnóstico de Huxley)." },
+      { t: "01:30", dice: "Hay grandes científicos creyentes (Lemaître, Mendel, Collins); por eso duda de la seguridad con que otros, como Hawking o Dawkins, niegan a Dios.",
+        apoyan: ["lemaitre", "gould"], discuten: ["dawkins", "laplace"],
+        pensa: "¿Que un científico famoso crea, o no crea, prueba algo sobre Dios? El argumento de autoridad funciona para los dos lados: ¿qué agrega y qué no?" },
+      { t: "02:21", dice: "Buscar a Dios con un microscopio es como querer comprobar el amor con una radiografía.",
+        apoyan: ["kant", "pascal"], discuten: ["hume", "russell"],
+        pensa: "¿Funciona la comparación? El amor se nota en lo que la gente hace: ¿qué se notaría si Dios existe? Y que la ciencia no pueda refutar algo, ¿prueba que existe? (revisá la «apelación a la ignorancia»)." },
+      { t: "03:30", dice: "Poca ciencia aleja de Dios y mucha acerca; lo de Galileo fue un error y hoy el Vaticano tiene un observatorio astronómico.",
+        apoyan: ["lemaitre", "gould"], discuten: ["laplace", "darwin", "dawkins"],
+        pensa: "¿Qué datos harían falta para afirmar que «mucha ciencia acerca a Dios»? ¿Alcanzan algunos ejemplos? (revisá la «generalización apresurada»)." },
+      { t: "04:20", dice: "La ciencia no es la única vía: también la interioridad, los demás y las experiencias; invita a hacer un minuto de silencio.",
+        apoyan: ["agustin", "kierkegaard"], discuten: ["feuerbach", "nietzsche"],
+        pensa: "Una experiencia interior, ¿sirve como prueba para otra persona? ¿Y si, como dice Feuerbach, lo que encontramos adentro es una imagen de nosotros mismos?" }
+    ],
+    dejaAfuera: [
+      "Los argumentos racionales a favor de que Dios existe (Anselmo, Tomás de Aquino, Descartes): el video no los presenta.",
+      "Las críticas filosóficas a esos argumentos y el problema del mal (Epicuro, Hume, Kant).",
+      "Habla desde el cristianismo, aunque al principio saluda a todas las creencias: no muestra cómo piensan lo divino otras religiones (budismo, hinduismo).",
+      "Que la ciencia no pueda responder no decide la pregunta: también deja abierta la postura del agnóstico (Huxley)."
+    ]
+  },
   intro: [
     "Desde los griegos, la filosofía se preguntó por lo divino: Sócrates habló de su «daimon», Platón de la Idea de Bien y Aristóteles de un primer motor inmóvil. Las grandes religiones —judaísmo, cristianismo, islam, hinduismo, budismo— pensaron lo divino de maneras muy distintas.",
     "En este proyecto <strong>no se discute la fe de nadie</strong>. La pregunta es filosófica: ¿qué puede saber la razón sobre Dios? ¿Se puede demostrar que existe? ¿Qué lugar ocupan la ciencia, la moral y la fe?",

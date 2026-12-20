@@ -4,8 +4,9 @@
  * Pensadores de la filosofía, la ciencia, la psicología, la literatura y las
  * tradiciones religiosas, con preguntas de debate, posturas, argumentos,
  * objeciones, casos y un afiche de muestra.
- * Lo muestra projects/guia.html?tema=sentido. Versión: v1.1.0 (2026-12-20) — video de introducción
- *   (video: id de YouTube; se ve al principio de la guía). v1.0.1 (2026-12-16) — el recurso del diálogo
+ * Lo muestra projects/guia.html?tema=sentido. Versión: v1.2.0 (2026-12-20) — lectura crítica del video:
+ *   tesis, postura a la que se acerca, afirmaciones para discutir y lo que deja afuera.
+ * v1.1.0 (2026-12-20) — video de introducción (video: id de YouTube; se ve al principio de la guía). v1.0.1 (2026-12-16) — el recurso del diálogo
  * abre dialogo/proyecto.html (antes, el chat con Aristóteles). v1.0.0 (2026-10-28)
  */
 window.GUIA_TEMA = {
@@ -14,7 +15,36 @@ window.GUIA_TEMA = {
   icono: "🌟",
   granPregunta: "¿Tiene sentido la vida? ¿Cuál, y quién lo decide?",
   // v1.1.0: video de introducción (YouTube); se mira dentro de la guía, al principio
-  video: { id: "iR3IIIZZWbE", texto: "Mirá este video para entrar en el tema antes de empezar a investigar." },
+  video: {
+    id: "iR3IIIZZWbE", titulo: "El sentido de la vida", canal: "Sinergia en Competencias",
+    texto: "Mirá este video para entrar en el tema antes de empezar a investigar.",
+    // v1.2.0: lectura crítica (la guía arma el recuadro «Poné en duda el video»)
+    pregunta: "proposito", postura: "no_proposito",
+    tesis: "El sentido de la vida no está en metas futuras ni en logros externos: se construye en el presente, en lo cotidiano y en la huella que dejamos en los demás.",
+    afirmaciones: [
+      { t: "00:00", dice: "¿Qué sentido tiene esforzarse si todos vamos a morir? El ritmo de todos los días nos evita pensarlo.",
+        apoyan: ["heidegger", "camus"], discuten: ["tolstoi", "cristianismo"],
+        pensa: "¿La muerte le quita sentido a la vida o se lo da? Tolstói sintió que sin algo que trascienda la muerte nada tenía sentido: ¿qué le responderían Heidegger o Camus?" },
+      { t: "00:49", dice: "Los logros (carrera, dinero, la pareja ideal) no dan plenitud duradera: después de un éxito o de un golpe, el ánimo vuelve a su nivel de siempre (adaptación hedónica).",
+        apoyan: ["epicuro", "estoicos", "hinduismo_budismo"], discuten: ["seligman", "aristoteles", "frankl"],
+        pensa: "Si los logros no duran, ¿conviene no tener metas? Para Seligman los logros son uno de los pilares del bienestar y para Frankl hace falta una tarea: ¿el problema son las metas o para qué las buscamos?" },
+      { t: "01:25", dice: "El malestar viene de rumiar el pasado o esperar el futuro: el único margen real para actuar es el presente.",
+        apoyan: ["estoicos", "epicuro", "hinduismo_budismo"], discuten: ["sartre", "nietzsche"],
+        pensa: "Sartre dice que el ser humano es un proyecto: se define por lo que elige hacer. ¿Se puede vivir con sentido sin pensar en el futuro? ¿El video plantea «metas o presente» como si no hubiera otra opción? (revisá el «falso dilema»)." },
+      { t: "01:53", dice: "Compararnos con modelos y con vidas editadas en las pantallas nos hace perder de vista lo propio.",
+        apoyan: ["han", "kierkegaard"], discuten: ["aristoteles"],
+        pensa: "¿Toda comparación es mala? Para Aristóteles aprendemos la virtud mirando a quien actúa bien: ¿cuándo compararse ayuda y cuándo daña?" },
+      { t: "02:14", dice: "No importa cuánto dura algo sino lo que deja: la roca dura sin cambiar nada; la lluvia dura poco y transforma.",
+        apoyan: ["camus", "epicuro", "waldinger"], discuten: ["platon", "cristianismo", "tolstoi"],
+        pensa: "¿Alcanza con la intensidad, o importa también hacia dónde va lo que hacemos? ¿Qué huella querés dejar vos?" }
+    ],
+    dejaAfuera: [
+      "La postura de que el sentido se descubre porque ya está dado (Aristóteles, las religiones, Frankl): el video solo presenta la de que se construye.",
+      "Usa un concepto de la psicología (la adaptación hedónica) sin decir de dónde sale: buscalo antes de usarlo como prueba en el afiche.",
+      "Convence con imágenes de un personaje de dibujos animados, música y frases emotivas: separá lo que emociona de lo que argumenta.",
+      "No dice cómo elegir entre dos «presentes» posibles: ¿todo lo que hago hoy tiene el mismo sentido?"
+    ]
+  },
   intro: [
     "Es quizás la pregunta más personal de la filosofía. Aristóteles respondió que la vida tiene un fin: la felicidad como florecimiento. Epicuro y Mill la pensaron desde el placer; las religiones, desde algo que trasciende la vida; Sartre y Camus, desde la libertad en un mundo sin sentido dado.",
     "También la ciencia y la psicología tienen algo para decir: qué nos hace felices, por qué necesitamos un propósito, qué lugar ocupamos en un universo inmenso.",

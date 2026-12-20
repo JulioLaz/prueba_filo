@@ -14,7 +14,8 @@
  *  - la tarjeta del inicio, las reglas de Firestore y el recurso de las guías dios y sentido.
  *
  * Uso:  node tools/pruebas/ver_dialogo_proyecto.mjs
- * Versión: v1.0.0 (2026-12-16)
+ * Versión: v1.1.0 (2026-12-20) — llega con la postura elegida desde «Discutir el video con un filósofo»
+ * v1.0.0 (2026-12-16)
  */
 import fs from 'fs';
 import path from 'path';
@@ -125,6 +126,30 @@ async function main_ver_dialogo_proyecto() {
     }));
     check(`${pantalla}: llega con proyecto, caso y pregunta elegidos`, ['proyecto:t2', 'caso:libertad_destino', `pregunta:${pregunta.id}`].every((x) => pre.sel.includes(x)), pre.sel.join(' '));
     check(`${pantalla}: avisa que el docente lee la conversación y cuántos diálogos quedan`, /docente puede leer/.test(pre.aviso) && /quedan 3/.test(pre.restantes), pre.restantes);
+
+    // v1.1.0: desde el video de la guía llega con pregunta, postura y etapa elegidas
+    if (pantalla === 'compu') {
+      const pv = await nav.newPage({ viewport });
+      const ev = [];
+      pv.on('pageerror', (e) => ev.push(e.message));
+      await servirRepo(pv, { gstatic });
+      // Lo que mandan los videos de las guías (projects/guias/*.js, video.pregunta y video.postura)
+      for (const [caso, preg, post] of [['dios', 'razon', 'no'], ['sentido', 'proposito', 'no_proposito']]) {
+        await pv.goto(`${BASE}/dialogo/proyecto.html?proyecto=t3&tema=${caso}&pregunta=${preg}&postura=${post}&etapa=argumentos`);
+        await pv.waitForSelector('#pantallaElegir.activa');
+        await pv.waitForSelector('#bloqueEtapa:not([hidden])');
+        const v = await pv.evaluate(() => ({ sel: [...document.querySelectorAll('.opc.sel')].map((b) => b.dataset.grupo + ':' + b.dataset.valor),
+          grupos: [...document.querySelectorAll('#optPersonaje .grupo-titulo')].map((g) => g.textContent) }));
+        const V = leerGuia(caso).video;
+        check(`desde el video (${caso}): llega con pregunta, postura y etapa elegidas y hay pensadores «de otra postura»`, V.pregunta === preg && V.postura === post
+          && [`caso:${caso}`, `pregunta:${preg}`, `postura:${post}`, 'etapa:argumentos'].every((x) => v.sel.includes(x))
+          && v.grupos.some((g) => /otra postura/.test(g)) && ev.length === 0, JSON.stringify(v) + ev.join(' | '));
+      }
+      await pv.goto(`${BASE}/dialogo/proyecto.html?proyecto=t3&tema=dios&pregunta=ciencia&postura=inventada`);
+      await pv.waitForSelector('#bloqueEtapa:not([hidden])');
+      check('postura que no existe en la pregunta: no la elige', !(await pv.evaluate(() => !!document.querySelector('.opc.sel[data-grupo="postura"]:not([data-valor=""])'))));
+      await pv.close();
+    }
 
     // postura y etapa → grupos de pensadores
     await page.click(`.opc[data-grupo="postura"][data-valor="${pregunta.posturas[0].id}"]`);
