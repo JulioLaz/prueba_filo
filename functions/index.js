@@ -10,6 +10,8 @@
  * prueba el siguiente. Si ninguno responde, devuelve "unavailable" (el chat
  * avisa al alumno; ya no hay respuestas simuladas).
  *
+ * V8.14 (2026-12-20): short como ficha mínima (shorts.js v1.1.0): la pregunta usa título, idea y el
+ *   campo de la unidad (banco.unidad: pregunta filosófica, ser humano o valor moral).
  * V8.13 (2026-12-19): short filosófico (shorts.js): si el alumno entregó el short del tema, el
  *   examen reemplaza la pregunta de reflexión personal por una sobre su short (idea, valor y ejemplo).
  * V8.12 (2026-12-18): transcribirLectura (lectura.js): la caza de conceptos graba al alumno leyendo
@@ -1445,7 +1447,7 @@ exports.examenIniciar = onCall({...OPCIONES_EXAMEN, timeoutSeconds: 90}, async (
     const nombre = String(user.nombres || "").trim().split(/\s+/)[0] || "";
     const shortSnap = await db.collection("shorts").doc(`${auth.uid}_${tema}`).get();
     const plan = conShort(armarPlan(banco, s.estado.ultimosEjes || [], s.estado.ejesARepetir || []),
-      shortSnap.exists ? shortSnap.data() : null, banco.conceptosClave);
+      shortSnap.exists ? shortSnap.data() : null, banco.conceptosClave, banco.unidad);
     const r = await llamarIA({
       sistema: sistemaExamen(banco, plan, nombre) + "\n\n" + instruccionTurno(plan, -1, false),
       conversacion: conversacionExamen([]),

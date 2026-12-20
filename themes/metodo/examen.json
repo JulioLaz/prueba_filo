@@ -2,6 +2,7 @@
   "_info": "Banco del examen oral con René Descartes y del resumen final del tema «El Método Filosófico: Duda, Diálogo y Crítica». El examen lo lee la Cloud Function (examenIniciar) desde GitHub Pages; el resumen final lo muestra resumen_tema.html. Al editarlo y hacer push, ya se usa la versión nueva (no hace falta redeploy). En cada eje: guia y claves son para la IA (preguntar y corregir); resumen, palabras y ejemplo son para el alumno. Versión v1.0.0 (2026-11-24): examen nuevo.",
   "version": "1.0.0",
   "filosofo": "René Descartes",
+  "unidad": "UNIDAD_I",
   "tema": "El método filosófico: el asombro, la duda metódica y el cogito, el diálogo, la argumentación, las falacias y la crítica",
   "intro": "La filosofía no tiene laboratorio: piensa con preguntas y argumentos. Empieza con el asombro, y sus herramientas son la duda (como la duda metódica de Descartes, que llega al «pienso, luego existo»), el diálogo con reglas y buenos argumentos sin falacias, y la crítica, que pide atreverse a pensar por uno mismo.",
   "conceptosClave": "método, asombro, problematizar, duda escéptica, duda metódica, genio maligno, cogito, reglas del método, dialéctica, principio de caridad, argumento, deducción, inducción, falacia, sapere aude, pensamiento crítico",

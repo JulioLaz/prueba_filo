@@ -6,7 +6,8 @@
  *  - coronas:   temas de unidad aprobados;
  *  - medallas:  exámenes orales aprobados, de bronce (aprobado), plata (8) u oro (9 o 10) según la
  *               mejor nota; se muestra una de cada color con «×N»;
- *  - claquetas: shorts filosóficos aprobados por el docente (uno por tema; short.html);
+ *  - claquetas: shorts filosóficos: una cuando el docente lo marca como hecho y otra si llega más
+ *               allá del curso (a la escuela o a las redes) (short.html);
  *  - trofeos:   actividades aprobadas de todos los temas (sin los exámenes, que dan medalla);
  *  - relojes:   relojes de arena, uno cada 30 min de estudio (tiempo activo de todas las actividades,
  *               con el tope por intento de js/progreso-tarjetas.js);
@@ -20,9 +21,10 @@
  *
  * Datos: el progreso de js/progreso-tarjetas.js y el historial de la sorpresa (js/sorpresa-datos.js),
  * que js/sorpresa.js ya trajo de Firebase cuando avisa «sorpresa:lista»; solo consulta la cantidad de
- * shorts aprobados del alumno (js/shorts-datos.js). Solo alumnos (y el docente en «Vista: Como alumno»).
+ * shorts hechos y escalados del alumno (js/shorts-datos.js). Solo alumnos (y el docente en «Vista: Como alumno»).
  *
- * Versión: v1.4.0 (2026-12-19) — claquetas por short filosófico aprobado, después de las medallas
+ * Versión: v1.5.0 (2026-12-20) — claquetas: una por short hecho y otra si escala (escuela o redes)
+ * v1.4.0 (2026-12-19) — claquetas por short filosófico aprobado, después de las medallas
  * v1.3.0 (2026-12-19) — laureles por unidad completa y medallas de bronce/plata/oro por la
  *   nota del examen oral (antes: medalla por puntería de la caza, que queda solo dentro de la caza);
  *   los exámenes ya no suman trofeos
@@ -33,7 +35,7 @@
  * v1.0.0 (2026-12-17)
  */
 import { historial } from './sorpresa-datos.js';
-import { contarAprobados } from './shorts-datos.js';
+import { contarClaquetas } from './shorts-datos.js';
 
 export const NIVELES = { coronas: 5, claquetas: 5, trofeos: 5, relojes: 5, estrellas: 10 };   // cuántos chicos forman uno grande
 export const MINUTOS_RELOJ = 30;   // minutos de estudio por reloj de arena
@@ -156,8 +158,10 @@ export function colorMedalla(t) {
   return t.notaExamen >= NOTA_ORO ? 'oro' : t.notaExamen >= NOTA_PLATA ? 'plata' : 'bronce';
 }
 
-/** Laureles, coronas, medallas, trofeos, relojes y estrellas del alumno, con los totales posibles. */
-export function contar(estado, uid, claquetas = 0) {
+/** Laureles, coronas, medallas, claquetas, trofeos, relojes y estrellas del alumno, con los totales posibles.
+ *  shorts: { hechos, escalados } (o un número de hechos). */
+export function contar(estado, uid, shorts = 0) {
+  const sh = typeof shorts === 'number' ? { hechos: shorts, escalados: 0 } : { hechos: shorts?.hechos || 0, escalados: shorts?.escalados || 0 };
   const temas = [...(estado?.porTema?.values() || [])];
   const segundos = temas.reduce((s, t) => s + (t.segundos || 0), 0);
   const unidades = new Map();
@@ -171,7 +175,9 @@ export function contar(estado, uid, claquetas = 0) {
     totalUnidades: unidades.size,
     coronas: temas.filter((t) => t.aprobado).length,
     medallas,
-    claquetas,
+    claquetas: sh.hechos + sh.escalados,
+    shortsHechos: sh.hechos,
+    shortsEscalados: sh.escalados,
     totalExamenes: temas.filter((t) => t.tieneExamen).length,
     trofeos: temas.reduce((s, t) => s + (t.aprobadas || 0) - (t.examenAprobado ? 1 : 0), 0),
     relojes: Math.floor(segundos / (MINUTOS_RELOJ * 60)),
@@ -234,7 +240,7 @@ function htmlDetalle(c) {
     <li><strong>Laureles:</strong> ${c.laureles} de ${plural(c.totalUnidades, 'unidad completa', 'unidades completas')}${unidades}: se gana con todos los temas de la unidad aprobados.</li>
     <li><strong>Coronas:</strong> ${c.coronas} de ${plural(c.totalTemas, 'tema aprobado', 'temas aprobados')}.</li>
     <li><strong>Medallas:</strong> ${c.medallas.oro} de oro, ${c.medallas.plata} de plata y ${c.medallas.bronce} de bronce en ${c.totalExamenes} exámenes orales (bronce al aprobar, plata con ${NOTA_PLATA}, oro con ${NOTA_ORO} o 10; si volvés a rendir, queda la mejor nota).</li>
-    <li><strong>Claquetas:</strong> ${plural(c.claquetas, 'short filosófico aprobado', 'shorts filosóficos aprobados')} (uno por tema, antes del examen).</li>
+    <li><strong>Claquetas:</strong> ${c.claquetas} por ${plural(c.shortsHechos, 'short filosófico hecho', 'shorts filosóficos hechos')}${c.shortsEscalados ? `, ${c.shortsEscalados} de ellos más allá del curso` : ''} (una por short hecho y otra si llega a la escuela o a las redes).</li>
     <li><strong>Trofeos:</strong> ${c.trofeos} de ${plural(c.totalActividades, 'actividad aprobada', 'actividades aprobadas')}.</li>
     <li><strong>Relojes de arena:</strong> ${duracion(c.minutosEstudio)} invertidos en estudiar (uno cada ${MINUTOS_RELOJ} minutos de trabajo).</li>
     <li><strong>Estrellas:</strong> ${plural(c.estrellas, 'pregunta sorpresa acertada', 'preguntas sorpresa acertadas')}.</li>
@@ -265,14 +271,14 @@ function preparar() {
   return caja;
 }
 
-// Shorts aprobados del alumno (Firestore): se pide una vez por uid y por carga de página.
+// Shorts hechos y escalados del alumno (Firestore): se pide una vez por uid y por carga de página.
 // Si falla la lectura, cuenta 0 y la vitrina igual se dibuja.
 const shortsCache = new Map();
 function claquetasDe(uid) {
   if (!shortsCache.has(uid)) {
-    shortsCache.set(uid, contarAprobados(uid).catch((e) => {
+    shortsCache.set(uid, contarClaquetas(uid).catch((e) => {
       console.warn('[vitrina] no se pudieron contar los shorts:', e?.message || e);
-      return 0;
+      return { hechos: 0, escalados: 0 };
     }));
   }
   return shortsCache.get(uid);
@@ -289,8 +295,8 @@ async function mostrar() {
     caja.setAttribute('aria-expanded', 'false');
     return;
   }
-  const claquetas = await claquetasDe(uid);
-  const c = contar(estado, uid, claquetas);
+  const shorts = await claquetasDe(uid);
+  const c = contar(estado, uid, shorts);
   const clave = `filosofia.vitrina.${uid}`;
   const antes = leer(clave);   // null la primera vez en este dispositivo: sin animación
   caja.innerHTML = GRUPOS.map((t) => (t === 'laureles' ? htmlLaureles(c.laureles, antes ? (antes.laureles ?? 0) : null)

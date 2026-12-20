@@ -2,6 +2,7 @@
   "_info": "Banco del examen oral con Immanuel Kant y del resumen final del tema «Ética Kantiana: Lo Bueno es lo que se Hace por Deber». El examen lo lee la Cloud Function (examenIniciar) desde GitHub Pages; el resumen final lo muestra resumen_tema.html. Al editarlo y hacer push, ya se usa la versión nueva (no hace falta redeploy). En cada eje: guia y claves son para la IA (preguntar y corregir); resumen, palabras y ejemplo son para el alumno. Versión v1.0.0 (2026-11-25): examen nuevo; pide el video (Lq0ZGcqn-Zg) con su cloze.",
   "version": "1.0.0",
   "filosofo": "Immanuel Kant",
+  "unidad": "UNIDAD_III",
   "tema": "La ética de Kant: buena voluntad, deber, imperativo categórico, ley universal, la humanidad como fin, dignidad y autonomía",
   "intro": "Immanuel Kant (1724–1804), filósofo de la Ilustración, propuso una ética formal: lo moral no depende de las consecuencias ni de la felicidad, sino de la buena voluntad que actúa por deber. El imperativo categórico manda actuar según máximas que puedan ser ley universal y tratar a la humanidad siempre como fin. Las personas tienen dignidad; la voluntad moral es autónoma.",
   "conceptosClave": "Ilustración, consecuencias, éticas materiales, ética formal, buena voluntad, conforme al deber, por deber, inclinaciones, máxima, imperativo hipotético, imperativo categórico, ley universal, promesa falsa, humanidad como fin, dignidad, autonomía, heteronomía, reino de los fines, postulados, rigorismo",

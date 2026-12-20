@@ -2,6 +2,7 @@
   "_info": "Banco del examen oral con Tales de Mileto y del resumen final del tema «Origen de la Filosofía». El examen lo lee la Cloud Function (examenIniciar) desde GitHub Pages; el resumen final lo muestra resumen_tema.html. Al editarlo y hacer push, ya se usa la versión nueva (no hace falta redeploy). En cada eje: guia y claves son para la IA (preguntar y corregir); resumen, palabras y ejemplo son para el alumno. Versión v1.0.0 (2026-11-24): examen nuevo.",
   "version": "1.0.0",
   "filosofo": "Tales de Mileto",
+  "unidad": "UNIDAD_I",
   "tema": "Origen de la Filosofía: del asombro al paso del mito al logos y la búsqueda del arché",
   "intro": "La filosofía nació en el siglo VI a. C. en Mileto, cuando algunos griegos, movidos por el asombro, dejaron de explicar el mundo con mitos y empezaron a buscar causas naturales con la razón: el paso del mito al logos. La primera gran pregunta fue por el arché, el principio de todas las cosas, y Tales de Mileto fue el primero en responderla.",
   "conceptosClave": "asombro, filosofía, philo, sophía, Pitágoras, Mileto, ocio, dogma, mito, logos, arché, physis, Tales, agua, ápeiron, aire, número, devenir, ser",

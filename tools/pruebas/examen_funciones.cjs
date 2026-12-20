@@ -15,7 +15,8 @@
  *   2) en otra:          node tools/pruebas/examen_funciones.cjs [tema]   (por defecto etica_aristoteles)
  * Opcional: EXAMEN_ADMIN_EMAIL=<email del admin> para probar también el acceso de admin
  * (el email no se escribe en este archivo).
- * Versión: v1.5.0 (2026-12-19) — con el short filosófico entregado, la reflexión pasa a ser la pregunta del short (functions V8.13)
+ * Versión: v1.6.0 (2026-12-20) — short como ficha mínima: la pregunta nombra el campo de la unidad del banco (functions V8.14)
+ * v1.5.0 (2026-12-19) — con el short filosófico entregado, la reflexión pasa a ser la pregunta del short (functions V8.13)
  * v1.4.0 (2026-11-26) — usa las actividadesRequeridas del banco (temas con actividades
  *   propias, como linea_tiempo) y un tema sin examen tomado de temas_data.js
  * v1.3.0 (2026-11-24) — IA saturada: reintenta con espera y responde en otra vuelta (functions V8.5)
@@ -199,12 +200,14 @@ async function main_examen_funciones() {
   s = await llamar('examenEstado', alumno, { tema: T });
   check('18) otro día: vuelven los 2 intentos', s.intentosRestantes === 2 && s.mejorNota === 7.5 && s.aprobado);
   // v1.5.0: con el short del tema entregado, la reflexión se reemplaza por la pregunta del short
-  await db.doc(`shorts/alu1_${T}`).set({ uid: 'alu1', tema: T, titulo: 'Mi short', valor: 'solidaridad', estado: 'pendiente',
-    idea: 'Una idea del filósofo explicada con mis palabras para el video corto del tema.', ejemplo: 'Ayudar a un compañero que no entiende la tarea.' });
+  // v1.6.0: ficha mínima (título, idea y foco); la etiqueta del foco sale de la unidad del banco
+  await db.doc(`shorts/alu1_${T}`).set({ uid: 'alu1', tema: T, unidad: banco(T).unidad, titulo: 'Mi short', foco: 'solidaridad', estado: 'entregado',
+    alcance: 'curso', idea: 'Una idea del filósofo explicada con mis palabras para el video corto del tema.', compartido: true, consentimiento: true });
+  const ETIQUETA = { UNIDAD_I: 'Pregunta filosófica que deja', UNIDAD_II: 'Qué dice sobre el ser humano', UNIDAD_III: 'Valor moral' }[banco(T).unidad];
   const r3 = await llamar('examenIniciar', alumno, { tema: T });
   const todas3 = (await db.doc(`examenes/${r3.examenId}`).get()).data().plan.preguntas;
-  check('18c) con short entregado: la 6ª pregunta es «Tu short filosófico» (con su valor) en lugar de la reflexión',
-    todas3.length === 6 && todas3[5].tipo === 'short' && todas3[5].guia.includes('«solidaridad»') && !todas3.some((p) => p.tipo === 'reflexion'));
+  check('18c) con short entregado: la 6ª pregunta es «Tu short filosófico» (con el campo de su unidad) en lugar de la reflexión',
+    todas3.length === 6 && todas3[5].tipo === 'short' && !!ETIQUETA && todas3[5].guia.includes(`${ETIQUETA}: «solidaridad»`) && !todas3.some((p) => p.tipo === 'reflexion'));
   await db.doc(`shorts/alu1_${T}`).delete();
   const plan3 = todas3.filter((p) => p.tipo === 'eje');
   const ejes3 = plan3.map((p) => p.id);

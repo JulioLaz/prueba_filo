@@ -2,6 +2,7 @@
   "_info": "Banco del examen oral con Aristóteles y del resumen final del tema «Aristóteles: La Lógica y la Sustancia». El examen lo lee la Cloud Function (examenIniciar) desde GitHub Pages; el resumen final lo muestra resumen_tema.html. Al editarlo y hacer push, ya se usa la versión nueva (no hace falta redeploy). En cada eje: guia y claves son para la IA (preguntar y corregir); resumen, palabras y ejemplo son para el alumno. Versión v1.0.0 (2026-11-24): examen nuevo.",
   "version": "1.0.0",
   "filosofo": "Aristóteles",
+  "unidad": "UNIDAD_I",
   "tema": "Aristóteles: los grados del saber, la lógica y el silogismo, la sustancia, materia y forma, acto y potencia y las cuatro causas",
   "intro": "Aristóteles (384–322 a. C.), discípulo de Platón y fundador del Liceo, rechazó las Ideas separadas y partió de lo sensible. Ordenó los saberes, creó la lógica (el Órganon y el silogismo) y explicó la realidad con la sustancia, materia y forma, acto y potencia y las cuatro causas.",
   "conceptosClave": "Liceo, grados del saber, ciencias teóricas, prácticas y productivas, Órganon, concepto, juicio, silogismo, término medio, validez, no contradicción, categorías, sustancia, accidentes, hilemorfismo, acto y potencia, cuatro causas, primer motor inmóvil",

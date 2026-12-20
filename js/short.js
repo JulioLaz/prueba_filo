@@ -1,26 +1,26 @@
 /**
  * js/short.js — Página del short filosófico del alumno (short.html?tema=<id>).
  *
- * - Muestra el estado de su short (sin entregar, en revisión, aprobado o para corregir con el
- *   motivo del docente) y carga la ficha guardada para corregirla.
- * - Formulario: enlace de YouTube con vista previa, título, firma, idea, valor, ejemplo, qué hizo
- *   la IA, declaración «sin rostro» (obligatoria) y canal del curso (opcional). Contadores de
- *   caracteres y errores claros antes de enviar. Al enviar vuelve a «En revisión».
- * - Galería: shorts aprobados del tema (miniatura que se convierte en el video al tocarla) con
- *   las reacciones «Me hizo pensar» / «Lo voy a aplicar»; en el propio no se reacciona.
- * - El docente ve el enlace «Revisar los shorts».
+ * - Lee themes/<tema>/examen.json: la unidad (enfoque de la misión y nombre del campo de la
+ *   ficha) y los títulos de los ejes (ideas del tema para elegir).
+ * - Muestra el estado del short: sin entregar, entregado, para corregir (con el motivo del
+ *   docente) o hecho (con hasta dónde llegó: el curso, la escuela o las redes). Hecho ya no se edita.
+ * - Ficha mínima: título, idea, campo de la unidad, «Lo compartí en el grupo» y «aceptaron
+ *   aparecer». Contadores de caracteres y errores claros antes de enviar.
+ * - El docente ve el enlace «Ver los shorts del curso».
  *
- * Versión: v1.0.0 (2026-12-19)
+ * Versión: v2.0.0 (2026-12-20) — guía por unidad y ficha mínima (sin YouTube ni galería)
+ * v1.0.0 (2026-12-19) — enlace de YouTube, ficha de autoría, galería y reacciones
  */
-import { auth, onAuthStateChanged, isCurrentUserAdmin, getCurrentUserData } from '/prueba_filo/firebase.js';
-import { LIMITES, ESTADOS, REACCIONES, VALORES, idDeYoutube, urlEmbed, urlMiniatura, validarFicha, escapar,
-  leerMiShort, guardarShort, galeria, reaccionar } from './shorts-datos.js';
+import { auth, onAuthStateChanged, isCurrentUserAdmin } from '/prueba_filo/firebase.js';
+import { LIMITES, ESTADOS, ALCANCES, UNIDADES, escalo, validarFicha, escapar, leerMiShort, guardarShort } from './shorts-datos.js';
 
 const TEMA = new URLSearchParams(location.search).get('tema') || '';
 const $ = (id) => document.getElementById(id);
-const CAMPOS = ['url', 'titulo', 'autor', 'idea', 'valor', 'ejemplo', 'ia'];
+const CAMPOS = ['titulo', 'idea', 'foco'];
 let usuario = null;
 let miShort = null;
+let unidad = null;
 
 // ---------- Encabezado ----------
 const info = (typeof TOPICS !== 'undefined' && TOPICS[TEMA]) || {};
@@ -28,9 +28,27 @@ const examen = (typeof EXAMEN_CONFIG !== 'undefined' && EXAMEN_CONFIG[TEMA]) || 
 $('subtitulo').textContent = [...new Set([info.name || TEMA, examen?.filosofo].filter(Boolean))].join(' · ');   // sin repetir (Aristóteles · Aristóteles)
 $('volver').href = TEMA ? `tema.html?tema=${encodeURIComponent(TEMA)}` : 'index.html';
 document.title = `Short filosófico · ${info.name || TEMA}`;
-$('valores').innerHTML = VALORES.map((v) => `<option value="${v}">`).join('');
 
-// ---------- Contadores y vista previa ----------
+// ---------- Misión según la unidad e ideas del tema (examen.json) ----------
+const listoTema = fetch(`/prueba_filo/themes/${encodeURIComponent(TEMA)}/examen.json`, { cache: 'no-cache' })
+  .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+  .then((banco) => {
+    unidad = UNIDADES[banco.unidad] ? banco.unidad : null;
+    const u = UNIDADES[unidad];
+    $('unidadNombre').textContent = u?.nombre || '';
+    $('enfoque').textContent = u?.enfoque || 'Tu video tiene que transmitir una idea filosófica de este tema.';
+    if (u) { $('focoNombre').textContent = u.campo; $('focoAyuda').textContent = u.ayuda; }
+    const ideas = (banco.ejes || []).map((e) => e.titulo).filter(Boolean);
+    $('ideas').innerHTML = ideas.map((t) => `<li>${escapar(t)}</li>`).join('');
+    $('panelIdeas').classList.toggle('oculto', !ideas.length);
+  })
+  .catch((err) => {
+    console.error('No se pudo leer el tema', err);
+    $('enfoque').textContent = 'No se pudo cargar la guía de este tema. Volvé a intentar más tarde.';
+    $('panelIdeas').classList.add('oculto');
+  });
+
+// ---------- Contadores ----------
 function contar(campo) {
   const el = document.querySelector(`.cuenta[data-para="${campo}"]`);
   if (!el) return;
@@ -39,66 +57,62 @@ function contar(campo) {
   el.textContent = n < min ? `${n} / mínimo ${min}` : `${n} / ${max}`;
   el.classList.toggle('falta', n < min);
 }
-function previa() {
-  const id = idDeYoutube($('url').value);
-  const marco = $('previa');
-  if (!id) { marco.classList.add('oculto'); marco.innerHTML = ''; marco.dataset.id = ''; return; }
-  if (marco.dataset.id === id) return;
-  marco.dataset.id = id;
-  marco.innerHTML = `<iframe src="${urlEmbed(id)}" title="Vista previa de tu short" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
-  marco.classList.remove('oculto');
-}
-Object.keys(LIMITES).forEach((c) => { $(c).addEventListener('input', () => contar(c)); contar(c); });
-$('url').addEventListener('input', previa);
+CAMPOS.forEach((c) => { $(c).addEventListener('input', () => contar(c)); contar(c); });
 
 // ---------- Estado ----------
 function mostrarEstado() {
   const est = miShort?.estado;
   const sello = $('sello');
   sello.className = `sello ${est || ''}`;
-  sello.textContent = est ? ESTADOS[est] : 'Sin entregar';
+  sello.textContent = est ? (ESTADOS[est] || est) : 'Sin entregar';
   const textos = {
-    pendiente: 'Lo recibió el profe. Cuando lo apruebe, aparece en la galería del curso. Podés corregirlo mientras tanto.',
-    aprobado: 'Ya está en la galería del curso. Si lo cambiás, vuelve a revisión.',
-    cambios: 'El profe te pidió cambios: corregilo y volvé a enviarlo.'
+    entregado: 'Lo recibió el profe. Podés corregir la ficha mientras tanto.',
+    cambios: 'El profe te pidió cambios: corregí la ficha y volvé a enviarla.',
+    hecho: miShort && escalo(miShort)
+      ? `¡Tu short llegó a ${ALCANCES[miShort.alcance]}! Ganaste dos claquetas en tu vitrina.`
+      : 'El profe lo marcó como hecho: ganaste una claqueta en tu vitrina. Si el curso lo valora, puede llegar a la escuela o a las redes.'
   };
-  $('estadoTexto').textContent = textos[est] || 'Hacé un video corto que transmita una idea de este tema. Es el cierre antes del examen oral.';
+  $('estadoTexto').textContent = textos[est] || 'Hacé un video corto con tu celular que transmita una idea de este tema. Es el cierre antes del examen oral.';
   const motivo = $('motivo');
   motivo.textContent = est === 'cambios' && miShort.motivo ? `Lo que pidió el profe: ${miShort.motivo}` : '';
   motivo.classList.toggle('oculto', !motivo.textContent);
-  $('enviar').textContent = miShort ? 'Enviar la corrección' : 'Enviar para revisión';
-  $('pautas').open = !miShort;
+  const cerrada = est === 'hecho';
+  $('campos').disabled = cerrada;
+  $('filaEnviar').classList.toggle('oculto', cerrada);
+  $('cerrada').classList.toggle('oculto', !cerrada);
+  $('enviar').textContent = miShort ? 'Guardar los cambios' : 'Enviar la ficha';
+  ['pautas', 'cuidados', 'entrega'].forEach((id) => { $(id).open = !miShort; });
 }
 
 function cargarFicha(s) {
   CAMPOS.forEach((c) => { $(c).value = s?.[c] || ''; });
-  $('sinRostro').checked = s?.sinRostro === true;
-  $('canal').checked = s?.canal === true;
-  Object.keys(LIMITES).forEach(contar);
-  previa();
+  $('compartido').checked = s?.compartido === true;
+  $('consentimiento').checked = s?.consentimiento === true;
+  CAMPOS.forEach(contar);
 }
 
 // ---------- Enviar ----------
 $('ficha').addEventListener('submit', async (e) => {
   e.preventDefault();
+  await listoTema;
   const ficha = Object.fromEntries(CAMPOS.map((c) => [c, $(c).value]));
-  ficha.sinRostro = $('sinRostro').checked;
-  ficha.canal = $('canal').checked;
-  const errores = validarFicha(ficha);
+  ficha.compartido = $('compartido').checked;
+  ficha.consentimiento = $('consentimiento').checked;
+  const errores = validarFicha(ficha, unidad);
+  if (!unidad) errores.push('No se pudo cargar la guía de este tema: volvé a intentar más tarde.');
   $('errores').innerHTML = errores.map((x) => `<li>${escapar(x)}</li>`).join('');
   $('listo').classList.add('oculto');
   if (errores.length) { $('errores').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-  if (!usuario) { $('errores').innerHTML = '<li>Iniciá sesión para enviar tu short.</li>'; return; }
+  if (!usuario) { $('errores').innerHTML = '<li>Iniciá sesión para enviar tu ficha.</li>'; return; }
   const btn = $('enviar');
   btn.disabled = true;
   try {
-    miShort = await guardarShort(usuario.uid, TEMA, ficha, miShort);
+    miShort = await guardarShort(usuario.uid, TEMA, unidad, ficha, miShort);
     // Se vuelve a leer para tener las fechas reales (la de creación se conserva al corregir)
     try { miShort = (await leerMiShort(usuario.uid, TEMA)) || miShort; } catch {}
     mostrarEstado();
-    $('listo').textContent = 'Enviado: quedó en revisión.';
+    $('listo').textContent = 'Listo: el profe ya puede ver tu ficha.';
     $('listo').classList.remove('oculto');
-    $('panelEstado').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (err) {
     console.error(err);
     $('errores').innerHTML = '<li>No se pudo enviar. Revisá tu conexión y volvé a intentar.</li>';
@@ -107,67 +121,10 @@ $('ficha').addEventListener('submit', async (e) => {
   }
 });
 
-// ---------- Galería ----------
-function htmlTarjeta(s) {
-  const propio = s.uid === usuario?.uid;
-  const reac = Object.entries(REACCIONES).map(([tipo, texto]) =>
-    `<button type="button" class="btn btn-sec reac" data-id="${escapar(s.id)}" data-tipo="${tipo}" aria-pressed="${s.mias.has(tipo)}"${propio ? ' disabled title="Es tu short"' : ''}>${texto} · <span>${s.reacciones[tipo]}</span></button>`).join('');
-  return `<article class="tarjeta" data-id="${escapar(s.id)}">
-    <button type="button" class="miniatura" data-video="${escapar(s.videoId)}" style="background-image:url('${urlMiniatura(s.videoId)}')" aria-label="Ver el short «${escapar(s.titulo)}»"><span>Ver</span></button>
-    <div class="cuerpo">
-      <h3>${escapar(s.titulo)}</h3>
-      <div class="meta">${escapar(s.autor)}${propio ? ' (vos)' : ''} · ${escapar(s.valor)}</div>
-      <p class="idea">${escapar(s.idea)}</p>
-      <div class="reacciones">${reac}</div>
-    </div>
-  </article>`;
-}
-
-let lista = [];
-async function cargarGaleria() {
-  const g = $('galeria');
-  if (!usuario) { g.innerHTML = '<p class="vacio">Iniciá sesión para ver los shorts del curso.</p>'; return; }
-  try {
-    lista = await galeria(TEMA, usuario.uid);
-    g.innerHTML = lista.length ? lista.map(htmlTarjeta).join('')
-      : '<p class="vacio">Todavía no hay shorts aprobados en este tema. ¡El tuyo puede ser el primero!</p>';
-  } catch (err) {
-    console.error(err);
-    g.innerHTML = '<p class="vacio">No se pudo cargar la galería. Volvé a intentar más tarde.</p>';
-  }
-}
-
-$('galeria').addEventListener('click', async (e) => {
-  const mini = e.target.closest('.miniatura');
-  if (mini) {
-    const marco = document.createElement('div');
-    marco.className = 'marco';
-    marco.innerHTML = `<iframe src="${urlEmbed(mini.dataset.video)}&autoplay=1" title="Short" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
-    mini.replaceWith(marco);
-    return;
-  }
-  const btn = e.target.closest('.reac');
-  if (!btn || btn.disabled || !usuario) return;
-  const s = lista.find((x) => x.id === btn.dataset.id);
-  const tipo = btn.dataset.tipo;
-  const poner = !s.mias.has(tipo);
-  btn.disabled = true;
-  try {
-    await reaccionar(s, usuario.uid, tipo, poner);
-    if (poner) { s.mias.add(tipo); s.reacciones[tipo]++; } else { s.mias.delete(tipo); s.reacciones[tipo]--; }
-    btn.setAttribute('aria-pressed', String(poner));
-    btn.querySelector('span').textContent = s.reacciones[tipo];
-  } catch (err) {
-    console.error(err);
-  } finally {
-    btn.disabled = false;
-  }
-});
-
 // ---------- Inicio ----------
 onAuthStateChanged(auth, async (user) => {
   usuario = user || null;
-  if (!user) { mostrarEstado(); cargarGaleria(); return; }
+  if (!user) { mostrarEstado(); return; }
   try {
     if (await isCurrentUserAdmin()) $('revisar').classList.remove('oculto');
   } catch {}
@@ -175,13 +132,5 @@ onAuthStateChanged(auth, async (user) => {
     miShort = await leerMiShort(user.uid, TEMA);
   } catch (err) { console.error(err); }
   if (miShort) cargarFicha(miShort);
-  else {
-    try {
-      const perfil = await getCurrentUserData();
-      $('autor').value = String(perfil?.nombres || '').trim().split(/\s+/)[0] || '';
-      contar('autor');
-    } catch {}
-  }
   mostrarEstado();
-  cargarGaleria();
 });

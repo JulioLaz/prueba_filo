@@ -2,6 +2,7 @@
   "_info": "Banco del examen oral con Pico della Mirandola y del resumen final del tema «Antropocentrismo: El Humano en el Centro del Universo». El examen lo lee la Cloud Function (examenIniciar) desde GitHub Pages; el resumen final lo muestra resumen_tema.html. Al editarlo y hacer push, ya se usa la versión nueva (no hace falta redeploy). En cada eje: guia y claves son para la IA (preguntar y corregir); resumen, palabras y ejemplo son para el alumno. Versión v1.0.0 (2026-11-25): examen nuevo; pide el video (xf96Q4NAdwY) con su cloze.",
   "version": "1.0.0",
   "filosofo": "Pico della Mirandola",
+  "unidad": "UNIDAD_III",
   "tema": "El antropocentrismo: del teocentrismo al Renacimiento, el humanismo, la dignidad del hombre, el dominio de la naturaleza y sus críticas",
   "intro": "Giovanni Pico della Mirandola (1463–1494), humanista del Renacimiento italiano, escribió el Discurso sobre la dignidad del hombre: el ser humano no tiene lugar fijo y es escultor de sí mismo. El antropocentrismo pone al ser humano en el centro: nace frente al teocentrismo medieval, trae la ciencia moderna y la dignidad humana, pero también el dominio de la naturaleza, hoy criticado por la ecología.",
   "conceptosClave": "antropocentrismo, Protágoras, teocentrismo, burguesía, imprenta, Renacimiento, perspectiva, Hombre de Vitruvio, humanismo, studia humanitatis, dignidad, camaleón, individuo, heliocentrismo, saber es poder, derechos humanos, antropocentrismo fuerte y débil, valor instrumental, androcentrismo, biocentrismo, valor intrínseco, Buen Vivir",

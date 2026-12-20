@@ -2,6 +2,7 @@
   "_info": "Banco del examen oral con Sócrates y del resumen final del tema Ética y Moral. El examen lo lee la Cloud Function (examenIniciar) desde GitHub Pages; el resumen final lo muestra resumen_tema.html. Al editarlo y hacer push, ya se usa la versión nueva (no hace falta redeploy). En cada eje: guia y claves son para la IA (preguntar y corregir); resumen, palabras y ejemplo son para el alumno. Versión v1.0.0 (2026-11-19): primera versión, alineada con las 17 secciones del material.",
   "version": "1.0.0",
   "filosofo": "Sócrates",
+  "unidad": "UNIDAD_III",
   "tema": "Ética y moral: cómo debemos vivir (libertad, responsabilidad y grandes corrientes éticas)",
   "intro": "La moral es el conjunto de normas y costumbres con las que vivimos; la ética es la reflexión filosófica que las examina y busca sus fundamentos. Sócrates, en la Atenas del siglo V a. C., hizo de esa pregunta su vida entera: ¿cómo debemos vivir? Hoy te examina sobre la diferencia entre ética y moral, la libertad y la responsabilidad, las grandes corrientes éticas y las herramientas para decidir bien.",
   "conceptosClave": "ética, moral, moral pensada y moral vivida, ethos, agente libre, responsabilidad, deontología, utilitarismo, ética de la virtud, ética del cuidado, velo de ignorancia, dilema ético, pruebas rápidas, falacia de tradición",

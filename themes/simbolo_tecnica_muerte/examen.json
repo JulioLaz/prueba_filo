@@ -2,6 +2,7 @@
   "_info": "Banco del examen oral con Ernst Cassirer y del resumen final del tema «Símbolo, Técnica y Muerte: ¿Qué nos hace humanos?». El examen lo lee la Cloud Function (examenIniciar) desde GitHub Pages; el resumen final lo muestra resumen_tema.html. Al editarlo y hacer push, ya se usa la versión nueva (no hace falta redeploy). En cada eje: guia y claves son para la IA (preguntar y corregir); resumen, palabras y ejemplo son para el alumno. Versión v1.0.0 (2026-11-24): examen nuevo; el examen lo toma Ernst Cassirer, que también conversa sobre Maliandi y Savater. Sin video todavía: cuando se agregue, sumar \"video\" a actividadesRequeridas.",
   "version": "1.0.0",
   "filosofo": "Ernst Cassirer",
+  "unidad": "UNIDAD_II",
   "tema": "¿Qué nos hace humanos? El animal simbólico (Cassirer), el animal técnico (Maliandi) y el ser que sabe que va a morir (Savater)",
   "intro": "Tres respuestas del siglo XX a qué nos hace humanos. Para Ernst Cassirer somos el animal simbólico: vivimos en un universo de lenguaje, mito, arte y ciencia. Para Ricardo Maliandi somos el animal técnico: seres carenciales que sobreviven con prótesis y deben usar su poder con responsabilidad. Para Fernando Savater somos el ser que sabe que va a morir, y esa finitud es la raíz de la libertad.",
   "conceptosClave": "animal simbólico, círculo funcional, sistema simbólico, señal, símbolo, formas simbólicas, ser carencial, prótesis, racionalidad instrumental, ética convergente, responsabilidad, ser mortal, muerte intransferible, finitud, proyecto vital",

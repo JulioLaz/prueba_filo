@@ -1,23 +1,25 @@
 /*
- * tools/pruebas/ver_shorts.mjs — Short filosófico en el navegador, con Firestore simulado en memoria
- * (window.__db: { 'coleccion/id': datos }).
+ * tools/pruebas/ver_shorts.mjs — Short filosófico (ficha mínima) en el navegador, con Firestore
+ * simulado en memoria (window.__db: { 'coleccion/id': datos }).
  *
  * Comprueba:
- *  - página del alumno (short.html): sin entregar con las pautas abiertas y la firma con su nombre
- *    de pila; errores claros con la ficha vacía; vista previa del video (youtube-nocookie) al pegar
- *    el enlace; al enviar se guarda en shorts/<uid>_<tema> «En revisión» y el botón pasa a
- *    «Enviar la corrección»; al corregir se conserva la fecha de creación;
- *  - galería: solo shorts aprobados del tema (no los pendientes ni los de otro tema), primero el
- *    más reaccionado; poner y sacar «Me hizo pensar» (documento en reacciones_shorts); el video se
- *    abre al tocar la miniatura; en el propio no se reacciona;
- *  - «Para corregir»: muestra lo que pidió el profe y carga la ficha;
- *  - página del docente (shorts_docente.html): resumen, filtro «En revisión», aprobar, pedir
- *    cambios con motivo; un alumno ve «solo para el docente»;
+ *  - página del alumno (short.html): misión e ideas según la unidad del examen.json (Unidad III:
+ *    «El valor moral que transmite»; I: «La pregunta filosófica…»; II: «Qué dice sobre el ser
+ *    humano»), pautas para el celular abiertas y sin campo de YouTube; errores claros con la ficha
+ *    vacía; al enviar se guarda en shorts/<uid>_<tema> «Entregado» con alcance «curso» y solo los
+ *    campos de la ficha; al corregir se conserva la fecha de creación;
+ *  - «Para corregir»: muestra lo que pidió el profe y carga la ficha (celular);
+ *  - «Hecho» (y llegó a la escuela): la ficha queda cerrada; un short de la versión vieja
+ *    («aprobado», con valor) se ve como hecho;
+ *  - página del docente (shorts_docente.html): resumen, filtro «Entregados», marcar como hecho,
+ *    alcance (curso, escuela, redes), pedir cambios con motivo, filtro por tema; un alumno ve
+ *    «solo para el docente»;
  *  - tarjeta del tema (tema.html): visible con el estado del short y «Abrir» lleva a short.html;
  *  - compu y celular sin desborde ni errores JS. Capturas en tools/pruebas/salida/short_*.png.
  *
  * Uso: node tools/pruebas/ver_shorts.mjs
- * Versión: v1.0.0 (2026-12-19)
+ * Versión: v2.0.0 (2026-12-20) — ficha mínima: guía por unidad, hecho y alcance (sin YouTube ni galería)
+ * v1.0.0 (2026-12-19)
  */
 import path from 'path';
 import { abrirNavegador, servirRepo, controles, BASE, SALIDA, STUB_FUNCTIONS, STUB_AUTH } from './comun.mjs';
@@ -56,23 +58,24 @@ const gstatic = (url) => (url.includes('firestore') ? MEMORIA + '\nexport functi
   : url.includes('functions') ? STUB_FUNCTIONS
     : url.includes('firebase-app') ? 'export function initializeApp(){ return {}; } export function getApp(){ return {}; }' : STUB_AUTH);
 
-const ficha = (uid, tema, estado, extra = {}) => ({ uid, tema, videoId: 'AbCdEfGhIjK', url: 'https://youtube.com/shorts/AbCdEfGhIjK',
-  titulo: `Short de ${uid}`, autor: uid === 'alu1' ? 'Ana' : 'Leo', idea: 'La virtud es un hábito que elige el término medio entre dos extremos; se aprende practicando todos los días.',
-  valor: 'respeto', ejemplo: 'Cuando discuto con un amigo no me callo ni grito: digo lo que pienso con calma.',
-  ia: 'La IA hizo las imágenes animadas; yo escribí el guion y elegí la idea.', sinRostro: true, canal: false, estado, motivo: '',
+const ficha = (uid, tema, estado, extra = {}) => ({ uid, tema, unidad: 'UNIDAD_III', titulo: `Short de ${uid}`,
+  idea: 'La virtud es un hábito que elige el término medio entre dos extremos; se aprende practicando.',
+  foco: 'respeto', compartido: true, consentimiento: true, estado, alcance: 'curso', motivo: '',
   creado: '2026-12-10T12:00:00.000Z', actualizado: '2026-12-10T12:00:00.000Z', ...extra });
+// Short de la versión anterior (YouTube): «aprobado», con valor y sin unidad ni alcance
+const VIEJO = { uid: 'otro1', tema: 'sartre', videoId: 'AbCdEfGhIjK', url: 'https://youtube.com/shorts/AbCdEfGhIjK', titulo: 'Short viejo',
+  autor: 'Leo', idea: 'Estamos condenados a ser libres: siempre elegimos, incluso cuando no elegimos.', valor: 'libertad',
+  ejemplo: 'Elegir qué estudiar.', ia: 'La IA hizo la voz.', sinRostro: true, canal: false, estado: 'aprobado', motivo: '',
+  creado: '2026-12-08T12:00:00.000Z', actualizado: '2026-12-08T12:00:00.000Z' };
 
 const BASE_DB = () => ({
   'users/alu1': { role: 'student', nombres: 'Ana Lucía', apellidos: 'Pérez', curso: '5° A' },
   'users/otro1': { role: 'student', nombres: 'Leo', apellidos: 'Gómez', curso: '5° B' },
   'users/otro2': { role: 'student', nombres: 'Sol', apellidos: 'Ruiz', curso: '5° A' },
-  [`shorts/otro1_${T}`]: ficha('otro1', T, 'aprobado', { titulo: 'El término medio' }),
-  [`shorts/otro2_${T}`]: ficha('otro2', T, 'aprobado', { titulo: 'Amistad verdadera', canal: true, actualizado: '2026-12-12T12:00:00.000Z' }),
-  [`shorts/otro3_${T}`]: ficha('otro3', T, 'pendiente', { titulo: 'Pendiente ajeno' }),
-  'shorts/otro1_sartre': ficha('otro1', 'sartre', 'aprobado', { titulo: 'Otro tema' }),
-  // «El término medio» tiene 2 reacciones: va primero aunque «Amistad verdadera» es más nuevo
-  [`reacciones_shorts/otro1_${T}__otro2__pensar`]: { uid: 'otro2', shortId: `otro1_${T}`, de: 'otro1', tema: T, tipo: 'pensar' },
-  [`reacciones_shorts/otro1_${T}__otro3__aplicar`]: { uid: 'otro3', shortId: `otro1_${T}`, de: 'otro1', tema: T, tipo: 'aplicar' }
+  [`shorts/otro1_${T}`]: ficha('otro1', T, 'hecho', { titulo: 'El término medio', alcance: 'escuela' }),
+  [`shorts/otro2_${T}`]: ficha('otro2', T, 'entregado', { titulo: 'Amistad verdadera', actualizado: '2026-12-12T12:00:00.000Z' }),
+  [`shorts/otro3_${T}`]: ficha('otro3', T, 'cambios', { titulo: 'Para corregir ajeno', motivo: 'Falta el ejemplo.' }),
+  'shorts/otro1_sartre': VIEJO
 });
 
 async function abrir(b, pagina, { uid = 'alu1', admin = false, datos = BASE_DB(), viewport = { width: 1280, height: 900 } } = {}) {
@@ -88,48 +91,55 @@ async function abrir(b, pagina, { uid = 'alu1', admin = false, datos = BASE_DB()
   return { page, errores, ctx };
 }
 const sinDesborde = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
-const galeriaVista = (page) => page.evaluate(() => [...document.querySelectorAll('#galeria .tarjeta')].map((t) => ({
-  id: t.dataset.id, titulo: t.querySelector('h3').textContent, meta: t.querySelector('.meta').textContent,
-  reac: [...t.querySelectorAll('.reac')].map((r) => ({ tipo: r.dataset.tipo, n: r.querySelector('span').textContent, on: r.getAttribute('aria-pressed'), off: r.disabled }))
-})));
+const vistaAlumno = (page) => page.evaluate(() => {
+  const $ = (id) => document.getElementById(id);
+  return { sello: $('sello').textContent, texto: $('estadoTexto').textContent, unidad: $('unidadNombre').textContent, enfoque: $('enfoque').textContent,
+    campo: $('focoNombre').textContent, ideas: document.querySelectorAll('#ideas li').length, pautas: $('pautas').open,
+    boton: $('enviar').textContent, cerrada: $('campos').disabled && $('filaEnviar').classList.contains('oculto') && !$('cerrada').classList.contains('oculto'),
+    titulo: $('titulo').value, foco: $('foco').value, compartido: $('compartido').checked,
+    youtube: !!document.querySelector('#url, iframe, #galeria'), sub: $('subtitulo').textContent, revisar: !$('revisar').classList.contains('oculto') };
+});
 
 async function main_ver_shorts() {
   const { check, fin } = controles();
   const b = await abrirNavegador();
 
-  // ---------- Alumno sin short: enviar ----------
+  // ---------- Alumno sin short: guía de la unidad y enviar la ficha ----------
   {
     const { page, errores, ctx } = await abrir(b, `short.html?tema=${T}`);
-    const ini = await page.evaluate(() => ({ sello: document.getElementById('sello').textContent, pautas: document.getElementById('pautas').open,
-      autor: document.getElementById('autor').value, boton: document.getElementById('enviar').textContent, sub: document.getElementById('subtitulo').textContent,
-      revisar: !document.getElementById('revisar').classList.contains('oculto') }));
-    check('alumno: «Sin entregar», pautas abiertas, firma con el nombre de pila', ini.sello === 'Sin entregar' && ini.pautas && ini.autor === 'Ana' && ini.boton === 'Enviar para revisión' && /Aristóteles/.test(ini.sub), JSON.stringify(ini));
-    check('alumno: no ve «Revisar los shorts»', !ini.revisar);
+    const ini = await vistaAlumno(page);
+    check('alumno: «Sin entregar», pautas abiertas y botón «Enviar la ficha»', ini.sello === 'Sin entregar' && ini.pautas && ini.boton === 'Enviar la ficha' && /Aristóteles/.test(ini.sub), JSON.stringify(ini));
+    check('Unidad III: misión ética y campo «El valor moral que transmite»', /Unidad III/.test(ini.unidad) && /valor moral/.test(ini.enfoque) && ini.campo === 'El valor moral que transmite', JSON.stringify(ini));
+    check('ideas del tema: los 12 ejes del examen', ini.ideas === 12, String(ini.ideas));
+    check('sin YouTube, vista previa ni galería; no ve «Ver los shorts del curso»', !ini.youtube && !ini.revisar);
+    check('las pautas dicen celular, WhatsApp del curso y no subirlo a redes', await page.evaluate(() => {
+      const t = document.body.innerText; return /celular/.test(t) && /WhatsApp del curso/.test(t) && /No lo subas a YouTube/.test(t) && /permisos de tus padres/.test(t); }));
     await page.screenshot({ path: path.join(SALIDA, 'short_alumno_compu.png'), fullPage: true });
 
     await page.click('#enviar');
     await page.waitForTimeout(300);
     const errs = await page.$$eval('#errores li', (l) => l.map((x) => x.textContent));
-    check('ficha vacía: errores claros y no guarda', errs.length >= 6 && errs.some((e) => /enlace de tu video/.test(e)) && errs.some((e) => /cara/.test(e))
-      && !(await page.evaluate(() => window.__escrituras?.length)), errs.join(' | '));
+    check('ficha vacía: errores claros y no guarda', errs.length === 5 && errs.some((e) => /El valor moral que transmite/.test(e)) && errs.some((e) => /WhatsApp/.test(e))
+      && errs.some((e) => /aceptaron/.test(e)) && !(await page.evaluate(() => window.__escrituras?.length)), errs.join(' | '));
 
-    await page.fill('#url', 'https://youtube.com/shorts/Zz9_Yy8-Xx7?feature=share');
-    await page.waitForTimeout(300);
-    const prev = await page.evaluate(() => document.querySelector('#previa iframe')?.src || '');
-    check('al pegar el enlace aparece la vista previa (youtube-nocookie)', prev.startsWith('https://www.youtube-nocookie.com/embed/Zz9_Yy8-Xx7'), prev);
     await page.fill('#titulo', 'Feliz no es tener, es ser');
-    await page.fill('#idea', 'Para Aristóteles la felicidad no es tener cosas sino vivir bien: actuar con virtud durante toda la vida, como un hábito.');
-    await page.fill('#valor', 'Dignidad');
-    await page.fill('#ejemplo', 'Estudiar todos los días un poco, aunque nadie me controle.');
-    await page.fill('#ia', 'La IA animó los dibujos; el guion y las ideas son míos.');
-    await page.check('#sinRostro');
+    await page.fill('#idea', 'Para Aristóteles la felicidad no es tener cosas sino vivir bien: actuar con virtud toda la vida.');
+    await page.fill('#foco', 'La felicidad');
+    await page.click('#enviar');
+    await page.waitForTimeout(300);
+    const errs2 = await page.$$eval('#errores li', (l) => l.map((x) => x.textContent));
+    check('sin las casillas: no guarda', errs2.length === 2 && !(await page.evaluate(() => window.__escrituras?.length)), errs2.join(' | '));
+    await page.check('#compartido');
+    await page.check('#consentimiento');
     await page.click('#enviar');
     await page.waitForTimeout(800);
-    const g = await page.evaluate((k) => ({ d: window.__db[k], sello: document.getElementById('sello').textContent, boton: document.getElementById('enviar').textContent,
-      listo: document.getElementById('listo').textContent }), `shorts/alu1_${T}`);
-    check('al enviar se guarda en revisión', g.d && g.d.estado === 'pendiente' && g.d.videoId === 'Zz9_Yy8-Xx7' && g.d.valor === 'dignidad' && g.d.sinRostro === true && g.d.canal === false
-      && g.d.uid === 'alu1' && g.d.tema === T && g.d.creado, JSON.stringify(g.d));
-    check('el estado pasa a «En revisión» y el botón a «Enviar la corrección»', g.sello === 'En revisión' && g.boton === 'Enviar la corrección' && /revisión/.test(g.listo), JSON.stringify(g));
+    const g = await page.evaluate((k) => ({ d: window.__db[k], v: { sello: document.getElementById('sello').textContent, boton: document.getElementById('enviar').textContent,
+      listo: document.getElementById('listo').textContent, pautas: document.getElementById('pautas').open } }), `shorts/alu1_${T}`);
+    const claves = Object.keys(g.d || {}).sort().join(',');
+    check('al enviar se guarda «entregado», alcance «curso», unidad III y solo los campos de la ficha', g.d && g.d.estado === 'entregado' && g.d.alcance === 'curso' && g.d.unidad === 'UNIDAD_III'
+      && g.d.foco === 'La felicidad' && g.d.compartido === true && g.d.consentimiento === true && g.d.uid === 'alu1' && g.d.tema === T && g.d.motivo === ''
+      && claves === 'actualizado,alcance,compartido,consentimiento,creado,estado,foco,idea,motivo,tema,titulo,uid,unidad', claves);
+    check('el estado pasa a «Entregado», el botón a «Guardar los cambios» y se cierran las pautas', g.v.sello === 'Entregado' && g.v.boton === 'Guardar los cambios' && /profe/.test(g.v.listo) && !g.v.pautas, JSON.stringify(g.v));
     const creado = g.d.creado;
     await page.waitForTimeout(50);
     await page.fill('#titulo', 'Feliz no es tener: es ser');
@@ -137,84 +147,96 @@ async function main_ver_shorts() {
     await page.waitForTimeout(800);
     const g2 = await page.evaluate((k) => window.__db[k], `shorts/alu1_${T}`);
     check('al corregir se conserva la fecha de creación', g2.titulo === 'Feliz no es tener: es ser' && g2.creado === creado && g2.actualizado !== creado, JSON.stringify([creado, g2.creado, g2.actualizado]));
-
-    // Galería
-    const gal = await galeriaVista(page);
-    check('galería: solo los aprobados del tema, primero el más reaccionado', gal.map((x) => x.titulo).join(',') === 'El término medio,Amistad verdadera', JSON.stringify(gal));
-    check('galería: cuenta las reacciones', gal[0].reac.map((r) => r.n).join(',') === '1,1' && gal[1].reac.map((r) => r.n).join(',') === '0,0');
-    await page.click(`#galeria .tarjeta[data-id="otro2_${T}"] .reac[data-tipo="pensar"]`);
-    await page.waitForTimeout(300);
-    let r = await page.evaluate((k) => !!window.__db[k], `reacciones_shorts/otro2_${T}__alu1__pensar`);
-    let gv = (await galeriaVista(page))[1].reac[0];
-    check('«Me hizo pensar»: guarda la reacción, suma 1 y queda marcado', r && gv.n === '1' && gv.on === 'true', JSON.stringify(gv));
-    await page.click(`#galeria .tarjeta[data-id="otro2_${T}"] .reac[data-tipo="pensar"]`);
-    await page.waitForTimeout(300);
-    r = await page.evaluate((k) => !!window.__db[k], `reacciones_shorts/otro2_${T}__alu1__pensar`);
-    gv = (await galeriaVista(page))[1].reac[0];
-    check('al tocarla otra vez se saca', !r && gv.n === '0' && gv.on === 'false', JSON.stringify(gv));
-    await page.click(`#galeria .tarjeta[data-id="otro1_${T}"] .miniatura`);
-    await page.waitForTimeout(300);
-    const vid = await page.evaluate((id) => document.querySelector(`#galeria .tarjeta[data-id="${id}"] iframe`)?.src || '', `otro1_${T}`);
-    check('al tocar la miniatura se abre el video', vid.includes('youtube-nocookie.com/embed/AbCdEfGhIjK') && vid.includes('autoplay=1'), vid);
-    await page.screenshot({ path: path.join(SALIDA, 'short_galeria.png'), fullPage: true });
     check('alumno compu: sin desborde', await sinDesborde(page));
     check('alumno: sin errores JS', errores.length === 0, errores.join(' | '));
     await ctx.close();
   }
 
-  // ---------- Para corregir ----------
+  // ---------- El campo cambia con la unidad ----------
+  for (const [tema, unidad, campo] of [['origen', 'Unidad I', 'La pregunta filosófica que deja tu video'], ['sartre', 'Unidad II', 'Qué dice sobre el ser humano']]) {
+    const { page, errores, ctx } = await abrir(b, `short.html?tema=${tema}`);
+    const v = await vistaAlumno(page);
+    check(`${unidad} (${tema}): su misión y el campo «${campo}»`, v.unidad.startsWith(unidad + ':') && v.campo === campo && v.ideas === 12, JSON.stringify(v));
+    check(`${unidad}: sin errores JS`, errores.length === 0, errores.join(' | '));
+    await ctx.close();
+  }
+
+  // ---------- Para corregir (celular) ----------
   {
-    const datos = { ...BASE_DB(), [`shorts/alu1_${T}`]: ficha('alu1', T, 'cambios', { motivo: 'Falta explicar por qué la idea se relaciona con el valor.' }) };
+    const datos = { ...BASE_DB(), [`shorts/alu1_${T}`]: ficha('alu1', T, 'cambios', { motivo: 'Falta explicar por qué la idea defiende ese valor.' }) };
     const { page, errores, ctx } = await abrir(b, `short.html?tema=${T}`, { datos, viewport: { width: 390, height: 844 } });
-    const s = await page.evaluate(() => ({ sello: document.getElementById('sello').textContent, motivo: document.getElementById('motivo').textContent,
-      visible: !document.getElementById('motivo').classList.contains('oculto'), titulo: document.getElementById('titulo').value,
-      url: document.getElementById('url').value, rostro: document.getElementById('sinRostro').checked, pautas: document.getElementById('pautas').open }));
-    check('«Para corregir»: muestra lo que pidió el profe y carga la ficha', s.sello === 'Para corregir' && s.visible && /por qué la idea/.test(s.motivo)
-      && s.titulo === 'Short de alu1' && s.url.includes('AbCdEfGhIjK') && s.rostro && !s.pautas, JSON.stringify(s));
+    const s = await page.evaluate(() => ({ motivo: document.getElementById('motivo').textContent, visible: !document.getElementById('motivo').classList.contains('oculto') }));
+    const v = await vistaAlumno(page);
+    check('«Para corregir»: muestra lo que pidió el profe y carga la ficha', v.sello === 'Para corregir' && s.visible && /defiende ese valor/.test(s.motivo)
+      && v.titulo === 'Short de alu1' && v.foco === 'respeto' && v.compartido && !v.pautas && !v.cerrada, JSON.stringify([s, v]));
     await page.screenshot({ path: path.join(SALIDA, 'short_alumno_celu.png'), fullPage: true });
     check('celular: sin desborde', await sinDesborde(page));
     check('para corregir: sin errores JS', errores.length === 0, errores.join(' | '));
     await ctx.close();
   }
 
-  // ---------- Su short aprobado en la galería ----------
+  // ---------- Hecho: la ficha queda cerrada ----------
   {
-    const datos = { ...BASE_DB(), [`shorts/alu1_${T}`]: ficha('alu1', T, 'aprobado', { titulo: 'Mi short aprobado' }) };
+    const datos = { ...BASE_DB(), [`shorts/alu1_${T}`]: ficha('alu1', T, 'hecho', { alcance: 'escuela' }) };
     const { page, errores, ctx } = await abrir(b, `short.html?tema=${T}`, { datos });
-    const gal = await galeriaVista(page);
-    const mio = gal.find((x) => x.id === `alu1_${T}`);
-    check('aprobado: su short está en la galería con «(vos)» y sin poder reaccionar', mio && /\(vos\)/.test(mio.meta) && mio.reac.every((x) => x.off), JSON.stringify(mio));
-    check('aprobado: sello «Aprobado»', (await page.textContent('#sello')) === 'Aprobado');
-    check('aprobado: sin errores JS', errores.length === 0, errores.join(' | '));
+    const v = await vistaAlumno(page);
+    check('hecho y llegó a la escuela: sello «Hecho», dos claquetas y la ficha cerrada', v.sello === 'Hecho' && /llegó a la escuela/.test(v.texto) && /dos claquetas/.test(v.texto) && v.cerrada, JSON.stringify(v));
+    await page.screenshot({ path: path.join(SALIDA, 'short_hecho.png'), fullPage: true });
+    check('hecho: sin errores JS', errores.length === 0, errores.join(' | '));
     await ctx.close();
+    const { page: p2, errores: e2, ctx: c2 } = await abrir(b, 'short.html?tema=sartre', { uid: 'otro1' });
+    const v2 = await vistaAlumno(p2);
+    check('short de la versión vieja («aprobado» con valor): se ve como hecho con su valor', v2.sello === 'Hecho' && v2.foco === 'libertad' && v2.cerrada && /una claqueta/.test(v2.texto), JSON.stringify(v2));
+    check('versión vieja: sin errores JS', e2.length === 0, e2.join(' | '));
+    await c2.close();
   }
 
   // ---------- Docente ----------
   {
-    const datos = { ...BASE_DB(), [`shorts/alu1_${T}`]: ficha('alu1', T, 'pendiente', { titulo: 'Para revisar', actualizado: '2026-12-18T12:00:00.000Z' }) };
+    const datos = { ...BASE_DB(), [`shorts/alu1_${T}`]: ficha('alu1', T, 'entregado', { titulo: 'Para revisar', actualizado: '2026-12-18T12:00:00.000Z' }) };
     const { page, errores, ctx } = await abrir(b, 'shorts_docente.html', { uid: 'docente', admin: true, datos });
-    const res = await page.$$eval('#resumen .dato', (l) => l.map((x) => x.innerText.replace(/\s+/g, ' ').trim()));
-    check('docente: resumen (2 en revisión, 0 para corregir, 3 aprobados, 1 acepta el canal)', res.join(' | ') === '2 En revisión | 0 Para corregir | 3 Aprobados | 1 Aceptan el canal del curso', res.join(' | '));
+    const res = () => page.$$eval('#resumen .dato', (l) => l.map((x) => x.innerText.replace(/\s+/g, ' ').trim()).join(' | '));
+    let r = await res();
+    check('docente: resumen (2 entregados, 1 para corregir, 2 hechos, 1 en la escuela, 0 en redes)', r === '2 Entregados | 1 Para corregir | 2 Hechos | 1 Llegaron a la escuela | 0 Llegaron a las redes', r);
     let ids = await page.$$eval('#lista .short', (l) => l.map((x) => x.dataset.id));
-    check('docente: por defecto muestra los que están en revisión (el más nuevo primero)', ids.join(',') === `alu1_${T},otro3_${T}`, ids.join(','));
-    const meta = await page.textContent(`#lista .short[data-id="alu1_${T}"] .meta`);
-    check('docente: nombre real, curso, firma y tema', /Pérez, Ana Lucía/.test(meta) && /5° A/.test(meta) && /firma «Ana»/.test(meta), meta.replace(/\s+/g, ' '));
+    check('docente: por defecto muestra los entregados (el más nuevo primero)', ids.join(',') === `alu1_${T},otro2_${T}`, ids.join(','));
+    const art = await page.evaluate((id) => { const a = document.querySelector(`#lista .short[data-id="${id}"]`);
+      return { meta: a.querySelector('.meta').textContent.replace(/\s+/g, ' '), dts: [...a.querySelectorAll('dt')].map((x) => x.textContent), video: !!a.querySelector('iframe, .miniatura') }; }, `alu1_${T}`);
+    check('docente: nombre real, curso, tema y unidad; campo de la unidad y las casillas; sin video', /Pérez, Ana Lucía/.test(art.meta) && /5° A/.test(art.meta) && /Unidad III/.test(art.meta)
+      && art.dts.join('|') === 'Idea del tema|El valor moral que transmite|Lo compartió en el grupo|Los que aparecen aceptaron' && !art.video, JSON.stringify(art));
     await page.screenshot({ path: path.join(SALIDA, 'short_docente.png'), fullPage: true });
-    await page.click(`#lista .short[data-id="alu1_${T}"] button[data-accion="aprobar"]`);
+    await page.click(`#lista .short[data-id="alu1_${T}"] button[data-accion="hecho"]`);
     await page.waitForTimeout(300);
     let d = await page.evaluate((k) => ({ s: window.__db[k], esc: window.__escrituras }), `shorts/alu1_${T}`);
-    check('aprobar: estado aprobado y solo cambia estado, motivo y revisado', d.s.estado === 'aprobado' && d.s.revisado && d.esc.at(-1)[2] === 'estado,motivo,revisado', JSON.stringify(d.esc));
+    check('marcar como hecho: solo cambia estado, motivo y revisado', d.s.estado === 'hecho' && d.s.revisado && d.esc.at(-1)[2] === 'estado,motivo,revisado', JSON.stringify(d.esc));
     ids = await page.$$eval('#lista .short', (l) => l.map((x) => x.dataset.id));
-    check('aprobado: sale de la lista «En revisión»', ids.join(',') === `otro3_${T}`, ids.join(','));
-    await page.click(`#lista .short[data-id="otro3_${T}"] button[data-accion="cambios"]`);
-    await page.click(`#lista .short[data-id="otro3_${T}"] button[data-accion="enviar-cambios"]`);
-    await page.waitForTimeout(200);
-    check('pedir cambios sin motivo: no guarda', (await page.evaluate((k) => window.__db[k].estado, `shorts/otro3_${T}`)) === 'pendiente');
-    await page.fill(`#lista .short[data-id="otro3_${T}"] textarea`, 'Sacá la voz: tiene que ser con voz sintética.');
-    await page.click(`#lista .short[data-id="otro3_${T}"] button[data-accion="enviar-cambios"]`);
+    check('hecho: sale de la lista de entregados', ids.join(',') === `otro2_${T}`, ids.join(','));
+    await page.selectOption('#fEstado', 'hecho');
+    ids = await page.$$eval('#lista .short', (l) => l.map((x) => x.dataset.id));
+    check('filtro «Hechos»: el nuevo, el de la escuela y el de la versión vieja', ids.join(',') === `alu1_${T},otro1_${T},otro1_sartre`, ids.join(','));
+    const alc = await page.$$eval(`#lista .short[data-id="otro1_${T}"] button[data-accion="alcance"]`, (l) => l.map((x) => `${x.textContent}:${x.getAttribute('aria-pressed')}`));
+    check('hecho: botones de alcance con el actual marcado', alc.join(',') === 'El curso:false,La escuela:true,Las redes:false', alc.join(','));
+    await page.click(`#lista .short[data-id="alu1_${T}"] button[data-alcance="redes"]`);
     await page.waitForTimeout(300);
-    d = await page.evaluate((k) => window.__db[k], `shorts/otro3_${T}`);
-    check('pedir cambios: estado «Para corregir» con el motivo', d.estado === 'cambios' && /voz sintética/.test(d.motivo), JSON.stringify(d));
+    d = await page.evaluate((k) => ({ s: window.__db[k], esc: window.__escrituras }), `shorts/alu1_${T}`);
+    check('alcance «Las redes»: solo cambia alcance y revisado', d.s.alcance === 'redes' && d.esc.at(-1)[2] === 'alcance,revisado', JSON.stringify(d.esc));
+    r = await res();
+    check('el resumen cuenta el que llegó a las redes', r === '1 Entregados | 1 Para corregir | 3 Hechos | 1 Llegaron a la escuela | 1 Llegaron a las redes', r);
+    check('la tarjeta muestra «Llegó a las redes»', /Llegó a las redes/.test(await page.textContent(`#lista .short[data-id="alu1_${T}"] .cab`)));
+    await page.click('#lista .short[data-id="otro1_sartre"] button[data-alcance="escuela"]');
+    await page.waitForTimeout(300);
+    d = await page.evaluate(() => window.__db['shorts/otro1_sartre']);
+    check('el short viejo también se puede escalar (estado sin tocar)', d.alcance === 'escuela' && d.estado === 'aprobado', JSON.stringify(d));
+    await page.selectOption('#fEstado', 'entregado');
+    await page.click(`#lista .short[data-id="otro2_${T}"] button[data-accion="cambios"]`);
+    await page.click(`#lista .short[data-id="otro2_${T}"] button[data-accion="enviar-cambios"]`);
+    await page.waitForTimeout(200);
+    check('pedir cambios sin motivo: no guarda', (await page.evaluate((k) => window.__db[k].estado, `shorts/otro2_${T}`)) === 'entregado');
+    await page.fill(`#lista .short[data-id="otro2_${T}"] textarea`, 'Contá qué valor moral defiende la idea.');
+    await page.click(`#lista .short[data-id="otro2_${T}"] button[data-accion="enviar-cambios"]`);
+    await page.waitForTimeout(300);
+    d = await page.evaluate((k) => window.__db[k], `shorts/otro2_${T}`);
+    check('pedir cambios: estado «Para corregir» con el motivo', d.estado === 'cambios' && /valor moral/.test(d.motivo), JSON.stringify(d));
     await page.selectOption('#fEstado', '');
     await page.selectOption('#fTema', 'sartre');
     ids = await page.$$eval('#lista .short', (l) => l.map((x) => x.dataset.id));
@@ -222,6 +244,7 @@ async function main_ver_shorts() {
     check('docente: sin errores JS', errores.length === 0, errores.join(' | '));
     await ctx.close();
     const { page: pc, errores: ec, ctx: cc } = await abrir(b, 'shorts_docente.html', { uid: 'docente', admin: true, datos, viewport: { width: 390, height: 844 } });
+    await pc.selectOption('#fEstado', '');
     check('docente en celular: sin desborde ni errores JS', await sinDesborde(pc) && ec.length === 0, ec.join(' | '));
     await pc.screenshot({ path: path.join(SALIDA, 'short_docente_celu.png'), fullPage: true });
     await cc.close();
@@ -232,22 +255,24 @@ async function main_ver_shorts() {
   }
 
   // ---------- Tarjeta del tema ----------
-  for (const [estado, texto] of [[null, 'Sin entregar · cierre antes del examen'], ['pendiente', 'En revisión'], ['aprobado', 'Aprobado · en la galería'], ['cambios', 'Para corregir']]) {
+  for (const [estado, alcance, texto] of [[null, null, 'Sin entregar · cierre antes del examen'], ['entregado', 'curso', 'Entregado'], ['cambios', 'curso', 'Para corregir'],
+    ['hecho', 'curso', 'Hecho'], ['hecho', 'escuela', 'Hecho · llegó a la escuela'], ['aprobado', undefined, 'Hecho']]) {
     const datos = BASE_DB();
-    if (estado) datos[`shorts/alu1_${T}`] = ficha('alu1', T, estado);
+    if (estado) datos[`shorts/alu1_${T}`] = ficha('alu1', T, estado, { alcance });
     const { page, errores, ctx } = await abrir(b, `tema.html?tema=${T}&theme=${T}`, { datos, viewport: { width: 1150, height: 1300 } });
     await page.waitForTimeout(1500);
     const c = await page.evaluate(() => { const k = document.getElementById('shortCard');
-      return { visible: getComputedStyle(k).display !== 'none', st: document.getElementById('statusShort').textContent, cls: k.className,
+      return { visible: getComputedStyle(k).display !== 'none', st: document.getElementById('statusShort').textContent, cls: k.className, p: k.querySelector('p').textContent,
         antesDelExamen: !!(k.compareDocumentPosition(document.getElementById('examenCard')) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
-    check(`tema (${estado || 'sin short'}): tarjeta visible antes del examen con «${texto}»`, c.visible && c.st === texto && c.antesDelExamen
-      && c.cls.includes('short-aprobado') === (estado === 'aprobado'), JSON.stringify(c));
-    if (estado === 'pendiente') {
+    const nombre = `tema (${estado || 'sin short'}${alcance && alcance !== 'curso' ? ` + ${alcance}` : ''})`;
+    check(`${nombre}: tarjeta visible antes del examen con «${texto}»`, c.visible && c.st === texto && c.antesDelExamen && /celular/.test(c.p)
+      && c.cls.includes('short-aprobado') === (estado === 'hecho' || estado === 'aprobado'), JSON.stringify(c));
+    if (estado === 'entregado') {
       await page.locator('#shortCard').screenshot({ path: path.join(SALIDA, 'short_tarjeta_tema.png') });
       await Promise.all([page.waitForURL(/short\.html/), page.click('#goShort')]);
       check('«Abrir» va a short.html con el tema', page.url().includes(`/short.html?tema=${T}`), page.url());
     }
-    check(`tema (${estado || 'sin short'}): sin errores JS`, errores.length === 0, errores.join(' | '));
+    check(`${nombre}: sin errores JS`, errores.length === 0, errores.join(' | '));
     await ctx.close();
   }
 

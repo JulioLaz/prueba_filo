@@ -1,16 +1,18 @@
 <!DOCTYPE html>
 <!--
-  shorts_docente.html — Revisión de los shorts filosóficos (solo el docente).
+  shorts_docente.html — Shorts filosóficos del curso (solo el docente).
 
-  Lista los shorts de los alumnos (por defecto, los que están «En revisión»), con filtros por estado
-  y por tema. Cada uno muestra el alumno (nombre real y curso), el tema, el video (se carga al tocar
-  la miniatura), la ficha de autoría (idea, valor, ejemplo, qué hizo la IA), si declaró «sin rostro»
-  y si acepta el canal del curso. Botones: «Aprobar» (pasa a la galería del tema y suma una
-  claqueta a su vitrina) y «Pedir cambios» con un motivo que el alumno ve en su página.
+  Los alumnos hacen el video con el celular y lo comparten en el grupo de WhatsApp del curso; acá
+  llega la ficha mínima. Lista quién entregó (por defecto, los «Entregados»), con filtros por
+  estado y por tema. Cada uno muestra el alumno (nombre real y curso), el tema y la unidad, el
+  título, la idea, el campo de la unidad y las dos casillas. Botones: «Marcar como hecho» (suma
+  una claqueta a su vitrina), «Pedir cambios» con un motivo que el alumno ve en su página y, en
+  los hechos, hasta dónde llegó: el curso, la escuela o las redes (escalar suma otra claqueta).
 
-  Datos: shorts (reglas: el docente solo cambia estado, motivo y revisado) y users (nombres).
+  Datos: shorts (reglas: el docente solo cambia estado, motivo, alcance y revisado) y users (nombres).
   Uso: shorts_docente.html[?tema=<id>]
-  Versión: v1.0.0 (2026-12-19)
+  Versión: v2.0.0 (2026-12-20) — ficha mínima: hecho, pedir cambios y alcance (sin video ni YouTube)
+  v1.0.0 (2026-12-19) — revisión con el video de YouTube, aprobar o pedir cambios
 -->
 <html lang="es">
 <head>
@@ -18,19 +20,20 @@
   <meta name="author" content="Julio Alberto Lazarte">
   <meta name="copyright" content="© 2023–2026 Julio Alberto Lazarte. Todos los derechos reservados.">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Shorts filosóficos: revisión</title>
+  <title>Shorts filosóficos del curso</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎞️</text></svg>">
   <style>
     :root{--bg:#0b1220;--card:#111827;--card2:#161f33;--line:#273250;--text:#e5e7eb;--muted:#9ca3af}
     *{box-sizing:border-box}
     body{margin:0;background:var(--bg);color:var(--text);font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;line-height:1.5}
-    .wrap{max-width:1100px;margin:0 auto;padding:16px}
+    .wrap{max-width:1000px;margin:0 auto;padding:16px}
     header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
     h1{margin:0;font-size:1.35rem}
     .sub{color:var(--muted);font-size:.92rem;margin:0}
     button,.btn,select,textarea{appearance:none;background-color:rgba(128,90,213,.14);border:1px solid rgba(167,139,250,.55);color:#ddd6fe;padding:.45rem .8rem;border-radius:6px;font-weight:600;font-size:.9rem;font-family:inherit;text-decoration:none}
     button,.btn{cursor:pointer}
     button[disabled]{opacity:.55;cursor:default}
+    button[aria-pressed="true"]{background-color:#805ad5;border-color:#805ad5;color:#fff}
     select option{background:#111827}
     .btn-primary{background-color:#805ad5;border-color:#805ad5;color:#fff}
     .filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -38,28 +41,27 @@
     .dato{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
     .dato .n{font-size:1.35rem;font-weight:800}
     .dato .l{color:var(--muted);font-size:.85rem}
-    .short{display:grid;grid-template-columns:200px 1fr;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
-    .marco,.miniatura{width:200px;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:#000 center/cover no-repeat;border:0;padding:0;position:relative;display:block}
-    .marco iframe{width:100%;height:100%;border:0}
-    .miniatura{cursor:pointer}
-    .miniatura span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#805ad5;color:#fff;border-radius:999px;padding:7px 14px}
+    .short{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
     .cab{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
     .cab h2{margin:0;font-size:1.05rem}
     .sello{font-size:.78rem;font-weight:700;border-radius:999px;padding:2px 10px}
-    .sello.pendiente{background:rgba(245,158,11,.15);color:#fcd34d}
-    .sello.aprobado{background:rgba(16,185,129,.18);color:#6ee7b7}
+    .sello.entregado{background:rgba(245,158,11,.15);color:#fcd34d}
+    .sello.hecho{background:rgba(16,185,129,.18);color:#6ee7b7}
     .sello.cambios{background:rgba(239,68,68,.16);color:#fca5a5}
+    .sello.alcance{background:rgba(128,90,213,.22);color:#ddd6fe}
     .meta{color:var(--muted);font-size:.88rem;margin:2px 0 8px}
-    dl{margin:0;display:grid;grid-template-columns:150px 1fr;gap:4px 10px;font-size:.92rem}
+    dl{margin:0;display:grid;grid-template-columns:190px 1fr;gap:4px 10px;font-size:.92rem}
     dt{color:var(--muted)}
     dd{margin:0}
-    .acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:flex-start}
+    .acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+    .alcances{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    .alcances span{color:var(--muted);font-size:.88rem}
     textarea{width:100%;min-height:60px;color:var(--text);background:#0d1528;font-weight:400}
     .pedido{display:grid;gap:6px;flex-basis:100%}
     .oculto{display:none !important}
     .aviso{color:var(--muted)}
     a{color:#c4b5fd}
-    @media (max-width:640px){.short{grid-template-columns:1fr}.marco,.miniatura{width:100%;max-width:240px}dl{grid-template-columns:1fr}dt{margin-top:6px}}
+    @media (max-width:640px){dl{grid-template-columns:1fr}dt{margin-top:6px}}
   </style>
   <script src="/prueba_filo/temas_data.js"></script>
 </head>
@@ -67,8 +69,8 @@
   <div class="wrap">
     <header>
       <div>
-        <h1>Shorts filosóficos</h1>
-        <p class="sub">Revisá los shorts de los alumnos: aprobá los que van a la galería del tema o pedí cambios.</p>
+        <h1>Shorts filosóficos del curso</h1>
+        <p class="sub">Los videos están en el grupo de WhatsApp del curso. Acá ves las fichas: marcá los hechos, pedí cambios y anotá hasta dónde llegó cada uno.</p>
       </div>
       <a class="btn" href="index.html">Volver al inicio</a>
     </header>
@@ -77,9 +79,9 @@
       <div class="resumen" id="resumen"></div>
       <div class="filtros">
         <select id="fEstado" aria-label="Estado">
-          <option value="pendiente">En revisión</option>
+          <option value="entregado">Entregados</option>
           <option value="cambios">Para corregir</option>
-          <option value="aprobado">Aprobados</option>
+          <option value="hecho">Hechos</option>
           <option value="">Todos</option>
         </select>
         <select id="fTema" aria-label="Tema"><option value="">Todos los temas</option></select>

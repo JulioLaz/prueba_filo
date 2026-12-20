@@ -2,6 +2,7 @@
   "_info": "Banco del examen oral con Friedrich Nietzsche y del resumen final del tema «Nietzsche: La Muerte de Dios y el Superhombre». El examen lo lee la Cloud Function (examenIniciar) desde GitHub Pages; el resumen final lo muestra resumen_tema.html. Al editarlo y hacer push, ya se usa la versión nueva (no hace falta redeploy). En cada eje: guia y claves son para la IA (preguntar y corregir); resumen, palabras y ejemplo son para el alumno. Versión v1.0.0 (2026-11-25): examen nuevo; pide el video (FbvXaVJTKrU) con su cloze.",
   "version": "1.0.0",
   "filosofo": "Friedrich Nietzsche",
+  "unidad": "UNIDAD_II",
   "tema": "Nietzsche: la muerte de Dios, el nihilismo, la genealogía de la moral, la voluntad de poder, el eterno retorno y el superhombre",
   "intro": "Friedrich Nietzsche (1844–1900) anunció que «Dios ha muerto»: los fundamentos de la verdad y la moral de Occidente se derrumbaron y llegó el nihilismo. Criticó la moral del rebaño, nacida del resentimiento, y propuso crear valores nuevos desde la voluntad de poder. El eterno retorno pone a prueba si afirmamos la vida, y el superhombre, fiel a la tierra, supera al último hombre.",
   "conceptosClave": "muerte de Dios, nihilismo pasivo y activo, genealogía, moral noble, moral de esclavos, resentimiento, moral del rebaño, voluntad de poder, eterno retorno, amor fati, último hombre, tres transformaciones, superhombre, fidelidad a la tierra",

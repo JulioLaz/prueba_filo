@@ -2,6 +2,7 @@
   "_info": "Banco del examen oral con Platón y del resumen final del tema «Platón: El Mundo de las Ideas y la Caverna». El examen lo lee la Cloud Function (examenIniciar) desde GitHub Pages; el resumen final lo muestra resumen_tema.html. Al editarlo y hacer push, ya se usa la versión nueva (no hace falta redeploy). En cada eje: guia y claves son para la IA (preguntar y corregir); resumen, palabras y ejemplo son para el alumno. Versión v1.0.0 (2026-11-24): examen nuevo.",
   "version": "1.0.0",
   "filosofo": "Platón",
+  "unidad": "UNIDAD_I",
   "tema": "Platón: la teoría de las Ideas, la Idea del Bien, la línea dividida, la alegoría de la caverna y el rey filósofo",
   "intro": "Platón (427–347 a. C.), discípulo de Sócrates, buscó algo firme en un mundo que cambia: las Ideas, realidades eternas que capta la razón, con la Idea del Bien en la cima. La línea dividida y la alegoría de la caverna muestran el camino de la opinión a la ciencia, gracias a la educación y la dialéctica; por eso, en La República, debe gobernar el filósofo.",
   "conceptosClave": "Idea, mundo sensible, mundo inteligible, participación, Demiurgo, Idea del Bien, símil del Sol, línea dividida, doxa, episteme, alegoría de la caverna, conversión, dialéctica, rey filósofo, Academia",

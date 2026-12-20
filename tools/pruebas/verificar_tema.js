@@ -13,7 +13,8 @@
  *  - video: youtubeId válido (11 caracteres), endTime que alcance al último hueco del cloze y pistas
  *    (getHintForItem y videoHints en cada frase);
  *  - examen: si el tema está en EXAMEN_CONFIG, examen.json completo (12 ejes, 8 casos,
- *    5 reflexiones, 6 aperturas, 8 de práctica) y con el mismo filósofo.
+ *    5 reflexiones, 6 aperturas, 8 de práctica), con el mismo filósofo y la misma unidad que la
+ *    tarjeta de js/main.js (la usan el short filosófico y su pregunta en el examen).
  *
  *  - temas con actividades propias (ACTIVIDADES_TEMA, p. ej. linea_tiempo): solo pide los
  *    archivos de esas actividades; revisa hitos.js (campos, ejes, épocas, ids únicos),
@@ -24,7 +25,8 @@
  *    fragmentos y citas {f:…} que existan en el material, y que esté en PRUEBAS_ESCRITAS.
  *
  * Uso:  node tools/pruebas/verificar_tema.js etica_aristoteles [otro_tema ...]
- * Versión: v1.5.0 (2026-12-14) — el material del cuestionario (contentFile) tiene que ser el del tema
+ * Versión: v1.6.0 (2026-12-20) — examen.json tiene que tener la unidad de la tarjeta (short filosófico)
+ * v1.5.0 (2026-12-14) — el material del cuestionario (contentFile) tiene que ser el del tema
  * v1.4.0 (2026-12-14) — el tema tiene que estar en TOPICS (cabecera del hub)
  * v1.3.0 (2026-12-02) — el cloze tiene que tener getHintForItem y pistas en cada frase
  * v1.2.0 (2026-11-30) — prueba escrita para imprimir
@@ -227,6 +229,8 @@ function main_verificar_tema() {
         const esperado = { ejes: 12, casos: 8, reflexiones: 5, aperturas: 6, practica: 8 };
         for (const [k, n] of Object.entries(esperado)) if ((b[k] || []).length !== n) prob(`examen: ${(b[k] || []).length} ${k} (el estándar es ${n})`);
         if (b.filosofo !== ex.filosofo) prob(`examen: examen.json dice "${b.filosofo}" y EXAMEN_CONFIG "${ex.filosofo}"`);
+        const unidad = (tarjeta?.[0].match(/difficulty:\s*['"](\w+)['"]/) || [])[1];
+        if (b.unidad !== unidad) prob(`examen: examen.json dice unidad "${b.unidad}" y la tarjeta de main.js "${unidad}"`);
         (b.ejes || []).forEach((e) => ['guia', 'claves', 'resumen', 'palabras', 'ejemplo'].forEach((k) => { if (!e[k] || !e[k].length) prob(`examen: el eje ${e.id} no tiene ${k}`); }));
         info.push(`examen con ${b.filosofo}`);
         if (ACTS) {

@@ -2,6 +2,7 @@
   "_info": "Banco del examen oral con Sócrates y del resumen final del tema «Sócrates: El Giro Antropológico y la Mayéutica». El examen lo lee la Cloud Function (examenIniciar) desde GitHub Pages; el resumen final lo muestra resumen_tema.html. Al editarlo y hacer push, ya se usa la versión nueva (no hace falta redeploy). En cada eje: guia y claves son para la IA (preguntar y corregir); resumen, palabras y ejemplo son para el alumno. Versión v1.0.0 (2026-11-24): examen nuevo.",
   "version": "1.0.0",
   "filosofo": "Sócrates",
+  "unidad": "UNIDAD_I",
   "tema": "Sócrates: el giro antropológico, el método socrático (ironía y mayéutica) y el intelectualismo moral",
   "intro": "Sócrates (470–399 a. C.) llevó la filosofía de la naturaleza al ser humano: el giro antropológico. Frente al relativismo de los sofistas, buscó con el diálogo definiciones universales, usando la ironía y la mayéutica. Enseñó que la virtud es conocimiento y que nadie hace el mal a sabiendas, y murió siendo coherente con sus ideas.",
   "conceptosClave": "giro antropológico, sofistas, relativismo, retórica, conócete a ti mismo, alma, ironía, solo sé que no sé nada, mayéutica, definición universal, intelectualismo moral, virtud, ignorancia, eudaimonía, cicuta",

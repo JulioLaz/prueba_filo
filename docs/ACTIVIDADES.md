@@ -129,7 +129,7 @@ Números de los temas ya revisados (salen de `node tools/pruebas/verificar_tema.
 
 - **Motor:** `dialogo/examen.html` + Cloud Functions `examenEstado`, `examenIniciar` y `examenResponder` (ver `docs/ARQUITECTURA.md` §7). El tema tiene que estar en `EXAMEN_CONFIG` (`temas_data.js`).
 - **Formato del banco:**
-  - `_info` y `version`; `filosofo` (igual que en `EXAMEN_CONFIG`); `tema` (título largo); `intro`;
+  - `_info` y `version`; `filosofo` (igual que en `EXAMEN_CONFIG`); `unidad` (`UNIDAD_I/II/III`, igual que la tarjeta de `js/main.js`: la usan el short y su pregunta); `tema` (título largo); `intro`;
   - `conceptosClave` (vocabulario que la IA tiene en cuenta al corregir);
   - `notaAprobacion` (6), `intentosPorDia` (2), `minimoPorActividad` (60), `actividadesRequeridas` (`["quiz","caza","video","cruci","material","mapa"]`), `cantidadEjes` (4);
   - `aperturas`: 6 escenas `{ id, texto }`: momentos de la vida del filósofo con los que abre el examen;
@@ -142,20 +142,22 @@ Números de los temas ya revisados (salen de `node tools/pruebas/verificar_tema.
 - **Devolución:** al terminar, el alumno ve la nota, un mensaje general y la devolución de cada pregunta (qué estuvo bien, para mejorar, nivel por criterio, qué idea repasar del resumen final). Las 2 ideas más flojas vuelven en el intento siguiente, junto con 2 nuevas.
 - **Sin corregir:** si la IA no responde al terminar, el examen queda «Sin corregir» con las respuestas guardadas; lo puede corregir el alumno («Reintentar corrección») o el docente desde `examenes.html` (botón «Corregir», functions V8.4).
 - **Pruebas:** `hub_examen.mjs` y `examen_funciones.cjs` (con el emulador; la IA está simulada). El examen con la IA real hay que probarlo a mano, en «Vista: Como alumno».
-- **Con short filosófico:** si el alumno entregó el short del tema (§7 bis), la pregunta de reflexión se reemplaza por una sobre su short (V8.13).
+- **Con short filosófico:** si el alumno completó la ficha del short del tema (§7 bis), la pregunta de reflexión se reemplaza por una sobre su video, con el campo de la unidad (V8.14).
 
 ## 7 bis. Short filosófico — `short.html?tema=<id>` (solo temas con examen, antes del examen)
 
-Cierre creativo del tema: el alumno hace un video corto (30 a 60 s, vertical) que transmite una idea del filósofo, un valor moral universal y un ejemplo de la vida diaria. Puede usar IA para el guion, la voz, las imágenes o la edición, pero la idea la elige y la explica él.
+Cierre creativo del tema: el alumno hace **con su celular** un video corto que transmite una idea del tema y que impacte y llegue a la mayor cantidad de personas posible. La forma la elige él (puede aparecer, actuar, dibujar, usar texto o IA como ayuda). Se simplificó el 2026-12-20 para ver si escala; si escala, se mejora.
 
-- **Cuidado de la identidad (alumnos de 17 años):** sin su cara, sin su voz (voz de IA o solo texto) y sin su nombre completo; firma con el nombre de pila o un seudónimo. Lo declara con una casilla obligatoria. Así no hace falta la autorización de los padres. Música sin derechos de autor.
-- **Dónde queda el video:** en el YouTube del alumno como «No listado»; pega el enlace (shorts, youtu.be, watch, embed o live) y se ve dentro de la app (youtube-nocookie). Casilla opcional: acepta que se publique en el canal del curso si es elegido.
-- **Ficha:** título (3-80), firma (1-30), idea con sus palabras (80-700), valor (3-60, con sugerencias), ejemplo (20-400) y qué hizo la IA y qué hizo él (20-500). Contadores y errores claros antes de enviar.
-- **Revisión:** queda «En revisión»; el docente lo aprueba o pide cambios con un motivo en `shorts_docente.html`. Cada corrección vuelve a revisión. Aprobado, aparece en la galería del tema.
-- **Galería:** los shorts aprobados del tema, primero los más reaccionados; reacciones «Me hizo pensar» y «Lo voy a aplicar» (no en el propio). No hay «me gusta» ni comentarios.
-- **Puntaje:** ninguno; no cuenta en el avance del tema ni bloquea el examen. Cada short aprobado suma una claqueta a la vitrina del inicio. En el examen oral, el filósofo le pregunta por su short (en lugar de la reflexión personal).
-- **Datos:** `shorts/{uid}_{tema}` y `reacciones_shorts` (ver `docs/ARQUITECTURA.md` §4). Reglas en `firestore.rules` v1.4.0.
-- **Pruebas:** `ver_shorts.mjs`, `shorts_reglas.cjs` y `shorts_examen.cjs`; la claqueta, en `ver_vitrina.mjs`.
+- **Misión según la unidad** (del `unidad` del `examen.json`): Unidad I, despertar el asombro y dejar una **pregunta filosófica**; Unidad II, **qué dice el filósofo sobre el ser humano**; Unidad III, **el valor moral** que defiende y cómo cambia una decisión de la vida diaria.
+- **Ideas del tema para elegir:** los títulos de los 12 ejes del `examen.json`.
+- **Cómo hacerlo:** guion de gancho, idea y cierre; un ejemplo cercano; vertical, 30 a 60 s; luz, sonido y subtítulos; edición con el celular y música sin derechos de autor.
+- **Cuidados:** que estén de acuerdo los que aparecen; sin datos personales; **no subirlo a YouTube ni a redes**.
+- **Cómo se comparte:** en el grupo de WhatsApp del curso, donde el docente hace una encuesta. Si gusta y el docente lo decide, llega a otros grupos de la escuela y, más adelante, a las redes; recién ahí se piden los permisos de los padres.
+- **Ficha mínima:** título (3-80), la idea con sus palabras (20-400), el campo de la unidad (3-200) y dos casillas obligatorias: «Lo compartí en el grupo» y «Todas las personas que aparecen aceptaron aparecer». Contadores y errores claros antes de enviar.
+- **Estados:** Entregado → el docente lo marca como Hecho o pide cambios con un motivo (`shorts_docente.html`); cada corrección vuelve a Entregado. Hecho ya no se edita; el docente anota hasta dónde llegó: el curso, la escuela o las redes.
+- **Puntaje:** ninguno; no cuenta en el avance del tema ni bloquea el examen. Vitrina: una claqueta por short hecho y otra si llegó a la escuela o a las redes. En el examen oral, el filósofo le pregunta por su video (en lugar de la reflexión personal).
+- **Datos:** `shorts/{uid}_{tema}` (ver `docs/ARQUITECTURA.md` §4). Reglas en `firestore.rules` v1.5.0.
+- **Pruebas:** `ver_shorts.mjs`, `shorts_reglas.cjs` y `shorts_examen.cjs`; las claquetas, en `ver_vitrina.mjs`; la unidad del `examen.json`, en `verificar_tema.js`.
 
 ## 8. Resumen final del tema — `resumen_tema.html` (solo temas con examen)
 

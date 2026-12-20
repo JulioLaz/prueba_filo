@@ -1,62 +1,79 @@
 /**
- * js/shorts-datos.js — Datos de los shorts filosóficos (lo comparten la página del alumno
- * short.html, la tarjeta del tema js/short-hub.js, la vitrina js/vitrina.js y la revisión del
- * docente shorts_docente.html).
+ * js/shorts-datos.js — Datos del short filosófico (lo comparten la página del alumno short.html,
+ * la tarjeta del tema js/short-hub.js, la vitrina js/vitrina.js y la página del docente
+ * shorts_docente.html).
  *
- * Firestore (reglas en firestore.rules v1.4.0):
- *  - shorts/{uid}_{tema}: un short por alumno y tema. Campos: uid, tema, videoId, url, titulo,
- *    autor (nombre de pila), idea, valor, ejemplo, ia (qué hizo la IA y qué hizo el alumno),
- *    sinRostro (declaración: sin cara, voz ni nombre completo), canal (acepta el canal del curso),
- *    estado ('pendiente' | 'aprobado' | 'cambios'), motivo (lo escribe el docente), creado,
- *    actualizado, revisado.
- *  - reacciones_shorts/{shortId}__{uid}__{tipo}: tipo 'pensar' | 'aplicar'; solo en shorts
- *    aprobados ajenos; el alumno pone o saca la suya.
+ * El alumno hace el video con el celular y lo comparte en el grupo de WhatsApp del curso (nada de
+ * YouTube ni redes). En la app completa una ficha mínima. El docente lo marca como hecho y anota
+ * hasta dónde llegó: el curso, la escuela o las redes.
  *
- * El video queda en el YouTube del alumno como «No listado» y se mira dentro de la app
- * (youtube-nocookie). Funciones puras (idDeYoutube, validarFicha) para probarlas sin navegador.
+ * Firestore (reglas en firestore.rules v1.5.0):
+ *  - shorts/{uid}_{tema}: un short por alumno y tema. Campos: uid, tema, unidad (UNIDAD_I/II/III,
+ *    del examen.json del tema), titulo, idea (la idea del tema, con sus palabras), foco (el campo
+ *    de la unidad: la pregunta filosófica, qué dice sobre el ser humano o el valor moral),
+ *    compartido y consentimiento (true), estado ('entregado' | 'hecho' | 'cambios'),
+ *    alcance ('curso' | 'escuela' | 'redes', lo cambia el docente), motivo (lo escribe el
+ *    docente), creado, actualizado, revisado.
+ *  - Los documentos de la versión anterior (con YouTube) se leen igual: «pendiente» cuenta como
+ *    entregado, «aprobado» como hecho y «valor» como foco.
  *
- * Versión: v1.0.0 (2026-12-19)
+ * Funciones puras (validarFicha, claquetas, normalizar) para probarlas sin navegador.
+ *
+ * Versión: v2.0.0 (2026-12-20) — ficha mínima: video con el celular, WhatsApp del curso y alcance
+ * v1.0.0 (2026-12-19) — enlace de YouTube, ficha de autoría, galería y reacciones
  */
-export const LIMITES = {
-  titulo: [3, 80], autor: [1, 30], idea: [80, 700], valor: [3, 60], ejemplo: [20, 400], ia: [20, 500]
-};
-export const REACCIONES = { pensar: 'Me hizo pensar', aplicar: 'Lo voy a aplicar' };
-export const ESTADOS = { pendiente: 'En revisión', aprobado: 'Aprobado', cambios: 'Para corregir' };
-export const VALORES = ['justicia', 'libertad', 'dignidad', 'verdad', 'respeto', 'solidaridad',
-  'responsabilidad', 'honestidad', 'amistad', 'felicidad', 'igualdad', 'paz', 'tolerancia', 'bien común'];
+export const LIMITES = { titulo: [3, 80], idea: [20, 400], foco: [3, 200] };
+export const ESTADOS = { entregado: 'Entregado', hecho: 'Hecho', cambios: 'Para corregir' };
+export const ALCANCES = { curso: 'el curso', escuela: 'la escuela', redes: 'las redes' };
 
-/** Id de 11 caracteres de un enlace de YouTube (shorts, youtu.be, watch, embed, live) o null. */
-export function idDeYoutube(enlace) {
-  let u;
-  try { u = new URL(String(enlace || '').trim()); } catch { return null; }
-  if (!/^https?:$/.test(u.protocol)) return null;
-  const host = u.hostname.replace(/^(www|m|music)\./, '');
-  let id = null;
-  if (host === 'youtu.be') id = u.pathname.slice(1).split('/')[0];
-  else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
-    const m = u.pathname.match(/^\/(shorts|embed|live|v)\/([^/?#]+)/);
-    id = m ? m[2] : (u.pathname === '/watch' ? u.searchParams.get('v') : null);
+/** Enfoque del short en cada unidad: qué tiene que transmitir y el campo de la ficha. */
+export const UNIDADES = {
+  UNIDAD_I: {
+    nombre: 'Unidad I: ¿Qué es la filosofía? y filosofía antigua',
+    enfoque: 'Tu video tiene que despertar el asombro: mostrar cómo empieza a pensar la filosofía, la pregunta que se hace este filósofo y las razones con que la responde, y dejar al que lo mira pensando.',
+    campo: 'La pregunta filosófica que deja tu video',
+    ayuda: 'Por ejemplo: ¿de qué está hecho todo lo que existe? o ¿sabemos de verdad lo que creemos saber?'
+  },
+  UNIDAD_II: {
+    nombre: 'Unidad II: Antropología filosófica',
+    enfoque: 'Tu video tiene que mostrar qué dice este filósofo sobre el ser humano: qué somos, qué nos hace humanos y cómo vivimos con el cuerpo, con los otros, con el trabajo, con la técnica o con la libertad.',
+    campo: 'Qué dice sobre el ser humano',
+    ayuda: 'Por ejemplo: somos libres y responsables de lo que hacemos con nuestra vida.'
+  },
+  UNIDAD_III: {
+    nombre: 'Unidad III: Ética',
+    enfoque: 'Tu video tiene que mostrar cómo responde este filósofo qué está bien y qué está mal, y qué valor moral defiende: cómo cambia una decisión concreta de la vida diaria.',
+    campo: 'El valor moral que transmite',
+    ayuda: 'Por ejemplo: la dignidad, la justicia, la felicidad, la libertad, la verdad.'
   }
-  return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
-}
+};
 
-export const urlEmbed = (id) => `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1`;
-export const urlMiniatura = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+/** Estado en el formato nuevo (los documentos viejos decían «pendiente» y «aprobado»). */
+export const normalizarEstado = (e) => ({ pendiente: 'entregado', aprobado: 'hecho' }[e] || e || null);
+/** El short con estado, foco y alcance en el formato nuevo. */
+export const normalizar = (s) => (s ? { ...s, estado: normalizarEstado(s.estado), foco: s.foco || s.valor || '', alcance: s.alcance || 'curso' } : null);
+export const escalo = (s) => s?.alcance === 'escuela' || s?.alcance === 'redes';
+
+/** Claquetas de una lista de shorts: una por short hecho y otra si llegó a la escuela o a las redes. */
+export function claquetas(lista) {
+  const hechos = (lista || []).map(normalizar).filter((s) => s.estado === 'hecho');
+  const escalados = hechos.filter(escalo).length;
+  return { hechos: hechos.length, escalados, total: hechos.length + escalados };
+}
 
 const largo = (v) => String(v || '').trim().length;
 
 /** Errores de la ficha (lista de textos para el alumno; vacía si está bien). */
-export function validarFicha(f) {
+export function validarFicha(f, unidad) {
   const errores = [];
-  if (!idDeYoutube(f.url)) errores.push('Pegá el enlace de tu video de YouTube (por ejemplo, https://youtube.com/shorts/...).');
-  const nombres = { titulo: 'El título', autor: 'El nombre con que firmás', idea: 'La idea del filósofo', valor: 'El valor universal',
-    ejemplo: 'El ejemplo de la vida diaria', ia: 'Qué hizo la IA y qué hiciste vos' };
+  const nombres = { titulo: 'El título', idea: 'La idea del tema', foco: UNIDADES[unidad]?.campo || 'El campo de la unidad' };
   for (const [campo, [min, max]] of Object.entries(LIMITES)) {
     const n = largo(f[campo]);
     if (n < min) errores.push(`${nombres[campo]}: escribí al menos ${min} caracteres (van ${n}).`);
     else if (n > max) errores.push(`${nombres[campo]}: como mucho ${max} caracteres (van ${n}).`);
   }
-  if (f.sinRostro !== true) errores.push('Confirmá que tu video no muestra tu cara, no usa tu voz ni tu nombre completo.');
+  if (f.compartido !== true) errores.push('Primero compartí tu video en el grupo de WhatsApp del curso y marcá la casilla.');
+  if (f.consentimiento !== true) errores.push('Confirmá que todas las personas que aparecen en el video aceptaron aparecer.');
   return errores;
 }
 
@@ -64,69 +81,34 @@ const escapar = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;
 export { escapar };
 
 // ---------- Firestore (solo en el navegador) ----------
-async function fb() {
-  const m = await import('/prueba_filo/firebase.js');
-  const fs = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
-  return { ...m, deleteDoc: fs.deleteDoc };
-}
+const fb = () => import('/prueba_filo/firebase.js');
 
 export const idShort = (uid, tema) => `${uid}_${tema}`;
 
-/** El short del alumno en un tema (o null). */
+/** El short del alumno en un tema (o null), en el formato nuevo. */
 export async function leerMiShort(uid, tema) {
   const { db, doc, getDoc } = await fb();
   const s = await getDoc(doc(db, 'shorts', idShort(uid, tema)));
-  return s.exists() ? s.data() : null;
+  return s.exists() ? normalizar(s.data()) : null;
 }
 
-/** Guarda (o corrige) el short: siempre vuelve a «pendiente». */
-export async function guardarShort(uid, tema, ficha, previo) {
+/** Guarda (o corrige) la ficha: queda «entregado» y conserva el alcance y la fecha de creación. */
+export async function guardarShort(uid, tema, unidad, ficha, previo) {
   const { db, doc, setDoc, serverTimestamp } = await fb();
   const t = (v) => String(v || '').trim();
   const datos = {
-    uid, tema, videoId: idDeYoutube(ficha.url), url: t(ficha.url).slice(0, 200),
-    titulo: t(ficha.titulo), autor: t(ficha.autor), idea: t(ficha.idea), valor: t(ficha.valor).toLowerCase(),
-    ejemplo: t(ficha.ejemplo), ia: t(ficha.ia), sinRostro: ficha.sinRostro === true, canal: ficha.canal === true,
-    estado: 'pendiente', motivo: '',
+    uid, tema, unidad, titulo: t(ficha.titulo), idea: t(ficha.idea), foco: t(ficha.foco),
+    compartido: ficha.compartido === true, consentimiento: ficha.consentimiento === true,
+    estado: 'entregado', alcance: previo?.alcance || 'curso', motivo: '',
     creado: previo?.creado || serverTimestamp(), actualizado: serverTimestamp()
   };
   await setDoc(doc(db, 'shorts', idShort(uid, tema)), datos);
   return datos;
 }
 
-/** Shorts aprobados de un tema y sus reacciones: [{...short, id, reacciones: {pensar, aplicar}, mias: Set}] */
-export async function galeria(tema, uid) {
+/** Claquetas del alumno para la vitrina: { hechos, escalados, total }. */
+export async function contarClaquetas(uid) {
   const { db, collection, query, where, getDocs } = await fb();
-  const [sh, re] = await Promise.all([
-    getDocs(query(collection(db, 'shorts'), where('tema', '==', tema), where('estado', '==', 'aprobado'))),
-    getDocs(query(collection(db, 'reacciones_shorts'), where('tema', '==', tema)))
-  ]);
-  const lista = sh.docs.map((d) => ({ ...d.data(), id: d.id, reacciones: { pensar: 0, aplicar: 0 }, mias: new Set() }));
-  const porId = new Map(lista.map((s) => [s.id, s]));
-  re.docs.forEach((d) => {
-    const r = d.data();
-    const s = porId.get(r.shortId);
-    if (!s || !(r.tipo in s.reacciones)) return;
-    s.reacciones[r.tipo]++;
-    if (r.uid === uid) s.mias.add(r.tipo);
-  });
-  // Primero los más reaccionados; después los más nuevos
-  const ms = (v) => (v && typeof v.toMillis === 'function') ? v.toMillis() : (Date.parse(v) || 0);
-  return lista.sort((a, b) => (b.reacciones.pensar + b.reacciones.aplicar) - (a.reacciones.pensar + a.reacciones.aplicar)
-    || ms(b.actualizado) - ms(a.actualizado));
-}
-
-/** Pone o saca una reacción del alumno en un short aprobado ajeno. */
-export async function reaccionar(short, uid, tipo, poner) {
-  const { db, doc, setDoc, serverTimestamp, deleteDoc } = await fb();
-  const ref = doc(db, 'reacciones_shorts', `${short.id}__${uid}__${tipo}`);
-  if (poner) await setDoc(ref, { uid, shortId: short.id, de: short.uid, tema: short.tema, tipo, ts: serverTimestamp() });
-  else await deleteDoc(ref);
-}
-
-/** Cantidad de shorts aprobados del alumno (claquetas de la vitrina). */
-export async function contarAprobados(uid) {
-  const { db, collection, query, where, getDocs } = await fb();
-  const s = await getDocs(query(collection(db, 'shorts'), where('uid', '==', uid), where('estado', '==', 'aprobado')));
-  return s.docs.length;
+  const s = await getDocs(query(collection(db, 'shorts'), where('uid', '==', uid)));
+  return claquetas(s.docs.map((d) => d.data()));
 }

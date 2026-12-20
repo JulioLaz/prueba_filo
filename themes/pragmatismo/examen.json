@@ -2,6 +2,7 @@
   "_info": "Banco del examen oral con William James y del resumen final del tema «Pragmatismo: Lo Verdadero es lo Práctico». El examen lo lee la Cloud Function (examenIniciar) desde GitHub Pages; el resumen final lo muestra resumen_tema.html. Al editarlo y hacer push, ya se usa la versión nueva (no hace falta redeploy). En cada eje: guia y claves son para la IA (preguntar y corregir); resumen, palabras y ejemplo son para el alumno. Versión v1.0.0 (2026-11-25): examen nuevo; pide el video (jHix800gjVQ) con su cloze.",
   "version": "1.0.0",
   "filosofo": "William James",
+  "unidad": "UNIDAD_III",
   "tema": "El pragmatismo: la máxima de Peirce, la verdad que funciona, el instrumentalismo de Dewey y sus críticas",
   "intro": "El pragmatismo nace a fines del siglo XIX en Estados Unidos con Charles S. Peirce, William James (1842–1910) y John Dewey. Evalúa las ideas por sus consecuencias prácticas: para Peirce el significado está en los efectos; para James verdadero es lo que funciona; para Dewey las ideas son instrumentos para resolver problemas. Rechaza las verdades absolutas y confía en la experiencia.",
   "conceptosClave": "pragma, máxima pragmática, efectos prácticos, duda, creencia, hábito, falibilismo, antifundamentalismo, corriente de la conciencia, valor en efectivo, correspondencia, la ardilla, la voluntad de creer, instrumentalismo, aprender haciendo, democracia, juicios posteriores, Rorty, relativismo",

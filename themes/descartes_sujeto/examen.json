@@ -2,6 +2,7 @@
   "_info": "Banco del examen oral con René Descartes y del resumen final del tema «Descartes: Pienso, Luego Existo — El Sujeto y el Dualismo». El examen lo lee la Cloud Function (examenIniciar) desde GitHub Pages; el resumen final lo muestra resumen_tema.html. Al editarlo y hacer push, ya se usa la versión nueva (no hace falta redeploy). En cada eje: guia y claves son para la IA (preguntar y corregir); resumen, palabras y ejemplo son para el alumno. Versión v1.0.0 (2026-11-25): examen nuevo; pide el video (trwXp6hMN8M) con su cloze.",
   "version": "1.0.0",
   "filosofo": "René Descartes",
+  "unidad": "UNIDAD_II",
   "tema": "Descartes: el giro hacia el sujeto, la duda, el cogito, Dios y el error, el dualismo mente-cuerpo y su vigencia",
   "intro": "René Descartes (1596–1650), padre de la filosofía moderna, buscó una certeza absoluta. Con una duda metódica e hiperbólica llegó a la primera verdad: «pienso, luego existo». Desde el yo pensante demostró a Dios, garantía del conocimiento, explicó el error y recuperó el mundo como res extensa. Su dualismo entre mente y cuerpo impulsó la ciencia, pero dejó abierto el problema de la interacción, que hoy vuelve con la IA y la realidad virtual.",
   "conceptosClave": "giro hacia el sujeto, certeza, duda metódica, duda hiperbólica, genio maligno, cogito, res cogitans, ideas innatas, adventicias y facticias, argumento ontológico, Dios garantía, error, res extensa, mecanicismo, dualismo, glándula pineal, autómata",

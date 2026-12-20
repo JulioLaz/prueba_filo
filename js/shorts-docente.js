@@ -1,19 +1,26 @@
 /**
- * js/shorts-docente.js — Revisión de los shorts filosóficos (shorts_docente.html, solo el docente).
+ * js/shorts-docente.js — Shorts filosóficos del curso (shorts_docente.html, solo el docente).
  *
- * Trae todos los shorts y los alumnos (nombre real y curso), muestra un resumen (en revisión,
- * para corregir, aprobados, aceptan el canal), filtra por estado y tema y deja aprobar o pedir
- * cambios con un motivo (updateDoc de estado, motivo y revisado; las reglas no dejan tocar más).
+ * Trae todos los shorts y los alumnos (nombre real y curso), muestra un resumen (entregados, para
+ * corregir, hechos, llegaron a la escuela, llegaron a las redes), filtra por estado y tema y deja:
+ *  - «Marcar como hecho» (estado, motivo y revisado);
+ *  - «Pedir cambios» con un motivo (estado, motivo y revisado);
+ *  - en los hechos, hasta dónde llegó: el curso, la escuela o las redes (alcance y revisado).
+ * Las reglas no dejan tocar más. Los shorts de la versión anterior se muestran con el estado nuevo
+ * («pendiente» como entregado, «aprobado» como hecho).
  *
- * Versión: v1.0.0 (2026-12-19)
+ * Versión: v2.0.0 (2026-12-20) — ficha mínima: hecho, pedir cambios y alcance (sin video)
+ * v1.0.0 (2026-12-19) — revisión con el video de YouTube, aprobar o pedir cambios
  */
 import { auth, db, onAuthStateChanged, isCurrentUserAdmin, collection, query, where, getDocs, doc, updateDoc, serverTimestamp } from '/prueba_filo/firebase.js';
-import { ESTADOS, urlEmbed, urlMiniatura, escapar } from './shorts-datos.js';
+import { ESTADOS, ALCANCES, UNIDADES, normalizar, escapar } from './shorts-datos.js';
 
 const $ = (id) => document.getElementById(id);
 const nombreTema = (t) => (typeof TOPICS !== 'undefined' && TOPICS[t]?.name) || t;
+const NUMERO_UNIDAD = { UNIDAD_I: 'Unidad I', UNIDAD_II: 'Unidad II', UNIDAD_III: 'Unidad III' };
 const ms = (v) => (v && typeof v.toMillis === 'function') ? v.toMillis() : (Date.parse(v) || 0);
 const fecha = (v) => { const m = ms(v); return m ? new Date(m).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }) : ''; };
+const sino = (v) => (v === true ? 'Sí' : 'No');
 let shorts = [];
 let alumnos = new Map();
 
@@ -21,40 +28,42 @@ const temaInicial = new URLSearchParams(location.search).get('tema');
 
 function resumen() {
   const n = (f) => shorts.filter(f).length;
+  const hecho = (s) => s.estado === 'hecho';
   const datos = [
-    [n((s) => s.estado === 'pendiente'), 'En revisión'],
+    [n((s) => s.estado === 'entregado'), 'Entregados'],
     [n((s) => s.estado === 'cambios'), 'Para corregir'],
-    [n((s) => s.estado === 'aprobado'), 'Aprobados'],
-    [n((s) => s.canal), 'Aceptan el canal del curso']
+    [n(hecho), 'Hechos'],
+    [n((s) => hecho(s) && s.alcance === 'escuela'), 'Llegaron a la escuela'],
+    [n((s) => hecho(s) && s.alcance === 'redes'), 'Llegaron a las redes']
   ];
   $('resumen').innerHTML = datos.map(([v, l]) => `<div class="dato"><div class="n">${v}</div><div class="l">${l}</div></div>`).join('');
 }
 
 function htmlShort(s) {
   const a = alumnos.get(s.uid) || {};
-  const nombre = `${a.apellidos || ''}${a.apellidos && a.nombres ? ', ' : ''}${a.nombres || ''}`.trim() || s.autor;
+  const nombre = `${a.apellidos || ''}${a.apellidos && a.nombres ? ', ' : ''}${a.nombres || ''}`.trim() || s.autor || 'Alumno sin nombre';
+  const hecho = s.estado === 'hecho';
+  const campo = UNIDADES[s.unidad]?.campo || 'Campo de la unidad';
+  const alcances = Object.entries(ALCANCES).map(([k, t]) =>
+    `<button type="button" data-accion="alcance" data-alcance="${k}" aria-pressed="${s.alcance === k}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('');
   return `<article class="short" data-id="${escapar(s.id)}">
-    <button type="button" class="miniatura" data-video="${escapar(s.videoId)}" style="background-image:url('${urlMiniatura(s.videoId)}')" aria-label="Ver el video"><span>Ver</span></button>
-    <div>
-      <div class="cab"><h2>${escapar(s.titulo)}</h2><span class="sello ${s.estado}">${ESTADOS[s.estado] || s.estado}</span></div>
-      <p class="meta">${escapar(nombre)}${a.curso ? ` · ${escapar(a.curso)}` : ''} · firma «${escapar(s.autor)}» · ${escapar(nombreTema(s.tema))} · ${fecha(s.actualizado)}
-        · <a href="${escapar(s.url)}" target="_blank" rel="noopener">abrir en YouTube</a></p>
-      <dl>
-        <dt>Idea del filósofo</dt><dd>${escapar(s.idea)}</dd>
-        <dt>Valor universal</dt><dd>${escapar(s.valor)}</dd>
-        <dt>Ejemplo</dt><dd>${escapar(s.ejemplo)}</dd>
-        <dt>IA y trabajo propio</dt><dd>${escapar(s.ia)}</dd>
-        <dt>Sin rostro ni voz</dt><dd>${s.sinRostro ? 'Lo declaró' : 'No lo declaró'}</dd>
-        <dt>Canal del curso</dt><dd>${s.canal ? 'Acepta que se publique' : 'No'}</dd>
-        ${s.estado === 'cambios' && s.motivo ? `<dt>Cambios pedidos</dt><dd>${escapar(s.motivo)}</dd>` : ''}
-      </dl>
-      <div class="acciones">
-        <button type="button" class="btn-primary" data-accion="aprobar"${s.estado === 'aprobado' ? ' disabled' : ''}>Aprobar</button>
-        <button type="button" data-accion="cambios">Pedir cambios</button>
-        <div class="pedido oculto">
-          <textarea maxlength="300" placeholder="Qué tiene que corregir (lo ve el alumno en su página)"></textarea>
-          <div><button type="button" class="btn-primary" data-accion="enviar-cambios">Enviar el pedido</button></div>
-        </div>
+    <div class="cab"><h2>${escapar(s.titulo)}</h2><span class="sello ${s.estado}">${ESTADOS[s.estado] || escapar(s.estado)}</span>
+      ${hecho && s.alcance !== 'curso' ? `<span class="sello alcance">Llegó a ${ALCANCES[s.alcance]}</span>` : ''}</div>
+    <p class="meta">${escapar(nombre)}${a.curso ? ` · ${escapar(a.curso)}` : ''} · ${escapar(nombreTema(s.tema))}${NUMERO_UNIDAD[s.unidad] ? ` (${NUMERO_UNIDAD[s.unidad]})` : ''} · ${fecha(s.actualizado)}</p>
+    <dl>
+      <dt>Idea del tema</dt><dd>${escapar(s.idea)}</dd>
+      <dt>${escapar(campo)}</dt><dd>${escapar(s.foco)}</dd>
+      <dt>Lo compartió en el grupo</dt><dd>${sino(s.compartido)}</dd>
+      <dt>Los que aparecen aceptaron</dt><dd>${sino(s.consentimiento)}</dd>
+      ${s.estado === 'cambios' && s.motivo ? `<dt>Cambios pedidos</dt><dd>${escapar(s.motivo)}</dd>` : ''}
+    </dl>
+    <div class="acciones">
+      ${hecho ? `<div class="alcances"><span>Llegó a:</span>${alcances}</div>`
+        : '<button type="button" class="btn-primary" data-accion="hecho">Marcar como hecho</button>'}
+      <button type="button" data-accion="cambios">Pedir cambios</button>
+      <div class="pedido oculto">
+        <textarea maxlength="300" placeholder="Qué tiene que corregir (lo ve el alumno en su página)"></textarea>
+        <div><button type="button" class="btn-primary" data-accion="enviar-cambios">Enviar el pedido</button></div>
       </div>
     </div>
   </article>`;
@@ -69,35 +78,28 @@ function dibujar() {
   resumen();
 }
 
-async function cambiarEstado(id, estado, motivo = '') {
-  await updateDoc(doc(db, 'shorts', id), { estado, motivo, revisado: serverTimestamp() });
-  const s = shorts.find((x) => x.id === id);
-  Object.assign(s, { estado, motivo });
+async function guardar(id, cambios) {
+  await updateDoc(doc(db, 'shorts', id), { ...cambios, revisado: serverTimestamp() });
+  Object.assign(shorts.find((x) => x.id === id), cambios);
   dibujar();
 }
 
 $('lista').addEventListener('click', async (e) => {
-  const mini = e.target.closest('.miniatura');
-  if (mini) {
-    const marco = document.createElement('div');
-    marco.className = 'marco';
-    marco.innerHTML = `<iframe src="${urlEmbed(mini.dataset.video)}&autoplay=1" title="Short" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
-    mini.replaceWith(marco);
-    return;
-  }
   const btn = e.target.closest('button[data-accion]');
   if (!btn) return;
   const art = btn.closest('.short');
   const id = art.dataset.id;
   const accion = btn.dataset.accion;
   if (accion === 'cambios') { art.querySelector('.pedido').classList.toggle('oculto'); art.querySelector('textarea').focus(); return; }
+  if (accion === 'alcance' && btn.getAttribute('aria-pressed') === 'true') return;
   btn.disabled = true;
   try {
-    if (accion === 'aprobar') await cambiarEstado(id, 'aprobado');
+    if (accion === 'hecho') await guardar(id, { estado: 'hecho', motivo: '' });
+    if (accion === 'alcance') await guardar(id, { alcance: btn.dataset.alcance });
     if (accion === 'enviar-cambios') {
       const motivo = art.querySelector('textarea').value.trim();
       if (!motivo) { art.querySelector('textarea').focus(); btn.disabled = false; return; }
-      await cambiarEstado(id, 'cambios', motivo.slice(0, 300));
+      await guardar(id, { estado: 'cambios', motivo: motivo.slice(0, 300) });
     }
   } catch (err) {
     console.error(err);
@@ -117,7 +119,7 @@ onAuthStateChanged(auth, async (user) => {
       getDocs(collection(db, 'shorts')),
       getDocs(query(collection(db, 'users'), where('role', '==', 'student')))
     ]);
-    shorts = sh.docs.map((d) => ({ ...d.data(), id: d.id }));
+    shorts = sh.docs.map((d) => ({ ...normalizar(d.data()), id: d.id }));
     alumnos = new Map(us.docs.map((d) => [d.id, d.data()]));
     const temas = [...new Set(shorts.map((s) => s.tema))].sort((a, b) => nombreTema(a).localeCompare(nombreTema(b)));
     $('fTema').innerHTML = '<option value="">Todos los temas</option>' + temas.map((t) => `<option value="${escapar(t)}">${escapar(nombreTema(t))}</option>`).join('');

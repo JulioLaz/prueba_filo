@@ -2,6 +2,7 @@
   "_info": "Banco del examen oral con Karl Marx y del resumen final del tema «Karl Marx: El Trabajo y la Alienación». El examen lo lee la Cloud Function (examenIniciar) desde GitHub Pages; el resumen final lo muestra resumen_tema.html. Al editarlo y hacer push, ya se usa la versión nueva (no hace falta redeploy). En cada eje: guia y claves son para la IA (preguntar y corregir); resumen, palabras y ejemplo son para el alumno. Versión v1.1.0 (2026-11-25): examen nuevo; pide el video (MNamo55NDp4) con su cloze.",
   "version": "1.0.0",
   "filosofo": "Karl Marx",
+  "unidad": "UNIDAD_II",
   "tema": "Marx: el trabajo, la objetivación y el ser genérico, las cuatro alienaciones, la alienación política y religiosa, el fetichismo de la mercancía y la alienación hoy",
   "intro": "Para Karl Marx (1818–1883), el trabajo es lo que nos hace humanos: en él nos objetivamos y afirmamos nuestro ser genérico. En el capitalismo, con la propiedad privada de los medios de producción, el trabajo se enajena: el obrero se aliena del producto, de su actividad, de su ser genérico y de los otros. La alienación se extiende a la política, la religión y el fetichismo de la mercancía, y reaparece hoy en plataformas, consumo y autoexplotación.",
   "conceptosClave": "alienación, praxis, trabajo, objetivación, ser genérico, propiedad privada, trabajo enajenado, alienación del producto, de la actividad, del ser genérico y de los otros, alienación política, alienación religiosa, opio del pueblo, fetichismo de la mercancía, autoexplotación",

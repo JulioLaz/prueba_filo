@@ -2,6 +2,7 @@
   "_info": "Banco del examen oral con Heráclito de Éfeso y del resumen final del tema «Los Presocráticos». El examen lo lee la Cloud Function (examenIniciar) desde GitHub Pages; el resumen final lo muestra resumen_tema.html. Al editarlo y hacer push, ya se usa la versión nueva (no hace falta redeploy). En cada eje: guia y claves son para la IA (preguntar y corregir); resumen, palabras y ejemplo son para el alumno. Versión v1.0.0 (2026-11-24): examen nuevo.",
   "version": "1.0.0",
   "filosofo": "Heráclito de Éfeso",
+  "unidad": "UNIDAD_I",
   "tema": "Los Presocráticos: la búsqueda del arché, del monismo de Mileto a Heráclito, Parménides, los pluralistas y los atomistas",
   "intro": "Los presocráticos fueron los primeros filósofos griegos: buscaron con la razón el arché, el principio de todas las cosas. Los de Mileto propusieron uno solo (monismo); Heráclito dijo que todo cambia, ordenado por el logos, y Parménides que el ser no cambia. Los pluralistas y los atomistas intentaron resolver ese choque.",
   "conceptosClave": "arché, monismo, pluralismo, Tales, agua, ápeiron, aire, rarefacción, condensación, número, Jenófanes, fuego, panta rhei, devenir, opuestos, logos, ser, Parménides, Zenón, paradojas, cuatro raíces, Amor, Discordia, nous, átomos, vacío",

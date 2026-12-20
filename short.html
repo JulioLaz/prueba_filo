@@ -2,19 +2,24 @@
 <!--
   short.html?tema=<id> — Short filosófico del tema (cierre antes del examen oral).
 
-  El alumno hace un video corto (30 a 60 s) que transmite una idea del filósofo con un valor
-  moral universal y un ejemplo de la vida diaria. Puede usar IA (guion, voz, imágenes, edición),
-  pero la idea la elige y la explica él: por eso completa una ficha de autoría. El video queda en
-  su YouTube como «No listado» y se mira dentro de la app. Sin cara, voz propia ni nombre completo.
+  El objetivo es transmitir una idea de este tema que impacte y llegue a la mayor cantidad de
+  personas posible. La página explica, según la unidad, qué tiene que transmitir el video
+  (Unidad I: la pregunta filosófica; II: qué dice sobre el ser humano; III: el valor moral), las
+  ideas del tema para elegir (los ejes del examen.json) y cómo hacerlo con el celular.
+  Nada de YouTube ni redes: el alumno lo comparte en el grupo de WhatsApp del curso, donde el
+  docente hace una encuesta y decide si escala a la escuela o a las redes (recién ahí se piden
+  los permisos de los padres).
 
-  - Envío: queda «En revisión» hasta que el docente lo aprueba (shorts_docente.html) o pide cambios.
-  - Galería del tema: los shorts aprobados del curso, con reacciones «Me hizo pensar» y
-    «Lo voy a aplicar» (no se reacciona al propio).
-  - En el examen oral, el filósofo le pregunta por su short (Cloud Function examenIniciar).
-  - No bloquea el examen. Cada short aprobado suma una claqueta a la vitrina del inicio.
+  - Ficha mínima: título, la idea elegida, el campo de la unidad, «Lo compartí en el grupo» y
+    «Todas las personas que aparecen aceptaron».
+  - Estados: Entregado, Para corregir (con el motivo del docente) y Hecho (con el alcance: el
+    curso, la escuela o las redes). Hecho ya no se edita.
+  - En el examen oral, el filósofo le pregunta por su video (Cloud Function examenIniciar).
+  - No bloquea el examen. Vitrina: una claqueta por short hecho y otra si escala.
 
   Lógica: js/short.js · Datos: js/shorts-datos.js
-  Versión: v1.0.0 (2026-12-19)
+  Versión: v2.0.0 (2026-12-20) — guía de producción con el celular y ficha mínima (sin YouTube ni galería)
+  v1.0.0 (2026-12-19) — enlace de YouTube, ficha de autoría, galería y reacciones
 -->
 <html lang="es">
 <head>
@@ -28,7 +33,7 @@
     :root{--bg:#0b1220;--panel:#111a2e;--panel2:#162140;--linea:#273250;--ink:#eaf0ff;--muted:#9fb0d8;--violeta:#805ad5;--ok:#10b981;--alerta:#f59e0b}
     *{box-sizing:border-box}
     body{margin:0;background:radial-gradient(1100px 480px at 70% -120px, rgba(128,90,213,.20), transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif}
-    .wrap{max-width:980px;margin:0 auto;padding:16px}
+    .wrap{max-width:900px;margin:0 auto;padding:16px}
     a{color:#c4b5fd}
     .btn{appearance:none;border:0;border-radius:10px;padding:10px 16px;font:600 15px/1.2 inherit;font-family:inherit;cursor:pointer;background:var(--violeta);color:#fff;text-decoration:none;display:inline-block}
     .btn:hover{background:#6b46c1}
@@ -42,45 +47,38 @@
     h2{font-size:18px;margin:0 0 10px}
     .estado{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
     .sello{font-weight:700;font-size:13px;border-radius:999px;padding:4px 12px;background:rgba(255,255,255,.08)}
-    .sello.pendiente{background:rgba(245,158,11,.15);color:#fcd34d}
-    .sello.aprobado{background:rgba(16,185,129,.18);color:#6ee7b7}
+    .sello.entregado{background:rgba(245,158,11,.15);color:#fcd34d}
+    .sello.hecho{background:rgba(16,185,129,.18);color:#6ee7b7}
     .sello.cambios{background:rgba(239,68,68,.16);color:#fca5a5}
     .motivo{margin:8px 0 0;padding:8px 12px;border-left:3px solid #fca5a5;background:rgba(239,68,68,.08);border-radius:6px}
+    .unidad{display:inline-block;font-size:13px;font-weight:700;color:#c4b5fd;margin-bottom:4px}
+    .mision{margin:0;font-size:16px}
+    .objetivo{margin:10px 0 0;padding:10px 12px;background:var(--panel2);border-radius:10px;font-size:15px}
+    .ideas{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+    .ideas li{background:var(--panel2);border:1px solid var(--linea);border-radius:999px;padding:5px 12px;font-size:14px}
+    details.pautas{border-top:1px solid var(--linea);padding-top:10px;margin-top:10px}
+    details.pautas:first-of-type{border-top:0;padding-top:0;margin-top:0}
     details.pautas summary{cursor:pointer;font-weight:700}
-    .pautas ul{margin:8px 0;padding-left:20px}
-    .pautas li{margin:3px 0}
+    .pautas ol,.pautas ul{margin:8px 0;padding-left:22px}
+    .pautas li{margin:4px 0}
     form{display:grid;gap:12px}
     label{font-weight:600;font-size:14px;display:block;margin-bottom:4px}
     .ayuda{color:var(--muted);font-size:13px;font-weight:400}
-    input[type=text],input[type=url],textarea{width:100%;background:#0d1528;border:1px solid var(--linea);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px}
+    input[type=text],textarea{width:100%;background:#0d1528;border:1px solid var(--linea);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px}
     input:focus,textarea:focus{outline:2px solid var(--violeta);outline-offset:1px}
     textarea{min-height:84px;resize:vertical}
     .cuenta{float:right;color:var(--muted);font-size:12px;font-weight:400}
     .cuenta.falta{color:#fcd34d}
     .check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;cursor:pointer}
-    .check input{margin-top:4px;width:18px;height:18px;accent-color:var(--violeta)}
-    .previa{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
-    .marco{width:132px;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--linea);flex:none}
-    .marco iframe{width:100%;height:100%;border:0}
-    .errores{background:rgba(239,68,68,.10);border:1px solid rgba(239,68,68,.45);color:#fecaca;border-radius:10px;padding:8px 14px;margin:0}
+    .check input{margin-top:4px;width:18px;height:18px;accent-color:var(--violeta);flex:none}
+    .errores{background:rgba(239,68,68,.10);border:1px solid rgba(239,68,68,.45);color:#fecaca;border-radius:10px;padding:8px 14px 8px 30px;margin:0}
     .errores:empty{display:none}
     .errores li{margin:2px 0}
     .listo{color:#6ee7b7;font-weight:600}
-    .galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,210px));gap:14px;justify-content:start}
-    .tarjeta{background:var(--panel2);border:1px solid var(--linea);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-    .tarjeta .marco{width:100%;border:0;border-radius:0}
-    .miniatura{position:relative;width:100%;aspect-ratio:9/16;background:#000 center/cover no-repeat;border:0;cursor:pointer;display:block;padding:0}
-    .miniatura span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--violeta);color:#fff;font-weight:700;border-radius:999px;padding:9px 18px}
-    .tarjeta .cuerpo{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
-    .tarjeta h3{margin:0;font-size:16px}
-    .tarjeta .meta{color:var(--muted);font-size:13px}
-    .tarjeta .idea{margin:0;font-size:14px}
-    .reacciones{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
-    .reac{font-size:13px;padding:7px 10px}
-    .reac[aria-pressed="true"]{background:var(--violeta);border-color:var(--violeta);color:#fff}
-    .vacio{color:var(--muted)}
+    .cerrada{color:var(--muted);margin:0}
     .oculto{display:none !important}
-    @media (max-width:560px){.wrap{padding:12px}.previa>.marco{width:100%;max-width:160px}.galeria{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.reac{font-size:12px;padding:6px 8px;white-space:nowrap}}
+    fieldset{border:0;margin:0;padding:0;display:grid;gap:12px;min-width:0}
+    @media (max-width:560px){.wrap{padding:12px}header h1{font-size:20px}}
   </style>
   <script src="/prueba_filo/temas_data.js"></script>
 </head>
@@ -92,78 +90,84 @@
         <h1>Short filosófico</h1>
         <p class="sub" id="subtitulo">—</p>
       </div>
-      <a class="btn btn-sec oculto" id="revisar" href="shorts_docente.html">Revisar los shorts</a>
+      <a class="btn btn-sec oculto" id="revisar" href="shorts_docente.html">Ver los shorts del curso</a>
     </header>
 
     <section class="panel" id="panelEstado">
       <div class="estado">
         <span class="sello" id="sello">Sin entregar</span>
-        <span id="estadoTexto">Hacé un video corto que transmita una idea de este tema. Es el cierre antes del examen oral.</span>
+        <span id="estadoTexto">Hacé un video corto con tu celular que transmita una idea de este tema. Es el cierre antes del examen oral.</span>
       </div>
       <p class="motivo oculto" id="motivo"></p>
     </section>
 
     <section class="panel">
+      <span class="unidad" id="unidadNombre"></span>
+      <h2>Tu misión</h2>
+      <p class="mision" id="enfoque">Cargando…</p>
+      <p class="objetivo"><strong>El objetivo:</strong> transmitir una idea de este tema que impacte y que llegue a la mayor cantidad de personas posible. La forma la elegís vos.</p>
+    </section>
+
+    <section class="panel" id="panelIdeas">
+      <h2>Ideas del tema para elegir</h2>
+      <p class="ayuda" style="margin:0 0 10px">Elegí una sola y contala con tus palabras.</p>
+      <ul class="ideas" id="ideas"></ul>
+    </section>
+
+    <section class="panel">
       <details class="pautas" id="pautas" open>
-        <summary>Cómo hacer tu short</summary>
+        <summary>Cómo hacerlo con el celular</summary>
+        <ol>
+          <li><strong>Un guion de tres partes.</strong> Un gancho en los primeros 3 segundos (una pregunta o una imagen que sorprenda), la idea con tus palabras y un cierre que deje pensando.</li>
+          <li><strong>Un ejemplo cercano:</strong> algo que pase en la escuela, en tu casa, en el barrio o en las redes.</li>
+          <li><strong>Vertical y corto:</strong> de 30 a 60 segundos.</li>
+          <li><strong>La forma la elegís vos:</strong> podés aparecer, hablar, actuar con amigos, usar dibujos, objetos, texto en pantalla o imágenes. Si usás IA, que sea una ayuda: la idea y el guion son tuyos.</li>
+          <li><strong>Luz, sonido y subtítulos:</strong> la luz de frente (no a contraluz), un lugar sin ruido y cerca del celular, y subtítulos porque muchos miran sin sonido.</li>
+          <li><strong>Edición:</strong> con el editor que tengas en el celular. Música sin derechos de autor, o sin música.</li>
+        </ol>
+      </details>
+      <details class="pautas" id="cuidados" open>
+        <summary>Cuidados</summary>
         <ul>
-          <li><strong>De 30 a 60 segundos</strong>, en formato vertical (short).</li>
-          <li><strong>Una idea del filósofo</strong>, explicada con tus palabras, <strong>un valor moral universal</strong> (justicia, dignidad, libertad, verdad…) y <strong>un ejemplo de la vida diaria</strong>.</li>
-          <li><strong>Podés usar IA</strong> para el guion, la voz, las imágenes o la edición, pero la idea la elegís y la explicás vos: contalo en la ficha.</li>
-          <li><strong>Cuidate:</strong> sin tu cara, sin tu voz (usá una voz de IA o solo texto en pantalla) y sin tu nombre completo. Música sin derechos de autor.</li>
-          <li>Subilo a <strong>YouTube como «No listado»</strong> y pegá el enlace acá. Lo ve el curso cuando lo aprueba el profe.</li>
-          <li><strong>En el examen oral, el filósofo te va a preguntar por tu short.</strong></li>
+          <li>Si aparecen otras personas, que estén de acuerdo.</li>
+          <li>Sin datos personales: direcciones, teléfonos ni nombres completos.</li>
+          <li><strong>No lo subas a YouTube ni a otras redes.</strong> Por ahora es solo para el grupo del curso.</li>
         </ul>
+      </details>
+      <details class="pautas" id="entrega" open>
+        <summary>Cómo se comparte</summary>
+        <ol>
+          <li>Compartilo en el <strong>grupo de WhatsApp del curso</strong>. Ahí el profe hace una encuesta para valorarlo.</li>
+          <li>Si al curso le gusta y el profe lo decide, puede llegar a otros grupos de la escuela y, más adelante, a las redes. Recién en ese momento se piden los permisos de tus padres o tutores.</li>
+          <li>Completá la ficha de abajo. <strong>En el examen oral, el filósofo te va a preguntar por tu video.</strong></li>
+        </ol>
       </details>
     </section>
 
     <section class="panel">
-      <h2 id="tituloFicha">Tu short y su ficha</h2>
+      <h2>Ficha de tu short</h2>
       <form id="ficha" novalidate>
-        <div class="previa">
-          <div style="flex:1;min-width:240px;display:grid;gap:12px">
-            <div>
-              <label for="url">Enlace de YouTube <span class="ayuda">(compartir → copiar enlace)</span></label>
-              <input type="url" id="url" placeholder="https://youtube.com/shorts/..." autocomplete="off">
-            </div>
-            <div>
-              <label for="titulo">Título <span class="cuenta" data-para="titulo"></span></label>
-              <input type="text" id="titulo" maxlength="80" placeholder="Por ejemplo: La dignidad no tiene precio">
-            </div>
-            <div>
-              <label for="autor">Firmás como <span class="ayuda">(tu nombre de pila o un seudónimo)</span> <span class="cuenta" data-para="autor"></span></label>
-              <input type="text" id="autor" maxlength="30">
-            </div>
+        <fieldset id="campos">
+          <div>
+            <label for="titulo">Título <span class="cuenta" data-para="titulo"></span></label>
+            <input type="text" id="titulo" maxlength="80" placeholder="Por ejemplo: ¿Y si nada fuera lo que parece?">
           </div>
-          <div class="marco oculto" id="previa"></div>
-        </div>
-        <div>
-          <label for="idea">La idea del filósofo, con tus palabras <span class="cuenta" data-para="idea"></span></label>
-          <textarea id="idea" maxlength="700" placeholder="¿Qué dice el filósofo y qué significa? Explicalo como se lo contarías a un amigo."></textarea>
-        </div>
-        <div>
-          <label for="valor">El valor moral universal que transmite <span class="cuenta" data-para="valor"></span></label>
-          <input type="text" id="valor" list="valores" maxlength="60" placeholder="justicia, dignidad, libertad…">
-          <datalist id="valores"></datalist>
-        </div>
-        <div>
-          <label for="ejemplo">Un ejemplo de la vida diaria <span class="cuenta" data-para="ejemplo"></span></label>
-          <textarea id="ejemplo" maxlength="400" placeholder="Una situación concreta donde se ve esa idea."></textarea>
-        </div>
-        <div>
-          <label for="ia">Qué hizo la IA y qué hiciste vos <span class="cuenta" data-para="ia"></span></label>
-          <textarea id="ia" maxlength="500" placeholder="Por ejemplo: la IA hizo la voz y las imágenes; yo elegí la idea, escribí el guion y edité."></textarea>
-        </div>
-        <label class="check"><input type="checkbox" id="sinRostro"> <span>Mi video <strong>no muestra mi cara</strong>, <strong>no usa mi voz</strong> y <strong>no dice mi nombre completo</strong>.</span></label>
-        <label class="check"><input type="checkbox" id="canal"> <span>Si mi short es elegido, acepto que se publique en el canal del curso (opcional).</span></label>
+          <div>
+            <label for="idea">La idea del tema que elegiste, con tus palabras <span class="cuenta" data-para="idea"></span></label>
+            <textarea id="idea" maxlength="400" placeholder="¿Qué idea del filósofo cuenta tu video? Explicala como se la contarías a un amigo."></textarea>
+          </div>
+          <div>
+            <label for="foco"><span id="focoNombre">El campo de la unidad</span> <span class="cuenta" data-para="foco"></span></label>
+            <p class="ayuda" id="focoAyuda" style="margin:0 0 6px"></p>
+            <input type="text" id="foco" maxlength="200">
+          </div>
+          <label class="check"><input type="checkbox" id="compartido"> <span><strong>Lo compartí</strong> en el grupo de WhatsApp del curso.</span></label>
+          <label class="check"><input type="checkbox" id="consentimiento"> <span>Todas las personas que aparecen en el video <strong>aceptaron aparecer</strong> (si no aparece nadie, marcala igual).</span></label>
+        </fieldset>
         <ul class="errores" id="errores" role="alert"></ul>
-        <div><button class="btn" type="submit" id="enviar">Enviar para revisión</button> <span class="listo oculto" id="listo" role="status"></span></div>
+        <div id="filaEnviar"><button class="btn" type="submit" id="enviar">Enviar la ficha</button> <span class="listo oculto" id="listo" role="status"></span></div>
+        <p class="cerrada oculto" id="cerrada">El profe ya lo marcó como hecho: la ficha queda así. Si querés cambiar algo, hablalo con el profe.</p>
       </form>
-    </section>
-
-    <section class="panel">
-      <h2>Shorts del curso sobre este tema</h2>
-      <div class="galeria" id="galeria"><p class="vacio">Cargando…</p></div>
     </section>
   </div>
 

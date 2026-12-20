@@ -2,6 +2,7 @@
   "_info": "Banco del examen oral con Jean-Paul Sartre y del resumen final del tema «Jean-Paul Sartre: El ser humano es libertad». El examen lo lee la Cloud Function (examenIniciar) desde GitHub Pages; el resumen final lo muestra resumen_tema.html. Al editarlo y hacer push, ya se usa la versión nueva (no hace falta redeploy). En cada eje: guia y claves son para la IA (preguntar y corregir); resumen, palabras y ejemplo son para el alumno. Versión v1.1.0 (2026-11-25): examen nuevo; pide el video (wz_1sOjHT1A) con su cloze.",
   "version": "1.0.0",
   "filosofo": "Jean-Paul Sartre",
+  "unidad": "UNIDAD_II",
   "tema": "Sartre: la existencia precede a la esencia, la libertad, la angustia, el desamparo, la desesperación, la mala fe y la autenticidad",
   "intro": "Jean-Paul Sartre (1905–1980), figura del existencialismo, sostuvo que la existencia precede a la esencia: no hay naturaleza humana previa y somos lo que hacemos. Estamos condenados a ser libres y somos responsables de todos; eso trae angustia, desamparo y desesperación, y la tentación de la mala fe. La salida es la autenticidad y el compromiso.",
   "conceptosClave": "existencialismo, existencia y esencia, cortapapeles, proyecto, condenados a ser libres, responsabilidad, angustia, desamparo, desesperación, mala fe, ser en-sí, ser para-sí, mirada del otro, compromiso, autenticidad",

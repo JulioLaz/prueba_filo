@@ -18,9 +18,11 @@
  *  - sin sesión y en la vista del docente no aparece; compu y celular sin desborde ni errores JS.
  *
  * Uso: node tools/pruebas/ver_vitrina.mjs
- *  - claquetas: una por short filosófico aprobado del alumno (no cuentan los que están en revisión
- *    ni los de otros alumnos); la nueva se pega;
- * Versión: v1.4.0 (2026-12-19) — claquetas por short filosófico aprobado
+ *  - claquetas: una por short hecho y otra si llegó a la escuela o a las redes (los «aprobado»
+ *    viejos cuentan como hechos; no cuentan los entregados, los para corregir ni los de otros
+ *    alumnos); la nueva se pega;
+ * Versión: v1.5.0 (2026-12-20) — claquetas: una por short hecho y otra si escala
+ * v1.4.0 (2026-12-19) — claquetas por short filosófico aprobado
  * v1.3.0 (2026-12-19) — laureles por unidad y medallas por la nota del examen
  * v1.2.0 (2026-12-19) — relojes de arena por el tiempo de estudio
  * v1.1.0 (2026-12-18) — medallas de puntería de la caza de conceptos
@@ -89,9 +91,11 @@ function preguntas(tema) {
   return Object.values(ventana).find((v) => v && Array.isArray(v.questions))?.questions || [];
 }
 
-// Shorts: dos aprobados, uno en revisión y uno aprobado de otro alumno → 2 claquetas
-const SHORTS = [{ uid: 'alu1', tema: 'etica_aristoteles', estado: 'aprobado' }, { uid: 'alu1', tema: 'sartre', estado: 'aprobado' },
-  { uid: 'alu1', tema: 'hedonismo', estado: 'pendiente' }, { uid: 'otro', tema: 'etica_aristoteles', estado: 'aprobado' }];
+// Shorts: uno hecho que llegó a la escuela (2), uno viejo «aprobado» (1), uno entregado y uno para
+// corregir (0) y uno de otro alumno → 3 claquetas
+const SHORTS = [{ uid: 'alu1', tema: 'etica_aristoteles', estado: 'hecho', alcance: 'escuela' }, { uid: 'alu1', tema: 'sartre', estado: 'aprobado' },
+  { uid: 'alu1', tema: 'hedonismo', estado: 'entregado', alcance: 'curso' }, { uid: 'alu1', tema: 'etica_kant', estado: 'cambios', alcance: 'redes' },
+  { uid: 'otro', tema: 'etica_aristoteles', estado: 'hecho', alcance: 'redes' }];
 
 async function abrir(b, { progreso = PROGRESO, shorts = SHORTS, viewport = { width: 1280, height: 900 }, firebase = FIREBASE, local = null } = {}) {
   const ctx = await b.newContext({ viewport });
@@ -147,7 +151,7 @@ async function main_ver_vitrina() {
     const { page, errores, ctx } = await abrir(b, { viewport, local: { [HIST]: aciertos(23) } });
     const v = await vitrina(page);
     check(`${nombre}: vitrina debajo del subtítulo con laureles, coronas, medallas, claquetas, trofeos, relojes y estrellas`, v && v.antes === 'subtitle' && v.orden === 'laureles,coronas,medallas,claquetas,trofeos,relojes,estrellas', JSON.stringify(v));
-    check(`${nombre}: 2 shorts aprobados = 2 claquetas (no cuentan el que está en revisión ni el de otro alumno)`, v && v.claquetas.chicos === 2 && v.claquetas.grandes === 0 && !v.claquetas.vacio, JSON.stringify(v?.claquetas));
+    check(`${nombre}: 2 shorts hechos, uno en la escuela = 3 claquetas (no cuentan el entregado, el para corregir ni el de otro alumno)`, v && v.claquetas.chicos === 3 && v.claquetas.grandes === 0 && !v.claquetas.vacio, JSON.stringify(v?.claquetas));
     check(`${nombre}: claqueta entre la estrella y la corona en tamaño`, v && v.claquetas.alto > v.estrellas.alto && v.claquetas.alto < v.coronas.alto, JSON.stringify(v?.claquetas));
     check(`${nombre}: medallas de examen: una de oro, una de plata y una de bronce (Kant con 5, sin medalla)`, v && v.medallas.oro && v.medallas.plata && v.medallas.bronce
       && !v.medallas.oro.por && !v.medallas.plata.por && !v.medallas.bronce.por && new Set([v.medallas.oro.color, v.medallas.plata.color, v.medallas.bronce.color]).size === 3, JSON.stringify(v?.medallas));
@@ -170,7 +174,7 @@ async function main_ver_vitrina() {
       const det = await page.evaluate(() => ({ visible: !document.getElementById('vitrina-detalle').hidden, texto: document.getElementById('vitrina-detalle').textContent.replace(/\s+/g, ' '),
         aria: document.getElementById('vitrina').getAttribute('aria-expanded') }));
       check('al tocarla muestra el detalle', det.visible && det.aria === 'true' && /Coronas: 1 de \d+ temas aprobados/.test(det.texto)
-        && /Trofeos: \d+ de \d+ actividades aprobadas/.test(det.texto) && /Laureles: 0 de 3 unidades completas/.test(det.texto) && /Medallas: 1 de oro, 1 de plata y 1 de bronce en \d+ exámenes orales/.test(det.texto) && /Claquetas: 2 shorts filosóficos aprobados/.test(det.texto)
+        && /Trofeos: \d+ de \d+ actividades aprobadas/.test(det.texto) && /Laureles: 0 de 3 unidades completas/.test(det.texto) && /Medallas: 1 de oro, 1 de plata y 1 de bronce en \d+ exámenes orales/.test(det.texto) && /Claquetas: 3 por 2 shorts filosóficos hechos, 1 de ellos más allá del curso/.test(det.texto)
         && !/con los exámenes/.test(det.texto) && /Relojes de arena: 3 h 17 min invertidos en estudiar \(uno cada 30 minutos/.test(det.texto)  && /Estrellas: 23 preguntas sorpresa acertadas/.test(det.texto) && /se juntan en uno grande/.test(det.texto), JSON.stringify(det));
       await page.screenshot({ path: path.join(SALIDA, 'vitrina_detalle.png'), clip: { x: 0, y: 0, width: 1280, height: 520 } });
       await page.click('#vitrina');
@@ -188,12 +192,12 @@ async function main_ver_vitrina() {
 
   // ---------- Lo nuevo se pega (también al subir de nivel) ----------
   {
-    const { page, errores, ctx } = await abrir(b, { local: { [HIST]: aciertos(23), [VIT]: { coronas: 0, claquetas: 1, trofeos: 5, estrellas: 19, medallasExamen: { plata: 1, bronce: 1 } } } });
+    const { page, errores, ctx } = await abrir(b, { local: { [HIST]: aciertos(23), [VIT]: { coronas: 0, claquetas: 2, trofeos: 5, estrellas: 19, medallasExamen: { plata: 1, bronce: 1 } } } });
     const v = await vitrina(page);
     check('corona nueva: se pega con animación', v && v.coronas.nuevos === 1, JSON.stringify(v?.coronas));
     check('estrellas de 19 a 23: la grande nueva y las chicas se pegan', v && v.estrellas.nuevosGrandes === 1 && v.estrellas.nuevos === 4, JSON.stringify(v?.estrellas));
     check('trofeos nuevos se pegan', v && v.trofeos.nuevos >= 1, JSON.stringify(v?.trofeos));
-    check('short aprobado nuevo: se pega una claqueta', v && v.claquetas.nuevos === 1, JSON.stringify(v?.claquetas));
+    check('claqueta nueva (el short llegó a la escuela): se pega', v && v.claquetas.nuevos === 1, JSON.stringify(v?.claquetas));
     check('relojes nuevos se pegan (el grande y el chico)', v && v.relojes.nuevos === 2 && v.relojes.nuevosGrandes === 1, JSON.stringify(v?.relojes));
     check('medalla de oro nueva se pega; plata y bronce ya estaban', v && v.medallas.oro?.nuevo && !v.medallas.plata?.nuevo && !v.medallas.bronce?.nuevo, JSON.stringify(v?.medallas));
     check('nuevos: sin errores JS', propios(errores).length === 0, propios(errores).join(' | '));
