@@ -5,7 +5,9 @@
  * Maliandi, Savater) y de otras épocas, la ciencia, la literatura y las tradiciones
  * religiosas, con preguntas de debate, posturas, argumentos, objeciones, casos y un afiche.
  * Lo muestra projects/guia.html?proyecto=t2&tema=que_nos_hace_humanos.
- * Versión: v1.0.0 (2026-12-16)
+ * Versión: v1.1.0 (2026-12-20) — videos para orientarse (de qué trata, lo que sostiene, la postura
+ *   a la que se acerca, preguntas para ponerlo en duda, quién lo apoya y quién lo discute).
+ * v1.0.0 (2026-12-16)
  */
 window.GUIA_TEMA = {
   id: "que_nos_hace_humanos",
@@ -19,6 +21,35 @@ window.GUIA_TEMA = {
   ],
   enfoque: "Se evalúa la argumentación, no las creencias religiosas ni las opiniones personales de nadie.",
   etiquetas: { casos: "Pistas de la vida real" },
+  // v1.1.0: videos para orientarse (menos de 15 min); la guía arma la sección «Videos para orientarse»
+  videos: [
+    {
+      id: "5ytQe6IUmDs",
+      titulo: "E. Cassirer: el ser humano, animal simbólico",
+      canal: "Tuercas y Tornillos",
+      dura: "10:43",
+      trata: "Distingue las señales (respuestas a un estímulo inmediato) de los símbolos (representaciones flexibles y universales) y sostiene que vivimos en un mundo simbólico: el lenguaje, el arte y la ciencia nos dejan pensar el pasado, el futuro y lo abstracto.",
+      tesis: "Lo propio del ser humano es el símbolo: no vivimos solo entre cosas, sino en un universo de lenguaje, mito, arte y ciencia.",
+      pregunta: "animales",
+      postura: "distintos",
+      dudar: ["Algunos chimpancés aprendieron señas y fabrican herramientas (Goodall, De Waal): ¿la frontera entre señal y símbolo es tan clara como dice el video?", "Si lo humano es el símbolo, ¿una inteligencia artificial que maneja el lenguaje tiene algo de humana?"],
+      apoyan: ["cassirer", "aristoteles", "descartes"],
+      discuten: ["darwin", "goodall", "de_waal"]
+    },
+    {
+      id: "jgEC-kr73XQ",
+      titulo: "Antropología de Aristóteles",
+      canal: "Filosofía: aprende y aprueba",
+      dura: "5:55",
+      trata: "Presenta al ser humano como unión de cuerpo (materia) y alma (forma), los tres grados de vida (vegetativa, sensitiva y racional) y menciona la discusión sobre el «entendimiento agente».",
+      tesis: "Es un video que explica: presenta la postura de Aristóteles, para quien hay una naturaleza humana y lo que nos distingue de plantas y animales es el alma racional.",
+      pregunta: "naturaleza_cultura",
+      postura: "nacemos",
+      dudar: ["Compartimos con los animales nutrirnos y sentir: ¿la diferencia con ellos es de clase o de grado? ¿Qué diría Darwin?", "Si hay una naturaleza humana, ¿quién decide qué es lo «natural»? ¿Qué le responderían Beauvoir o Sartre?"],
+      apoyan: ["aristoteles", "pinker", "cristianismo"],
+      discuten: ["sartre", "beauvoir", "pico"]
+    }
+  ],
 
   preguntas: [
     {

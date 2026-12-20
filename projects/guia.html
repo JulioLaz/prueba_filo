@@ -18,7 +18,11 @@
   Uso: projects/guia.html?tema=dios | sentido                      (Proyecto Final, Unidad III)
        projects/guia.html?proyecto=t2&tema=cuerpo_alma | libertad_destino | trabajo_tecnica |
          que_nos_hace_humanos | individuo_sociedad                       (Detective filosófico, Unidad II)
-  Versión: v1.4.0 (2026-12-20) — lectura crítica del video: aviso antes de verlo («defiende una
+  Versión: v1.5.0 (2026-12-20) — videos para orientarse (GUIA_TEMA.videos, varios por caso; se usa en
+    el Detective filosófico): sección propia después del inicio con el aviso y las preguntas generales
+    de comun.js, y en cada video de qué trata, lo que sostiene, la postura a la que se acerca, dos
+    preguntas para ponerlo en duda, quién lo apoya y quién lo discute, y «Discutir el video con un filósofo».
+  v1.4.0 (2026-12-20) — lectura crítica del video: aviso antes de verlo («defiende una
     postura») y recuadro «Poné en duda el video» (tesis, postura de la guía a la que se acerca,
     preguntas generales de comun.js, afirmaciones con su minuto, quién las apoya y quién las discute,
     lo que deja afuera) y «Discutir el video con un filósofo» (diálogo con pregunta, postura y etapa).
@@ -73,10 +77,10 @@
     .hero h2 { font-size:1.6rem !important; }
     .video-intro { margin:4px 0 14px; max-width:720px; }
     .video-intro p { margin:0 0 8px; color:var(--muted); }
-    .video-intro .marco, .video-intro .miniatura { width:100%; aspect-ratio:16/9; border-radius:12px; overflow:hidden; border:1px solid var(--line); background:#000; }
-    .video-intro .miniatura { position:relative; display:block; padding:0; background:#000 center/cover no-repeat; cursor:pointer; }
-    .video-intro .miniatura span { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:var(--brand); color:#fff; border-radius:999px; padding:10px 20px; font-weight:700; }
-    .video-intro iframe { width:100%; height:100%; border:0; display:block; }
+    .video-intro .marco, .video-intro .miniatura, .video-caso .marco, .video-caso .miniatura { width:100%; aspect-ratio:16/9; border-radius:12px; overflow:hidden; border:1px solid var(--line); background:#000; }
+    .video-intro .miniatura, .video-caso .miniatura { position:relative; display:block; padding:0; background:#000 center/cover no-repeat; cursor:pointer; }
+    .video-intro .miniatura span, .video-caso .miniatura span { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:var(--brand); color:#fff; border-radius:999px; padding:10px 20px; font-weight:700; }
+    .video-intro iframe, .video-caso iframe { width:100%; height:100%; border:0; display:block; }
     .video-intro .enlace { font-size:.85rem; margin-top:6px; display:flex; gap:14px; flex-wrap:wrap; }
     .dudar { background:var(--card2); border:1px solid rgba(167,139,250,.45); border-radius:12px; padding:14px 16px; margin:14px 0; }
     .dudar h3 { margin:0 0 6px; }
@@ -89,6 +93,17 @@
     .afirmacion .quienes { font-size:.88rem; color:var(--muted); margin:4px 0; }
     .afirmacion .quienes a.chip { text-decoration:none; }
     .afirmacion .pensa { margin:6px 0 0; }
+    /* v1.5.0: videos para orientarse */
+    .video-caso { display:flex; flex-direction:column; gap:6px; }
+    .video-caso h3 { margin:6px 0 0; }
+    .video-caso p { margin:2px 0; }
+    .video-caso .tesis { border-left:3px solid var(--gold); padding:6px 12px; background:rgba(255,215,0,.06); border-radius:6px; }
+    .video-caso .quienes { font-size:.88rem; color:var(--muted); }
+    .video-caso .quienes a.chip { text-decoration:none; }
+    .video-caso .acciones { margin-top:auto; padding-top:6px; }
+    .preguntas-video { margin:0 0 12px; }
+    .preguntas-video summary { cursor:pointer; font-weight:700; }
+    .preguntas-video ol { padding-left:22px; margin:6px 0; }
     .gran { font-size:1.25rem; font-weight:700; color:var(--gold); margin:6px 0 12px; }
     .aviso { padding:10px 14px; border-radius:10px; background:rgba(16,185,129,.08); border-left:3px solid var(--ok); margin:10px 0; }
     .aviso.violeta { background:rgba(128,90,213,.12); border-left-color:var(--brand2); }
@@ -246,10 +261,12 @@
       if (T.etiquetas?.casos) SECCIONES.find((x) => x[0] === 'casos')[1] = T.etiquetas.casos;
       document.title = `Guía · ${T.titulo}`;
       $('topIcono').textContent = T.icono; $('topTitulo').textContent = `${P.nombre} · ${T.titulo}`;
+      // v1.5.0: la sección de videos va en el índice solo si el caso tiene videos
+      if (videosCaso().length) SECCIONES.splice(1, 0, ['videos', 'Videos para orientarse']);
       $('indice').innerHTML = SECCIONES.map(([id, n]) => `<a href="#${id}" data-sec="${id}">${n}</a>`).join('');
-      $('contenido').innerHTML = [secInicio(), secRuta(), secPreguntas(), secAutores(), secAsistente(), secHipotesis(), secDemostrar(),
+      $('contenido').innerHTML = [secInicio(), secVideos(), secRuta(), secPreguntas(), secAutores(), secAsistente(), secHipotesis(), secDemostrar(),
         secCasos(), secConclusiones(), secAfiche(), secPresentacion(), secRubrica(), secRecursos()].join('');
-      enlazarVideo(); enlazarRuta(); enlazarAutores(); enlazarAsistente(); enlazarAfiche(); observarIndice();
+      enlazarVideo(); enlazarVideos(); enlazarRuta(); enlazarAutores(); enlazarAsistente(); enlazarAfiche(); observarIndice();
     }
 
     const bloque = (id, titulo, sub, cuerpo, clase = '') =>
@@ -336,6 +353,53 @@
       $('btnCopiarTesis')?.addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(T.video.tesis); aviso('Tesis copiada'); } catch { aviso('No se pudo copiar: seleccioná el texto'); }
       });
+    }
+
+    // ── v1.5.0: videos para orientarse (varios por caso) ─────
+    const videosCaso = () => (T.videos || []).filter((v) => ID_VIDEO.test(v.id || ''));
+    const chipsAutores = (ids) => (ids || []).map(chipAutor).join('');
+    function tarjetaVideo(v, i) {
+      const preg = T.preguntas.find((p) => p.id === v.pregunta);
+      const post = preg?.posturas.find((p) => p.id === v.postura);
+      const dialogo = `../dialogo/proyecto.html?proyecto=${ID_PROYECTO}&tema=${encodeURIComponent(tema)}${preg ? `&pregunta=${encodeURIComponent(preg.id)}` : ''}${post ? `&postura=${encodeURIComponent(post.id)}` : ''}&etapa=argumentos`;
+      const donde = preg && post ? `Se acerca a la postura <strong>«${esc(post.nombre)}»</strong> de la pregunta <a href="#preguntas">«${esc(preg.texto)}»</a>. Hay otras: no es la respuesta.`
+        : preg ? `Sirve para la pregunta <a href="#preguntas">«${esc(preg.texto)}»</a>: fijate si les da el mismo peso a las posturas.` : '';
+      return `<div class="tarjeta video-caso" id="video-${i}">
+        <button type="button" class="miniatura" data-video-caso="${i}" style="background-image:url('https://i.ytimg.com/vi/${v.id}/hqdefault.jpg')" aria-label="Ver el video «${esc(v.titulo)}»"><span>Ver el video</span></button>
+        <h3>${esc(v.titulo)}</h3>
+        <p class="muted">${esc(v.canal)}${v.dura ? ` · ${esc(v.dura)} min` : ''}</p>
+        ${v.trata ? `<p><strong>De qué trata:</strong> ${esc(v.trata)}</p>` : ''}
+        ${v.tesis ? `<div class="tesis"><strong>Lo que sostiene:</strong> ${esc(v.tesis)}</div>` : ''}
+        ${donde ? `<p>${donde}</p>` : ''}
+        ${v.dudar?.length ? `<p><strong>Ponelo en duda:</strong></p><ul class="lista">${v.dudar.map((q) => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}
+        ${v.apoyan?.length ? `<p class="quienes">Lo apoyan: ${chipsAutores(v.apoyan)}</p>` : ''}
+        ${v.discuten?.length ? `<p class="quienes">Lo discuten: ${chipsAutores(v.discuten)}</p>` : ''}
+        <div class="acciones">
+          <a class="btn btn-primary" href="${dialogo}">Discutir el video con un filósofo</a>
+          <a class="btn" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">Abrir en YouTube</a>
+        </div>
+      </div>`;
+    }
+    function secVideos() {
+      const vs = videosCaso();
+      if (!vs.length) return '';
+      const L = C.lecturaVideo || {};
+      return bloque('videos', 'Videos para orientarse', 'Sirven para entrar en el caso, no para copiarlos. Miren al menos uno y pónganlo en duda: cada video es una voz más, como los pensadores.', `
+        ${L.avisoVarios || L.aviso ? `<div class="aviso violeta">${esc(L.avisoVarios || L.aviso)}</div>` : ''}
+        ${L.preguntas?.length ? `<details class="preguntas-video"><summary>Preguntas para cualquier video</summary><ol>${L.preguntas.map((q) => `<li>${q}</li>`).join('')}</ol></details>` : ''}
+        <div class="grid g2">${vs.map(tarjetaVideo).join('')}</div>
+        <p class="muted" style="font-size:.88rem;margin:10px 0 0">En el diálogo, elegí un pensador «de otra postura», contale lo que sostiene el video y pedile que lo discuta.</p>`);
+    }
+    function enlazarVideos() {
+      const vs = videosCaso();
+      document.querySelectorAll('[data-video-caso]').forEach((b) => b.addEventListener('click', () => {
+        const v = vs[Number(b.dataset.videoCaso)];
+        if (!v) return;
+        const m = document.createElement('div');
+        m.className = 'marco';
+        m.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0&modestbranding=1&playsinline=1&autoplay=1" title="${esc(v.titulo)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+        b.replaceWith(m);
+      }));
     }
 
     // ── Hoja de ruta (checklist local) ───────────────────────

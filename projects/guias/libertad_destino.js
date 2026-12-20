@@ -5,7 +5,9 @@
  * otras épocas, la ciencia, la literatura y las tradiciones religiosas, con preguntas de
  * debate, posturas, argumentos, objeciones, casos y un afiche de muestra.
  * Lo muestra projects/guia.html?proyecto=t2&tema=libertad_destino.
- * Versión: v1.0.0 (2026-12-16)
+ * Versión: v1.1.0 (2026-12-20) — videos para orientarse (de qué trata, lo que sostiene, la postura
+ *   a la que se acerca, preguntas para ponerlo en duda, quién lo apoya y quién lo discute).
+ * v1.0.0 (2026-12-16)
  */
 window.GUIA_TEMA = {
   id: "libertad_destino",
@@ -19,6 +21,47 @@ window.GUIA_TEMA = {
   ],
   enfoque: "Se evalúa la argumentación, no las creencias religiosas ni las historias personales de nadie.",
   etiquetas: { casos: "Pistas de la vida real" },
+  // v1.1.0: videos para orientarse (menos de 15 min); la guía arma la sección «Videos para orientarse»
+  videos: [
+    {
+      id: "Qd-yKAvT2cY",
+      titulo: "Spinoza vs. Sartre: ¿somos libres o estamos determinados?",
+      canal: "Ergo Sum",
+      dura: "3:58",
+      trata: "Enfrenta el determinismo de Spinoza (ser libre es comprender la necesidad de lo que nos pasa) con la libertad radical de Sartre (estamos «condenados a ser libres») y discute si elegir sin fundamentos lleva al caos o a la responsabilidad.",
+      tesis: "Presenta dos respuestas opuestas: para Spinoza todo tiene una causa y la libertad está en comprenderla; para Sartre nada nos determina y somos responsables de todo lo que elegimos.",
+      pregunta: "libres_determinados",
+      dudar: ["¿Les da el mismo espacio y la misma fuerza a los dos? ¿Se nota de qué lado está el video?", "¿Son las únicas dos opciones? Beauvoir, Bourdieu y Freire hablan de una libertad «situada»: ¿hay un punto intermedio?"],
+      apoyan: ["spinoza", "sartre"],
+      discuten: ["beauvoir", "bourdieu", "freire"]
+    },
+    {
+      id: "XnerVpCTrI0",
+      titulo: "El existencialismo de Sartre explicado con Minecraft",
+      canal: "Platonto",
+      dura: "11:14",
+      trata: "Usa el juego como un mundo sin un sentido previo en el que cada uno crea su propósito eligiendo. Explica la «mala fe» (escapar de la angustia escondiéndose en un rol), el «en sí» y el «para sí», y la mirada del otro («el infierno son los otros»).",
+      tesis: "No hay un sentido ni una esencia dados: el ser humano es libre, se hace con sus elecciones y es responsable de ellas, aunque eso le dé angustia.",
+      pregunta: "libres_determinados",
+      postura: "libres",
+      dudar: ["En Minecraft vos ponés las reglas: ¿en la vida también? ¿Qué deja afuera la comparación (el dinero, la familia, el lugar donde naciste)?", "Si decir «yo soy así» es mala fe, ¿nunca hay nada que nos condicione de verdad? ¿Qué le responderían Freud o Bourdieu?"],
+      apoyan: ["sartre", "beauvoir", "frankl"],
+      discuten: ["spinoza", "freud", "bourdieu"]
+    },
+    {
+      id: "vJG1pST-oeQ",
+      titulo: "¿Qué es el existencialismo? Resumen",
+      canal: "Cuaderno de Historia",
+      dura: "9:06",
+      trata: "Ubica el existencialismo entre fines del siglo XIX y la posguerra del siglo XX y resume sus ideas: la existencia precede a la esencia, la angustia de elegir y los aportes de Kierkegaard, Sartre y Camus.",
+      tesis: "El existencialismo sostiene que primero existimos y después nos definimos: no hay una naturaleza humana fija, y elegir es inevitable y angustiante.",
+      pregunta: "libres_determinados",
+      postura: "libres",
+      dudar: ["El video cuenta el contexto (las guerras, la posguerra): ¿una filosofía nacida en una época de crisis sirve igual para hoy?", "Es un resumen de historia: ¿te da argumentos para el afiche o solo información? Buscá los argumentos en «Pensadores»."],
+      apoyan: ["sartre", "beauvoir", "nietzsche"],
+      discuten: ["spinoza", "laplace", "skinner"]
+    }
+  ],
 
   preguntas: [
     {

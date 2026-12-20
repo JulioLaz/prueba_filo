@@ -5,7 +5,9 @@
  * de otras épocas, la ciencia, la literatura y las tradiciones religiosas, con preguntas
  * de debate, posturas, argumentos, objeciones, casos y un afiche de muestra.
  * Lo muestra projects/guia.html?proyecto=t2&tema=cuerpo_alma.
- * Versión: v1.0.0 (2026-12-16)
+ * Versión: v1.1.0 (2026-12-20) — videos para orientarse (de qué trata, lo que sostiene, la postura
+ *   a la que se acerca, preguntas para ponerlo en duda, quién lo apoya y quién lo discute).
+ * v1.0.0 (2026-12-16)
  */
 window.GUIA_TEMA = {
   id: "cuerpo_alma",
@@ -19,6 +21,47 @@ window.GUIA_TEMA = {
   ],
   enfoque: "Se evalúa la argumentación, no las creencias religiosas ni las opiniones personales de nadie.",
   etiquetas: { casos: "Pistas de la vida real" },
+  // v1.1.0: videos para orientarse (menos de 15 min); la guía arma la sección «Videos para orientarse»
+  videos: [
+    {
+      id: "8BJW9tGiJz0",
+      titulo: "Dualidad cuerpo y alma: Descartes y el origen del mito de la mente",
+      canal: "INFRAHUMANO",
+      dura: "5:26",
+      trata: "Con la idea de «error de categoría» de Gilbert Ryle (el ejemplo de la feria y el del «ciudadano promedio») critica la mente de Descartes: una cosa que no ocupa lugar, escondida dentro de la máquina del cuerpo, «el fantasma en la máquina».",
+      tesis: "Separar la mente del cuerpo como si fueran dos cosas es un error de categorías: la mente no es una cosa escondida dentro del cuerpo.",
+      pregunta: "alma_unidad",
+      postura: "unidad",
+      dudar: ["Si la mente no es una «cosa», ¿qué es? ¿El video lo dice o solo critica a Descartes?", "Descartes quería salvar algo propio del ser humano frente a la física mecánica de Galileo: ¿el video le reconoce algo de razón o lo presenta como un simple error?"],
+      apoyan: ["ryle", "aristoteles", "merleau_ponty"],
+      discuten: ["descartes", "platon", "chalmers"]
+    },
+    {
+      id: "AlG0u_amRkw",
+      titulo: "El dualismo antropológico según Descartes",
+      canal: "María Somoza Pazos",
+      dura: "3:57",
+      trata: "Explica la duda metódica, el «pienso, luego existo» y la separación entre la cosa que piensa y la cosa extensa. Compara el alma griega (lo que da vida) con la de Descartes (solo pensamiento) y cuenta cómo pensó la unión de las dos: la glándula pineal y los «espíritus animales».",
+      tesis: "Es un video que explica: presenta la postura de Descartes, para quien somos dos sustancias distintas, una mente que piensa y un cuerpo que es pura extensión.",
+      pregunta: "alma_unidad",
+      postura: "dualismo",
+      dudar: ["Si la mente no ocupa lugar, ¿cómo mueve el cuerpo desde una glándula? ¿La glándula pineal resuelve el problema o lo esconde?", "Para los griegos el alma es lo que da vida; para Descartes, solo lo que piensa: ¿qué se pierde con ese cambio?"],
+      apoyan: ["descartes", "platon"],
+      discuten: ["aristoteles", "spinoza", "damasio"]
+    },
+    {
+      id: "0hXa5-YsNUw",
+      titulo: "Descartes: el dualismo y el problema del cerebro",
+      canal: "Un minuto Contigo",
+      dura: "1:08",
+      trata: "En un minuto plantea los problemas de separar la cosa que piensa (res cogitans) de la cosa extensa (res extensa): todo lo que no es mente queda reducido a pura materia y se pierde la escala de Aristóteles (nutrirse, sentir, pensar).",
+      tesis: "El dualismo de Descartes deja un problema abierto: si todo lo que no es mente es pura materia, no se entiende cómo se unen la mente y el cerebro.",
+      pregunta: "mente_cerebro",
+      dudar: ["¿Alcanza un minuto para criticar una teoría? ¿Qué argumentos da y cuáles solo nombra?", "Para Aristóteles las plantas y los animales también tienen alma: ¿qué cambia si los animales son solo «máquinas», como decía Descartes?"],
+      apoyan: ["aristoteles", "churchland", "damasio"],
+      discuten: ["descartes", "chalmers"]
+    }
+  ],
 
   preguntas: [
     {

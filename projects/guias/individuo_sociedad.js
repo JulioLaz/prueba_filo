@@ -5,7 +5,9 @@
  * de otras épocas, la ciencia, la literatura y las tradiciones, con preguntas de debate,
  * posturas, argumentos, objeciones, casos y un afiche de muestra.
  * Lo muestra projects/guia.html?proyecto=t2&tema=individuo_sociedad.
- * Versión: v1.0.0 (2026-12-16)
+ * Versión: v1.1.0 (2026-12-20) — videos para orientarse (de qué trata, lo que sostiene, la postura
+ *   a la que se acerca, preguntas para ponerlo en duda, quién lo apoya y quién lo discute).
+ * v1.0.0 (2026-12-16)
  */
 window.GUIA_TEMA = {
   id: "individuo_sociedad",
@@ -19,6 +21,35 @@ window.GUIA_TEMA = {
   ],
   enfoque: "Se evalúa la argumentación, no las ideas políticas ni la vida personal de nadie.",
   etiquetas: { casos: "Pistas de la vida real" },
+  // v1.1.0: videos para orientarse (menos de 15 min); la guía arma la sección «Videos para orientarse»
+  videos: [
+    {
+      id: "rt7Bu1edaC0",
+      titulo: "Resumiendo la filosofía de Marx con Minecraft (ser humano y superestructura)",
+      canal: "Platonto",
+      dura: "12:07",
+      trata: "Define al ser humano por el trabajo, la vida con otros y la historia, y rechaza la idea de un individuo aislado antes de la sociedad. Explica la estructura (la economía) y la superestructura (el Estado, las leyes, la ideología) que sostienen relaciones de poder.",
+      tesis: "No hay individuo antes de la sociedad: somos seres sociales e históricos, y lo que pensamos depende en gran parte de la economía y de las relaciones de poder en que vivimos.",
+      pregunta: "naturaleza_social",
+      postura: "por_naturaleza",
+      dudar: ["Si las ideas dependen de la economía, ¿las ideas de Marx también? ¿El argumento se aplica a sí mismo?", "Hobbes y Rousseau imaginaron un individuo antes de la sociedad: ¿el video les responde o solo los descarta?"],
+      apoyan: ["marx", "aristoteles", "mead"],
+      discuten: ["hobbes", "rousseau", "stirner"]
+    },
+    {
+      id: "YduLzweRXjk",
+      titulo: "Sócrates en 5 minutos (animación)",
+      canal: "Filosofía en Minutos",
+      dura: "5:51",
+      trata: "Cuenta cómo Sócrates llevó la filosofía a la vida de la ciudad: el diálogo en la plaza, la mayéutica, la búsqueda de la virtud, el juicio y la condena en Atenas, y el valor de examinar la propia vida.",
+      tesis: "La filosofía se hace con otros, en diálogo y en la ciudad; pero pensar por cuenta propia puede chocar con lo que la sociedad acepta, como le pasó a Sócrates.",
+      pregunta: "otros_libertad",
+      postura: "liberan",
+      dudar: ["Sócrates necesitó de los otros para pensar, pero la ciudad lo condenó: ¿su caso muestra que los otros nos hacen libres o que nos limitan?", "Una animación de 5 minutos simplifica mucho: ¿cómo sabemos lo que pensaba Sócrates si no escribió nada? (pista: por Platón)."],
+      apoyan: ["freire", "hegel", "aristoteles"],
+      discuten: ["thoreau", "nietzsche", "sartre"]
+    }
+  ],
 
   preguntas: [
     {

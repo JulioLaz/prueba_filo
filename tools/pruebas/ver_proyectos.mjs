@@ -18,11 +18,17 @@
  *    «Poné en duda el video» con la tesis, la postura de la guía, las 5 preguntas generales, cada
  *    afirmación con su minuto (abre el video en ese segundo) y pensadores que existen a favor y en
  *    contra, lo que deja afuera y «Discutir el video con un filósofo» con pregunta, postura y etapa;
+ *  - videos para orientarse (v1.3.0, Detective filosófico): sección propia después del inicio y en
+ *    el índice; una tarjeta por video (menos de 15 min, sin repetir entre casos) con de qué trata,
+ *    lo que sostiene, al menos 2 preguntas para ponerlo en duda, pensadores que existen a favor y en
+ *    contra, «Discutir el video con un filósofo» (violeta, con pregunta, postura y etapa) y «Abrir en
+ *    YouTube»; el aviso y las 5 preguntas generales; al tocar la miniatura se abre el video;
  *  - (compu) el asistente arma todas las posturas, «Llevar al afiche» carga la postura y
  *    el borrador queda guardado con la clave propia de cada proyecto.
  *
  * Uso:  node tools/pruebas/ver_proyectos.mjs
- * Versión: v1.2.0 (2026-12-20) — lectura crítica del video de introducción
+ * Versión: v1.3.0 (2026-12-20) — videos para orientarse de los casos del Detective filosófico
+ * v1.2.0 (2026-12-20) — lectura crítica del video de introducción
  * v1.1.0 (2026-12-20) — video de introducción de la guía
  * v1.0.1 (2026-12-16) — los enlaces a temas se buscan solo en tema.html (el diálogo
  *   para el proyecto también lleva «tema=<caso>»)
@@ -42,6 +48,7 @@ const PROYECTOS = [
   { id: 't3', entrada: 'projects/project_t3.html', nombre: 'Proyecto Final', clave: 'guiaT3', casos: 2 },
 ];
 const temaExiste = (id) => fs.existsSync(path.join(REPO, 'themes', id));
+const idsVideos = new Map();   // v1.3.0: un mismo video no se repite entre casos
 
 async function main_ver_proyectos() {
   const { check, fin } = controles();
@@ -148,8 +155,50 @@ async function main_ver_proyectos() {
         } else {
           check(`${pantalla} ${nombre}: sin video, no muestra el recuadro`, !vid.hay);
         }
-        check(`${pantalla} ${nombre}: 13 secciones, título del proyecto y vuelta a su entrada`,
-          d.secciones === 13 && d.titulo.startsWith(P.nombre) && d.volver === path.basename(P.entrada), JSON.stringify([d.secciones, d.titulo, d.volver]));
+        // v1.3.0: videos para orientarse (solo si el caso los tiene)
+        const vc = await page.evaluate(() => {
+          const V = window.GUIA_TEMA.videos || [], sec = document.getElementById('videos');
+          if (!V.length) return { esperados: 0, hay: !!sec };
+          const cards = sec ? [...sec.querySelectorAll('.video-caso')] : [];
+          const tarjetas = cards.map((c, i) => {
+            const v = V[i], chips = [...c.querySelectorAll('.quienes a.chip')].map((a) => a.getAttribute('href'));
+            const dl = c.querySelector('a.btn-primary');
+            return { id: v.id, dura: v.dura, mini: c.querySelector('.miniatura')?.dataset.videoCaso === String(i),
+              trata: !!v.trata && c.textContent.includes(v.trata), tesis: c.querySelector('.tesis')?.textContent.includes(v.tesis),
+              dudar: c.querySelectorAll('ul.lista li').length, apoyan: (v.apoyan || []).length, discuten: (v.discuten || []).length,
+              chips: chips.length, chipsRotos: chips.filter((h) => !document.querySelector(h)),
+              dialogo: dl?.getAttribute('href') || '', fondo: dl ? getComputedStyle(dl).backgroundColor : '', pregunta: v.pregunta, postura: v.postura || '',
+              yt: c.querySelector('a[href^="https://www.youtube.com/watch?v="]')?.getAttribute('href') === `https://www.youtube.com/watch?v=${v.id}` };
+          });
+          return { esperados: V.length, hay: !!sec, despuesInicio: sec?.previousElementSibling?.id === 'inicio',
+            indice: !!document.querySelector('#indice a[href="#videos"]'), aviso: /no como la respuesta/.test(sec?.querySelector('.aviso')?.textContent || ''),
+            generales: sec?.querySelectorAll('.preguntas-video ol li').length || 0, tarjetas };
+        });
+        if (vc.esperados) {
+          check(`${pantalla} ${nombre}: «Videos para orientarse» después del inicio y en el índice, con aviso y 5 preguntas generales`,
+            vc.hay && vc.despuesInicio && vc.indice && vc.aviso && vc.generales === 5 && vc.tarjetas.length === vc.esperados, JSON.stringify({ ...vc, tarjetas: vc.tarjetas.length }));
+          const seg = (t) => { const [m, x] = t.split(':').map(Number); return m * 60 + x; };
+          const malas = vc.tarjetas.filter((t) => !(t.mini && t.trata && t.tesis && t.dudar >= 2 && t.apoyan >= 1 && t.discuten >= 1
+            && t.chips === t.apoyan + t.discuten && t.chipsRotos.length === 0 && t.fondo === VIOLETA && t.yt && /^\d{1,2}:\d{2}$/.test(t.dura) && seg(t.dura) < 15 * 60
+            && t.dialogo === `../dialogo/proyecto.html?proyecto=t2&tema=${nombre}&pregunta=${t.pregunta}${t.postura ? `&postura=${t.postura}` : ''}&etapa=argumentos`));
+          check(`${pantalla} ${nombre}: ${vc.esperados} videos completos (menos de 15 min, tesis, preguntas, pensadores y diálogo)`, malas.length === 0, JSON.stringify(malas));
+          if (pantalla === 'compu') {
+            const repetidos = vc.tarjetas.filter((t) => idsVideos.has(t.id) && idsVideos.get(t.id) !== nombre).map((t) => t.id);
+            vc.tarjetas.forEach((t) => idsVideos.set(t.id, nombre));
+            check(`${nombre}: los videos no se repiten entre casos`, repetidos.length === 0, repetidos.join(', '));
+          }
+          await page.click('#videos .video-caso [data-video-caso="0"]');
+          await page.waitForTimeout(200);
+          const src = await page.evaluate(() => document.querySelector('#video-0 iframe')?.src || '');
+          check(`${pantalla} ${nombre}: al tocar la miniatura se abre el video (youtube-nocookie)`, src.startsWith(`https://www.youtube-nocookie.com/embed/${vc.tarjetas[0].id}`), src);
+          if (pantalla === 'compu' && nombre === 'cuerpo_alma') await page.locator('#videos').screenshot({ path: path.join(REPO, 'tools/pruebas/salida/guia_videos_caso.png') });
+          if (pantalla === 'celu' && nombre === 'cuerpo_alma') await page.locator('#video-1').screenshot({ path: path.join(REPO, 'tools/pruebas/salida/guia_videos_caso_celular.png') });
+        } else {
+          check(`${pantalla} ${nombre}: sin videos, no muestra la sección`, !vc.hay);
+        }
+        const secEsperadas = vc.esperados ? 14 : 13;
+        check(`${pantalla} ${nombre}: ${secEsperadas} secciones, título del proyecto y vuelta a su entrada`,
+          d.secciones === secEsperadas && d.titulo.startsWith(P.nombre) && d.volver === path.basename(P.entrada), JSON.stringify([d.secciones, d.titulo, d.volver]));
         if (pantalla === 'compu') {
           check(`${nombre}: contenido completo (posturas, pensadores, afiche y casos)`, d.problemas.length === 0, d.problemas.join(' | '));
           check(`${nombre}: los enlaces a la app llevan a temas que existen`, temasMal.length === 0, temasMal.join(', '));

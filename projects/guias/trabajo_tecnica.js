@@ -5,7 +5,9 @@
  * ciencia, la literatura, el cine y las tradiciones religiosas, con preguntas de debate,
  * posturas, argumentos, objeciones, casos y un afiche de muestra.
  * Lo muestra projects/guia.html?proyecto=t2&tema=trabajo_tecnica.
- * Versión: v1.0.0 (2026-12-16)
+ * Versión: v1.1.0 (2026-12-20) — videos para orientarse (de qué trata, lo que sostiene, la postura
+ *   a la que se acerca, preguntas para ponerlo en duda, quién lo apoya y quién lo discute).
+ * v1.0.0 (2026-12-16)
  */
 window.GUIA_TEMA = {
   id: "trabajo_tecnica",
@@ -19,6 +21,47 @@ window.GUIA_TEMA = {
   ],
   enfoque: "Se evalúa la argumentación, no las ideas políticas ni los trabajos de las familias de nadie.",
   etiquetas: { casos: "Pistas de la vida real" },
+  // v1.1.0: videos para orientarse (menos de 15 min); la guía arma la sección «Videos para orientarse»
+  videos: [
+    {
+      id: "SvmGglHoaeM",
+      titulo: "Karl Marx: teoría del valor trabajo, alienación",
+      canal: "Resúmenes Entelekia",
+      dura: "8:42",
+      trata: "Explica cómo el trabajo agrega valor a las cosas, de dónde sale la plusvalía (lo que el trabajador produce y no cobra) y la alienación: el trabajador pierde el control del producto y del proceso. También presenta la crítica de Marx a la ideología.",
+      tesis: "En el capitalismo el trabajo, que debería realizar al ser humano, lo aliena: el trabajador produce un valor que no recibe y pierde el control de lo que hace.",
+      pregunta: "trabajo",
+      postura: "aliena",
+      dudar: ["¿Todo trabajo asalariado aliena? Pensá en alguien que eligió su oficio y lo disfruta: ¿el video lo tiene en cuenta?", "Marx pensaba en las fábricas del siglo XIX: ¿qué cambia con el trabajo de hoy (aplicaciones, trabajo desde casa, emprendimientos)?"],
+      apoyan: ["marx", "weil", "chaplin"],
+      discuten: ["sennett", "hegel", "cristianismo"]
+    },
+    {
+      id: "rSDXE1LTEzk",
+      titulo: "Marx: alienación, dictadura del proletariado, agentes de IA",
+      canal: "Flavio Lepanto",
+      dura: "9:20",
+      trata: "Recorre las formas de la alienación (frente a la propia actividad, al producto y a la esencia humana), revisa lo que pasó con las ideas de Marx en el siglo XX y lleva la pregunta a hoy: qué pasa cuando le dejamos a la inteligencia artificial el trabajo creativo.",
+      tesis: "La alienación sigue vigente y toma formas nuevas: dejarle a la IA lo que hacemos y creamos puede alejarnos de nuestra propia actividad.",
+      pregunta: "tecnica",
+      postura: "domina",
+      dudar: ["Usar una herramienta ¿siempre aliena? La calculadora o el lavarropas también hacen cosas por nosotros: ¿dónde está el límite?", "Separá la crítica de Marx al trabajo de lo que hicieron en el siglo XX los gobiernos que lo invocaron: ¿se puede aceptar una y criticar lo otro?"],
+      apoyan: ["marx", "heidegger", "han"],
+      discuten: ["bacon", "ortega", "levy"]
+    },
+    {
+      id: "mDTzQMaQTZ0",
+      titulo: "Marx y el trabajo: producción, alienación, límites",
+      canal: "Un artículo por día",
+      dura: "6:19",
+      trata: "A partir de un análisis de Richard Sobel ordena lo que Marx dice del trabajo en tres caras: la producción (explotación), lo que el trabajo hace con nosotros (alienación) y cómo nos integra a la sociedad. Cierra con un límite: Marx no explica bien los derechos que los trabajadores conquistaron dentro del trabajo asalariado.",
+      tesis: "Marx acierta al ver que el trabajo puede explotar y alienar, pero no alcanza para entender que el trabajo asalariado también integra y que se conquistaron derechos sin salir de él.",
+      pregunta: "trabajo",
+      dudar: ["El video critica a Marx: ¿la crítica es justa o le pide algo que Marx no se propuso?", "Si el trabajo también nos integra (compañeros, reconocimiento, derechos), ¿alcanza para decir que nos realiza? Pensalo con un caso concreto."],
+      apoyan: ["hegel", "sennett", "cristianismo"],
+      discuten: ["marx", "weil", "han"]
+    }
+  ],
 
   preguntas: [
     {
