@@ -20,7 +20,11 @@
   - Al terminar (y en "Último intento") muestra la devolución de cada pregunta: qué estuvo
     bien, orientación sobre lo que faltó, nivel por criterio, qué repasar del resumen final
     y si esa idea vuelve en el próximo intento (las 2 más flojas vuelven).
-  Versión: v1.2.2 (2026-11-24) — espera hasta 5 min la corrección (functions V8.4)
+  - Reloj de 5 min por respuesta (functions V8.16): si se pasa, puede terminarla, pero queda
+    marcada «fuera de tiempo». El reloj sigue al recargar (lo calcula el servidor).
+  Versión: v1.3.0 (2026-12-20) — reloj por respuesta; tampoco deja insertar un bloque de texto
+    de golpe (portapapeles del teclado del celular, dictado, autocompletar largo)
+  v1.2.2 (2026-11-24) — espera hasta 5 min la corrección (functions V8.4)
   v1.2.1 (2026-11-24) — los párrafos <p> de la IA ya no se ven como texto
   v1.2.0 (2026-11-19) — devolución pedagógica por pregunta (requiere functions V8.3)
   v1.1.0 (2026-10-28) — se habilita con 60% en cada actividad (antes 80% de promedio)
@@ -79,6 +83,10 @@
     .pasos span { width:22px; height:6px; border-radius:99px; background:#1f2937; }
     .pasos span.hecho { background:var(--brand2); }
     .pasos span.actual { background:var(--gold); }
+    .chat-top { flex-wrap:wrap; }
+    .reloj { font-weight:700; color:var(--text); font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .reloj.poco { color:var(--gold); }
+    .reloj.fuera { color:var(--bad); }
     .mensajes { flex:1; overflow-y:auto; padding:16px 14px; display:flex; flex-direction:column; gap:12px; }
     .msg { max-width:85%; padding:10px 14px; border-radius:14px; white-space:pre-wrap; word-wrap:break-word; }
     .msg.filosofo { align-self:flex-start; background:var(--card2); border:1px solid rgba(255,215,0,.25); border-top-left-radius:4px; }
@@ -172,6 +180,7 @@
     <section class="chat oculto" id="chat">
       <div class="chat-top">
         <span id="pasoTexto">Pregunta 1</span>
+        <span class="reloj oculto" id="reloj" aria-live="off"></span>
         <div class="pasos" id="pasos"></div>
       </div>
       <div class="mensajes" id="mensajes"></div>
@@ -259,6 +268,7 @@
       $('reglas').innerHTML = [
         `${FILOSOFO} te va a hacer <strong>${s.cantidadPreguntas} preguntas</strong>, de a una: ideas centrales del tema, un caso práctico y una reflexión personal.`,
         'Respondé con <strong>tus propias palabras</strong>, con ejemplos y explicando el porqué. No se puede pegar texto.',
+        ...(s.segundosPorRespuesta ? [`Tenés <strong>${Math.round(s.segundosPorRespuesta / 60)} minutos para cada respuesta</strong> (el reloj está arriba). Si se te pasa, podés terminarla, pero queda marcada «fuera de tiempo» y se tiene en cuenta al corregir.`] : []),
         `Si una respuesta queda corta, ${FILOSOFO} puede repreguntarte una vez. Durante el examen no te dice si está bien o mal.`,
         `Al terminar recibís tu nota (1 a 10) y una <strong>devolución de cada pregunta</strong>. <strong>Se aprueba con ${s.notaAprobacion}</strong>, y sin aprobar el examen el tema no queda aprobado.`,
         'En el intento siguiente vuelven las ideas que más te costaron (si las hubo), junto con preguntas nuevas.',
@@ -331,6 +341,42 @@
       $('pasos').innerHTML = Array.from({ length: total }, (_, i) =>
         `<span class="${i < paso ? 'hecho' : i === paso ? 'actual' : ''}"></span>`).join('');
     }
+    // ── Reloj de la respuesta (V8.16): lo que falta lo calcula el servidor ──
+    const reloj = { fin: 0, timer: null, avisado: false, pausa: 0 };
+    const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    function pintarReloj() {
+      const resto = Math.round((reloj.fin - Date.now()) / 1000);
+      const el = $('reloj');
+      if (resto > 0) {
+        el.textContent = `Tiempo: ${mmss(resto)}`;
+        el.className = `reloj${resto <= 60 ? ' poco' : ''}`;
+      } else {
+        el.textContent = `Fuera de tiempo: +${mmss(-resto)}`;
+        el.className = 'reloj fuera';
+        if (!reloj.avisado) {
+          reloj.avisado = true;
+          aviso('Se terminó el tiempo de esta respuesta. Podés terminarla, pero va a quedar marcada fuera de tiempo.', 7000);
+        }
+      }
+    }
+    function iniciarReloj(tiempo) {
+      clearInterval(reloj.timer); reloj.timer = null; reloj.pausa = 0;
+      if (!tiempo?.limiteSeg) { $('reloj').classList.add('oculto'); return; }   // funciones anteriores a V8.16
+      const transcurrido = Number(tiempo.transcurridoSeg) || 0;
+      reloj.fin = Date.now() + (tiempo.limiteSeg - transcurrido) * 1000;
+      reloj.avisado = transcurrido >= tiempo.limiteSeg;
+      pintarReloj();
+      reloj.timer = setInterval(pintarReloj, 1000);
+    }
+    // Mientras se espera al filósofo el reloj se detiene; si la respuesta no se guardó, sigue
+    function pausarReloj() { if (reloj.timer) { clearInterval(reloj.timer); reloj.timer = null; reloj.pausa = Date.now(); } }
+    function reanudarReloj() {
+      if (!reloj.pausa) return;
+      reloj.fin += Date.now() - reloj.pausa; reloj.pausa = 0;
+      pintarReloj(); reloj.timer = setInterval(pintarReloj, 1000);
+    }
+    function ocultarReloj() { clearInterval(reloj.timer); reloj.timer = null; reloj.pausa = 0; $('reloj').classList.add('oculto'); }
+
     function bloquearEntrada(si) {
       enviando = si;
       $('btnEnviar').disabled = si;
@@ -349,10 +395,12 @@
       if (datos.retomado) aviso('Retomaste tu examen donde lo habías dejado.');
       if (datos.estado === 'corrigiendo') {
         $('entrada').classList.add('oculto'); $('contador').classList.add('oculto');
+        ocultarReloj();
         mostrarResultado({ estado: 'corrigiendo', mensaje: 'Tus respuestas están guardadas: falta la corrección.' });
       } else {
         $('entrada').classList.remove('oculto'); $('contador').classList.remove('oculto');
         bloquearEntrada(false);
+        iniciarReloj(datos.tiempo);
       }
     }
 
@@ -375,8 +423,8 @@
       if (texto.length < 2) { aviso('Escribí tu respuesta antes de enviar.'); return; }
       const pegado = intentoPegar;
       const burbuja = agregarMensaje('alumno', texto);
-      $('respuesta').value = ''; actualizarContador();
-      bloquearEntrada(true); pensando(true);
+      fijarTexto('');
+      bloquearEntrada(true); pensando(true); pausarReloj();
       try {
         const r = (await fnResponder({ examenId: examen.examenId, respuesta: texto, pegado })).data;
         intentoPegar = false;
@@ -385,8 +433,10 @@
           agregarMensaje('filosofo', r.mensaje);
           examen.paso = r.paso; pintarPasos();
           bloquearEntrada(false);
+          iniciarReloj(r.tiempo);
         } else {
           examen.paso = examen.total; pintarPasos();
+          ocultarReloj();
           $('entrada').classList.add('oculto'); $('contador').classList.add('oculto');
           if (r.mensaje) agregarMensaje('filosofo', r.mensaje, 'final');
           mostrarResultado(r);
@@ -396,8 +446,9 @@
         pensando(false);
         // La respuesta no se guardó: vuelve al cuadro de texto para reenviarla
         burbuja.remove();
-        $('respuesta').value = texto; actualizarContador();
+        fijarTexto(texto);
         bloquearEntrada(false);
+        reanudarReloj();
         aviso(mensajeError(e), 6000);
         if (e?.code === 'functions/failed-precondition') setTimeout(() => location.reload(), 3000);
       }
@@ -443,13 +494,32 @@
 
     // ── Entrada de texto: sin pegar, Enter envía ───────────────
     const ta = $('respuesta');
+    // Más de esto de una sola vez no es tipeo: portapapeles del teclado del celular, dictado, etc.
+    const MAX_DE_GOLPE = 30;
+    let previo = { valor: '', ini: 0, fin: 0 };
+    const recordar = () => { previo = { valor: ta.value, ini: ta.selectionStart, fin: ta.selectionEnd }; };
     function actualizarContador() { $('contador').textContent = `${ta.value.length} / 1500`; }
-    ta.addEventListener('input', actualizarContador);
-    ta.addEventListener('paste', (e) => {
-      e.preventDefault(); intentoPegar = true;
+    function fijarTexto(v) { ta.value = v; recordar(); actualizarContador(); }
+    function avisarPegado() {
+      intentoPegar = true;
       aviso('En el examen no se puede pegar texto: escribí con tus palabras.');
-    });
+    }
+    ta.addEventListener('paste', (e) => { e.preventDefault(); avisarPegado(); });
     ta.addEventListener('drop', (e) => { e.preventDefault(); intentoPegar = true; });
+    ta.addEventListener('beforeinput', (e) => {
+      if (/^insertFrom(Paste|Drop|Yank)/.test(e.inputType || '')) { e.preventDefault(); avisarPegado(); return; }
+      recordar();
+    });
+    ta.addEventListener('input', (e) => {
+      const insertado = ta.value.length - previo.valor.length + (previo.fin - previo.ini);
+      if (!String(e.inputType || '').startsWith('delete') && insertado > MAX_DE_GOLPE) {
+        ta.value = previo.valor;
+        ta.setSelectionRange(previo.ini, previo.ini);
+        avisarPegado();
+      }
+      recordar();
+      actualizarContador();
+    });
     ta.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviar(); }
     });

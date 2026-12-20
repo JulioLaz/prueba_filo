@@ -140,8 +140,9 @@ Números de los temas ya revisados (salen de `node tools/pruebas/verificar_tema.
 - **Estándar (Aristóteles, Hedonismo, Utilitarismo, Ética y Moral):** los 12 ejes recorren el material completo; `claves` con lo mínimo que tiene que decir un alumno para aprobar; `resumen` de 2 o 3 oraciones en voseo; `ejemplo` cotidiano (escuela, amigos, familia, redes); casos sin respuesta única, que obliguen a usar los conceptos.
 - **Puntaje (`examen`):** nota × 10, la guarda solo la función. Aprueba con 6.
 - **Devolución:** al terminar, el alumno ve la nota, un mensaje general y la devolución de cada pregunta (qué estuvo bien, para mejorar, nivel por criterio, qué idea repasar del resumen final). Las 2 ideas más flojas vuelven en el intento siguiente, junto con 2 nuevas.
+- **Respuestas escritas, sin pegar y con tiempo:** no se puede pegar ni insertar un bloque de golpe (queda registrado). Hay 5 min por respuesta (V8.16): si se pasa, la termina igual, pero queda marcada «fuera de tiempo», el docente lo ve y la corrección lo tiene en cuenta.
 - **Sin corregir:** si la IA no responde al terminar, el examen queda «Sin corregir» con las respuestas guardadas; lo puede corregir el alumno («Reintentar corrección») o el docente desde `examenes.html` (botón «Corregir», functions V8.4).
-- **Pruebas:** `hub_examen.mjs` y `examen_funciones.cjs` (con el emulador; la IA está simulada). El examen con la IA real hay que probarlo a mano, en «Vista: Como alumno».
+- **Pruebas:** `hub_examen.mjs`, `examen_funciones.cjs` y `examen_reloj.mjs` (con el emulador; la IA está simulada). El examen con la IA real hay que probarlo a mano, en «Vista: Como alumno».
 - **Con short filosófico:** si el alumno completó la ficha del short del tema (§7 bis), la pregunta de reflexión se reemplaza por una sobre su video, con el campo de la unidad (V8.14).
 
 ## 7 bis. Short filosófico — `short.html?tema=<id>` (solo temas con examen, antes del examen)

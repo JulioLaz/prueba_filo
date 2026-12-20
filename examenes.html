@@ -10,7 +10,8 @@
   - Datos: colección examenes (la escribe la Cloud Function del examen).
 
   Uso: examenes.html?tema=<id>
-  Versión: v1.3.0 (2026-12-20) — se abre también desde el panel del inicio (sin ?tema): elige el primer
+  Versión: v1.4.0 (2026-12-20) — tiempo de cada respuesta y «fuera de tiempo ×N» (functions V8.16)
+  v1.3.0 (2026-12-20) — se abre también desde el panel del inicio (sin ?tema): elige el primer
   tema y el botón dice «Volver al inicio» (auditoría, fase 5)
   v1.2.1 (2026-12-20) — escapeHtml() escapa también las comillas (auditoría, fase 4)
   v1.2.0 (2026-11-24) — botón «Corregir» en los intentos «Sin corregir»
@@ -63,6 +64,7 @@
     .msg.filosofo strong { color:var(--gold); }
     .msg.alumno { align-self:flex-end; background:rgba(128,90,213,.2); border:1px solid rgba(167,139,250,.4); }
     .msg .quien { display:block; font-size:.75rem; color:var(--muted); font-weight:600; }
+    .msg .quien .fuera { color:var(--bad); }
     .pregunta-titulo { margin:14px 0 4px; font-weight:700; color:#c4b5fd; }
     .rubrica { font-size:.85rem; color:var(--muted); margin:4px 0 0; }
     .rubrica b { color:var(--text); }
@@ -146,12 +148,20 @@
         <div class="dato"><div class="n">${examenes.length}</div><div class="l">Intentos en total</div></div>`;
     }
 
+    // Tiempo que tardó cada respuesta (functions V8.16); los exámenes anteriores no lo tienen
+    const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    function tiempoTurno(t) {
+      const s = Number(t.segundos);
+      if (!Number.isFinite(s)) return '';
+      return t.fueraDeTiempo ? ` · <span class="fuera">fuera de tiempo (${mmss(s)})</span>` : ` · ${mmss(s)}`;
+    }
+
     function detalleHtml(e) {
       const preguntas = e.plan?.preguntas || [];
       const det = e.resultado?.detalle || [];
       const bloques = preguntas.map((p, i) => {
         const msgs = (e.turnos || []).filter((t) => t.pregunta === i).map((t) => `
-          <div class="msg ${t.rol === 'alumno' ? 'alumno' : 'filosofo'}"><span class="quien">${t.rol === 'alumno' ? 'Alumno' + (t.pegado ? ' · intentó pegar texto' : '') : (t.repregunta ? 'Repregunta' : 'Filósofo')}</span>${t.rol === 'alumno' ? escapeHtml(t.texto) : htmlSeguro(t.texto)}</div>`).join('');
+          <div class="msg ${t.rol === 'alumno' ? 'alumno' : 'filosofo'}"><span class="quien">${t.rol === 'alumno' ? 'Alumno' + tiempoTurno(t) + (t.pegado ? ' · intentó pegar texto' : '') :(t.repregunta ? 'Repregunta' : 'Filósofo')}</span>${t.rol === 'alumno' ? escapeHtml(t.texto) : htmlSeguro(t.texto)}</div>`).join('');
         const d = det[i];
         const alAlumno = d && (d.logrado || d.orientacion) ? `<br><span class="sub">Al alumno — bien: ${escapeHtml(d.logrado || '—')} · Para mejorar: ${escapeHtml(d.orientacion || '—')}</span>` : '';
         const rub = d ? `<p class="rubrica">${Object.entries(CRITERIOS).map(([k, l]) => `${l}: <b>${d[k]}</b>/2`).join(' · ')} · Total <b>${d.puntos}</b>/8${d.comentario ? `<br>${escapeHtml(d.comentario)}` : ''}${alAlumno}</p>` : '';
@@ -176,7 +186,7 @@
             <td>${escapeHtml(e.alumno?.nombre || e.uid)}<div class="sub">${escapeHtml(e.alumno?.email || '')}</div></td>
             <td class="ocultar-movil">${escapeHtml(e.alumno?.curso || '—')}</td>
             <td>${fmtFecha(e.inicioMs)}</td>
-            <td><span class="chip">${ESTADOS[e.estado] || e.estado}</span>${e.pegados ? ` <span class="chip alerta" title="Intentos de pegar texto">pegó ×${e.pegados}</span>` : ''}${e.estado === 'corrigiendo' ? ` <button class="btn-primary btnCorregir" data-id="${escapeHtml(e.id)}">Corregir</button>` : ''}</td>
+            <td><span class="chip">${ESTADOS[e.estado] || e.estado}</span>${e.pegados ? ` <span class="chip alerta" title="Intentos de pegar texto">pegó ×${e.pegados}</span>` : ''}${e.fueraDeTiempo ? ` <span class="chip alerta" title="Respuestas que pasaron los 5 minutos">fuera de tiempo ×${e.fueraDeTiempo}</span>` : ''}${e.estado === 'corrigiendo' ? ` <button class="btn-primary btnCorregir" data-id="${escapeHtml(e.id)}">Corregir</button>` : ''}</td>
             <td class="nota ${nota == null ? '' : nota >= aprobacion ? 'ok' : 'bad'}">${nota == null ? '—' : fmtNota(nota)}</td>
           </tr>`;
         }).join('')}</tbody></table>`;

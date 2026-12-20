@@ -15,7 +15,9 @@
  *   2) en otra:          node tools/pruebas/examen_funciones.cjs [tema]   (por defecto etica_aristoteles)
  * Opcional: EXAMEN_ADMIN_EMAIL=<email del admin> para probar también el acceso de admin
  * (el email no se escribe en este archivo).
- * Versión: v1.6.0 (2026-12-20) — short como ficha mínima: la pregunta nombra el campo de la unidad del banco (functions V8.14)
+ * Versión: v1.7.0 (2026-12-20) — tiempo por respuesta: reloj al iniciar y al retomar, respuesta fuera de
+ *   tiempo marcada y contada, la corrección la ve, la espera por la IA caída no cuenta (functions V8.16)
+ * v1.6.0 (2026-12-20) — short como ficha mínima: la pregunta nombra el campo de la unidad del banco (functions V8.14)
  * v1.5.0 (2026-12-19) — con el short filosófico entregado, la reflexión pasa a ser la pregunta del short (functions V8.13)
  * v1.4.0 (2026-11-26) — usa las actividadesRequeridas del banco (temas con actividades
  *   propias, como linea_tiempo) y un tema sin examen tomado de temas_data.js
@@ -115,9 +117,13 @@ async function main_examen_funciones() {
   check('4) inicia: 6 preguntas (4 ejes distintos + caso + reflexión)', r1.turnos.length === 1 && r1.total === 6 && new Set(ejes1).size === 4 && ex1.plan.preguntas[4].tipo === 'caso' && ex1.plan.preguntas[5].tipo === 'reflexion' && r1.intentosRestantes === 1, ejes1.join(','));
   check(`   habla como ${EXAMEN_CONFIG[T].filosofo}, con la escena sorteada y el nombre`, llamadas[0].sistema.includes(`Sos ${EXAMEN_CONFIG[T].filosofo}`) && llamadas[0].sistema.includes(ex1.plan.apertura.texto) && llamadas[0].sistema.includes('Ana,'));
   check('   guarda nombre y curso para el docente', ex1.alumno.nombre === 'Ana María Pérez' && ex1.alumno.curso === '6A');
+  check('4b) tiempo por respuesta: 5 min, desde cero', s.segundosPorRespuesta === 300 && r1.tiempo?.limiteSeg === 300 && r1.tiempo.transcurridoSeg === 0, JSON.stringify(r1.tiempo));
+  // La pregunta llegó hace 2 min: al retomar, el reloj sigue desde ahí
+  await db.doc(`examenes/${r1.examenId}`).update({ turnos: ex1.turnos.map((t) => ({ ...t, ts: t.ts - 120000 })) });
   const r1b = await llamar('examenIniciar', alumno, { tema: T });
   const est1 = (await db.doc(`examenes_estado/alu1_${T}`).get()).data();
   check('5) volver a iniciar retoma el mismo examen sin gastar intento', r1b.retomado && r1b.examenId === r1.examenId && est1.intentosHoy === 1);
+  check('5b) al retomar, el reloj sigue (2 min transcurridos)', r1b.tiempo?.limiteSeg === 300 && r1b.tiempo.transcurridoSeg >= 119 && r1b.tiempo.transcurridoSeg <= 125, JSON.stringify(r1b.tiempo));
 
   guion = [{ texto: '[REPREGUNTA] ¿Me das un ejemplo?' }];
   let rr = await llamar('examenResponder', alumno, { examenId: r1.examenId, respuesta: 'es ser feliz' });
@@ -126,12 +132,16 @@ async function main_examen_funciones() {
   rr = await llamar('examenResponder', alumno, { examenId: r1.examenId, respuesta: 'Porque se busca por sí misma', pegado: true });
   check('7) tras repreguntar, no repregunta otra vez y pasa a la 2', rr.paso === 1 && rr.repregunta === false && llamadas[0].sistema.includes('No repreguntes'));
   check('   markdown **x** → <strong>', rr.mensaje.includes('<strong>hábito</strong>'));
+  const ex7 = (await db.doc(`examenes/${r1.examenId}`).get()).data();
+  const alu7 = ex7.turnos.filter((t) => t.rol === 'alumno');
+  check('7b) cada respuesta guarda sus segundos; a tiempo no queda marcada', alu7[0].segundos >= 119 && alu7[0].fueraDeTiempo === false && Number.isFinite(alu7[1].segundos) && alu7[1].segundos < 60 && !ex7.fueraDeTiempo && rr.tiempo?.transcurridoSeg === 0, alu7.map((t) => t.segundos).join(','));
 
   guion = Array(100).fill({ status: 503 });
   const antes = (await db.doc(`examenes/${r1.examenId}`).get()).data();
   const e8 = await esperarError(llamar('examenResponder', alumno, { examenId: r1.examenId, respuesta: 'Se forma practicando' }), 'unavailable');
   const desp = (await db.doc(`examenes/${r1.examenId}`).get()).data();
   check('8) IA caída → unavailable, no se guarda la respuesta y se libera el bloqueo', e8 === true && desp.turnos.length === antes.turnos.length && desp.procesandoHasta === 0, e8);
+  check('8c) la espera por la IA caída no cuenta en el tiempo de la respuesta', desp.descuentoTiempoMs > 0, `${desp.descuentoTiempoMs} ms`);
   const modelosTotales = new Set(llamadas.map((l) => l.url + (l.body.model || ''))).size;
   check('   probó todos los modelos y les dio más de una vuelta', modelosTotales >= 9 && llamadas.length > modelosTotales, `${llamadas.length} llamadas, ${modelosTotales} modelos`);
   llamadas = [];
@@ -139,6 +149,8 @@ async function main_examen_funciones() {
   const t8 = Date.now();
   rr = await llamar('examenResponder', alumno, { examenId: r1.examenId, respuesta: 'Se forma practicando' });
   check('8b) todos saturados en la 1ª vuelta → espera y responde en la 2ª', rr.repregunta === true && rr.paso === 1 && Date.now() - t8 >= 3500, `${Date.now() - t8} ms`);
+  const ex8 = (await db.doc(`examenes/${r1.examenId}`).get()).data();
+  check('8d) al responder, el descuento vuelve a 0', ex8.descuentoTiempoMs === 0 && ex8.turnos.filter((t) => t.rol === 'alumno').at(-1).fueraDeTiempo === false);
   check('   a OpenRouter le pide razonamiento bajo', llamadas.some((l) => l.url.includes('openrouter') && l.body.reasoning?.effort === 'low'));
   guion = [];
   await db.doc(`examenes/${r1.examenId}`).update({ procesandoHasta: Date.now() + 60000 });
@@ -149,6 +161,9 @@ async function main_examen_funciones() {
 
   for (let i = 1; i <= 4; i++) { guion = [{ texto: 'Anotado. ¿Y esto otro?' }]; rr = await llamar('examenResponder', alumno, { examenId: r1.examenId, respuesta: `Respuesta ${i + 1}` }); }
   check('11) llega a la última pregunta (6 de 6)', rr.paso === 5, `paso ${rr.paso}`);
+  // La última pregunta llegó hace 7 min: la respuesta queda fuera de tiempo
+  const ex11 = (await db.doc(`examenes/${r1.examenId}`).get()).data();
+  await db.doc(`examenes/${r1.examenId}`).update({ turnos: ex11.turnos.map((t, i) => (i === ex11.turnos.length - 1 ? { ...t, ts: t.ts - 420000 } : t)) });
   guion = [{ texto: '[FIN]' }, { texto: 'esto no es json' }];
   llamadas = [];
   rr = await llamar('examenResponder', alumno, { examenId: r1.examenId, respuesta: 'Mi hábito de estudiar me ayuda' });
@@ -157,6 +172,10 @@ async function main_examen_funciones() {
   check('12) última respuesta → corrige (si el 1er modelo no da JSON, usa el siguiente): nota 7,5', rr.estado === 'finalizado' && rr.resultado.nota === 7.5 && rr.resultado.aprobado && fin1.estado === 'finalizado' && llamadas.length === 3, JSON.stringify(rr.resultado));
   check(`   la corrección usa el vocabulario del tema (conceptosClave)`, llamadas.at(-1).sistema.includes(banco(T).conceptosClave.slice(0, 40)));
   check('   devolución como último turno y pegados registrados', fin1.turnos.at(-1).final === true && fin1.pegados === 1);
+  const alu12 = fin1.turnos.filter((t) => t.rol === 'alumno').at(-1);
+  check('12c) respuesta a los 7 min: marcada fuera de tiempo y contada en el examen', alu12.fueraDeTiempo === true && alu12.segundos >= 420 && fin1.fueraDeTiempo === 1, `${alu12.segundos} s`);
+  const pedidoCorr = JSON.stringify(llamadas.at(-1).body);
+  check('   la corrección la ve marcada y tiene la regla', pedidoCorr.includes('[FUERA DE TIEMPO: la respondió en 7:') && pedidoCorr.split('[FUERA DE TIEMPO:').length === 2 && llamadas.at(-1).sistema.includes('como máximo 1 punto en cada criterio'));
   const pp = rr.resultado.porPregunta || [];
   check('12b) devolución por pregunta para el alumno: 6, con pregunta, logrado, orientación y niveles',
     pp.length === 6 && pp.every((p) => p.pregunta && p.logrado && p.orientacion && p.niveles.comprension === 'logrado' && p.niveles.vocabulario === 'en_proceso') && pp[0].pregunta === '¿Qué es para vos lo bueno?',

@@ -46,7 +46,7 @@ Lo tienen **Ética de Aristóteles** (con Aristóteles), **Hedonismo** (con Epic
 
 - Se habilita con **al menos 60% en cada actividad** del tema (cuestionario, caza, video, crucigrama, material y mapa). No alcanza con el promedio: ninguna puede quedar por debajo.
 - **6 preguntas**: 4 ideas centrales sorteadas entre 12, un caso práctico (entre 8) y una reflexión personal (entre 5). La escena de apertura también se sortea, así que no empieza igual para todos.
-- El filósofo pregunta de a una, puede repreguntar una vez si la respuesta es vaga, y no da respuestas ni evalúa durante el examen. No se puede pegar texto.
+- El filósofo pregunta de a una, puede repreguntar una vez si la respuesta es vaga, y no da respuestas ni evalúa durante el examen. No se puede pegar texto y hay 5 minutos para cada respuesta (si se pasa, la respuesta queda marcada «fuera de tiempo»).
 - Al terminar, la IA corrige con una rúbrica (comprensión, vocabulario, aplicación y argumentación, de 0 a 2 por pregunta) y pone la nota de 1 a 10. **Se aprueba con 6.**
 - El alumno recibe una **devolución de cada pregunta**: qué estuvo bien, qué le faltó (orientación, sin la respuesta armada), su nivel en cada criterio y qué idea repasar del resumen final.
 - En el intento siguiente **vuelven las 2 ideas más flojas** (las que quedaron por debajo de la nota de aprobación), junto con ideas nuevas.
