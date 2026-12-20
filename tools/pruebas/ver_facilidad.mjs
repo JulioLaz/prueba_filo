@@ -15,7 +15,8 @@
  *  - compu y celular sin desborde horizontal; sin errores JS.
  *
  * Uso:  node tools/pruebas/ver_facilidad.mjs
- * Versión: v1.0.1 (2026-12-16) — entre «Seguí donde quedaste» y los filtros puede ir la franja del álbum
+ * Versión: v1.1.0 (2026-12-20) — «Continuar» abre directamente la actividad que falta (la caza), no el hub
+ * v1.0.1 (2026-12-16) — entre «Seguí donde quedaste» y los filtros puede ir la franja del álbum
  * v1.0.0 (2026-12-16)
  */
 import path from 'path';
@@ -102,10 +103,10 @@ async function main_ver_facilidad() {
       check('Proyectos: los dos', pr.map((t) => t.id).join() === 'proyecto_T2,proyecto_T3', JSON.stringify(pr));
       const todo = await filtrar(page, 'all');
       check('Todo: cada proyecto una sola vez', todo.filter((t) => t.id === 'proyecto_T2').length === 1 && todo.filter((t) => t.id === 'proyecto_T3').length === 1);
-      // El botón lleva al tema
+      // El botón abre directamente la actividad que falta (pasa por el hub con ?ir=siguiente)
       await page.click('#seguir-tema .seguir-btn');
-      await page.waitForURL(/tema\.html\?tema=etica_aristoteles/, { timeout: 5000 }).catch(() => {});
-      check('«Continuar» lleva al tema', page.url().includes('tema.html?tema=etica_aristoteles'), page.url());
+      await page.waitForURL(/caza_conceptos\.html\?tema=etica_aristoteles/, { timeout: 10000 }).catch(() => {});
+      check('«Continuar» abre la actividad que falta (caza)', page.url().includes('caza_conceptos.html?tema=etica_aristoteles'), page.url());
     }
     check(`${nombre}: sin errores JS`, propios(errores).length === 0, propios(errores).join(' | '));
     await ctx.close();

@@ -341,6 +341,10 @@
     <a class="admin-btn-violeta" href="asistencia.html" style="text-decoration: none;">Asistencia, lista del curso y calendario</a>
     <!-- 2026-12-19: revisión de los shorts filosóficos -->
     <a class="admin-btn-violeta" href="shorts_docente.html" style="text-decoration: none;">Shorts filosóficos: revisar</a>
+    <!-- 2026-12-20 (auditoría, fase 5): accesos directos que antes pedían pasar por un tema o una actividad -->
+    <a class="admin-btn-violeta" href="examenes.html" style="text-decoration: none;">Exámenes orales</a>
+    <a class="admin-btn-violeta" href="dialogos_proyecto.html" style="text-decoration: none;">Diálogos para el proyecto</a>
+    <a class="admin-btn-violeta" href="planes_vocacionales.html" style="text-decoration: none;">Planes vocacionales</a>
   </div>
 
   <details id="adminFinCiclo" class="admin-fin-ciclo" style="display: none;">
@@ -950,7 +954,11 @@ console.log("✨ Sistema de autenticación ampliado inicializado correctamente")
  * Tarjeta «Progreso de alumnos» del inicio (solo admin).
  * Lee users (role student) y progreso_temas y arma una tabla alumno × tema/actividad.
  *
- * Versión: v2.5.0 (2026-12-20) — progreso_temas con copia en el navegador y solo lo que cambió
+ * Versión: v2.6.0 (2026-12-20) — auditoría, fase 5 (UX): el panel se carga solo al entrar (desde la
+ *   fase 3 cada carga lee solo lo que cambió), «Cargar» queda para actualizar; accesos directos a
+ *   «Exámenes orales», «Diálogos para el proyecto» y «Planes vocacionales» (antes, 3 o 4 toques
+ *   pasando por un tema o una actividad).
+ * v2.5.0 (2026-12-20) — progreso_temas con copia en el navegador y solo lo que cambió
  *   (js/progreso-sync.js); el respaldo CSV y «Fin del ciclo» leen todo de nuevo antes de descargar;
  *   celdas con índice (Map) en vez de buscar en toda la lista; «Dashboard Completo» abre progress.html
  *   (dashboard_jerarquico.html no existe)
@@ -1545,8 +1553,17 @@ function openFullDashboard() {
 adminLoadBtn?.addEventListener('click', loadAdminData);
 adminOpenFullBtn?.addEventListener('click', openFullDashboard);
 
+// v2.6.0: el panel carga solo, una vez por página, DESPUÉS de las tarjetas del inicio
+// (js/progreso-tarjetas.js avisa «progreso:listo»): así usa la copia que ellas acaban de guardar y
+// la primera entrada no lee la colección dos veces a la vez. Si no avisan, queda «Cargar».
+let cargadoAlEntrar = false;
+const cargarAlEntrar = () => { if (cargadoAlEntrar) return; cargadoAlEntrar = true; loadAdminData(); };
 onAuthStateChanged(auth, async (user) => {
-  adminCard.style.display = (user && await isCurrentUserAdmin()) ? 'block' : 'none';
+  const esAdmin = !!user && await isCurrentUserAdmin();
+  adminCard.style.display = esAdmin ? 'block' : 'none';
+  if (!esAdmin || cargadoAlEntrar) return;
+  if (window.__progresoListo?.uid === user.uid) cargarAlEntrar();
+  else document.addEventListener('progreso:listo', (e) => { if (e.detail?.uid === user.uid) cargarAlEntrar(); });
 });
 </script>
 

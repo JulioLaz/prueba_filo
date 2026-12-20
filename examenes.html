@@ -10,7 +10,9 @@
   - Datos: colección examenes (la escribe la Cloud Function del examen).
 
   Uso: examenes.html?tema=<id>
-  Versión: v1.2.1 (2026-12-20) — escapeHtml() escapa también las comillas (auditoría, fase 4)
+  Versión: v1.3.0 (2026-12-20) — se abre también desde el panel del inicio (sin ?tema): elige el primer
+  tema y el botón dice «Volver al inicio» (auditoría, fase 5)
+  v1.2.1 (2026-12-20) — escapeHtml() escapa también las comillas (auditoría, fase 4)
   v1.2.0 (2026-11-24) — botón «Corregir» en los intentos «Sin corregir»
     (functions V8.4: examenCorregir, solo el docente)
   v1.1.1 (2026-11-24) — los párrafos <p> de la IA ya no se ven como texto
@@ -101,6 +103,7 @@
     const params = new URLSearchParams(location.search);
     const temas = Object.keys(typeof EXAMEN_CONFIG !== 'undefined' ? EXAMEN_CONFIG : {});
     let tema = params.get('tema') || params.get('theme') || temas[0] || '';
+    const desdeInicio = !params.get('tema') && !params.get('theme');   // v1.3.0: llegó desde el panel del inicio
     let examenes = [];
 
     const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -218,7 +221,8 @@
 
     async function cargar() {
       $('subtitulo').textContent = 'Cargando…';
-      $('btnHub').href = `tema.html?tema=${encodeURIComponent(tema)}&theme=${encodeURIComponent(tema)}`;
+      if (desdeInicio) { $('btnHub').href = 'index.html'; $('btnHub').textContent = 'Volver al inicio'; }
+      else $('btnHub').href = `tema.html?tema=${encodeURIComponent(tema)}&theme=${encodeURIComponent(tema)}`;
       $('titulo').textContent = `Exámenes con ${EXAMEN_CONFIG[tema]?.filosofo || 'el filósofo'}`;
       try {
         const snap = await getDocs(query(collection(db, 'examenes'), where('tema', '==', tema)));

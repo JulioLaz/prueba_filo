@@ -12,7 +12,10 @@
  * Una sola consulta al cargar (todo el progreso del alumno o, para el admin, lo que cambió en el curso).
  * main.js llama a window.aplicarProgresoTarjetas() cada vez que vuelve a dibujar las tarjetas.
  *
- * Versión: v1.13.0 (2026-12-20) — el admin ya no relee todo progreso_temas en cada carga: copia en el
+ * Versión: v1.14.0 (2026-12-20) — auditoría, fase 5 (UX): «Continuar» abre directamente la actividad que
+ *   falta (o el examen) con tema.html?ir=siguiente: un toque en lugar de dos. Si el tema ya está aprobado,
+ *   sigue llevando al hub del próximo tema.
+ * v1.13.0 (2026-12-20) — el admin ya no relee todo progreso_temas en cada carga: copia en el
  *   navegador y solo lo que cambió (js/progreso-sync.js); los documentos se agrupan por tema una sola vez
  * v1.12.0 (2026-12-19) — cada tema lleva también `notaExamen`, `tieneExamen`, `examenAprobado`
  *   y `unidad` (UNIDAD_I…): medallas de bronce/plata/oro por examen y laureles por unidad de la vitrina
@@ -314,7 +317,7 @@ function sugerencia() {
     const act = r.siguiente === 'examen'
       ? `el examen con ${escaparHTML(examenDe(actual.id)?.filosofo || 'el filósofo')}`
       : escaparHTML(NOMBRE_ACT[r.siguiente] || r.siguiente);
-    return { tema: actual, texto: `<strong>${escaparHTML(actual.title)}</strong> · te falta: <strong>${act}</strong>.` };
+    return { tema: actual, abrirSiguiente: true, texto: `<strong>${escaparHTML(actual.title)}</strong> · te falta: <strong>${act}</strong>.` };
   }
   // Tema aprobado: el siguiente sin aprobar (primero en su unidad, después en las que siguen)
   const desde = unidades.indexOf(actual);
@@ -336,7 +339,7 @@ function mostrarSeguir() {
     <button type="button" class="seguir-btn">Continuar</button>`;
   caja.querySelector('.seguir-btn').addEventListener('click', () => {
     try { localStorage.setItem(CLAVE_ULTIMO_TEMA, s.tema.id); } catch {}
-    window.location.href = `tema.html?tema=${s.tema.id}`;
+    window.location.href = `tema.html?tema=${s.tema.id}${s.abrirSiguiente ? '&ir=siguiente' : ''}`;
   });
 }
 

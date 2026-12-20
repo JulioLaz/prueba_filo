@@ -20,7 +20,9 @@
  * Uso (dos terminales, desde tools/pruebas):
  *   npx firebase emulators:start --only firestore,auth --project demo-filo --config ../../firebase_pruebas.json
  *   node panel_docente.mjs            (N_ALUMNOS=30 por defecto; N_ALUMNOS=60 node panel_docente.mjs)
- * Versión: v1.0.0 (2026-12-20)
+ * Versión: v1.1.0 (2026-12-20) — DESPUÉS el panel del inicio se carga solo (fase 5): el paso «inicio»
+ *   espera también esa carga y cuenta sus lecturas; «sin IndexedDB» se mide en la recarga del inicio
+ * v1.0.0 (2026-12-20)
  */
 import fs from 'fs';
 import path from 'path';
@@ -214,6 +216,8 @@ async function abrirInicio(page) {
   await page.goto(`${BASE}/index.html`);
   try {
     await page.waitForFunction(() => window.__progresoListo?.estado?.modo === 'admin', null, { timeout: 60000 });
+    // v1.1.0: la versión nueva carga sola el panel después de las tarjetas
+    if (page.__autocarga) await page.waitForFunction(() => document.querySelector('#adminTableContainer')?.style.display === 'block' && !document.querySelector('#adminLoadBtn').disabled, null, { timeout: 60000 });
   } catch (e) {
     console.log('   (diagnóstico)', JSON.stringify(await page.evaluate(() => ({ listo: window.__progresoListo ? { modo: window.__progresoListo.estado?.modo, uid: window.__progresoListo.uid } : null, lecturas: window.__lecturas }))));
     throw e;
@@ -264,6 +268,7 @@ async function recorrido(browser, version, fbJs, temas, { sinIndexedDB = false }
   await page.waitForFunction(() => window.__listo);
   await page.evaluate((e) => window.__entrar(e), DOCENTE);
   const R = { version };
+  page.__autocarga = version === 'después';
 
   // 1. Inicio por primera vez
   let ms = await abrirInicio(page);
@@ -360,7 +365,7 @@ async function main_panel_docente() {
 
   // Controles
   check('ANTES: cada carga relee toda la colección (punto de partida)', A.panel2.progreso >= N && A.progress2.progreso >= N, `${A.panel2.progreso} y ${A.progress2.progreso}`);
-  check('DESPUÉS: la primera carga del inicio lee todo una sola vez', D.inicio1.progreso === N, `${D.inicio1.progreso} de ${N}`);
+  check('DESPUÉS: la primera carga del inicio (tarjetas y panel) lee todo una sola vez', D.inicio1.progreso >= N && D.inicio1.progreso <= N + 10, `${D.inicio1.progreso} de ${N}`);
   check('DESPUÉS: «Cargar» en la misma página no relee la colección', D.panel1.progreso <= 10, `${D.panel1.progreso}`);
   check('DESPUÉS: recargar sin cambios lee casi nada', D.inicio2.progreso <= 10 && D.panel2.progreso <= 10, `${D.inicio2.progreso} y ${D.panel2.progreso}`);
   check('DESPUÉS: con 8 guardados nuevos lee solo esos (y el margen de 1 min)', delta(D) >= 8 && delta(D) <= 8 + 10 && D.panel3.progreso <= 10, `${delta(D)} y ${D.panel3.progreso}`);
@@ -375,8 +380,8 @@ async function main_panel_docente() {
   check('lo que guardó un alumno aparece en el respaldo (cambio)', D.csv.includes(`${cambio[0]};`) && D.csv.includes(`;${cambio[1]};${cambio[2]};97;4;10`));
   const nuevo = CAMBIOS(temas)[7];
   check('lo que guardó un alumno aparece en el respaldo (documento nuevo)', D.csv.includes(`;${nuevo[1]};${nuevo[2]};100;4;10`));
-  check('sin IndexedDB funciona igual (lee todo cada vez)', sinIdb.tarjetas === D.tarjetas && sinIdb.tabla === D.tabla && sinIdb.csv === D.csv && sinIdb.panel2.progreso >= N,
-    `panel 2: ${sinIdb.panel2.progreso}`);
+  check('sin IndexedDB funciona igual (lee todo cada vez)', sinIdb.tarjetas === D.tarjetas && sinIdb.tabla === D.tabla && sinIdb.csv === D.csv && sinIdb.inicio2.progreso >= N,
+    `recargar el inicio: ${sinIdb.inicio2.progreso}`);
   check('sin errores en las páginas', !A.errores.length && !D.errores.length && !sinIdb.errores.length, JSON.stringify([...A.errores, ...D.errores, ...sinIdb.errores]).slice(0, 300));
 
   const quitar = ({ tarjetas, tabla, csv, progressTexto, ...r }) => r;

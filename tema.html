@@ -1,4 +1,9 @@
 <!-- tema.html — hub del tema: tarjetas de actividades, material, video + ejercicio (cloze) y examen.
+     v3.3 (2026-12-20): auditoría, fase 5 (UX): con ?ir=siguiente (lo usa «Continuar» del inicio) abre sola
+       la siguiente actividad o el examen, una vez y recién con el progreso de Firebase cargado (un toque
+       menos). Las tarjetas ya no contradicen el récord: el Material decía «Sin avances» con 100 % y el
+       cuestionario, la caza y el crucigrama mostraban conteos inventados (10/12 y 83 % con un récord de 80 %);
+       ahora dicen «Mejor resultado: N %».
      v3.2 (2026-12-20): auditoría, fase 4: un tema que no existe (dirección mal copiada) muestra
        «Ese tema no existe» con el botón violeta «Volver al inicio» en lugar de un hub vacío; el registro
        «última vez abierto» (localStorage) roto o bloqueado ya no corta la página.
@@ -539,6 +544,14 @@
         }
       };
 
+      // v3.3: estado armado desde Firebase (sin el detalle real): mostrar el récord tal cual
+      [['quiz', sQuiz], ['caza', sCazaRaw], ['cruci', sCruci]].forEach(([k, st]) => {
+        const p = Number(st?.percentage);
+        if (st?.syncedFromFirebase && Number.isFinite(p)) {
+          result[k] = { pct: p, text: p > 0 ? `Mejor resultado: ${Math.round(p)}%` : 'Sin avances' };
+        }
+      });
+
       if (hasVideo) {
         result.video = {
           pct: videoPct,
@@ -569,6 +582,11 @@
         cruci: pctActividad('cruci', s.cruci.pct), mat: pctActividad('mat', s.mat.pct),
         mapa: pctActividad('mapa', s.mapa.pct), video: hasVideo ? pctActividad('video', s.video?.pct) : 0
       };
+      // v3.3: «Sin avances» con récord en Firebase (pasaba con el Material) → el récord
+      [['statusQuiz', P.quiz], ['statusCaza', P.caza], ['statusMaterial', P.mat], ['statusCruci', P.cruci]].forEach(([id, p]) => {
+        const el = document.getElementById(id);
+        if (el && p > 0 && el.textContent === 'Sin avances') el.textContent = `Mejor resultado: ${Math.round(p)}%`;
+      });
 
       const segments = document.getElementById('segments');
       segments.innerHTML = '';
@@ -679,6 +697,16 @@
         detalle.textContent = ex.requiere && ex.aprobado ? '¡Tema aprobado! Podés mejorar cualquier actividad.'
           : 'Llegaste al mínimo en todas las actividades. ¡Muy bien!';
         ir.style.display = 'none';
+      }
+
+      // v3.3: ?ir=siguiente («Continuar» del inicio): abrir sola la siguiente actividad, una vez y con el
+      // progreso de Firebase ya cargado (con el de la sesión sola podría elegir mal). Si no queda ninguna,
+      // se queda en el hub. Se saca de la dirección para que recargar o volver no la abra de nuevo.
+      if (window.__irSiguiente === undefined) window.__irSiguiente = new URLSearchParams(location.search).get('ir') === 'siguiente';
+      if (window.__irSiguiente && window.__progresoFirebase) {
+        window.__irSiguiente = false;
+        try { const u = new URL(location.href); u.searchParams.delete('ir'); history.replaceState(history.state, '', u); } catch {}
+        if (destino) setTimeout(() => destino.querySelector('.btn-primary')?.click(), 0);
       }
     }
 
