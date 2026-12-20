@@ -8,7 +8,8 @@
   - Solo para el admin (las reglas de Firestore no dejan leer progreso ajeno).
   - La conversación NO se guarda en Firebase: solo la ficha final.
 
-  Versión: v1.0.0 (2026-11-26)
+  Versión: v1.0.1 (2026-12-20) — esc() escapa también las comillas (auditoría, fase 4)
+  v1.0.0 (2026-11-26)
 -->
 <html lang="es">
 <head>
@@ -70,7 +71,7 @@
     import { auth, db, collection, query, where, getDocs, onAuthStateChanged, isCurrentUserAdmin } from '/prueba_filo/firebase.js';
 
     const $ = (id) => document.getElementById(id);
-    const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const AREAS = { R: 'Hacer', I: 'Investigar', A: 'Crear', S: 'Ayudar', E: 'Emprender', C: 'Organizar' };
     const RUTAS = { rapida: 'Ruta rápida', media: 'Ruta media', larga: 'Ruta larga' };
     let planes = [];

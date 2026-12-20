@@ -15,7 +15,8 @@
  *  - Sin errores JS.
  *
  * Uso:  node tools/pruebas/jugar_linea.mjs [tema]
- * Versión: v1.3.0 (2026-11-27) — termómetro: gráfico de saldo (área, flechas, saldo)
+ * Versión: v1.3.1 (2026-12-20) — el hub tiene también la tarjeta «Short filosófico» (tema.html v3.0): 9 tarjetas
+ * v1.3.0 (2026-11-27) — termómetro: gráfico de saldo (área, flechas, saldo)
  * v1.2.0 (2026-11-27) — explorar: lectura en voz alta de cada ventana
  * v1.1.0 (2026-11-27) — el tema suma el video (Short vertical): 8 tarjetas y 7 segmentos
  * v1.0.0 (2026-11-26)
@@ -73,7 +74,7 @@ async function main_jugar_linea() {
     visibles: [...document.querySelectorAll('.grid .card')].filter((c) => getComputedStyle(c).display !== 'none').map((c) => c.querySelector('.card-icon').innerText.trim()),
     segmentos: [...document.querySelectorAll('#segments .seg')].map((s) => s.dataset.type),
   }));
-  check('hub: tarjetas del tema (material, video, 4 de la línea, cuestionario y examen)', hub.visibles.length === 8 && !hub.visibles.some((v) => /Caza|Crucigrama|Mapa/.test(v)), hub.visibles.join(' | '));
+  check('hub: tarjetas del tema (material, video, 4 de la línea, cuestionario, short y examen)', hub.visibles.length === 9 && hub.visibles.some((v) => /Short/.test(v)) && !hub.visibles.some((v) => /Caza|Crucigrama|Mapa/.test(v)), hub.visibles.join(' | '));
   check('hub: 7 segmentos en la barra', hub.segmentos.join(',') === 'mat,video,explorar,ordenar,simultaneo,termometro,quiz', hub.segmentos.join(','));
   const ex = await page.evaluate(() => {
     window.__progresoFirebase = Object.fromEntries(['material', 'video', 'explorar', 'ordenar', 'simultaneo', 'termometro', 'quiz'].map((k) => [k, { percentage: 90 }]));

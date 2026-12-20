@@ -375,7 +375,9 @@
          * progress.html — tabla del curso para el docente: alumnos × temas/actividades,
          * columna GENERAL (promedio) y EXAMEN (nota), exportación CSV.
          *
-         * Versión: v2.0.0 (2026-12-20) — progreso_temas con copia en el navegador y solo lo que
+         * Versión: v2.0.1 (2026-12-20) — nombre, apellido, curso y mensajes de error se muestran escapados:
+         *   un alumno podía poner código en su nombre y se ejecutaba en la sesión del docente (auditoría, fase 4)
+         * v2.0.0 (2026-12-20) — progreso_temas con copia en el navegador y solo lo que
          *   cambió (js/progreso-sync.js); celdas con índice (Map) en vez de buscar en toda la lista
          *   (antes: alumnos × actividades × registros comparaciones)
          * v1.x — lectura completa de progreso_temas en cada carga
@@ -408,6 +410,9 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
+
+        // Texto del alumno o de un error → HTML seguro (nunca se interpreta como código)
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
         // Variables globales
         let studentsData = [];
@@ -590,8 +595,8 @@
                 studentCell.className = 'student-cell';
                 studentCell.innerHTML = `
                     <div class="student-info">
-                        <div class="student-name">${student.nombres || ''} ${student.apellidos || ''}</div>
-                        <div class="student-course">${student.curso || 'Sin curso'}</div>
+                        <div class="student-name">${esc(student.nombres || '')} ${esc(student.apellidos || '')}</div>
+                        <div class="student-course">${esc(student.curso || 'Sin curso')}</div>
                     </div>
                 `;
                 row.appendChild(studentCell);
@@ -822,7 +827,7 @@
                 
                 noDataMessage.innerHTML = `
                     <p>❌ Error cargando datos jerárquicos</p>
-                    <p>${error.message}</p>
+                    <p>${esc(error.message)}</p>
                 `;
                 noDataMessage.style.display = 'block';
 

@@ -22,7 +22,9 @@
  * la próxima lectura completa (como mucho 24 h). Los alumnos borrados desde la app
  * se filtran con la lista de users, que cada panel sigue leyendo completa.
  *
- * Versión: v1.0.0 (2026-12-20)
+ * Versión: v1.1.0 (2026-12-20) — el cursor ignora fechas del futuro (más de FUTURO_MAX_MS): un
+ *   documento con updatedAt falso ya no deja al panel sin ver lo nuevo (auditoría, fase 4)
+ * v1.0.0 (2026-12-20)
  */
 
 export const BASE_IDB = 'filo-docente';
@@ -33,6 +35,8 @@ export const MAX_EDAD_COMPLETA_MS = 24 * 60 * 60 * 1000;
 export const SOLAPE_MS = 60 * 1000;
 // Si IndexedDB no contesta en este tiempo, se sigue sin copia (el panel nunca queda colgado)
 export const ESPERA_IDB_MS = 3000;
+// Fechas más adelantadas que esto (reloj del docente) no mueven el cursor
+export const FUTURO_MAX_MS = 10 * 60 * 1000;
 // Campos grandes que ningún panel usa
 const CAMPOS_PESADOS = ['metadata', 'planVocacional', 'foundConcepts', 'intentosRecientes'];
 
@@ -113,6 +117,12 @@ export function crearSincronizadorProgreso({ db, collection, query, where, getDo
     try { await conTope((guardado ||= almacenIDB()).escribir(copia), ESPERA_IDB_MS); } catch { guardado = almacenMemoria(); }
   }
 
+  // El cursor avanza con la fecha del documento, salvo que sea del futuro (dato falso o reloj roto)
+  const avanzar = (cursor, fecha) => {
+    const ms = msDe(fecha);
+    return ms > reloj() + FUTURO_MAX_MS ? cursor : Math.max(cursor, ms);
+  };
+
   async function lectura({ completo = false } = {}) {
     const t0 = reloj();
     const copia = await leerCopia();
@@ -125,7 +135,7 @@ export function crearSincronizadorProgreso({ db, collection, query, where, getDo
       snap.docs.forEach((s) => {
         const d = docLiviano(s.data());
         docs[s.id] = d;
-        cursor = Math.max(cursor, msDe(d.updatedAt));
+        cursor = avanzar(cursor, d.updatedAt);
       });
       await escribirCopia({ formato: VERSION_FORMATO, uid: uidDocente, cursor, completoEn: reloj(), docs });
       return { docs: Object.values(docs), modo: 'completa', lecturas: Math.max(1, snap.docs.length), nuevos: snap.docs.length, ms: reloj() - t0 };
@@ -138,7 +148,7 @@ export function crearSincronizadorProgreso({ db, collection, query, where, getDo
     snap.docs.forEach((s) => {
       const d = docLiviano(s.data());
       docs[s.id] = d;
-      cursor = Math.max(cursor, msDe(d.updatedAt));
+      cursor = avanzar(cursor, d.updatedAt);
     });
     await escribirCopia({ ...copia, cursor, docs });
     return { docs: Object.values(docs), modo: 'incremental', lecturas: Math.max(1, snap.docs.length), nuevos: snap.docs.length, ms: reloj() - t0 };

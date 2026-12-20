@@ -10,7 +10,8 @@
   - Datos: colección examenes (la escribe la Cloud Function del examen).
 
   Uso: examenes.html?tema=<id>
-  Versión: v1.2.0 (2026-11-24) — botón «Corregir» en los intentos «Sin corregir»
+  Versión: v1.2.1 (2026-12-20) — escapeHtml() escapa también las comillas (auditoría, fase 4)
+  v1.2.0 (2026-11-24) — botón «Corregir» en los intentos «Sin corregir»
     (functions V8.4: examenCorregir, solo el docente)
   v1.1.1 (2026-11-24) — los párrafos <p> de la IA ya no se ven como texto
   v1.1.0 (2026-11-19) — muestra la devolución al alumno de cada pregunta y qué ideas
@@ -102,7 +103,7 @@
     let tema = params.get('tema') || params.get('theme') || temas[0] || '';
     let examenes = [];
 
-    const escapeHtml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const htmlSeguro = (s) => escapeHtml(s).replace(/&lt;(\/?)(strong|em|b|i)&gt;/gi, '<$1$2>').replace(/&lt;br\s*\/?&gt;/gi, '<br>')
       .replace(/&lt;\/p&gt;\s*&lt;p(\s[^&]*)?&gt;/gi, '<br><br>').replace(/&lt;\/?p(\s[^&]*)?&gt;/gi, '');
     const fmtNota = (n) => Number(n).toLocaleString('es-AR', { maximumFractionDigits: 1 });

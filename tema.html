@@ -1,4 +1,7 @@
 <!-- tema.html — hub del tema: tarjetas de actividades, material, video + ejercicio (cloze) y examen.
+     v3.2 (2026-12-20): auditoría, fase 4: un tema que no existe (dirección mal copiada) muestra
+       «Ese tema no existe» con el botón violeta «Volver al inicio» en lugar de un hub vacío; el registro
+       «última vez abierto» (localStorage) roto o bloqueado ya no corta la página.
      v3.1 (2026-12-20): la tarjeta del short dice que se hace con el celular y se comparte en el grupo del curso.
      v3.0 (2026-12-19): tarjeta «Short filosófico» antes del examen (js/short-hub.js): estado del short
        del alumno y enlace a short.html; no cuenta en el avance ni bloquea el examen.
@@ -378,6 +381,23 @@
     }
 
     const tdata = TOPICS[tema] || {icon:'🕵🏼', name: tema, desc:'Explorá las actividades disponibles.'};
+
+    // v3.2: tema que no existe (dirección mal copiada o vieja): aviso claro y vuelta al inicio
+    if (!TOPICS[tema]) {
+      const aviso = document.createElement('section');
+      aviso.className = 'hero';
+      aviso.setAttribute('role', 'alert');
+      aviso.id = 'temaInexistente';
+      aviso.innerHTML = '<strong style="display:block;font-size:1.2rem">Ese tema no existe</strong>' +
+        '<span class="muted" style="display:block;margin:.4rem 0 .8rem">Puede que la dirección esté mal copiada o que el tema haya cambiado de nombre.</span>' +
+        '<a class="btn btn-primary" href="index.html" style="background:#805ad5;color:#fff;text-decoration:none">Volver al inicio</a>';
+      document.querySelector('section.hero')?.before(aviso);
+      tdata.name = 'Tema no encontrado';
+      // Con !important: otras partes del hub vuelven a mostrar «Siguiente paso» al pintar el avance
+      const estilo = document.createElement('style');
+      estilo.textContent = 'section.hero:not(#temaInexistente), section.siguiente-paso, section.grid, section.progress { display: none !important; }';
+      document.head.appendChild(estilo);
+    }
 
     function transformarTema(nombre) {
       let nombreTransformado = nombre.toUpperCase();
@@ -1879,9 +1899,13 @@ function readCloze() {
 
     // ===== Guardar última vez abierto =====
     const recordsKey = ns('records');
-    const rec = JSON.parse(localStorage.getItem(recordsKey) || '{}');
-    rec.lastOpened = new Date().toISOString();
-    localStorage.setItem(recordsKey, JSON.stringify(rec));
+    // v3.2: si el dato guardado está roto o el navegador bloquea el almacenamiento, se sigue igual
+    try {
+      let rec = JSON.parse(localStorage.getItem(recordsKey) || '{}');
+      if (!rec || typeof rec !== 'object' || Array.isArray(rec)) rec = {};
+      rec.lastOpened = new Date().toISOString();
+      localStorage.setItem(recordsKey, JSON.stringify(rec));
+    } catch { /* sin registro de última vez */ }
 
     // ===== Mapa conceptual (modal) =====
     const mapaBackdrop = document.getElementById('mapa-backdrop');

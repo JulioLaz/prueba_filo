@@ -14,7 +14,9 @@
  *  11. Error de Firestore → la promesa falla (el panel muestra el error) y la siguiente llamada reintenta.
  *
  *   node tools/pruebas/progreso_sync.mjs
- * Versión: v1.0.0 (2026-12-20)
+ *  12. Documento con updatedAt en el futuro (dato falso): no mueve el cursor; lo nuevo se sigue viendo.
+ * Versión: v1.1.0 (2026-12-20) — caso 12 (fecha del futuro)
+ * v1.0.0 (2026-12-20)
  */
 import path from 'path';
 import { pathToFileURL } from 'url';
@@ -149,6 +151,18 @@ async function main_progreso_sync() {
   fs.falla = null;
   const r11 = await s11.cargar();
   check('11. error de Firestore: falla la llamada y la siguiente reintenta', error?.code === 'unavailable' && r11.docs.length > 0);
+
+  // 12
+  const alm12 = almacenMem();
+  await mk('doc1', alm12).cargar({ completo: true });
+  fs.poner('trampa_t_quiz', { uid: 'trampa', moduleId: 't', lessonId: 'quiz', score: 100, updatedAt: ts(ahora + 100 * 365 * 86400_000) });
+  ahora += 1000;
+  await mk('doc1', alm12).cargar();
+  fs.poner('honesto_t_quiz', { uid: 'honesto', moduleId: 't', lessonId: 'quiz', score: 70, updatedAt: ts(ahora) });
+  ahora += 1000;
+  const r12 = await mk('doc1', alm12).cargar();
+  check('12. fecha del futuro: no mueve el cursor y lo nuevo se ve', alm12.valor.cursor <= ahora && r12.docs.some((x) => x.uid === 'honesto') && r12.docs.some((x) => x.uid === 'trampa'),
+    `cursor ${alm12.valor.cursor - ahora} ms respecto de ahora`);
 
   console.log(fallas ? `\n${fallas} FALLA(S)` : '\nTODO OK');
   process.exit(fallas ? 1 : 0);

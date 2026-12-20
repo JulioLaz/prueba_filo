@@ -30,7 +30,10 @@
 //     Lo leen el dueño y el docente. Ya no hay reacciones (reacciones_shorts queda bloqueada).
 //   - Todo lo no listado queda bloqueado. Nadie borra documentos.
 //
-// Versión: v1.6.0 (2026-12-20) — short: campo opcional «companeros» (hasta 2 uids del curso)
+// Versión: v1.7.0 (2026-12-20) — progreso: updatedAt solo la pone el servidor (o queda como
+//   estaba), tiempo e intentos no negativos ni texto, tema y actividad de hasta 80 y 40 caracteres
+//   (auditoría, fase 4: una fecha falsa en el futuro dejaba ciego el panel del docente)
+// v1.6.0 (2026-12-20) — short: campo opcional «companeros» (hasta 2 uids del curso)
 // v1.5.0 (2026-12-20) — short como ficha mínima: sin YouTube ni reacciones, con alcance
 // v1.4.0 (2026-12-19) — shorts filosóficos y sus reacciones
 // v1.3.0 (2026-12-16) — asistencia y DNI: el alumno ya no cambia su curso ni su DNI
@@ -112,7 +115,26 @@ service cloud.firestore {
           && isScore(d.score)
           && (!('bestScore' in d) || isScore(d.bestScore))
           && d.get('lessonId', null) != 'examen'
-          && !docId.matches('.*_examen$');
+          && !docId.matches('.*_examen$')
+          && noNegativo(d, 'timeSpentSeconds')
+          && noNegativo(d, 'attempts')
+          && textoCorto(d, 'moduleId', 80)
+          && textoCorto(d, 'lessonId', 40)
+          && fechaDelServidor(d);
+      }
+      // Tiempo e intentos: número y no negativo
+      function noNegativo(d, campo) {
+        return !(campo in d) || (d[campo] is number && d[campo] >= 0);
+      }
+      function textoCorto(d, campo, max) {
+        return d.get(campo, null) == null || (d[campo] is string && d[campo].size() <= max);
+      }
+      // updatedAt la pone el servidor (serverTimestamp) o queda como estaba: el panel del
+      // docente lee «lo que cambió desde la última vez» por esta fecha (js/progreso-sync.js)
+      function fechaDelServidor(d) {
+        return !('updatedAt' in d)
+          || d.updatedAt == request.time
+          || (resource != null && d.updatedAt == resource.data.get('updatedAt', null));
       }
 
       // get: propio, admin, o doc inexistente (firebase.js lee antes del primer guardado)
