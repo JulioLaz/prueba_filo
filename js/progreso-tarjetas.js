@@ -9,10 +9,12 @@
  * - Admin: Alumnos que empezaron, cuántos aprobaron y avance promedio del curso.
  * - Sin sesión: cantidad de actividades, minutos estimados y "—".
  *
- * Una sola consulta al cargar (todo el progreso del alumno o, para el admin, del curso).
+ * Una sola consulta al cargar (todo el progreso del alumno o, para el admin, lo que cambió en el curso).
  * main.js llama a window.aplicarProgresoTarjetas() cada vez que vuelve a dibujar las tarjetas.
  *
- * Versión: v1.12.0 (2026-12-19) — cada tema lleva también `notaExamen`, `tieneExamen`, `examenAprobado`
+ * Versión: v1.13.0 (2026-12-20) — el admin ya no relee todo progreso_temas en cada carga: copia en el
+ *   navegador y solo lo que cambió (js/progreso-sync.js); los documentos se agrupan por tema una sola vez
+ * v1.12.0 (2026-12-19) — cada tema lleva también `notaExamen`, `tieneExamen`, `examenAprobado`
  *   y `unidad` (UNIDAD_I…): medallas de bronce/plata/oro por examen y laureles por unidad de la vitrina
  * v1.11.0 (2026-12-19) — tiempo de estudio con tope: cada actividad cuenta como mucho
  *   45 min por intento (segundosDoc), para que el tiempo guardado antes de medir solo el tiempo
@@ -46,6 +48,7 @@
 import {
   auth, db, collection, query, where, getDocs, onAuthStateChanged, isCurrentUserAdmin
 } from '/prueba_filo/firebase.js';
+import { crearSincronizadorProgreso } from '/prueba_filo/js/progreso-sync.js';
 
 const UMBRAL_APROBADO = 80;
 const ACTIVIDADES_BASE = ['quiz', 'caza', 'cruci', 'material', 'mapa'];
@@ -156,16 +159,21 @@ async function cargarAlumno(user) {
   return { modo: 'alumno', porTema, fechas };
 }
 
-async function cargarAdmin() {
-  const [alumnosSnap, progSnap] = await Promise.all([
+let sincronizador = null;
+async function cargarAdmin(user) {
+  if (!sincronizador || sincronizador.uid !== user.uid) {
+    sincronizador = crearSincronizadorProgreso({ db, collection, query, where, getDocs, uidDocente: user.uid });
+    sincronizador.uid = user.uid;
+  }
+  const [alumnosSnap, prog] = await Promise.all([
     getDocs(query(collection(db, 'users'), where('role', '==', 'student'))),
-    getDocs(collection(db, 'progreso_temas'))
+    sincronizador.cargar()
   ]);
   const alumnos = alumnosSnap.docs.map((d) => d.id);
-  const docs = progSnap.docs.map((d) => d.data());
+  const porModulo = agrupar(prog.docs, 'moduleId');
   const porTema = new Map();
   AVAILABLE_THEMES.filter(ES_UNIDAD).forEach((t) => {
-    const delTema = agrupar(docs.filter((d) => d.moduleId === t.id), 'uid');
+    const delTema = agrupar(porModulo.get(t.id) || [], 'uid');
     const avances = alumnos.map((uid) => resumenAlumno(t.id, delTema.get(uid) || []));
     porTema.set(t.id, {
       alumnos: alumnos.length,
@@ -363,7 +371,7 @@ async function cargarEstado(user, esAdmin) {
   estado = null;
   if (user) {
     try {
-      estado = (esAdmin && !vistaAlumno()) ? await cargarAdmin() : await cargarAlumno(user);
+      estado = (esAdmin && !vistaAlumno()) ? await cargarAdmin(user) : await cargarAlumno(user);
     } catch (error) {
       console.warn('⚠️ No se pudo cargar el progreso de las tarjetas:', error);
       estado = null;

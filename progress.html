@@ -371,6 +371,15 @@
 
     <script src="temas_data.js"></script>
     <script type="module">
+        /*
+         * progress.html — tabla del curso para el docente: alumnos × temas/actividades,
+         * columna GENERAL (promedio) y EXAMEN (nota), exportación CSV.
+         *
+         * Versión: v2.0.0 (2026-12-20) — progreso_temas con copia en el navegador y solo lo que
+         *   cambió (js/progreso-sync.js); celdas con índice (Map) en vez de buscar en toda la lista
+         *   (antes: alumnos × actividades × registros comparaciones)
+         * v1.x — lectura completa de progreso_temas en cada carga
+         */
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
         import {
             getAuth,
@@ -383,6 +392,7 @@
             where,
             getDocs
         } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+        import { crearSincronizadorProgreso } from "/prueba_filo/js/progreso-sync.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyA8GSBbszBeBIVG3C56xfC5yao_1m2UPcQ",
@@ -402,6 +412,16 @@
         // Variables globales
         let studentsData = [];
         let progressData = [];
+        let indiceProgreso = new Map();   // `${uid}|${tema}|${actividad}` → registro (el primero, como el find de antes)
+        let sincronizador = null;
+        const registro = (uid, tema, act) => indiceProgreso.get(`${uid}|${tema}|${act}`);
+        function indexarProgreso() {
+            indiceProgreso = new Map();
+            progressData.forEach((p) => {
+                const k = `${p.uid}|${p.moduleId}|${p.lessonId}`;
+                if (!indiceProgreso.has(k)) indiceProgreso.set(k, p);
+            });
+        }
         let themeStructure = new Map(); // tema -> actividades (sin el examen)
         const examThemes = new Set();   // temas con examen oral (columna EXAMEN)
         let startTime = Date.now();
@@ -595,11 +615,7 @@
                     
                     // Actividades específicas
                     activities.forEach((activity, index) => {
-                        const progressRecord = progressData.find(p => 
-                            p.uid === student.id && 
-                            p.moduleId === theme && 
-                            p.lessonId === activity
-                        );
+                        const progressRecord = registro(student.id, theme, activity);
                         
                         const percentage = calculateProgressPercentage(progressRecord);
                         const activityCell = document.createElement('td');
@@ -651,7 +667,7 @@
 
         // Nota del examen oral (se guarda como score = nota × 10)
         function notaExamen(studentId, theme) {
-            const r = progressData.find(p => p.uid === studentId && p.moduleId === theme && p.lessonId === 'examen');
+            const r = registro(studentId, theme, 'examen');
             if (!r) return null;
             return { nota: Math.round(Number(r.bestScore ?? r.score ?? 0)) / 10, ultima: r.lastNota, intentos: r.attempts || 0 };
         }
@@ -679,11 +695,7 @@
             let validActivities = 0;
             
             activities.forEach(activity => {
-                const progressRecord = progressData.find(p => 
-                    p.uid === studentId && 
-                    p.moduleId === theme && 
-                    p.lessonId === activity
-                );
+                const progressRecord = registro(studentId, theme, activity);
                 
                 const progress = calculateProgressPercentage(progressRecord);
                 totalProgress += progress;
@@ -727,11 +739,7 @@
                     
                     // Actividades específicas
                     activities.forEach(activity => {
-                        const progressRecord = progressData.find(p => 
-                            p.uid === student.id && 
-                            p.moduleId === theme && 
-                            p.lessonId === activity
-                        );
+                        const progressRecord = registro(student.id, theme, activity);
                         row.push(calculateProgressPercentage(progressRecord));
                     });
                 }
@@ -787,11 +795,18 @@
                 loadingProgress.textContent = 'Cargando progreso y analizando estructura...';
                 
                 // Cargar progreso
-                const progressQuery = query(collection(db, "progreso_temas"));
-                const progressSnapshot = await getDocs(progressQuery);
-                progressData = progressSnapshot.docs.map(doc => doc.data());
+                // La primera vez (o cada 24 h) lee todo; después, solo lo que cambió
+                const uid = auth.currentUser?.uid || '';
+                if (!sincronizador || sincronizador.uid !== uid) {
+                    sincronizador = crearSincronizadorProgreso({ db, collection, query, where, getDocs, uidDocente: uid });
+                    sincronizador.uid = uid;
+                }
+                const r = await sincronizador.cargar();
+                progressData = r.docs;
+                indexarProgreso();
+                window.__panelProgreso = { modo: r.modo, lecturas: r.lecturas, nuevos: r.nuevos, ms: r.ms };
                 
-                console.log(`✅ ${progressData.length} registros de progreso cargados`);
+                console.log(`✅ ${progressData.length} registros de progreso (${r.modo}: ${r.nuevos} leídos)`);
                 
                 // Analizar estructura jerárquica
                 analyzeThemeStructure(progressData);

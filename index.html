@@ -950,7 +950,11 @@ console.log("✨ Sistema de autenticación ampliado inicializado correctamente")
  * Tarjeta «Progreso de alumnos» del inicio (solo admin).
  * Lee users (role student) y progreso_temas y arma una tabla alumno × tema/actividad.
  *
- * Versión: v2.4.0 (2026-12-20) — enlace «Shorts filosóficos: revisar» (shorts_docente.html) en el panel
+ * Versión: v2.5.0 (2026-12-20) — progreso_temas con copia en el navegador y solo lo que cambió
+ *   (js/progreso-sync.js); el respaldo CSV y «Fin del ciclo» leen todo de nuevo antes de descargar;
+ *   celdas con índice (Map) en vez de buscar en toda la lista; «Dashboard Completo» abre progress.html
+ *   (dashboard_jerarquico.html no existe)
+ * v2.4.0 (2026-12-20) — enlace «Shorts filosóficos: revisar» (shorts_docente.html) en el panel
  * v2.3.0 (2026-11-30) — botón «Pruebas escritas para imprimir» (prueba_escrita.html)
  * v2.2.0 (2026-11-28) — la tabla muestra todos los temas de las unidades (antes solo los que
  *   ya tenían progreso de algún alumno), cada uno con sus actividades oficiales
@@ -969,12 +973,16 @@ import { isCurrentUserAdmin, db, app } from "/prueba_filo/firebase.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { crearSincronizadorProgreso } from "/prueba_filo/js/progreso-sync.js";
 
 const auth = getAuth();
 
 // Datos
 let adminStudentsData = [];
 let adminProgressData = [];
+let indiceProgreso = new Map();          // `${uid}|${tema}|${actividad}` → registro
+let porAlumno = new Map();               // uid → [registros]
+let sincronizador = null;
 const adminThemeStructure = new Map();   // tema → [actividades] (ya ordenados)
 const temasElegidos = new Set();
 const alumnosElegidos = new Set();
@@ -1106,7 +1114,19 @@ function getProgressClassMini(percentage) {
   return 'progress-mini-100';
 }
 
-const registro = (uid, tema, act) => adminProgressData.find((p) => p.uid === uid && p.moduleId === tema && p.lessonId === act);
+// Índices de adminProgressData (se rearman cada vez que cambia): antes cada celda recorría toda la lista
+function indexarProgreso() {
+  indiceProgreso = new Map();
+  porAlumno = new Map();
+  adminProgressData.forEach((p) => {
+    const k = `${p.uid}|${p.moduleId}|${p.lessonId}`;
+    if (!indiceProgreso.has(k)) indiceProgreso.set(k, p);   // el primero, como el find de antes
+    if (!porAlumno.has(p.uid)) porAlumno.set(p.uid, []);
+    porAlumno.get(p.uid).push(p);
+  });
+}
+const registro = (uid, tema, act) => indiceProgreso.get(`${uid}|${tema}|${act}`);
+const registrosDe = (uid) => porAlumno.get(uid) || [];
 
 function calculateGeneralThemeProgress(studentId, theme, activities) {
   if (activities.length === 0) return 0;
@@ -1284,7 +1304,7 @@ function generateAdminMiniTable() {
       <div style="font-size: 8px; opacity: 0.7;">${esc(student.curso || '')}</div>
       <button type="button" class="admin-id" data-id="${esc(student.id)}">id ${esc(idCorto(student.id))}</button>
       <button type="button" class="admin-borrar" data-borrar="${esc(student.id)}">Borrar</button>`;
-    studentCell.title = `${nombreAlumno(student)}\nid: ${student.id}\nAlta: ${fechaCorta(student.createdAt)}\nÚltimo ingreso: ${fechaCorta(student.lastLogin)}\nRegistros de progreso: ${adminProgressData.filter((p) => p.uid === student.id).length}`;
+    studentCell.title = `${nombreAlumno(student)}\nid: ${student.id}\nAlta: ${fechaCorta(student.createdAt)}\nÚltimo ingreso: ${fechaCorta(student.lastLogin)}\nRegistros de progreso: ${registrosDe(student.id).length}`;
     Object.assign(studentCell.style, { position: 'sticky', left: '0', background: 'rgba(102,126,234,0.95)', zIndex: '5', minWidth: '110px' });
     row.appendChild(studentCell);
 
@@ -1345,7 +1365,7 @@ const celdaCSV = (v) => { const t = String(v ?? ''); return /[;"\n]/.test(t) ? `
 function respaldoCSV(alumnos) {
   const filas = [['id', 'apellidos', 'nombres', 'curso', 'email', 'tema', 'actividad', 'mejor_puntaje', 'intentos', 'minutos']];
   alumnos.forEach((a) => {
-    const suyos = adminProgressData.filter((p) => p.uid === a.id)
+    const suyos = [...registrosDe(a.id)]
       .sort((x, y) => `${x.moduleId}${x.lessonId}`.localeCompare(`${y.moduleId}${y.lessonId}`));
     const base = [a.id, a.apellidos, a.nombres, a.curso, a.email];
     if (!suyos.length) filas.push([...base, '', '', '', '', '']);
@@ -1377,6 +1397,8 @@ async function borrarEnServidor(uids) {
   const fuera = new Set(borrados.map((b) => b.uid));
   adminStudentsData = adminStudentsData.filter((s) => !fuera.has(s.id));
   adminProgressData = adminProgressData.filter((p) => !fuera.has(p.uid));
+  indexarProgreso();
+  await sincronizador?.olvidarAlumnos([...fuera]);
   analyzeAdminThemeStructure(adminProgressData);
   pintarSelectorTemas(true);
   pintarSelectorAlumnos(true);
@@ -1391,7 +1413,7 @@ const textoErrores = (errores) => errores.length
 async function borrarUnAlumno(uid) {
   const s = adminStudentsData.find((x) => x.id === uid);
   if (!s) return;
-  const registros = adminProgressData.filter((p) => p.uid === uid).length;
+  const registros = registrosDe(uid).length;
   const ok = confirm(`Borrar a ${nombreAlumno(s)} (${s.curso || 'sin curso'})\nid: ${uid}\nÚltimo ingreso: ${fechaCorta(s.lastLogin)}\nRegistros de progreso: ${registros}\n\nSe borran su cuenta y todos sus datos. No se puede deshacer.`);
   if (!ok) return;
   if ((prompt('Para confirmar, escribí BORRAR') || '').trim().toUpperCase() !== 'BORRAR') { mostrarMensaje('Cancelado: no se borró nada.'); return; }
@@ -1419,16 +1441,39 @@ const alumnosDelCurso = () => (cursoSelect.value === '__todos'
   ? adminStudentsData : adminStudentsData.filter((s) => (s.curso || '(sin curso)') === cursoSelect.value));
 const nombreCurso = () => (cursoSelect.value === '__todos' ? 'todos los cursos' : cursoSelect.value);
 
-respaldoBtn?.addEventListener('click', () => {
+// Antes de un respaldo: lee TODO el progreso de nuevo (la copia del navegador no ve lo editado a mano en la consola)
+async function leerTodoParaRespaldo() {
+  mostrarMensaje('Leyendo todo el progreso del curso para el respaldo…');
+  await cargarProgreso({ completo: true });
+  generateAdminMiniTable();
+}
+
+respaldoBtn?.addEventListener('click', async () => {
   const lista = alumnosDelCurso();
   if (!lista.length) return;
-  mostrarMensaje(`Respaldo descargado: ${descargarRespaldo(lista, nombreCurso())} (${lista.length} alumnos).`);
+  respaldoBtn.disabled = true;
+  try {
+    await leerTodoParaRespaldo();
+    mostrarMensaje(`Respaldo descargado: ${descargarRespaldo(lista, nombreCurso())} (${lista.length} alumnos).`);
+  } catch (err) {
+    console.error('Error en el respaldo:', err);
+    mostrarMensaje(`No se pudo leer el progreso para el respaldo: ${err.message}. No se descargó nada.`);
+  } finally {
+    respaldoBtn.disabled = false;
+  }
 });
 
 borrarCursoBtn?.addEventListener('click', async () => {
   const lista = alumnosDelCurso();
   const curso = nombreCurso();   // se guarda antes: al borrar, la lista de cursos se vuelve a armar
   if (!lista.length) return;
+  try {
+    await leerTodoParaRespaldo();
+  } catch (err) {
+    console.error('Error en el respaldo:', err);
+    mostrarMensaje(`No se pudo leer el progreso para el respaldo: ${err.message}. No se borró nada.`);
+    return;
+  }
   const archivo = descargarRespaldo(lista, curso);
   const ok = confirm(`Se descargó el respaldo de notas (${archivo}).\n\nBorrar ${lista.length} alumnos de ${curso}: sus cuentas y todos sus datos. No se puede deshacer.`);
   if (!ok) { mostrarMensaje('Cancelado: no se borró nada (el respaldo quedó descargado).'); return; }
@@ -1451,18 +1496,32 @@ borrarCursoBtn?.addEventListener('click', async () => {
 // ========================================
 // Carga
 // ========================================
+// progreso_temas: la primera vez (o cada 24 h) lee todo; después, solo lo que cambió (js/progreso-sync.js)
+async function cargarProgreso(opciones = {}) {
+  const uid = auth.currentUser?.uid || '';
+  if (!sincronizador || sincronizador.uid !== uid) {
+    sincronizador = crearSincronizadorProgreso({ db, collection, query, where, getDocs, uidDocente: uid });
+    sincronizador.uid = uid;
+  }
+  const r = await sincronizador.cargar(opciones);
+  adminProgressData = r.docs;
+  indexarProgreso();
+  window.__panelProgreso = { modo: r.modo, lecturas: r.lecturas, nuevos: r.nuevos, ms: r.ms };
+  return r;
+}
+
 async function loadAdminData() {
   showAdminLoading(true);
   hideAdminError();
   try {
     if (!await isCurrentUserAdmin()) throw new Error('Acceso denegado');
 
-    const studentsSnapshot = await getDocs(query(collection(db, "users"), where("role", "==", "student")));
+    const [studentsSnapshot] = await Promise.all([
+      getDocs(query(collection(db, "users"), where("role", "==", "student"))),
+      cargarProgreso()
+    ]);
     adminStudentsData = studentsSnapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
     adminStudentsData.sort((a, b) => nombreAlumno(a).localeCompare(nombreAlumno(b)));
-
-    const progressSnapshot = await getDocs(query(collection(db, "progreso_temas")));
-    adminProgressData = progressSnapshot.docs.map((d) => d.data());
 
     analyzeAdminThemeStructure(adminProgressData);
     pintarSelectorTemas();
@@ -1480,7 +1539,7 @@ async function loadAdminData() {
 }
 
 function openFullDashboard() {
-  window.open('dashboard_jerarquico.html', '_blank', 'width=1400,height=900');
+  window.open('progress.html', '_blank', 'width=1400,height=900');
 }
 
 adminLoadBtn?.addEventListener('click', loadAdminData);
