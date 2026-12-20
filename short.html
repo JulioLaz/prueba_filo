@@ -20,7 +20,8 @@
   - No bloquea el examen. Vitrina: una claqueta por short hecho y otra si escala.
 
   Lógica: js/short.js · Datos: js/shorts-datos.js
-  Versión: v2.2.0 (2026-12-20) — los compañeros se eligen de la lista del curso (dos selectores)
+  Versión: v2.3.0 (2026-12-20) — el segundo selector de compañeros aparece recién al elegir el primero
+  v2.2.0 (2026-12-20) — los compañeros se eligen de la lista del curso (dos selectores)
   v2.1.0 (2026-12-20) — solo o en grupo de 2 o 3, con el campo «Compañeros del grupo»
   v2.0.0 (2026-12-20) — guía de producción con el celular y ficha mínima (sin YouTube ni galería)
   v1.0.0 (2026-12-19) — enlace de YouTube, ficha de autoría, galería y reacciones
@@ -170,10 +171,10 @@
             <input type="text" id="foco" maxlength="200">
           </div>
           <div>
-            <label for="comp1">Compañeros del grupo <span class="ayuda">(si lo hiciste solo, dejá «Nadie»)</span></label>
+            <label for="comp1">Compañeros del grupo <span class="ayuda">(si son 3, al elegir el primero aparece el lugar para el segundo)</span></label>
             <div class="companeros">
-              <select id="comp1" aria-label="Primer compañero"><option value="">Nadie</option></select>
-              <select id="comp2" aria-label="Segundo compañero"><option value="">Nadie</option></select>
+              <select id="comp1" aria-label="Primer compañero"><option value="">Lo hice solo</option></select>
+              <select id="comp2" class="oculto" aria-label="Segundo compañero"><option value="">Nadie más (somos 2)</option></select>
             </div>
             <p class="ayuda oculto" id="compAviso" style="margin:6px 0 0"></p>
           </div>

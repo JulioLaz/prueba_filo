@@ -18,7 +18,8 @@
  *  - compu y celular sin desborde ni errores JS. Capturas en tools/pruebas/salida/short_*.png.
  *
  * Uso: node tools/pruebas/ver_shorts.mjs
- * Versión: v2.2.0 (2026-12-20) — compañeros elegidos de la lista del curso (companerosCurso simulada)
+ * Versión: v2.3.0 (2026-12-20) — el segundo selector aparece al elegir el primero
+ * v2.2.0 (2026-12-20) — compañeros elegidos de la lista del curso (companerosCurso simulada)
  * v2.1.0 (2026-12-20) — compañeros del grupo (opcional) en la ficha y en la página del docente
  * v2.0.0 (2026-12-20) — ficha mínima: guía por unidad, hecho y alcance (sin YouTube ni galería)
  * v1.0.0 (2026-12-19)
@@ -137,11 +138,17 @@ async function main_ver_shorts() {
     await page.fill('#foco', 'La felicidad');
     const sel = await page.evaluate(() => ({ op: [...document.querySelectorAll('#comp1 option')].map((o) => o.textContent), dis: document.getElementById('comp1').disabled,
       aviso: !document.getElementById('compAviso').classList.contains('oculto') }));
-    check('compañeros: dos selectores con «Nadie» y los alumnos del curso', sel.op.join('|') === 'Nadie|Gómez, Leo|Ruiz, Sol' && !sel.dis && !sel.aviso, JSON.stringify(sel));
+    const segundoVisible = () => page.evaluate(() => !document.getElementById('comp2').classList.contains('oculto'));
+    check('compañeros: «Lo hice solo» y los alumnos del curso; el segundo selector oculto', sel.op.join('|') === 'Lo hice solo|Gómez, Leo|Ruiz, Sol' && !sel.dis && !sel.aviso && !(await segundoVisible()), JSON.stringify(sel));
     await page.selectOption('#comp1', 'otro2');
-    await page.selectOption('#comp2', 'otro2');
-    check('no se puede elegir dos veces al mismo compañero', (await page.inputValue('#comp1')) === '' && (await page.inputValue('#comp2')) === 'otro2');
+    const seg = await page.evaluate(() => [...document.querySelectorAll('#comp2 option')].map((o) => `${o.textContent}${o.disabled ? ' (no)' : ''}`));
+    check('al elegir el primero aparece el segundo, sin el mismo compañero', await segundoVisible() && seg.join('|') === 'Nadie más (somos 2)|Gómez, Leo|Ruiz, Sol (no)', seg.join('|'));
     await page.selectOption('#comp1', 'otro1');
+    await page.selectOption('#comp2', 'otro2');
+    await page.selectOption('#comp1', 'otro2');
+    check('si el primero pasa a ser el del segundo, el segundo se vacía', (await page.inputValue('#comp2')) === '');
+    await page.selectOption('#comp1', 'otro1');
+    await page.selectOption('#comp2', 'otro2');
     await page.click('#enviar');
     await page.waitForTimeout(300);
     const errs2 = await page.$$eval('#errores li', (l) => l.map((x) => x.textContent));
@@ -161,10 +168,11 @@ async function main_ver_shorts() {
     await page.waitForTimeout(50);
     await page.fill('#titulo', 'Feliz no es tener: es ser');
     await page.selectOption('#comp1', '');
+    check('«Lo hice solo»: el segundo selector se oculta y se vacía', !(await segundoVisible()) && (await page.inputValue('#comp2')) === '');
     await page.click('#enviar');
     await page.waitForTimeout(800);
     const g2 = await page.evaluate((k) => window.__db[k], `shorts/alu1_${T}`);
-    check('al corregir se conserva la fecha de creación (y se puede sacar un compañero)', g2.titulo === 'Feliz no es tener: es ser' && JSON.stringify(g2.companeros) === '["otro2"]' && g2.creado === creado && g2.actualizado !== creado, JSON.stringify([creado, g2.creado, g2.actualizado]));
+    check('al corregir se conserva la fecha de creación (y «Lo hice solo» deja la lista vacía)', g2.titulo === 'Feliz no es tener: es ser' && JSON.stringify(g2.companeros) === '[]' && g2.creado === creado && g2.actualizado !== creado, JSON.stringify([creado, g2.creado, g2.actualizado]));
     check('alumno compu: sin desborde', await sinDesborde(page));
     check('alumno: sin errores JS', errores.length === 0, errores.join(' | '));
     await ctx.close();

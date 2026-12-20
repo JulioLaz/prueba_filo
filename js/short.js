@@ -10,7 +10,8 @@
  *   «aceptaron aparecer». Si la lista no carga, se puede enviar igual y se conservan los guardados. Contadores de caracteres y errores claros antes de enviar.
  * - El docente ve el enlace «Ver los shorts del curso».
  *
- * Versión: v2.2.0 (2026-12-20) — los compañeros se eligen de la lista del curso
+ * Versión: v2.3.0 (2026-12-20) — el segundo selector aparece al elegir el primero y no repite al compañero
+ * v2.2.0 (2026-12-20) — los compañeros se eligen de la lista del curso
  * v2.1.0 (2026-12-20) — campo opcional «Compañeros del grupo»
  * v2.0.0 (2026-12-20) — guía por unidad y ficha mínima (sin YouTube ni galería)
  * v1.0.0 (2026-12-19) — enlace de YouTube, ficha de autoría, galería y reacciones
@@ -102,7 +103,7 @@ $('ficha').addEventListener('submit', async (e) => {
   await listoTema;
   const ficha = Object.fromEntries(CAMPOS.map((c) => [c, $(c).value]));
   // Si la lista del curso no cargó, se conservan los compañeros ya guardados
-  ficha.companeros = listaCompaneros ? SELECTORES.map((id) => $(id).value).filter(Boolean) : (miShort?.companeros || []);
+  ficha.companeros = listaCompaneros ? ($('comp1').value ? SELECTORES.map((id) => $(id).value).filter(Boolean) : []) : (miShort?.companeros || []);
   ficha.compartido = $('compartido').checked;
   ficha.consentimiento = $('consentimiento').checked;
   const errores = validarFicha(ficha, unidad);
@@ -129,11 +130,11 @@ $('ficha').addEventListener('submit', async (e) => {
 });
 
 // ---------- Compañeros del grupo (lista del curso) ----------
-function opciones(lista, elegidos) {
+function opciones(lista, elegidos, primera) {
   const conocidos = new Set(lista.map((c) => c.uid));
   // Un compañero guardado que ya no está en la lista (cambió de curso) se mantiene visible
   const extra = elegidos.filter((u) => u && !conocidos.has(u)).map((uid) => ({ uid, nombre: 'Compañero que ya no está en el curso' }));
-  return '<option value="">Nadie</option>' + [...lista, ...extra].map((c) => `<option value="${escapar(c.uid)}">${escapar(c.nombre)}</option>`).join('');
+  return `<option value="">${primera}</option>` + [...lista, ...extra].map((c) => `<option value="${escapar(c.uid)}">${escapar(c.nombre)}</option>`).join('');
 }
 async function cargarCompaneros() {
   const elegidos = miShort?.companeros || [];
@@ -141,7 +142,8 @@ async function cargarCompaneros() {
   try {
     const { companeros } = await companerosDelCurso();
     listaCompaneros = companeros || [];
-    SELECTORES.forEach((id, i) => { $(id).innerHTML = opciones(listaCompaneros, elegidos); $(id).value = elegidos[i] || ''; });
+    const primeras = ['Lo hice solo', 'Nadie más (somos 2)'];
+    SELECTORES.forEach((id, i) => { $(id).innerHTML = opciones(listaCompaneros, elegidos, primeras[i]); $(id).value = elegidos[i] || ''; });
     aviso.textContent = listaCompaneros.length ? '' : 'Todavía no hay compañeros de tu curso registrados en la app.';
   } catch (err) {
     console.warn('No se pudo cargar la lista del curso', err);
@@ -150,12 +152,16 @@ async function cargarCompaneros() {
   }
   SELECTORES.forEach((id) => { $(id).disabled = !listaCompaneros?.length; });
   aviso.classList.toggle('oculto', !aviso.textContent);
+  ajustarSegundo();
 }
-// No se puede elegir dos veces al mismo compañero
-SELECTORES.forEach((id, i) => $(id).addEventListener('change', () => {
-  const otro = $(SELECTORES[1 - i]);
-  if ($(id).value && otro.value === $(id).value) otro.value = '';
-}));
+// El segundo selector aparece recién con el primero elegido y no ofrece al mismo compañero
+function ajustarSegundo() {
+  const [c1, c2] = SELECTORES.map($);
+  if (!c1.value || c2.value === c1.value) c2.value = '';
+  [...c2.options].forEach((o) => { o.disabled = !!o.value && o.value === c1.value; });
+  c2.classList.toggle('oculto', !c1.value);
+}
+$('comp1').addEventListener('change', ajustarSegundo);
 
 // ---------- Inicio ----------
 onAuthStateChanged(auth, async (user) => {
