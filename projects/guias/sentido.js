@@ -4,7 +4,8 @@
  * Pensadores de la filosofía, la ciencia, la psicología, la literatura y las
  * tradiciones religiosas, con preguntas de debate, posturas, argumentos,
  * objeciones, casos y un afiche de muestra.
- * Lo muestra projects/guia.html?tema=sentido. Versión: v1.0.1 (2026-12-16) — el recurso del diálogo
+ * Lo muestra projects/guia.html?tema=sentido. Versión: v1.1.0 (2026-12-20) — video de introducción
+ *   (video: id de YouTube; se ve al principio de la guía). v1.0.1 (2026-12-16) — el recurso del diálogo
  * abre dialogo/proyecto.html (antes, el chat con Aristóteles). v1.0.0 (2026-10-28)
  */
 window.GUIA_TEMA = {
@@ -12,6 +13,8 @@ window.GUIA_TEMA = {
   titulo: "El sentido de la vida",
   icono: "🌟",
   granPregunta: "¿Tiene sentido la vida? ¿Cuál, y quién lo decide?",
+  // v1.1.0: video de introducción (YouTube); se mira dentro de la guía, al principio
+  video: { id: "iR3IIIZZWbE", texto: "Mirá este video para entrar en el tema antes de empezar a investigar." },
   intro: [
     "Es quizás la pregunta más personal de la filosofía. Aristóteles respondió que la vida tiene un fin: la felicidad como florecimiento. Epicuro y Mill la pensaron desde el placer; las religiones, desde algo que trasciende la vida; Sartre y Camus, desde la libertad en un mundo sin sentido dado.",
     "También la ciencia y la psicología tienen algo para decir: qué nos hace felices, por qué necesitamos un propósito, qué lugar ocupamos en un universo inmenso.",

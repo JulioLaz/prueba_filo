@@ -18,7 +18,9 @@
   Uso: projects/guia.html?tema=dios | sentido                      (Proyecto Final, Unidad III)
        projects/guia.html?proyecto=t2&tema=cuerpo_alma | libertad_destino | trabajo_tecnica |
          que_nos_hace_humanos | individuo_sociedad                       (Detective filosófico, Unidad II)
-  Versión: v1.2.0 (2026-12-16) — botón «Consultar a un filósofo» (arriba y en cada pregunta de
+  Versión: v1.3.0 (2026-12-20) — video de introducción al principio de la guía si el tema lo tiene
+    (GUIA_TEMA.video = { id, texto }): miniatura que se convierte en el video (youtube-nocookie).
+  v1.2.0 (2026-12-16) — botón «Consultar a un filósofo» (arriba y en cada pregunta de
     debate): abre dialogo/proyecto.html con el proyecto, el caso y la pregunta ya elegidos.
   v1.1.0 (2026-12-16) — sirve a los dos proyectos (PROYECTOS): título, página de
     entrada, pie del afiche y clave del borrador de cada uno; el tema puede renombrar la
@@ -65,6 +67,13 @@
     .hero { background:linear-gradient(135deg, rgba(128,90,213,.25), rgba(255,215,0,.08)); }
     .hero .icono { font-size:2.4rem; }
     .hero h2 { font-size:1.6rem !important; }
+    .video-intro { margin:4px 0 14px; max-width:720px; }
+    .video-intro p { margin:0 0 8px; color:var(--muted); }
+    .video-intro .marco, .video-intro .miniatura { width:100%; aspect-ratio:16/9; border-radius:12px; overflow:hidden; border:1px solid var(--line); background:#000; }
+    .video-intro .miniatura { position:relative; display:block; padding:0; background:#000 center/cover no-repeat; cursor:pointer; }
+    .video-intro .miniatura span { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:var(--brand); color:#fff; border-radius:999px; padding:10px 20px; font-weight:700; }
+    .video-intro iframe { width:100%; height:100%; border:0; display:block; }
+    .video-intro .enlace { font-size:.85rem; margin-top:6px; }
     .gran { font-size:1.25rem; font-weight:700; color:var(--gold); margin:6px 0 12px; }
     .aviso { padding:10px 14px; border-radius:10px; background:rgba(16,185,129,.08); border-left:3px solid var(--ok); margin:10px 0; }
     .aviso.violeta { background:rgba(128,90,213,.12); border-left-color:var(--brand2); }
@@ -225,7 +234,7 @@
       $('indice').innerHTML = SECCIONES.map(([id, n]) => `<a href="#${id}" data-sec="${id}">${n}</a>`).join('');
       $('contenido').innerHTML = [secInicio(), secRuta(), secPreguntas(), secAutores(), secAsistente(), secHipotesis(), secDemostrar(),
         secCasos(), secConclusiones(), secAfiche(), secPresentacion(), secRubrica(), secRecursos()].join('');
-      enlazarRuta(); enlazarAutores(); enlazarAsistente(); enlazarAfiche(); observarIndice();
+      enlazarVideo(); enlazarRuta(); enlazarAutores(); enlazarAsistente(); enlazarAfiche(); observarIndice();
     }
 
     const bloque = (id, titulo, sub, cuerpo, clase = '') =>
@@ -235,10 +244,33 @@
     function secInicio() {
       return bloque('inicio', `<span class="icono">${T.icono}</span> ${esc(T.titulo)}`, '', `
         <p class="gran">${esc(T.granPregunta)}</p>
+        ${htmlVideo()}
         ${T.intro.map((p) => `<p>${p}</p>`).join('')}
         <div class="aviso">${esc(T.enfoque)}</div>
         <h3>Qué tiene que hacer el grupo</h3>
         <ul class="lista">${C.requisitos.map((r) => `<li>${r}</li>`).join('')}</ul>`, 'hero');
+    }
+
+    // v1.3.0: video de introducción (miniatura → video al tocarla, sin cookies de YouTube)
+    const ID_VIDEO = /^[A-Za-z0-9_-]{11}$/;
+    function htmlVideo() {
+      const v = T.video;
+      if (!v || !ID_VIDEO.test(v.id || '')) return '';
+      return `<div class="video-intro" id="videoIntro">
+        <p>${esc(v.texto || 'Video de introducción')}</p>
+        <button type="button" class="miniatura" data-video="${v.id}" style="background-image:url('https://i.ytimg.com/vi/${v.id}/hqdefault.jpg')" aria-label="Ver el video de introducción"><span>Ver el video</span></button>
+        <div class="enlace"><a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">Abrir en YouTube</a></div>
+      </div>`;
+    }
+    function enlazarVideo() {
+      const b = document.querySelector('#videoIntro .miniatura');
+      if (!b) return;
+      b.addEventListener('click', () => {
+        const m = document.createElement('div');
+        m.className = 'marco';
+        m.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.video}?rel=0&modestbranding=1&playsinline=1&autoplay=1" title="Video de introducción" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+        b.replaceWith(m);
+      });
     }
 
     // ── Hoja de ruta (checklist local) ───────────────────────

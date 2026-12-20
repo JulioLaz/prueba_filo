@@ -12,11 +12,14 @@
  *    objeciones con réplica, y pensadores que existen; entre las dos posturas de cada
  *    pregunta, al menos 6 pensadores; afiche de muestra con al menos 6; al menos 5 casos;
  *  - los enlaces a la app (pensadores y recursos) llevan a temas que existen;
+ *  - video de introducción: la guía del sentido de la vida lo muestra al principio (miniatura que
+ *    se convierte en el video de youtube-nocookie al tocarla); las guías sin video no muestran nada;
  *  - (compu) el asistente arma todas las posturas, «Llevar al afiche» carga la postura y
  *    el borrador queda guardado con la clave propia de cada proyecto.
  *
  * Uso:  node tools/pruebas/ver_proyectos.mjs
- * Versión: v1.0.1 (2026-12-16) — los enlaces a temas se buscan solo en tema.html (el diálogo
+ * Versión: v1.1.0 (2026-12-20) — video de introducción de la guía
+ * v1.0.1 (2026-12-16) — los enlaces a temas se buscan solo en tema.html (el diálogo
  *   para el proyecto también lleva «tema=<caso>»)
  * v1.0.0 (2026-12-16)
  */
@@ -101,6 +104,24 @@ async function main_ver_proyectos() {
         const temasMal = d.enlaces.map((u) => (u.match(/tema\.html\?tema=([a-z_]+)/) || [])[1]).filter((t) => t && !temaExiste(t));
         check(`${pantalla} ${nombre}: carga sin errores`, err.length === 0, err.join(' | '));
         check(`${pantalla} ${nombre}: sin desborde`, d.ancho <= viewport.width + 1, `${d.ancho}px`);
+        // v1.1.0: video de introducción (solo si la guía lo tiene)
+        const vid = await page.evaluate(() => {
+          const v = document.querySelector('#inicio #videoIntro');
+          const b = v?.querySelector('.miniatura');
+          return { esperado: window.GUIA_TEMA.video?.id || null, hay: !!v, id: b?.dataset.video || null,
+            antesIntro: !!v && !!(v.compareDocumentPosition(document.querySelector('#inicio .aviso')) & Node.DOCUMENT_POSITION_FOLLOWING),
+            ancho: b ? b.getBoundingClientRect().width : 0, alto: b ? b.getBoundingClientRect().height : 0 };
+        });
+        if (vid.esperado) {
+          check(`${pantalla} ${nombre}: video de introducción al principio (16:9)`, vid.hay && vid.id === vid.esperado && vid.antesIntro && Math.abs(vid.ancho / vid.alto - 16 / 9) < 0.05, JSON.stringify(vid));
+          await page.click('#videoIntro .miniatura');
+          await page.waitForTimeout(200);
+          const src = await page.evaluate(() => document.querySelector('#videoIntro iframe')?.src || '');
+          check(`${pantalla} ${nombre}: al tocarla se abre el video (youtube-nocookie)`, src.startsWith(`https://www.youtube-nocookie.com/embed/${vid.esperado}`), src);
+          if (pantalla === 'compu') await page.screenshot({ path: path.join(REPO, 'tools/pruebas/salida/guia_video_intro.png'), clip: { x: 0, y: 0, width: 1280, height: 800 } });
+        } else {
+          check(`${pantalla} ${nombre}: sin video, no muestra el recuadro`, !vid.hay);
+        }
         check(`${pantalla} ${nombre}: 13 secciones, título del proyecto y vuelta a su entrada`,
           d.secciones === 13 && d.titulo.startsWith(P.nombre) && d.volver === path.basename(P.entrada), JSON.stringify([d.secciones, d.titulo, d.volver]));
         if (pantalla === 'compu') {
