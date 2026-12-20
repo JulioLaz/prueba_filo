@@ -11,7 +11,8 @@
  *    sonando sigue contando; con la pestaña oculta no cuenta.
  *
  * Uso: node tools/pruebas/ver_tiempo_activo.mjs
- * Versión: v1.0.0 (2026-12-19)
+ * Versión: v1.1.0 (2026-12-20) — el SDK simulado tiene runTransaction y deleteField (firebase.js v2.0.0)
+ * v1.0.0 (2026-12-19)
  */
 import { abrirNavegador, servirRepo, controles, BASE, REPO } from './comun.mjs';
 import { pathToFileURL } from 'url';
@@ -34,6 +35,8 @@ export async function setDoc(ref, datos){ anotar('set', ref, datos); }
 export async function updateDoc(ref, datos){ anotar('update', ref, datos); }
 export async function getDoc(){ return { exists: () => false, data: () => ({}) }; }
 export function serverTimestamp(){ return 'ts'; }
+export function deleteField(){ return '__borrar'; }
+export async function runTransaction(db, fn){ return fn({ get: getDoc, set: (ref, d) => anotar('set', ref, d), update: (ref, d) => anotar('update', ref, d) }); }
 export function collection(){ return {}; } export function query(){ return {}; } export function where(){ return {}; }
 export function orderBy(){ return {}; } export function limit(){ return {}; }
 export async function getDocs(){ return { docs: [], forEach(){} }; }

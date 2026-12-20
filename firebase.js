@@ -4,7 +4,19 @@
  * perfiles de usuario (users), registro de sesiones (sesiones) y
  * guardado de progreso por tema/actividad (progreso_temas).
  *
- * Versión: v1.9.0 (2026-12-19) — tiempo ACTIVO: saveProgress no guarda más segundos que los que
+ * Versión: v2.0.0 (2026-12-20) — guardado del progreso a prueba de concurrencia y de red mala:
+ *   - cada guardado es una transacción (progreso + estadísticas juntos): dos pestañas o dos
+ *     guardados a la vez ya no se pisan; intentosRecientes recuerda los últimos 6 intentos
+ *     (pestañas intercaladas no cuentan intentos ni tiempo de más). Campo nuevo y aditivo:
+ *     los documentos viejos (solo lastAttemptId) se leen igual
+ *   - cola en el dispositivo (localStorage «filo.pendiente.*»): el guardado queda ahí ANTES de
+ *     mandarse; sin red o si el servidor no responde en 5 s, saveProgress responde «pendiente»
+ *     (no error), avisa al alumno y se sube solo (al volver la red, al entrar, al volver a la
+ *     pestaña y con reintentos 3 s → 1 min). Reenviar es seguro (idempotente)
+ *   - saveProgress devuelve { estado: 'guardado' | 'pendiente' } (antes undefined); sigue tirando
+ *     error si no hay sesión o si Firestore lo rechaza (permiso), y eso no queda en la cola
+ *   - sincronizarPendientes() y guardadosPendientes() exportadas; evento «filo:progreso-sincronizado»
+ * v1.9.0 (2026-12-19) — tiempo ACTIVO: saveProgress no guarda más segundos que los que
  *   el alumno estuvo activo en la página (js/tiempo-activo.js: pausa con la pestaña oculta o tras
  *   90 s sin acciones); es la base de los relojes de arena de la vitrina
  * v1.8.0 (2026-12-17) — faltaNombre() y vincularDni(dni, {nombres, apellidos}): las
@@ -52,7 +64,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import {
   getFirestore, doc, setDoc, getDoc, updateDoc, serverTimestamp,
-  collection, query, where, orderBy, limit, getDocs
+  collection, query, where, orderBy, limit, getDocs, runTransaction, deleteField
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app-check.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";
@@ -301,38 +313,57 @@ async function registrarSesion(uid, tipo, metadata = {}) {
 }
 
 // ====================================
-// GUARDAR PROGRESO CON CONTROL DE BEST SCORE
+// GUARDAR PROGRESO CON CONTROL DE BEST SCORE (v2.0.0: transacción + cola en el dispositivo)
 // ====================================
 // Un "intento" = una apertura de la actividad (cada carga de página/iframe
 // genera un ATTEMPT_ID nuevo). Las actividades guardan varias veces por
 // intento y mandan "seconds" acumulado desde que se abrió la actividad.
+// ATTEMPT_ID empieza con Date.now(): ordenados como texto quedan en orden de tiempo.
 const ATTEMPT_ID = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
-async function saveProgressToFirebase({ uid, moduleId, lessonId = null, status = "in_progress", score = 0, seconds = 0, metadata = {} }) {
-  console.log(`🔄 Procesando progreso: ${moduleId} para ${uid}`);
-  
-  try {
-    const progressId = lessonId ? `${moduleId}_${lessonId}` : moduleId;
-    const progressRef = doc(db, "progreso_temas", `${uid}_${progressId}`);
-    
-    const existingSnap = await getDoc(progressRef);
+const PREFIJO_PENDIENTE = "filo.pendiente.";   // logout NO lo borra (solo "tema.*")
+const ESPERA_SERVIDOR_MS = 5000;               // después, el guardado sigue en segundo plano
+const MAX_INTENTOS_RECIENTES = 6;              // intentos recordados por actividad (pestañas intercaladas)
+const REINTENTOS_MS = [3000, 10000, 30000, 60000];
+// Errores que no se arreglan reintentando (el resto: red, servidor, cuota, tiempo agotado)
+const NO_REINTENTAR = new Set(["permission-denied", "invalid-argument", "out-of-range", "unimplemented", "not-found"]);
+
+// Aplica UN guardado en Firestore dentro de una transacción: lee el progreso y el perfil, calcula y
+// escribe todo junto. Si otra pestaña guarda a la vez, Firestore la repite con los datos nuevos (no se
+// pierde nada). Es idempotente: el mismo guardado (mismo intento, mismos segundos) aplicado dos veces
+// no suma de nuevo; por eso la cola puede reenviarlo sin miedo.
+async function aplicarProgreso(item) {
+  const { uid, moduleId, lessonId = null, status = "in_progress", attemptId } = item;
+  const metadata = item.metadata || {};
+  const progressId = lessonId ? `${moduleId}_${lessonId}` : moduleId;
+  const progressRef = doc(db, "progreso_temas", `${uid}_${progressId}`);
+  const userRef = doc(db, "users", uid);
+
+  return runTransaction(db, async (t) => {
+    const [existingSnap, userSnap] = await Promise.all([t.get(progressRef), t.get(userRef)]);
     const existingData = existingSnap.exists() ? existingSnap.data() : {};
     const previousScore = existingData.bestScore ?? existingData.score ?? 0;
-    const previousAttempts = existingData.attempts || 0;
     const previousStatus = existingData.status || null;
-    
-    // Intentos y tiempo: se registran SIEMPRE (no solo al mejorar)
-    const isNewAttempt = existingData.lastAttemptId !== ATTEMPT_ID;
-    const attempts = previousAttempts + (isNewAttempt ? 1 : 0);
-    const prevAttemptSeconds = isNewAttempt ? 0 : (existingData.lastAttemptSeconds || 0);
-    // Los segundos que manda la actividad, pero nunca más que el tiempo activo de la página
-    const activos = RELOJ_ACTIVO ? RELOJ_ACTIVO.segundos() : Infinity;
-    const attemptSeconds = Math.max(Math.min(Math.round(seconds) || 0, activos), prevAttemptSeconds);
+
+    // Intentos y tiempo: se registran SIEMPRE (no solo al mejorar). Se recuerdan los últimos
+    // intentos (no solo el último) para que dos pestañas intercaladas no cuenten de más.
+    const recientes = { ...(existingData.intentosRecientes || {}) };
+    if (existingData.lastAttemptId && !(existingData.lastAttemptId in recientes)) {
+      recientes[existingData.lastAttemptId] = existingData.lastAttemptSeconds || 0;   // documentos viejos
+    }
+    const isNewAttempt = !(attemptId in recientes);
+    const attempts = (existingData.attempts || 0) + (isNewAttempt ? 1 : 0);
+    const prevAttemptSeconds = recientes[attemptId] || 0;
+    const attemptSeconds = Math.max(Number(item.seconds) || 0, prevAttemptSeconds);
     const deltaSeconds = attemptSeconds - prevAttemptSeconds;
-    
-    const newScore = Math.max(0, Math.min(score, 100));
+    recientes[attemptId] = attemptSeconds;
+    const claves = Object.keys(recientes).sort();
+    const intentosRecientes = { ...recientes };
+    for (const k of claves.slice(0, Math.max(0, claves.length - MAX_INTENTOS_RECIENTES))) intentosRecientes[k] = deleteField();
+
+    const newScore = Math.max(0, Math.min(Number(item.score) || 0, 100));
     const improved = !existingSnap.exists() || newScore > previousScore;
-    
+
     const progressData = {
       uid,
       moduleId,
@@ -340,17 +371,18 @@ async function saveProgressToFirebase({ uid, moduleId, lessonId = null, status =
       attempts,
       timeSpentSeconds: (existingData.timeSpentSeconds || 0) + deltaSeconds,
       lastScore: newScore,
-      lastAttemptId: ATTEMPT_ID,
+      lastAttemptId: attemptId,
       lastAttemptSeconds: attemptSeconds,
+      intentosRecientes,
       lastActivityAt: serverTimestamp(),
       updatedAt: serverTimestamp()
     };
-    
+
     // Lista de conceptos encontrados (caza): se acumula entre intentos y dispositivos
     if (Array.isArray(metadata.foundConceptsList)) {
       progressData.foundConcepts = [...new Set([...(existingData.foundConcepts || []), ...metadata.foundConceptsList])];
     }
-    
+
     // Ficha «Mi plan» (orientación vocacional): se guarda siempre la última
     const { planVocacional, ...metadataSinPlan } = metadata;
     if (planVocacional && typeof planVocacional === 'object') {
@@ -369,34 +401,169 @@ async function saveProgressToFirebase({ uid, moduleId, lessonId = null, status =
           updatedReason: 'better_score'
         }
       });
-      console.log(`✅ Nuevo mejor score: ${previousScore}% → ${newScore}%`);
-    } else {
-      console.log(`⏸️  Score ${newScore}% no supera al récord ${previousScore}%: se registra el intento sin cambiar el récord`);
     }
-    
-    await setDoc(progressRef, progressData, { merge: true });
-    console.log(`✅ Progreso guardado: ${progressId} | Intento: ${attempts} | +${deltaSeconds}s`);
-    
-    // Estadísticas del usuario: tiempo real sumado y "completado" una sola vez
+    t.set(progressRef, progressData, { merge: true });
+
+    // Estadísticas del usuario: tiempo real sumado y "completado" una sola vez (en la misma transacción)
     const newlyCompleted = improved && status === "completed" && previousStatus !== "completed";
-    if (deltaSeconds > 0 || newlyCompleted) {
-      const userRef = doc(db, "users", uid);
-      const userSnap = await getDoc(userRef);
-      
-      if (userSnap.exists()) {
-        const currentStats = userSnap.data().estadisticas || {};
-        await updateDoc(userRef, {
-          'estadisticas.tiempoTotalSegundos': (currentStats.tiempoTotalSegundos || 0) + deltaSeconds,
-          'estadisticas.temasCompletados': (currentStats.temasCompletados || 0) + (newlyCompleted ? 1 : 0),
-          'estadisticas.ultimaActividad': serverTimestamp()
-        });
-      }
+    if (userSnap.exists() && (deltaSeconds > 0 || newlyCompleted)) {
+      const currentStats = userSnap.data().estadisticas || {};
+      t.update(userRef, {
+        'estadisticas.tiempoTotalSegundos': (currentStats.tiempoTotalSegundos || 0) + deltaSeconds,
+        'estadisticas.temasCompletados': (currentStats.temasCompletados || 0) + (newlyCompleted ? 1 : 0),
+        'estadisticas.ultimaActividad': serverTimestamp()
+      });
     }
-    
-  } catch (error) {
-    console.error("Error guardando progreso:", error);
-    throw error;
+    return { progressId, attempts, deltaSeconds, improved, previousScore, newScore };
+  });
+}
+
+// ---------- Cola de guardados pendientes (localStorage; si no hay, en memoria) ----------
+const memoriaPendientes = new Map();
+const almacen = {
+  get(k) { try { return localStorage.getItem(k); } catch { return memoriaPendientes.get(k) ?? null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { memoriaPendientes.set(k, v); } },
+  remove(k) { try { localStorage.removeItem(k); } catch {} memoriaPendientes.delete(k); },
+  keys() {
+    let ks = [];
+    try { ks = Object.keys(localStorage); } catch {}
+    return [...new Set([...ks, ...memoriaPendientes.keys()])].filter((k) => k.startsWith(PREFIJO_PENDIENTE));
+  },
+};
+const leerPendiente = (k) => { try { return JSON.parse(almacen.get(k)); } catch { return null; } };
+const clavePendiente = (it) => `${PREFIJO_PENDIENTE}${it.uid}_${it.lessonId ? `${it.moduleId}_${it.lessonId}` : it.moduleId}.${it.attemptId}`;
+
+// Guarda el pedido en el dispositivo ANTES de mandarlo. Si ya había uno del mismo intento sin subir,
+// los junta: mejor puntaje (con su estado), más segundos, conceptos sumados y la última ficha.
+function encolar(item) {
+  const k = clavePendiente(item);
+  const prev = leerPendiente(k);
+  let nuevo = item;
+  if (prev && prev.uid === item.uid) {
+    const mejor = (Number(item.score) || 0) >= (Number(prev.score) || 0) ? item : prev;
+    const metadata = { ...(mejor.metadata || {}) };
+    const conceptos = [...(prev.metadata?.foundConceptsList || []), ...(item.metadata?.foundConceptsList || [])];
+    if (conceptos.length) metadata.foundConceptsList = [...new Set(conceptos)];
+    const plan = item.metadata?.planVocacional || prev.metadata?.planVocacional;
+    if (plan) metadata.planVocacional = plan;
+    nuevo = { ...item, score: mejor.score, status: mejor.status, metadata,
+      seconds: Math.max(Number(prev.seconds) || 0, Number(item.seconds) || 0), creado: prev.creado || item.creado };
   }
+  nuevo.rev = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+  almacen.set(k, JSON.stringify(nuevo));
+  return k;
+}
+
+const conLimite = (promesa, ms) => new Promise((ok, mal) => {
+  const t = setTimeout(() => mal(Object.assign(new Error("El servidor no respondió a tiempo"), { code: "timeout" })), ms);
+  promesa.then((v) => { clearTimeout(t); ok(v); }, (e) => { clearTimeout(t); mal(e); });
+});
+
+// Un envío por clave a la vez en esta pestaña (el doble envío espera al primero y manda lo último)
+const cadenas = new Map();
+function enviarPendiente(k) {
+  const anterior = cadenas.get(k) || Promise.resolve();
+  const siguiente = anterior.catch(() => {}).then(() => enviarAhora(k));
+  cadenas.set(k, siguiente);
+  siguiente.finally(() => { if (cadenas.get(k) === siguiente) cadenas.delete(k); });
+  return siguiente;
+}
+
+async function enviarAhora(k) {
+  const item = leerPendiente(k);
+  if (!item) return { estado: "guardado" };                       // ya lo subió otra pestaña
+  if (auth.currentUser?.uid !== item.uid) return { estado: "pendiente" };   // de otro alumno: se queda
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return { estado: "pendiente" };
+  const envio = aplicarProgreso(item);
+  try {
+    await conLimite(envio, ESPERA_SERVIDOR_MS);
+    const actual = leerPendiente(k);
+    if (actual && actual.rev === item.rev) almacen.remove(k);
+    else if (actual) return enviarAhora(k);                       // llegó algo nuevo mientras se subía
+    return { estado: "guardado" };
+  } catch (error) {
+    if (error?.code === "timeout") {
+      // Firestore sigue intentando en segundo plano: si termina bien, sale de la cola y se avisa
+      envio.then(() => {
+        const actual = leerPendiente(k);
+        if (actual && actual.rev === item.rev) { almacen.remove(k); avisarSubidos(1); }
+      }, () => {});
+    }
+    if (NO_REINTENTAR.has(error?.code) && auth.currentUser?.uid === item.uid) {
+      console.error("❌ Guardado rechazado por Firestore (no se reintenta):", error.code, item);
+      const actual = leerPendiente(k);
+      if (actual && actual.rev === item.rev) almacen.remove(k);
+      return { estado: "rechazado", error };
+    }
+    console.warn("⏳ Guardado pendiente (se reintenta solo):", error?.code || error?.message);
+    return { estado: "pendiente", error };
+  }
+}
+
+// ---------- Aviso discreto al alumno ----------
+let avisoTimer = null;
+function avisarGuardado(texto) {
+  if (typeof document === "undefined" || !document.body) return;
+  let el = document.getElementById("filo-guardado-aviso");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "filo-guardado-aviso";
+    el.setAttribute("role", "status");
+    el.setAttribute("aria-live", "polite");
+    el.style.cssText = "position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483000;" +
+      "max-width:min(440px,calc(100% - 32px));box-sizing:border-box;padding:10px 14px;border-radius:10px;" +
+      "background:#2d3748;color:#fff;border-left:4px solid #805ad5;box-shadow:0 6px 20px rgba(0,0,0,.25);" +
+      "font:500 14px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;pointer-events:none;transition:opacity .3s";
+    document.body.appendChild(el);
+  }
+  el.textContent = texto;
+  el.style.opacity = "1";
+  clearTimeout(avisoTimer);
+  avisoTimer = setTimeout(() => { el.style.opacity = "0"; }, 7000);
+}
+
+// ---------- Reintentos automáticos ----------
+let reintentoTimer = null;
+let reintentoN = 0;
+function programarReintento() {
+  if (reintentoTimer || typeof window === "undefined") return;
+  const ms = REINTENTOS_MS[Math.min(reintentoN, REINTENTOS_MS.length - 1)];
+  reintentoN++;
+  reintentoTimer = setTimeout(() => { reintentoTimer = null; sincronizarPendientes(); }, ms);
+}
+
+/** Pendientes del alumno con sesión en este dispositivo (los de otros alumnos no se cuentan). */
+export function guardadosPendientes() {
+  const uid = auth.currentUser?.uid;
+  return uid ? almacen.keys().filter((k) => leerPendiente(k)?.uid === uid).length : 0;
+}
+
+/** Sube los guardados pendientes del alumno con sesión. Se llama sola (al entrar, al volver la red, al volver a la pestaña y con reintentos). */
+export async function sincronizarPendientes() {
+  const uid = auth.currentUser?.uid;
+  if (!uid) return { subidos: 0, pendientes: 0 };
+  const mias = almacen.keys().filter((k) => leerPendiente(k)?.uid === uid);
+  let subidos = 0, pendientes = 0;
+  for (const k of mias) {
+    const r = await enviarPendiente(k);
+    if (r.estado === "guardado") subidos++;
+    else if (r.estado === "pendiente") pendientes++;
+  }
+  if (subidos) avisarSubidos(subidos);
+  if (pendientes) programarReintento();
+  return { subidos, pendientes };
+}
+
+function avisarSubidos(subidos) {
+  reintentoN = 0;
+  avisarGuardado("Listo: tu avance guardado sin conexión ya se subió.");
+  try { window.dispatchEvent(new CustomEvent("filo:progreso-sincronizado", { detail: { subidos } })); } catch {}
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("online", () => { reintentoN = 0; sincronizarPendientes(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sincronizarPendientes(); });
+  onAuthStateChanged(auth, (u) => { if (u) setTimeout(sincronizarPendientes, 300); });
 }
 
 // ====================================
@@ -507,21 +674,35 @@ export async function saveProgress({ moduleId, lessonId = null, status = "in_pro
   
   const validScore = Math.max(0, Math.min(score, 100));
   console.log(`🎯 Guardando progreso: ${moduleId} | Score: ${validScore}% | Tiempo: ${seconds}s`);
-  
-  await saveProgressToFirebase({
+
+  // Los segundos que manda la actividad, pero nunca más que el tiempo activo de la página
+  const activos = RELOJ_ACTIVO ? RELOJ_ACTIVO.segundos() : Infinity;
+  // 1) Primero queda en el dispositivo (si se corta la red o se cierra la página, no se pierde)
+  const clave = encolar({
+    v: 1,
     uid: user.uid,
     moduleId,
     lessonId,
     status,
     score: validScore,
-    seconds,
+    seconds: Math.min(Math.round(seconds) || 0, activos),
     metadata: {
       ...metadata,
       timestamp: Date.now(),
       url: window.location.href
-    }
+    },
+    attemptId: ATTEMPT_ID,
+    creado: Date.now()
   });
-  
+
+  // 2) Después se sube: si el servidor no responde en 5 s o no hay red, queda pendiente y se reintenta solo
+  const r = await enviarPendiente(clave);
+  if (r.estado === "rechazado") throw r.error;
+  if (r.estado === "pendiente") {
+    avisarGuardado("Sin conexión: tu avance quedó guardado en este dispositivo y se sube solo cuando vuelva la red.");
+    programarReintento();
+  }
+
   const sessionKey = `tema.${moduleId}.progress`;
   try {
     sessionStorage.setItem(sessionKey, JSON.stringify({
@@ -535,6 +716,8 @@ export async function saveProgress({ moduleId, lessonId = null, status = "in_pro
   } catch (error) {
     console.warn("⚠️  No se pudo guardar en sessionStorage:", error);
   }
+  // Antes devolvía undefined; ahora dice si quedó en el servidor o pendiente en el dispositivo
+  return { estado: r.estado };
 }
 
 // ====================================
@@ -860,14 +1043,16 @@ export async function migrateLocalProgressToFirebase() {
         const percentage = Number(data?.percentage);
         if (data?.syncedFromFirebase || !Number.isFinite(percentage) || percentage <= 0) continue;
         
-        await saveProgressToFirebase({
+        const activos = RELOJ_ACTIVO ? RELOJ_ACTIVO.segundos() : Infinity;
+        await aplicarProgreso({
           uid: user.uid,
           moduleId,
           lessonId,
           status: percentage >= 100 ? "completed" : percentage >= 80 ? "approved" : "in_progress",
           score: percentage,
-          seconds: data.timeSpent || data.seconds || 0,
-          metadata: { migratedFrom: 'sessionStorage' }
+          seconds: Math.min(Math.round(data.timeSpent || data.seconds || 0) || 0, activos),
+          metadata: { migratedFrom: 'sessionStorage' },
+          attemptId: ATTEMPT_ID
         });
         
         console.log(`✅ Migrado: ${moduleId}/${lessonId} (${percentage}%)`);
