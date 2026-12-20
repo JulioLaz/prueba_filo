@@ -10,15 +10,17 @@
   docente hace una encuesta y decide si escala a la escuela o a las redes (recién ahí se piden
   los permisos de los padres).
 
-  - Ficha mínima: título, la idea elegida, el campo de la unidad, «Lo compartí en el grupo» y
-    «Todas las personas que aparecen aceptaron».
+  - Se hace solo o en grupo de 2 o 3: cada integrante completa su propia ficha con sus palabras.
+  - Ficha mínima: título, la idea elegida, el campo de la unidad, los compañeros del grupo
+    (opcional), «Lo compartí en el grupo» y «Todas las personas que aparecen aceptaron».
   - Estados: Entregado, Para corregir (con el motivo del docente) y Hecho (con el alcance: el
     curso, la escuela o las redes). Hecho ya no se edita.
   - En el examen oral, el filósofo le pregunta por su video (Cloud Function examenIniciar).
   - No bloquea el examen. Vitrina: una claqueta por short hecho y otra si escala.
 
   Lógica: js/short.js · Datos: js/shorts-datos.js
-  Versión: v2.0.0 (2026-12-20) — guía de producción con el celular y ficha mínima (sin YouTube ni galería)
+  Versión: v2.1.0 (2026-12-20) — solo o en grupo de 2 o 3, con el campo «Compañeros del grupo»
+  v2.0.0 (2026-12-20) — guía de producción con el celular y ficha mínima (sin YouTube ni galería)
   v1.0.0 (2026-12-19) — enlace de YouTube, ficha de autoría, galería y reacciones
 -->
 <html lang="es">
@@ -106,6 +108,7 @@
       <h2>Tu misión</h2>
       <p class="mision" id="enfoque">Cargando…</p>
       <p class="objetivo"><strong>El objetivo:</strong> transmitir una idea de este tema que impacte y que llegue a la mayor cantidad de personas posible. La forma la elegís vos.</p>
+      <p class="objetivo"><strong>Solo o en grupo de 2 o 3.</strong> Si lo hacen en grupo, cada uno completa su propia ficha con sus palabras: en el examen oral, el filósofo le pregunta a cada uno por el video.</p>
     </section>
 
     <section class="panel" id="panelIdeas">
@@ -160,6 +163,10 @@
             <label for="foco"><span id="focoNombre">El campo de la unidad</span> <span class="cuenta" data-para="foco"></span></label>
             <p class="ayuda" id="focoAyuda" style="margin:0 0 6px"></p>
             <input type="text" id="foco" maxlength="200">
+          </div>
+          <div>
+            <label for="grupo">Compañeros del grupo <span class="ayuda">(si lo hicieron en grupo: nombre y apellido)</span> <span class="cuenta" data-para="grupo"></span></label>
+            <input type="text" id="grupo" maxlength="120" placeholder="Si lo hiciste solo, dejalo vacío">
           </div>
           <label class="check"><input type="checkbox" id="compartido"> <span><strong>Lo compartí</strong> en el grupo de WhatsApp del curso.</span></label>
           <label class="check"><input type="checkbox" id="consentimiento"> <span>Todas las personas que aparecen en el video <strong>aceptaron aparecer</strong> (si no aparece nadie, marcala igual).</span></label>

@@ -5,11 +5,12 @@
  *   ficha) y los títulos de los ejes (ideas del tema para elegir).
  * - Muestra el estado del short: sin entregar, entregado, para corregir (con el motivo del
  *   docente) o hecho (con hasta dónde llegó: el curso, la escuela o las redes). Hecho ya no se edita.
- * - Ficha mínima: título, idea, campo de la unidad, «Lo compartí en el grupo» y «aceptaron
- *   aparecer». Contadores de caracteres y errores claros antes de enviar.
+ * - Ficha mínima: título, idea, campo de la unidad, compañeros del grupo (opcional), «Lo compartí
+ *   en el grupo» y «aceptaron aparecer». Contadores de caracteres y errores claros antes de enviar.
  * - El docente ve el enlace «Ver los shorts del curso».
  *
- * Versión: v2.0.0 (2026-12-20) — guía por unidad y ficha mínima (sin YouTube ni galería)
+ * Versión: v2.1.0 (2026-12-20) — campo opcional «Compañeros del grupo»
+ * v2.0.0 (2026-12-20) — guía por unidad y ficha mínima (sin YouTube ni galería)
  * v1.0.0 (2026-12-19) — enlace de YouTube, ficha de autoría, galería y reacciones
  */
 import { auth, onAuthStateChanged, isCurrentUserAdmin } from '/prueba_filo/firebase.js';
@@ -17,7 +18,7 @@ import { LIMITES, ESTADOS, ALCANCES, UNIDADES, escalo, validarFicha, escapar, le
 
 const TEMA = new URLSearchParams(location.search).get('tema') || '';
 const $ = (id) => document.getElementById(id);
-const CAMPOS = ['titulo', 'idea', 'foco'];
+const CAMPOS = ['titulo', 'idea', 'foco', 'grupo'];
 let usuario = null;
 let miShort = null;
 let unidad = null;

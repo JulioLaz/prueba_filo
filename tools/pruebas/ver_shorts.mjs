@@ -18,7 +18,8 @@
  *  - compu y celular sin desborde ni errores JS. Capturas en tools/pruebas/salida/short_*.png.
  *
  * Uso: node tools/pruebas/ver_shorts.mjs
- * Versión: v2.0.0 (2026-12-20) — ficha mínima: guía por unidad, hecho y alcance (sin YouTube ni galería)
+ * Versión: v2.1.0 (2026-12-20) — compañeros del grupo (opcional) en la ficha y en la página del docente
+ * v2.0.0 (2026-12-20) — ficha mínima: guía por unidad, hecho y alcance (sin YouTube ni galería)
  * v1.0.0 (2026-12-19)
  */
 import path from 'path';
@@ -73,7 +74,7 @@ const BASE_DB = () => ({
   'users/otro1': { role: 'student', nombres: 'Leo', apellidos: 'Gómez', curso: '5° B' },
   'users/otro2': { role: 'student', nombres: 'Sol', apellidos: 'Ruiz', curso: '5° A' },
   [`shorts/otro1_${T}`]: ficha('otro1', T, 'hecho', { titulo: 'El término medio', alcance: 'escuela' }),
-  [`shorts/otro2_${T}`]: ficha('otro2', T, 'entregado', { titulo: 'Amistad verdadera', actualizado: '2026-12-12T12:00:00.000Z' }),
+  [`shorts/otro2_${T}`]: ficha('otro2', T, 'entregado', { titulo: 'Amistad verdadera', grupo: 'Ana Pérez y Leo Gómez', actualizado: '2026-12-12T12:00:00.000Z' }),
   [`shorts/otro3_${T}`]: ficha('otro3', T, 'cambios', { titulo: 'Para corregir ajeno', motivo: 'Falta el ejemplo.' }),
   'shorts/otro1_sartre': VIEJO
 });
@@ -112,8 +113,8 @@ async function main_ver_shorts() {
     check('Unidad III: misión ética y campo «El valor moral que transmite»', /Unidad III/.test(ini.unidad) && /valor moral/.test(ini.enfoque) && ini.campo === 'El valor moral que transmite', JSON.stringify(ini));
     check('ideas del tema: los 12 ejes del examen', ini.ideas === 12, String(ini.ideas));
     check('sin YouTube, vista previa ni galería; no ve «Ver los shorts del curso»', !ini.youtube && !ini.revisar);
-    check('las pautas dicen celular, WhatsApp del curso y no subirlo a redes', await page.evaluate(() => {
-      const t = document.body.innerText; return /celular/.test(t) && /WhatsApp del curso/.test(t) && /No lo subas a YouTube/.test(t) && /permisos de tus padres/.test(t); }));
+    check('las pautas dicen celular, solo o en grupo de 2 o 3, WhatsApp del curso y no subirlo a redes', await page.evaluate(() => {
+      const t = document.body.innerText; return /celular/.test(t) && /Solo o en grupo de 2 o 3/.test(t) && /WhatsApp del curso/.test(t) && /No lo subas a YouTube/.test(t) && /permisos de tus padres/.test(t); }));
     await page.screenshot({ path: path.join(SALIDA, 'short_alumno_compu.png'), fullPage: true });
 
     await page.click('#enviar');
@@ -125,6 +126,7 @@ async function main_ver_shorts() {
     await page.fill('#titulo', 'Feliz no es tener, es ser');
     await page.fill('#idea', 'Para Aristóteles la felicidad no es tener cosas sino vivir bien: actuar con virtud toda la vida.');
     await page.fill('#foco', 'La felicidad');
+    await page.fill('#grupo', 'Juan Díaz y Sol Ruiz');
     await page.click('#enviar');
     await page.waitForTimeout(300);
     const errs2 = await page.$$eval('#errores li', (l) => l.map((x) => x.textContent));
@@ -137,16 +139,17 @@ async function main_ver_shorts() {
       listo: document.getElementById('listo').textContent, pautas: document.getElementById('pautas').open } }), `shorts/alu1_${T}`);
     const claves = Object.keys(g.d || {}).sort().join(',');
     check('al enviar se guarda «entregado», alcance «curso», unidad III y solo los campos de la ficha', g.d && g.d.estado === 'entregado' && g.d.alcance === 'curso' && g.d.unidad === 'UNIDAD_III'
-      && g.d.foco === 'La felicidad' && g.d.compartido === true && g.d.consentimiento === true && g.d.uid === 'alu1' && g.d.tema === T && g.d.motivo === ''
-      && claves === 'actualizado,alcance,compartido,consentimiento,creado,estado,foco,idea,motivo,tema,titulo,uid,unidad', claves);
+      && g.d.foco === 'La felicidad' && g.d.grupo === 'Juan Díaz y Sol Ruiz' && g.d.compartido === true && g.d.consentimiento === true && g.d.uid === 'alu1' && g.d.tema === T && g.d.motivo === ''
+      && claves === 'actualizado,alcance,compartido,consentimiento,creado,estado,foco,grupo,idea,motivo,tema,titulo,uid,unidad', claves);
     check('el estado pasa a «Entregado», el botón a «Guardar los cambios» y se cierran las pautas', g.v.sello === 'Entregado' && g.v.boton === 'Guardar los cambios' && /profe/.test(g.v.listo) && !g.v.pautas, JSON.stringify(g.v));
     const creado = g.d.creado;
     await page.waitForTimeout(50);
     await page.fill('#titulo', 'Feliz no es tener: es ser');
+    await page.fill('#grupo', '');
     await page.click('#enviar');
     await page.waitForTimeout(800);
     const g2 = await page.evaluate((k) => window.__db[k], `shorts/alu1_${T}`);
-    check('al corregir se conserva la fecha de creación', g2.titulo === 'Feliz no es tener: es ser' && g2.creado === creado && g2.actualizado !== creado, JSON.stringify([creado, g2.creado, g2.actualizado]));
+    check('al corregir se conserva la fecha de creación (y el grupo se puede dejar vacío)', g2.titulo === 'Feliz no es tener: es ser' && g2.grupo === '' && g2.creado === creado && g2.actualizado !== creado, JSON.stringify([creado, g2.creado, g2.actualizado]));
     check('alumno compu: sin desborde', await sinDesborde(page));
     check('alumno: sin errores JS', errores.length === 0, errores.join(' | '));
     await ctx.close();
@@ -201,9 +204,12 @@ async function main_ver_shorts() {
     let ids = await page.$$eval('#lista .short', (l) => l.map((x) => x.dataset.id));
     check('docente: por defecto muestra los entregados (el más nuevo primero)', ids.join(',') === `alu1_${T},otro2_${T}`, ids.join(','));
     const art = await page.evaluate((id) => { const a = document.querySelector(`#lista .short[data-id="${id}"]`);
-      return { meta: a.querySelector('.meta').textContent.replace(/\s+/g, ' '), dts: [...a.querySelectorAll('dt')].map((x) => x.textContent), video: !!a.querySelector('iframe, .miniatura') }; }, `alu1_${T}`);
+      return { meta: a.querySelector('.meta').textContent.replace(/\s+/g, ' '), dts: [...a.querySelectorAll('dt')].map((x) => x.textContent), dds: [...a.querySelectorAll('dd')].map((x) => x.textContent), video: !!a.querySelector('iframe, .miniatura') }; }, `alu1_${T}`);
     check('docente: nombre real, curso, tema y unidad; campo de la unidad y las casillas; sin video', /Pérez, Ana Lucía/.test(art.meta) && /5° A/.test(art.meta) && /Unidad III/.test(art.meta)
-      && art.dts.join('|') === 'Idea del tema|El valor moral que transmite|Lo compartió en el grupo|Los que aparecen aceptaron' && !art.video, JSON.stringify(art));
+      && art.dts.join('|') === 'Idea del tema|El valor moral que transmite|Compañeros del grupo|Lo compartió en el grupo|Los que aparecen aceptaron' && !art.video, JSON.stringify(art));
+    const grupos = await page.evaluate((ids) => ids.map((id) => { const a = document.querySelector(`#lista .short[data-id="${id}"]`);
+      return [...a.querySelectorAll('dt')].find((x) => x.textContent === 'Compañeros del grupo')?.nextElementSibling.textContent; }), [`alu1_${T}`, `otro2_${T}`]);
+    check('docente: compañeros del grupo («Lo hizo solo» si está vacío)', grupos.join('|') === 'Lo hizo solo|Ana Pérez y Leo Gómez', grupos.join('|'));
     await page.screenshot({ path: path.join(SALIDA, 'short_docente.png'), fullPage: true });
     await page.click(`#lista .short[data-id="alu1_${T}"] button[data-accion="hecho"]`);
     await page.waitForTimeout(300);

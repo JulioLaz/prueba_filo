@@ -9,7 +9,8 @@
  * Las reglas no dejan tocar más. Los shorts de la versión anterior se muestran con el estado nuevo
  * («pendiente» como entregado, «aprobado» como hecho).
  *
- * Versión: v2.0.0 (2026-12-20) — ficha mínima: hecho, pedir cambios y alcance (sin video)
+ * Versión: v2.1.0 (2026-12-20) — muestra los compañeros del grupo
+ * v2.0.0 (2026-12-20) — ficha mínima: hecho, pedir cambios y alcance (sin video)
  * v1.0.0 (2026-12-19) — revisión con el video de YouTube, aprobar o pedir cambios
  */
 import { auth, db, onAuthStateChanged, isCurrentUserAdmin, collection, query, where, getDocs, doc, updateDoc, serverTimestamp } from '/prueba_filo/firebase.js';
@@ -53,6 +54,7 @@ function htmlShort(s) {
     <dl>
       <dt>Idea del tema</dt><dd>${escapar(s.idea)}</dd>
       <dt>${escapar(campo)}</dt><dd>${escapar(s.foco)}</dd>
+      <dt>Compañeros del grupo</dt><dd>${s.grupo ? escapar(s.grupo) : 'Lo hizo solo'}</dd>
       <dt>Lo compartió en el grupo</dt><dd>${sino(s.compartido)}</dd>
       <dt>Los que aparecen aceptaron</dt><dd>${sino(s.consentimiento)}</dd>
       ${s.estado === 'cambios' && s.motivo ? `<dt>Cambios pedidos</dt><dd>${escapar(s.motivo)}</dd>` : ''}

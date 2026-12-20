@@ -23,13 +23,15 @@
 //     Todo lo escribe SOLO la Cloud Function. dni, asistencia_intentos y asistencia_limites
 //     no los lee nadie (no tienen regla).
 //   - Shorts filosóficos (v1.5.0): shorts/{uid}_{tema}: ficha mínima del video que el alumno
-//     comparte en el WhatsApp del curso. El alumno crea y edita SOLO el suyo, siempre queda
+//     comparte en el WhatsApp del curso (solo o en grupo de 2 o 3: «grupo» opcional, hasta 120
+//     caracteres, con los compañeros). El alumno crea y edita SOLO el suyo, siempre queda
 //     «entregado» con el alcance que tenía (no se marca hecho solo) y no lo edita una vez hecho.
 //     El docente solo cambia estado, motivo, alcance (curso, escuela, redes) y revisado.
 //     Lo leen el dueño y el docente. Ya no hay reacciones (reacciones_shorts queda bloqueada).
 //   - Todo lo no listado queda bloqueado. Nadie borra documentos.
 //
-// Versión: v1.5.0 (2026-12-20) — short como ficha mínima: sin YouTube ni reacciones, con alcance
+// Versión: v1.6.0 (2026-12-20) — short: campo opcional «grupo» (compañeros)
+// v1.5.0 (2026-12-20) — short como ficha mínima: sin YouTube ni reacciones, con alcance
 // v1.4.0 (2026-12-19) — shorts filosóficos y sus reacciones
 // v1.3.0 (2026-12-16) — asistencia y DNI: el alumno ya no cambia su curso ni su DNI
 //   (los pone la función al vincular el DNI); colecciones de la asistencia
@@ -194,7 +196,7 @@ service cloud.firestore {
       // Lo que escribe el alumno: siempre queda «entregado», sin motivo y con el alcance indicado
       function validShort(shortId, alcance) {
         let d = request.resource.data;
-        return d.keys().hasOnly(['uid', 'tema', 'unidad', 'titulo', 'idea', 'foco', 'compartido',
+        return d.keys().hasOnly(['uid', 'tema', 'unidad', 'titulo', 'idea', 'foco', 'grupo', 'compartido',
                                  'consentimiento', 'estado', 'alcance', 'motivo', 'creado', 'actualizado'])
           && d.uid == request.auth.uid
           && texto(d.tema, 2, 60)
@@ -203,6 +205,7 @@ service cloud.firestore {
           && texto(d.titulo, 3, 80)
           && texto(d.idea, 20, 400)
           && texto(d.foco, 3, 200)
+          && (!('grupo' in d) || texto(d.grupo, 0, 120))
           && d.compartido == true
           && d.consentimiento == true
           && d.estado == 'entregado'

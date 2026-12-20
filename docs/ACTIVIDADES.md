@@ -146,17 +146,17 @@ Números de los temas ya revisados (salen de `node tools/pruebas/verificar_tema.
 
 ## 7 bis. Short filosófico — `short.html?tema=<id>` (solo temas con examen, antes del examen)
 
-Cierre creativo del tema: el alumno hace **con su celular** un video corto que transmite una idea del tema y que impacte y llegue a la mayor cantidad de personas posible. La forma la elige él (puede aparecer, actuar, dibujar, usar texto o IA como ayuda). Se simplificó el 2026-12-20 para ver si escala; si escala, se mejora.
+Cierre creativo del tema: el alumno hace **con su celular** un video corto que transmite una idea del tema y que impacte y llegue a la mayor cantidad de personas posible. La forma la elige él (puede aparecer, actuar, dibujar, usar texto o IA como ayuda). Se hace **solo o en grupo de 2 o 3**: cada integrante completa su propia ficha con sus palabras y el filósofo le pregunta a cada uno en su examen. Se simplificó el 2026-12-20 para ver si escala; si escala, se mejora.
 
 - **Misión según la unidad** (del `unidad` del `examen.json`): Unidad I, despertar el asombro y dejar una **pregunta filosófica**; Unidad II, **qué dice el filósofo sobre el ser humano**; Unidad III, **el valor moral** que defiende y cómo cambia una decisión de la vida diaria.
 - **Ideas del tema para elegir:** los títulos de los 12 ejes del `examen.json`.
 - **Cómo hacerlo:** guion de gancho, idea y cierre; un ejemplo cercano; vertical, 30 a 60 s; luz, sonido y subtítulos; edición con el celular y música sin derechos de autor.
 - **Cuidados:** que estén de acuerdo los que aparecen; sin datos personales; **no subirlo a YouTube ni a redes**.
 - **Cómo se comparte:** en el grupo de WhatsApp del curso, donde el docente hace una encuesta. Si gusta y el docente lo decide, llega a otros grupos de la escuela y, más adelante, a las redes; recién ahí se piden los permisos de los padres.
-- **Ficha mínima:** título (3-80), la idea con sus palabras (20-400), el campo de la unidad (3-200) y dos casillas obligatorias: «Lo compartí en el grupo» y «Todas las personas que aparecen aceptaron aparecer». Contadores y errores claros antes de enviar.
+- **Ficha mínima:** título (3-80), la idea con sus palabras (20-400), el campo de la unidad (3-200), los compañeros del grupo (opcional, hasta 120) y dos casillas obligatorias: «Lo compartí en el grupo» y «Todas las personas que aparecen aceptaron aparecer». Contadores y errores claros antes de enviar.
 - **Estados:** Entregado → el docente lo marca como Hecho o pide cambios con un motivo (`shorts_docente.html`); cada corrección vuelve a Entregado. Hecho ya no se edita; el docente anota hasta dónde llegó: el curso, la escuela o las redes.
 - **Puntaje:** ninguno; no cuenta en el avance del tema ni bloquea el examen. Vitrina: una claqueta por short hecho y otra si llegó a la escuela o a las redes. En el examen oral, el filósofo le pregunta por su video (en lugar de la reflexión personal).
-- **Datos:** `shorts/{uid}_{tema}` (ver `docs/ARQUITECTURA.md` §4). Reglas en `firestore.rules` v1.5.0.
+- **Datos:** `shorts/{uid}_{tema}` (ver `docs/ARQUITECTURA.md` §4). Reglas en `firestore.rules` v1.6.0.
 - **Pruebas:** `ver_shorts.mjs`, `shorts_reglas.cjs` y `shorts_examen.cjs`; las claquetas, en `ver_vitrina.mjs`; la unidad del `examen.json`, en `verificar_tema.js`.
 
 ## 8. Resumen final del tema — `resumen_tema.html` (solo temas con examen)
