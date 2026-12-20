@@ -10,8 +10,9 @@
  * Firestore (reglas en firestore.rules v1.5.0):
  *  - shorts/{uid}_{tema}: un short por alumno y tema. Campos: uid, tema, unidad (UNIDAD_I/II/III,
  *    del examen.json del tema), titulo, idea (la idea del tema, con sus palabras), foco (el campo
- *    de la unidad: la pregunta filosófica, qué dice sobre el ser humano o el valor moral), grupo
- *    (opcional: los compañeros con quienes lo hizo; cada integrante completa su propia ficha),
+ *    de la unidad: la pregunta filosófica, qué dice sobre el ser humano o el valor moral),
+ *    companeros (opcional: hasta 2 uids de compañeros del curso, elegidos de la lista que da la
+ *    Cloud Function companerosCurso; cada integrante completa su propia ficha),
  *    compartido y consentimiento (true), estado ('entregado' | 'hecho' | 'cambios'),
  *    alcance ('curso' | 'escuela' | 'redes', lo cambia el docente), motivo (lo escribe el
  *    docente), creado, actualizado, revisado.
@@ -20,11 +21,13 @@
  *
  * Funciones puras (validarFicha, claquetas, normalizar) para probarlas sin navegador.
  *
- * Versión: v2.1.0 (2026-12-20) — se puede hacer en grupo de 2 o 3: campo opcional «grupo»
+ * Versión: v2.2.0 (2026-12-20) — compañeros elegidos de la lista del curso (companeros: uids)
+ * v2.1.0 (2026-12-20) — se puede hacer en grupo de 2 o 3: campo opcional «grupo»
  * v2.0.0 (2026-12-20) — ficha mínima: video con el celular, WhatsApp del curso y alcance
  * v1.0.0 (2026-12-19) — enlace de YouTube, ficha de autoría, galería y reacciones
  */
-export const LIMITES = { titulo: [3, 80], idea: [20, 400], foco: [3, 200], grupo: [0, 120] };   // grupo es opcional
+export const LIMITES = { titulo: [3, 80], idea: [20, 400], foco: [3, 200] };
+export const MAX_COMPANEROS = 2;   // grupos de 2 o 3
 export const ESTADOS = { entregado: 'Entregado', hecho: 'Hecho', cambios: 'Para corregir' };
 export const ALCANCES = { curso: 'el curso', escuela: 'la escuela', redes: 'las redes' };
 
@@ -68,7 +71,7 @@ const largo = (v) => String(v || '').trim().length;
 /** Errores de la ficha (lista de textos para el alumno; vacía si está bien). */
 export function validarFicha(f, unidad) {
   const errores = [];
-  const nombres = { titulo: 'El título', idea: 'La idea del tema', foco: UNIDADES[unidad]?.campo || 'El campo de la unidad', grupo: 'Los compañeros del grupo' };
+  const nombres = { titulo: 'El título', idea: 'La idea del tema', foco: UNIDADES[unidad]?.campo || 'El campo de la unidad' };
   for (const [campo, [min, max]] of Object.entries(LIMITES)) {
     const n = largo(f[campo]);
     if (n < min) errores.push(`${nombres[campo]}: escribí al menos ${min} caracteres (van ${n}).`);
@@ -99,13 +102,22 @@ export async function guardarShort(uid, tema, unidad, ficha, previo) {
   const { db, doc, setDoc, serverTimestamp } = await fb();
   const t = (v) => String(v || '').trim();
   const datos = {
-    uid, tema, unidad, titulo: t(ficha.titulo), idea: t(ficha.idea), foco: t(ficha.foco), grupo: t(ficha.grupo),
+    uid, tema, unidad, titulo: t(ficha.titulo), idea: t(ficha.idea), foco: t(ficha.foco),
+    companeros: [...new Set((ficha.companeros || []).filter((c) => typeof c === 'string' && c && c !== uid))].slice(0, MAX_COMPANEROS),
     compartido: ficha.compartido === true, consentimiento: ficha.consentimiento === true,
     estado: 'entregado', alcance: previo?.alcance || 'curso', motivo: '',
     creado: previo?.creado || serverTimestamp(), actualizado: serverTimestamp()
   };
   await setDoc(doc(db, 'shorts', idShort(uid, tema)), datos);
   return datos;
+}
+
+/** Compañeros del curso para el selector: { curso, companeros: [{ uid, nombre }] } (Cloud Function). */
+export async function companerosDelCurso() {
+  const { app } = await fb();
+  const { getFunctions, httpsCallable } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js');
+  const fn = httpsCallable(getFunctions(app, 'southamerica-east1'), 'companerosCurso', { timeout: 30000 });
+  return (await fn({})).data || { curso: '', companeros: [] };
 }
 
 /** Claquetas del alumno para la vitrina: { hechos, escalados, total }. */

@@ -9,7 +9,8 @@
  * Las reglas no dejan tocar más. Los shorts de la versión anterior se muestran con el estado nuevo
  * («pendiente» como entregado, «aprobado» como hecho).
  *
- * Versión: v2.1.0 (2026-12-20) — muestra los compañeros del grupo
+ * Versión: v2.2.0 (2026-12-20) — compañeros del grupo por uid (nombre real desde users)
+ * v2.1.0 (2026-12-20) — muestra los compañeros del grupo
  * v2.0.0 (2026-12-20) — ficha mínima: hecho, pedir cambios y alcance (sin video)
  * v1.0.0 (2026-12-19) — revisión con el video de YouTube, aprobar o pedir cambios
  */
@@ -40,6 +41,12 @@ function resumen() {
   $('resumen').innerHTML = datos.map(([v, l]) => `<div class="dato"><div class="n">${v}</div><div class="l">${l}</div></div>`).join('');
 }
 
+const nombreAlumno = (a) => `${a.apellidos || ''}${a.apellidos && a.nombres ? ', ' : ''}${a.nombres || ''}`.trim();
+function companerosDe(s) {
+  const lista = (s.companeros || []).map((uid) => escapar(nombreAlumno(alumnos.get(uid) || {}) || 'alumno que ya no está'));
+  return lista.length ? lista.join(' y ') : 'Lo hizo solo';
+}
+
 function htmlShort(s) {
   const a = alumnos.get(s.uid) || {};
   const nombre = `${a.apellidos || ''}${a.apellidos && a.nombres ? ', ' : ''}${a.nombres || ''}`.trim() || s.autor || 'Alumno sin nombre';
@@ -54,7 +61,7 @@ function htmlShort(s) {
     <dl>
       <dt>Idea del tema</dt><dd>${escapar(s.idea)}</dd>
       <dt>${escapar(campo)}</dt><dd>${escapar(s.foco)}</dd>
-      <dt>Compañeros del grupo</dt><dd>${s.grupo ? escapar(s.grupo) : 'Lo hizo solo'}</dd>
+      <dt>Compañeros del grupo</dt><dd>${companerosDe(s)}</dd>
       <dt>Lo compartió en el grupo</dt><dd>${sino(s.compartido)}</dd>
       <dt>Los que aparecen aceptaron</dt><dd>${sino(s.consentimiento)}</dd>
       ${s.estado === 'cambios' && s.motivo ? `<dt>Cambios pedidos</dt><dd>${escapar(s.motivo)}</dd>` : ''}

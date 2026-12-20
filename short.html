@@ -12,14 +12,16 @@
 
   - Se hace solo o en grupo de 2 o 3: cada integrante completa su propia ficha con sus palabras.
   - Ficha mínima: título, la idea elegida, el campo de la unidad, los compañeros del grupo
-    (opcional), «Lo compartí en el grupo» y «Todas las personas que aparecen aceptaron».
+    (opcional: hasta 2, elegidos de la lista del curso), «Lo compartí en el grupo» y «Todas las
+    personas que aparecen aceptaron».
   - Estados: Entregado, Para corregir (con el motivo del docente) y Hecho (con el alcance: el
     curso, la escuela o las redes). Hecho ya no se edita.
   - En el examen oral, el filósofo le pregunta por su video (Cloud Function examenIniciar).
   - No bloquea el examen. Vitrina: una claqueta por short hecho y otra si escala.
 
   Lógica: js/short.js · Datos: js/shorts-datos.js
-  Versión: v2.1.0 (2026-12-20) — solo o en grupo de 2 o 3, con el campo «Compañeros del grupo»
+  Versión: v2.2.0 (2026-12-20) — los compañeros se eligen de la lista del curso (dos selectores)
+  v2.1.0 (2026-12-20) — solo o en grupo de 2 o 3, con el campo «Compañeros del grupo»
   v2.0.0 (2026-12-20) — guía de producción con el celular y ficha mínima (sin YouTube ni galería)
   v1.0.0 (2026-12-19) — enlace de YouTube, ficha de autoría, galería y reacciones
 -->
@@ -79,8 +81,11 @@
     .listo{color:#6ee7b7;font-weight:600}
     .cerrada{color:var(--muted);margin:0}
     .oculto{display:none !important}
+    .companeros{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    select{width:100%;background:#0d1528;border:1px solid var(--linea);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px}
+    select:focus{outline:2px solid var(--violeta);outline-offset:1px}
     fieldset{border:0;margin:0;padding:0;display:grid;gap:12px;min-width:0}
-    @media (max-width:560px){.wrap{padding:12px}header h1{font-size:20px}}
+    @media (max-width:560px){.wrap{padding:12px}.companeros{grid-template-columns:1fr}header h1{font-size:20px}}
   </style>
   <script src="/prueba_filo/temas_data.js"></script>
 </head>
@@ -165,8 +170,12 @@
             <input type="text" id="foco" maxlength="200">
           </div>
           <div>
-            <label for="grupo">Compañeros del grupo <span class="ayuda">(si lo hicieron en grupo: nombre y apellido)</span> <span class="cuenta" data-para="grupo"></span></label>
-            <input type="text" id="grupo" maxlength="120" placeholder="Si lo hiciste solo, dejalo vacío">
+            <label for="comp1">Compañeros del grupo <span class="ayuda">(si lo hiciste solo, dejá «Nadie»)</span></label>
+            <div class="companeros">
+              <select id="comp1" aria-label="Primer compañero"><option value="">Nadie</option></select>
+              <select id="comp2" aria-label="Segundo compañero"><option value="">Nadie</option></select>
+            </div>
+            <p class="ayuda oculto" id="compAviso" style="margin:6px 0 0"></p>
           </div>
           <label class="check"><input type="checkbox" id="compartido"> <span><strong>Lo compartí</strong> en el grupo de WhatsApp del curso.</span></label>
           <label class="check"><input type="checkbox" id="consentimiento"> <span>Todas las personas que aparecen en el video <strong>aceptaron aparecer</strong> (si no aparece nadie, marcala igual).</span></label>

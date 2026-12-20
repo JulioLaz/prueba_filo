@@ -18,12 +18,21 @@
  *  - compu y celular sin desborde ni errores JS. Capturas en tools/pruebas/salida/short_*.png.
  *
  * Uso: node tools/pruebas/ver_shorts.mjs
- * Versión: v2.1.0 (2026-12-20) — compañeros del grupo (opcional) en la ficha y en la página del docente
+ * Versión: v2.2.0 (2026-12-20) — compañeros elegidos de la lista del curso (companerosCurso simulada)
+ * v2.1.0 (2026-12-20) — compañeros del grupo (opcional) en la ficha y en la página del docente
  * v2.0.0 (2026-12-20) — ficha mínima: guía por unidad, hecho y alcance (sin YouTube ni galería)
  * v1.0.0 (2026-12-19)
  */
 import path from 'path';
-import { abrirNavegador, servirRepo, controles, BASE, SALIDA, STUB_FUNCTIONS, STUB_AUTH } from './comun.mjs';
+import { abrirNavegador, servirRepo, controles, BASE, SALIDA, STUB_AUTH } from './comun.mjs';
+
+// Cloud Function companerosCurso simulada: window.__companeros (o falla con window.__companerosFalla)
+const FUNCIONES = `export function getFunctions(){ return {}; }
+export function httpsCallable(_f, nombre){ return async () => {
+  if (window.__companerosFalla) throw new Error('función no publicada');
+  return { data: nombre === 'companerosCurso' ? (window.__companeros || { curso: '', companeros: [] }) : {} };
+}; }`;
+const COMPANEROS = { curso: '5° A', companeros: [{ uid: 'otro1', nombre: 'Gómez, Leo' }, { uid: 'otro2', nombre: 'Ruiz, Sol' }] };
 
 const T = 'etica_aristoteles';
 // Firestore en memoria (lo comparten firebase.js y el SDK de gstatic simulados)
@@ -56,7 +65,7 @@ export async function getCurrentUserData() { return (window.__db || {})['users/'
 export async function saveProgress() {}
 export async function vincularDni() {}`;
 const gstatic = (url) => (url.includes('firestore') ? MEMORIA + '\nexport function getFirestore(){ return {}; }'
-  : url.includes('functions') ? STUB_FUNCTIONS
+  : url.includes('functions') ? FUNCIONES
     : url.includes('firebase-app') ? 'export function initializeApp(){ return {}; } export function getApp(){ return {}; }' : STUB_AUTH);
 
 const ficha = (uid, tema, estado, extra = {}) => ({ uid, tema, unidad: 'UNIDAD_III', titulo: `Short de ${uid}`,
@@ -74,18 +83,18 @@ const BASE_DB = () => ({
   'users/otro1': { role: 'student', nombres: 'Leo', apellidos: 'Gómez', curso: '5° B' },
   'users/otro2': { role: 'student', nombres: 'Sol', apellidos: 'Ruiz', curso: '5° A' },
   [`shorts/otro1_${T}`]: ficha('otro1', T, 'hecho', { titulo: 'El término medio', alcance: 'escuela' }),
-  [`shorts/otro2_${T}`]: ficha('otro2', T, 'entregado', { titulo: 'Amistad verdadera', grupo: 'Ana Pérez y Leo Gómez', actualizado: '2026-12-12T12:00:00.000Z' }),
+  [`shorts/otro2_${T}`]: ficha('otro2', T, 'entregado', { titulo: 'Amistad verdadera', companeros: ['alu1', 'otro1'], actualizado: '2026-12-12T12:00:00.000Z' }),
   [`shorts/otro3_${T}`]: ficha('otro3', T, 'cambios', { titulo: 'Para corregir ajeno', motivo: 'Falta el ejemplo.' }),
   'shorts/otro1_sartre': VIEJO
 });
 
-async function abrir(b, pagina, { uid = 'alu1', admin = false, datos = BASE_DB(), viewport = { width: 1280, height: 900 } } = {}) {
+async function abrir(b, pagina, { uid = 'alu1', admin = false, datos = BASE_DB(), viewport = { width: 1280, height: 900 }, companeros = COMPANEROS, falla = false } = {}) {
   const ctx = await b.newContext({ viewport });
   const page = await ctx.newPage();
   const errores = [];
   page.on('pageerror', (e) => errores.push(e.message));
   page.on('dialog', (d) => d.dismiss());
-  await page.addInitScript((d) => { window.__db = d; }, datos);
+  await page.addInitScript(([d, c, f]) => { window.__db = d; window.__companeros = c; window.__companerosFalla = f; }, [datos, companeros, falla]);
   await servirRepo(page, { firebaseJs: firebaseJs(uid, admin), gstatic });
   await page.goto(`${BASE}/${pagina}`);
   await page.waitForTimeout(1500);
@@ -126,7 +135,13 @@ async function main_ver_shorts() {
     await page.fill('#titulo', 'Feliz no es tener, es ser');
     await page.fill('#idea', 'Para Aristóteles la felicidad no es tener cosas sino vivir bien: actuar con virtud toda la vida.');
     await page.fill('#foco', 'La felicidad');
-    await page.fill('#grupo', 'Juan Díaz y Sol Ruiz');
+    const sel = await page.evaluate(() => ({ op: [...document.querySelectorAll('#comp1 option')].map((o) => o.textContent), dis: document.getElementById('comp1').disabled,
+      aviso: !document.getElementById('compAviso').classList.contains('oculto') }));
+    check('compañeros: dos selectores con «Nadie» y los alumnos del curso', sel.op.join('|') === 'Nadie|Gómez, Leo|Ruiz, Sol' && !sel.dis && !sel.aviso, JSON.stringify(sel));
+    await page.selectOption('#comp1', 'otro2');
+    await page.selectOption('#comp2', 'otro2');
+    check('no se puede elegir dos veces al mismo compañero', (await page.inputValue('#comp1')) === '' && (await page.inputValue('#comp2')) === 'otro2');
+    await page.selectOption('#comp1', 'otro1');
     await page.click('#enviar');
     await page.waitForTimeout(300);
     const errs2 = await page.$$eval('#errores li', (l) => l.map((x) => x.textContent));
@@ -139,17 +154,17 @@ async function main_ver_shorts() {
       listo: document.getElementById('listo').textContent, pautas: document.getElementById('pautas').open } }), `shorts/alu1_${T}`);
     const claves = Object.keys(g.d || {}).sort().join(',');
     check('al enviar se guarda «entregado», alcance «curso», unidad III y solo los campos de la ficha', g.d && g.d.estado === 'entregado' && g.d.alcance === 'curso' && g.d.unidad === 'UNIDAD_III'
-      && g.d.foco === 'La felicidad' && g.d.grupo === 'Juan Díaz y Sol Ruiz' && g.d.compartido === true && g.d.consentimiento === true && g.d.uid === 'alu1' && g.d.tema === T && g.d.motivo === ''
-      && claves === 'actualizado,alcance,compartido,consentimiento,creado,estado,foco,grupo,idea,motivo,tema,titulo,uid,unidad', claves);
+      && g.d.foco === 'La felicidad' && JSON.stringify(g.d.companeros) === '["otro1","otro2"]' && g.d.compartido === true && g.d.consentimiento === true && g.d.uid === 'alu1' && g.d.tema === T && g.d.motivo === ''
+      && claves === 'actualizado,alcance,companeros,compartido,consentimiento,creado,estado,foco,idea,motivo,tema,titulo,uid,unidad', claves);
     check('el estado pasa a «Entregado», el botón a «Guardar los cambios» y se cierran las pautas', g.v.sello === 'Entregado' && g.v.boton === 'Guardar los cambios' && /profe/.test(g.v.listo) && !g.v.pautas, JSON.stringify(g.v));
     const creado = g.d.creado;
     await page.waitForTimeout(50);
     await page.fill('#titulo', 'Feliz no es tener: es ser');
-    await page.fill('#grupo', '');
+    await page.selectOption('#comp1', '');
     await page.click('#enviar');
     await page.waitForTimeout(800);
     const g2 = await page.evaluate((k) => window.__db[k], `shorts/alu1_${T}`);
-    check('al corregir se conserva la fecha de creación (y el grupo se puede dejar vacío)', g2.titulo === 'Feliz no es tener: es ser' && g2.grupo === '' && g2.creado === creado && g2.actualizado !== creado, JSON.stringify([creado, g2.creado, g2.actualizado]));
+    check('al corregir se conserva la fecha de creación (y se puede sacar un compañero)', g2.titulo === 'Feliz no es tener: es ser' && JSON.stringify(g2.companeros) === '["otro2"]' && g2.creado === creado && g2.actualizado !== creado, JSON.stringify([creado, g2.creado, g2.actualizado]));
     check('alumno compu: sin desborde', await sinDesborde(page));
     check('alumno: sin errores JS', errores.length === 0, errores.join(' | '));
     await ctx.close();
@@ -166,16 +181,35 @@ async function main_ver_shorts() {
 
   // ---------- Para corregir (celular) ----------
   {
-    const datos = { ...BASE_DB(), [`shorts/alu1_${T}`]: ficha('alu1', T, 'cambios', { motivo: 'Falta explicar por qué la idea defiende ese valor.' }) };
+    const datos = { ...BASE_DB(), [`shorts/alu1_${T}`]: ficha('alu1', T, 'cambios', { motivo: 'Falta explicar por qué la idea defiende ese valor.', companeros: ['otro1'] }) };
     const { page, errores, ctx } = await abrir(b, `short.html?tema=${T}`, { datos, viewport: { width: 390, height: 844 } });
     const s = await page.evaluate(() => ({ motivo: document.getElementById('motivo').textContent, visible: !document.getElementById('motivo').classList.contains('oculto') }));
     const v = await vistaAlumno(page);
     check('«Para corregir»: muestra lo que pidió el profe y carga la ficha', v.sello === 'Para corregir' && s.visible && /defiende ese valor/.test(s.motivo)
       && v.titulo === 'Short de alu1' && v.foco === 'respeto' && v.compartido && !v.pautas && !v.cerrada, JSON.stringify([s, v]));
+    check('«Para corregir»: el compañero guardado aparece elegido', (await page.inputValue('#comp1')) === 'otro1' && (await page.inputValue('#comp2')) === '');
     await page.screenshot({ path: path.join(SALIDA, 'short_alumno_celu.png'), fullPage: true });
     check('celular: sin desborde', await sinDesborde(page));
     check('para corregir: sin errores JS', errores.length === 0, errores.join(' | '));
     await ctx.close();
+  }
+
+  // ---------- La lista del curso no carga (función sin publicar): se envía igual y conserva lo guardado ----------
+  {
+    const datos = { ...BASE_DB(), [`shorts/alu1_${T}`]: ficha('alu1', T, 'cambios', { companeros: ['otro2'] }) };
+    const { page, errores, ctx } = await abrir(b, `short.html?tema=${T}`, { datos, falla: true });
+    const v = await page.evaluate(() => ({ dis: document.getElementById('comp1').disabled, aviso: document.getElementById('compAviso').textContent,
+      visible: !document.getElementById('compAviso').classList.contains('oculto') }));
+    check('sin la lista del curso: selectores deshabilitados y aviso', v.dis && v.visible && /No se pudo cargar la lista/.test(v.aviso), JSON.stringify(v));
+    await page.click('#enviar');
+    await page.waitForTimeout(800);
+    const d = await page.evaluate((k) => window.__db[k], `shorts/alu1_${T}`);
+    check('sin la lista: la ficha se envía y conserva los compañeros guardados', d.estado === 'entregado' && JSON.stringify(d.companeros) === '["otro2"]', JSON.stringify(d));
+    check('sin la lista: sin errores JS', errores.length === 0, errores.join(' | '));
+    await ctx.close();
+    const { page: p2, ctx: c2 } = await abrir(b, `short.html?tema=${T}`, { companeros: { curso: '5° A', companeros: [] } });
+    check('curso sin otros alumnos registrados: aviso', /Todavía no hay compañeros/.test(await p2.textContent('#compAviso')) && await p2.evaluate(() => document.getElementById('comp1').disabled));
+    await c2.close();
   }
 
   // ---------- Hecho: la ficha queda cerrada ----------
@@ -209,7 +243,7 @@ async function main_ver_shorts() {
       && art.dts.join('|') === 'Idea del tema|El valor moral que transmite|Compañeros del grupo|Lo compartió en el grupo|Los que aparecen aceptaron' && !art.video, JSON.stringify(art));
     const grupos = await page.evaluate((ids) => ids.map((id) => { const a = document.querySelector(`#lista .short[data-id="${id}"]`);
       return [...a.querySelectorAll('dt')].find((x) => x.textContent === 'Compañeros del grupo')?.nextElementSibling.textContent; }), [`alu1_${T}`, `otro2_${T}`]);
-    check('docente: compañeros del grupo («Lo hizo solo» si está vacío)', grupos.join('|') === 'Lo hizo solo|Ana Pérez y Leo Gómez', grupos.join('|'));
+    check('docente: compañeros del grupo («Lo hizo solo» si está vacío)', grupos.join('|') === 'Lo hizo solo|Pérez, Ana Lucía y Gómez, Leo', grupos.join('|'));
     await page.screenshot({ path: path.join(SALIDA, 'short_docente.png'), fullPage: true });
     await page.click(`#lista .short[data-id="alu1_${T}"] button[data-accion="hecho"]`);
     await page.waitForTimeout(300);

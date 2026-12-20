@@ -5,20 +5,24 @@
  *   ficha) y los títulos de los ejes (ideas del tema para elegir).
  * - Muestra el estado del short: sin entregar, entregado, para corregir (con el motivo del
  *   docente) o hecho (con hasta dónde llegó: el curso, la escuela o las redes). Hecho ya no se edita.
- * - Ficha mínima: título, idea, campo de la unidad, compañeros del grupo (opcional), «Lo compartí
- *   en el grupo» y «aceptaron aparecer». Contadores de caracteres y errores claros antes de enviar.
+ * - Ficha mínima: título, idea, campo de la unidad, compañeros del grupo (opcional: dos selectores
+ *   con los alumnos del curso, de la Cloud Function companerosCurso), «Lo compartí en el grupo» y
+ *   «aceptaron aparecer». Si la lista no carga, se puede enviar igual y se conservan los guardados. Contadores de caracteres y errores claros antes de enviar.
  * - El docente ve el enlace «Ver los shorts del curso».
  *
- * Versión: v2.1.0 (2026-12-20) — campo opcional «Compañeros del grupo»
+ * Versión: v2.2.0 (2026-12-20) — los compañeros se eligen de la lista del curso
+ * v2.1.0 (2026-12-20) — campo opcional «Compañeros del grupo»
  * v2.0.0 (2026-12-20) — guía por unidad y ficha mínima (sin YouTube ni galería)
  * v1.0.0 (2026-12-19) — enlace de YouTube, ficha de autoría, galería y reacciones
  */
 import { auth, onAuthStateChanged, isCurrentUserAdmin } from '/prueba_filo/firebase.js';
-import { LIMITES, ESTADOS, ALCANCES, UNIDADES, escalo, validarFicha, escapar, leerMiShort, guardarShort } from './shorts-datos.js';
+import { companerosDelCurso, LIMITES, ESTADOS, ALCANCES, UNIDADES, escalo, validarFicha, escapar, leerMiShort, guardarShort } from './shorts-datos.js';
 
 const TEMA = new URLSearchParams(location.search).get('tema') || '';
 const $ = (id) => document.getElementById(id);
-const CAMPOS = ['titulo', 'idea', 'foco', 'grupo'];
+const CAMPOS = ['titulo', 'idea', 'foco'];
+const SELECTORES = ['comp1', 'comp2'];
+let listaCompaneros = null;   // null: todavía no cargó (o falló)
 let usuario = null;
 let miShort = null;
 let unidad = null;
@@ -97,6 +101,8 @@ $('ficha').addEventListener('submit', async (e) => {
   e.preventDefault();
   await listoTema;
   const ficha = Object.fromEntries(CAMPOS.map((c) => [c, $(c).value]));
+  // Si la lista del curso no cargó, se conservan los compañeros ya guardados
+  ficha.companeros = listaCompaneros ? SELECTORES.map((id) => $(id).value).filter(Boolean) : (miShort?.companeros || []);
   ficha.compartido = $('compartido').checked;
   ficha.consentimiento = $('consentimiento').checked;
   const errores = validarFicha(ficha, unidad);
@@ -122,6 +128,35 @@ $('ficha').addEventListener('submit', async (e) => {
   }
 });
 
+// ---------- Compañeros del grupo (lista del curso) ----------
+function opciones(lista, elegidos) {
+  const conocidos = new Set(lista.map((c) => c.uid));
+  // Un compañero guardado que ya no está en la lista (cambió de curso) se mantiene visible
+  const extra = elegidos.filter((u) => u && !conocidos.has(u)).map((uid) => ({ uid, nombre: 'Compañero que ya no está en el curso' }));
+  return '<option value="">Nadie</option>' + [...lista, ...extra].map((c) => `<option value="${escapar(c.uid)}">${escapar(c.nombre)}</option>`).join('');
+}
+async function cargarCompaneros() {
+  const elegidos = miShort?.companeros || [];
+  const aviso = $('compAviso');
+  try {
+    const { companeros } = await companerosDelCurso();
+    listaCompaneros = companeros || [];
+    SELECTORES.forEach((id, i) => { $(id).innerHTML = opciones(listaCompaneros, elegidos); $(id).value = elegidos[i] || ''; });
+    aviso.textContent = listaCompaneros.length ? '' : 'Todavía no hay compañeros de tu curso registrados en la app.';
+  } catch (err) {
+    console.warn('No se pudo cargar la lista del curso', err);
+    listaCompaneros = null;
+    aviso.textContent = 'No se pudo cargar la lista de tu curso. Podés enviar la ficha igual y elegirlos después.';
+  }
+  SELECTORES.forEach((id) => { $(id).disabled = !listaCompaneros?.length; });
+  aviso.classList.toggle('oculto', !aviso.textContent);
+}
+// No se puede elegir dos veces al mismo compañero
+SELECTORES.forEach((id, i) => $(id).addEventListener('change', () => {
+  const otro = $(SELECTORES[1 - i]);
+  if ($(id).value && otro.value === $(id).value) otro.value = '';
+}));
+
 // ---------- Inicio ----------
 onAuthStateChanged(auth, async (user) => {
   usuario = user || null;
@@ -133,5 +168,6 @@ onAuthStateChanged(auth, async (user) => {
     miShort = await leerMiShort(user.uid, TEMA);
   } catch (err) { console.error(err); }
   if (miShort) cargarFicha(miShort);
+  cargarCompaneros();
   mostrarEstado();
 });

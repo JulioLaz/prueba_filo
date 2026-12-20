@@ -12,6 +12,8 @@
  *
  * V8.14 (2026-12-20): short como ficha mínima (shorts.js v1.1.0): la pregunta usa título, idea y el
  *   campo de la unidad (banco.unidad: pregunta filosófica, ser humano o valor moral).
+ *   companerosCurso (companeros.js): nombre y apellido de los alumnos del mismo curso, para elegir
+ *   los compañeros del grupo del short (los alumnos no pueden leer perfiles ajenos).
  * V8.13 (2026-12-19): short filosófico (shorts.js): si el alumno entregó el short del tema, el
  *   examen reemplaza la pregunta de reflexión personal por una sobre su short (idea, valor y ejemplo).
  * V8.12 (2026-12-18): transcribirLectura (lectura.js): la caza de conceptos graba al alumno leyendo
@@ -1888,6 +1890,10 @@ exports.dniVincular = llamable("dniVincular", ASIS.dniVincular);
 exports.dniRecuperar = llamable("dniRecuperar", ASIS.dniRecuperar);
 exports.asistenciaAlumno = llamable("asistenciaAlumno", ASIS.asistenciaAlumno);
 exports.asistenciaDocente = llamable("asistenciaDocente", ASIS.asistenciaDocente, {timeoutSeconds: 300});
+
+// V8.14: compañeros del curso para el short filosófico en grupo (solo nombre y apellido)
+const COMPANEROS = require("./companeros").crearCompaneros({db, HttpsError, esAdmin});
+exports.companerosCurso = llamable("companerosCurso", COMPANEROS.companerosCurso, {timeoutSeconds: 30});
 
 // ═══════════════════════════════════════════════════════════════
 // 🎙️ LECTURA EN VOZ ALTA DE LA CAZA (V8.12) — la lógica está en lectura.js

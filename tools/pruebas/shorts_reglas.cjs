@@ -4,7 +4,7 @@
  *
  * Revisa:
  *  - el alumno crea su ficha solo con su uid, el id «uid_tema», la unidad, estado «entregado»,
- *    alcance «curso», motivo vacío, las dos casillas, los largos y el grupo opcional (hasta 120); no se marca hecho ni escala
+ *    alcance «curso», motivo vacío, las dos casillas, los largos y los compañeros opcionales (hasta 2 uids, sin el propio); no se marca hecho ni escala
  *    solo; no escribe la ficha de otro ni campos de más (videoId, revisado…);
  *  - al corregirla vuelve a «entregado», conserva el alcance y la fecha de creación; una vez
  *    hecha ya no la edita; un short de la versión vieja («pendiente») se puede pasar a la nueva;
@@ -18,7 +18,8 @@
  *   1) en una terminal:  cd tools/pruebas && npm run emulador
  *   2) en otra:          node tools/pruebas/shorts_reglas.cjs
  *
- * Versión: v2.1.0 (2026-12-20) — compañeros del grupo opcional (hasta 120 caracteres)
+ * Versión: v2.2.0 (2026-12-20) — compañeros del grupo: lista de hasta 2 uids, sin el propio
+ * v2.1.0 (2026-12-20) — compañeros del grupo opcional (hasta 120 caracteres)
  * v2.0.0 (2026-12-20) — ficha mínima con unidad, casillas y alcance; sin reacciones
  * v1.0.0 (2026-12-19)
  */
@@ -80,17 +81,18 @@ async function main_shorts_reglas() {
   await no('campos de más (revisado), no', mio({ revisado: serverTimestamp() }));
   await no('no crea la ficha de otro', setDoc(doc(a1, 'shorts/alu4_etica_kant'), FICHA('alu4')));
   await no('el id tiene que ser «uid_tema»', setDoc(doc(a1, 'shorts/alu1_hedonismo'), FICHA('alu1')));
-  await no('compañeros del grupo de más de 120 caracteres, no', mio({ grupo: 'x'.repeat(121) }));
-  await no('compañeros del grupo que no es texto, no', mio({ grupo: 3 }));
-  await ok('el alumno crea su ficha «entregado» (sin grupo)', mio());
+  await no('más de 2 compañeros, no', mio({ companeros: ['alu2', 'alu3', 'alu5'] }));
+  await no('ponerse a sí mismo como compañero, no', mio({ companeros: ['alu1'] }));
+  await no('compañeros que no son una lista, no', mio({ companeros: 'alu2' }));
+  await ok('el alumno crea su ficha «entregado» (sin compañeros)', mio());
   await ok('lee la suya', getDoc(doc(a1, 'shorts/alu1_etica_kant')));
 
   // ---------- Corregir ----------
   let creado = null;
   await env.withSecurityRulesDisabled(async (ctx) => { creado = (await getDoc(doc(ctx.firestore(), 'shorts/alu1_etica_kant'))).data().creado; });
   await ok('la corrige (vuelve a entregado, conserva la creación)', mio({ titulo: 'Personas, no cosas', creado }));
-  await ok('la corrige con los compañeros del grupo', mio({ grupo: 'Juan Díaz y Sol Ruiz', creado }));
-  await ok('el grupo puede quedar vacío', mio({ grupo: '', creado }));
+  await ok('la corrige con 2 compañeros del grupo', mio({ companeros: ['alu2', 'alu3'], creado }));
+  await ok('la lista de compañeros puede quedar vacía', mio({ companeros: [], creado }));
   await no('al corregir no cambia la fecha de creación', mio({ creado: viejo }));
   await no('no cambia su estado a hecho', updateDoc(doc(a1, 'shorts/alu1_etica_kant'), { estado: 'hecho' }));
   await no('no cambia su alcance', updateDoc(doc(a1, 'shorts/alu1_etica_kant'), { alcance: 'redes' }));
