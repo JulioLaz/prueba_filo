@@ -5,7 +5,8 @@
  * los griegos, las religiones como concepciones de lo divino, los argumentos
  * racionales y sus críticas, hasta la conclusión de que la existencia de Dios no
  * puede demostrarse positivamente y que la creencia pertenece al plano de la fe.
- * Lo muestra projects/guia.html?tema=dios. Versión: v1.0.1 (2026-12-16) — el recurso del diálogo
+ * Lo muestra projects/guia.html?tema=dios. Versión: v1.1.0 (2026-12-20) — video de introducción
+ *   (video: id de YouTube; se ve al principio de la guía). v1.0.1 (2026-12-16) — el recurso del diálogo
  * abre dialogo/proyecto.html (antes, el chat con Aristóteles). v1.0.0 (2026-10-28)
  */
 window.GUIA_TEMA = {
@@ -13,6 +14,8 @@ window.GUIA_TEMA = {
   titulo: "Dios desde la filosofía",
   icono: "⛪",
   granPregunta: "¿Qué puede decir la razón sobre Dios?",
+  // v1.1.0: video de introducción (YouTube); se mira dentro de la guía, al principio
+  video: { id: "nPzuBBMBv9w", texto: "Mirá este video para entrar en el tema antes de empezar a investigar." },
   intro: [
     "Desde los griegos, la filosofía se preguntó por lo divino: Sócrates habló de su «daimon», Platón de la Idea de Bien y Aristóteles de un primer motor inmóvil. Las grandes religiones —judaísmo, cristianismo, islam, hinduismo, budismo— pensaron lo divino de maneras muy distintas.",
     "En este proyecto <strong>no se discute la fe de nadie</strong>. La pregunta es filosófica: ¿qué puede saber la razón sobre Dios? ¿Se puede demostrar que existe? ¿Qué lugar ocupan la ciencia, la moral y la fe?",
