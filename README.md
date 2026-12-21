@@ -13,6 +13,7 @@ Aplicación web para estudiar filosofía en el secundario: cada tema reúne mate
 2. Elige un tema (filtros por Unidad 1, 2, 3, Proyectos, Diálogos, Vocacional y Taller). El botón «Programa AAAA» de la cabecera abre el programa vigente, que se puede descargar en PDF.
 3. En el hub del tema (`tema.html?tema=<id>`) hace las actividades; la barra muestra su avance.
 4. El docente (cuenta admin) ve el progreso de todos los alumnos en el inicio y en `progress.html`.
+5. En «Vocacional», la Orientación Vocacional Filosófica: autotest con su situación, diálogo con un orientador de IA, el ejercicio «¿situación o excusa?» (Sartre) y la ficha «Mi plan» con opciones gratuitas de Tucumán, fechas de inscripción, pasos para tildar y recordatorios para el calendario. La presentación tiene un explorador de todas las opciones con filtros. El docente ve las fichas y el resumen del curso en `planes_vocacionales.html`.
 
 ## 🧩 Actividades de cada tema
 

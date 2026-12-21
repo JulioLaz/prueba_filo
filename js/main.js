@@ -2,6 +2,7 @@
 // 🎯 SELECTOR DE TEMAS - CUESTIONARIOS DE FILOSOFÍA
 // 2026-10-26: el pie de cada tarjeta (actividades / minutos / avance) y los sellos
 //   Aprobado/Completo los completa js/progreso-tarjetas.js con datos de Firebase
+// 2026-12-21: Orientación Vocacional v3.0: nueva descripción (autotest con situación, ejercicio con Sartre, opciones con fuerzas de seguridad, fechas y recordatorios)
 // 2026-12-16: se quitan los juegos (Dinosaurio y Sudoku) y su filtro «Juegos»: no aportaban al
 //   aprendizaje de la materia (se pensará otro tipo de juego, con la filosofía dentro)
 // 2026-12-16: tarjeta «Diálogo para tu proyecto» en Diálogos (dialogo/proyecto.html)
@@ -524,7 +525,7 @@ const AVAILABLE_THEMES = // --- UNIDAD I: ¿QUÉ ES FILOSOFÍA? ---
     {
         id: 'orientacion_vocacional',
         title: 'Orientación Vocacional Filosófica',
-        description: 'Descubrí tu vocación con un autotest, un diálogo reflexivo y tu plan personal con opciones gratuitas de Tucumán: oficios, tecnicaturas y carreras universitarias.',  // v2.0 (2026-11-26)
+        description: 'Descubrí qué te gusta y para qué sos buena/o con un autotest, un diálogo reflexivo y un ejercicio con Sartre. Llevate tu plan con opciones gratuitas de Tucumán (oficios, tecnicaturas, carreras y fuerzas de seguridad), fechas de inscripción y recordatorios.',  // v3.0 (2026-12-21)
         icon: '🎓',
         gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
         difficulty: 'VOCACIONAL',   // 2026-12-16: grupo propio «Vocacional» (antes 'DIALOGO')

@@ -10,6 +10,10 @@
  * prueba el siguiente. Si ninguno responde, devuelve "unavailable" (el chat
  * avisa al alumno; ya no hay respuestas simuladas).
  *
+ * V8.17 (2026-12-21): orientación vocacional: el chat manda también la situación que la persona
+ *   marcó en el autotest (contexto.situacion: trabajo, zona, inicio y tiempo, con valores fijos) y
+ *   el orientador ya no la pregunta; el banco (opciones.json v2) lleva un id y las áreas de cada
+ *   opción, y la ficha «Mi plan» devuelve el id de cada opción (solo se aceptan ids del banco).
  * V8.16 (2026-12-20): tiempo por respuesta en el examen oral: 5 min (SEGUNDOS_POR_RESPUESTA) desde
  *   que llega la pregunta. Si se pasa (con 20 s de margen por la red), la respuesta queda marcada
  *   fueraDeTiempo (con los segundos que tardó) y el examen cuenta fueraDeTiempo ×N; la corrección
@@ -542,7 +546,7 @@ const OPCIONES_VOCACIONAL_RESPALDO = `- Escuela de Educación Profesional de la 
 - Institutos de Educación Superior de la provincia: tecnicaturas y profesorados gratuitos (Enfermería, Desarrollo de Software, Análisis Clínicos, profesorados).
 - UNT y UTN Tucumán: carreras de grado gratuitas (preinscripción por SIU Guaraní).
 - Becas Progresar (Nación): ayuda mensual para estudiar, inscripción online.`;
-let cacheOpcionesVocacional = {hasta: 0, texto: ""};
+let cacheOpcionesVocacional = {hasta: 0, texto: "", ids: new Set()};
 
 const RIASEC = {
   R: "Realista (hacer con las manos, técnica, aire libre)",
@@ -559,6 +563,11 @@ const FASES_VOCACIONAL = [
     guia: "Explorá qué actividades le apasionan, en qué se le pasa el tiempo volando y qué materias le gustaron. " +
       "En el mensaje 3, con tacto y dejando claro que puede no responder, preguntá por su situación: si puede " +
       "dedicarse a estudiar o necesitaría trabajar, y si vive en la capital o en el interior (importa para las sedes).",
+    // V8.17: si ya marcó su situación en el autotest, no se la vuelve a preguntar
+    guiaConSituacion: "Explorá qué actividades le apasionan, en qué se le pasa el tiempo volando y qué materias le " +
+      "gustaron. Su situación ya la contó en el autotest (está en SITUACIÓN DEL DIÁLOGO): NO la vuelvas a preguntar; " +
+      "en el mensaje 3 preguntá por alguna experiencia concreta (un trabajo, una changa, un voluntariado, un taller) " +
+      "que le haya gustado o no, y por qué.",
   },
   {
     hasta: 5, nombre: "FASE II · Aptitudes y fortalezas", extension: "60 a 110 palabras",
@@ -586,34 +595,50 @@ const FASES_VOCACIONAL = [
   },
 ];
 
+const TRABAJANDO_VOCACIONAL = {si: "se puede cursar trabajando", depende: "trabajando, según el turno",
+  no: "tiempo completo, no se puede trabajar"};
+
 function textoOpcionesDesdeJson(j) {
   const lineas = [`(Datos verificados al ${j.actualizado || "?"}. ${j.aviso || ""})`];
   (j.rutas || []).forEach((r) => {
     lineas.push(`\n${String(r.nombre || "").toUpperCase()} (${r.duracion}): ${r.resultado}.`);
     (r.opciones || []).forEach((o) => {
-      lineas.push(`- ${o.nombre}: ${o.que}. Duración: ${o.duracion}. Costo: ${o.costo}. Dónde: ${o.donde}. ` +
-        `Contacto: ${o.contacto}. Inscripción: ${o.inscripcion}.`);
+      // V8.17: id y áreas para que la ficha nombre la opción del banco
+      const areas = (Array.isArray(o.areas) ? o.areas : []).map((a) => RIASEC[a]?.split(" ")[0]).filter(Boolean);
+      const extra = [o.id ? `id: ${o.id}` : "", areas.length ? `áreas: ${areas.join(", ")}` : "",
+        TRABAJANDO_VOCACIONAL[o.trabajando] || ""].filter(Boolean).join(" · ");
+      lineas.push(`- ${extra ? `[${extra}] ` : ""}${o.nombre}: ${o.que}. Duración: ${o.duracion}. Costo: ${o.costo}. ` +
+        `Dónde: ${o.donde}. Contacto: ${o.contacto}. Inscripción: ${o.inscripcion}.`);
     });
   });
   if (j.becas?.length) {
     lineas.push("\nBECAS:");
     j.becas.forEach((b) => lineas.push(`- ${b.nombre}: ${b.que}. Requisitos: ${b.requisitos}. Inscripción: ${b.inscripcion}.`));
   }
-  return lineas.join("\n").slice(0, 9000);
+  return lineas.join("\n").slice(0, 16000);
+}
+
+/** Ids de las opciones del banco (V8.17: la ficha solo acepta estos). */
+function idsOpcionesDesdeJson(j) {
+  const ids = new Set();
+  (j.rutas || []).forEach((r) => (r.opciones || []).forEach((o) => {
+    if (typeof o.id === "string" && /^[a-z0-9_]{2,40}$/.test(o.id)) ids.add(o.id);
+  }));
+  return ids;
 }
 
 /** Banco de opciones de Tucumán (opciones.json en Pages), con caché de 30 minutos. */
-async function textoOpcionesVocacional() {
-  if (cacheOpcionesVocacional.hasta > Date.now()) return cacheOpcionesVocacional.texto;
+async function bancoVocacional() {
+  if (cacheOpcionesVocacional.hasta > Date.now()) return cacheOpcionesVocacional;
   try {
     const res = await fetchConTimeout(`${URL_OPCIONES_VOCACIONAL}?t=${Date.now()}`, {}, 6000);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const texto = textoOpcionesDesdeJson(await res.json());
-    cacheOpcionesVocacional = {hasta: Date.now() + 30 * 60000, texto};
-    return texto;
+    const j = await res.json();
+    cacheOpcionesVocacional = {hasta: Date.now() + 30 * 60000, texto: textoOpcionesDesdeJson(j), ids: idsOpcionesDesdeJson(j)};
+    return cacheOpcionesVocacional;
   } catch (error) {
     logger.warn(`⚠️ No se pudo leer opciones.json: ${error.message}; se usa el respaldo`);
-    return OPCIONES_VOCACIONAL_RESPALDO;
+    return {texto: OPCIONES_VOCACIONAL_RESPALDO, ids: new Set()};
   }
 }
 
@@ -624,14 +649,35 @@ function contextoVocacional(c) {
   const perfil = Array.isArray(ctx.perfil) ? ctx.perfil
     .filter((p) => p && RIASEC[p.tipo] && ent(p.pct, 0, 100) !== null)
     .slice(0, 6) : [];
+  // V8.17: situación marcada en el autotest (solo valores conocidos)
+  const sit = (ctx.situacion && typeof ctx.situacion === "object") ? ctx.situacion : {};
+  const situacion = {};
+  Object.entries(SITUACION_VOCACIONAL).forEach(([campo, valores]) => {
+    if (typeof sit[campo] === "string" && Object.hasOwn(valores, sit[campo])) situacion[campo] = sit[campo];
+  });
   return {
     intercambio: ent(ctx.intercambio, 1, 30),
     total: ent(ctx.total, 1, 30) || 10,
     edad: ent(ctx.edad, 12, 40),
     anio: ent(ctx.anio, 2024, 2100) || new Date().getFullYear(),
     perfil,
+    situacion,
   };
 }
+
+const SITUACION_VOCACIONAL = {
+  trabajo: {si: "va a necesitar trabajar mientras estudia", medio: "podría trabajar medio día",
+    no: "puede dedicarse a estudiar"},
+  zona: {capital: "vive en la capital o el Gran San Miguel de Tucumán", interior: "vive en el interior de Tucumán"},
+  inicio: {ya: "quiere empezar apenas termine la secundaria", despues: "quiere trabajar primero y empezar en unos meses",
+    nose: "todavía no sabe cuándo empezar"},
+  tiempo: {corto: "se imagina estudiando menos de un año", medio: "se imagina estudiando 2 o 3 años",
+    largo: "se imagina estudiando 4 años o más", nose: "no sabe cuánto tiempo estudiar"},
+};
+
+const textoSituacion = (s) => Object.entries(s || {})
+  .map(([c, v]) => (Object.hasOwn(SITUACION_VOCACIONAL, c) && Object.hasOwn(SITUACION_VOCACIONAL[c], v) ? SITUACION_VOCACIONAL[c][v] : ""))
+  .filter(Boolean).join("; ");
 
 const textoPerfil = (perfil) => perfil.length ?
   perfil.map((p) => `${RIASEC[p.tipo]} ${p.pct}%`).join("; ") :
@@ -640,6 +686,8 @@ const textoPerfil = (perfil) => perfil.length ?
 function promptOrientador(base, ctx, banco) {
   const n = ctx.intercambio;
   const fase = n ? (n >= ctx.total ? FASES_VOCACIONAL[4] : FASES_VOCACIONAL.find((f) => n <= f.hasta)) : null;
+  const situacion = textoSituacion(ctx.situacion);
+  const guia = situacion && fase?.guiaConSituacion ? fase.guiaConSituacion : fase?.guia;
   return `${base}
 **BANCO DE OPCIONES DE TUCUMÁN (usá SOLO estos datos para instituciones, contactos y fechas):**
 ${banco}
@@ -647,8 +695,8 @@ ${banco}
 **SITUACIÓN DEL DIÁLOGO:**
 - Año actual: ${ctx.anio}.${ctx.edad ? ` Edad: ${ctx.edad} años.` : ""}
 - Autotest de intereses (RIASEC, de mayor a menor): ${textoPerfil(ctx.perfil)}.
-${fase ? `- Estás respondiendo el mensaje ${n} de ${ctx.total} de la persona.
-- ${fase.nombre}: ${fase.guia}
+${situacion ? `- Situación que marcó en el autotest (tenela en cuenta al proponer rutas y opciones; no la repitas textual): ${situacion}.\n` : ""}${fase ? `- Estás respondiendo el mensaje ${n} de ${ctx.total} de la persona.
+- ${fase.nombre}: ${guia}
 - EXTENSIÓN de esta respuesta: ${fase.extension}.` : "- EXTENSIÓN: 60 a 120 palabras."}
 `;
 }
@@ -660,13 +708,13 @@ ${banco}
 
 **TAREA:** la conversación terminó. Leela completa y armá la ficha «Mi plan» de la persona.
 Año actual: ${ctx.anio}.${ctx.edad ? ` Edad: ${ctx.edad} años.` : ""} Autotest RIASEC: ${textoPerfil(ctx.perfil)}.
-
+${textoSituacion(ctx.situacion) ? `Situación que marcó en el autotest (usala para elegir rutas y opciones posibles, pero NO la escribas en la ficha): ${textoSituacion(ctx.situacion)}.\n` : ""}
 Respondé SOLO con un objeto JSON válido (sin markdown ni texto alrededor), con esta forma exacta:
 {"resumen": "2 o 3 oraciones, hablándole de vos, sobre quién es: intereses, fortalezas y lo que valora",
  "intereses": ["3 a 5 frases cortas"],
  "fortalezas": ["3 a 5 frases cortas"],
  "valores": ["2 a 4 frases cortas"],
- "opciones": [{"titulo": "carrera u oficio", "institucion": "nombre del BANCO", "ruta": "rapida|media|larga",
+ "opciones": [{"id": "el id de la opción en el BANCO (lo que dice «id:» entre corchetes)", "titulo": "carrera u oficio", "institucion": "nombre del BANCO", "ruta": "rapida|media|larga",
    "duracion": "...", "porque": "1 o 2 oraciones: por qué encaja con lo que contó", "primerPaso": "acción concreta"}],
  "pasos": [{"cuando": "fecha o momento concreto (por ejemplo: esta semana, diciembre ${ctx.anio})", "que": "acción"}],
  "becas": ["beca del BANCO que le sirva, si corresponde"],
@@ -677,13 +725,15 @@ texto simple sin HTML ni emojis; voseo; sin asumir género; NO incluyas datos de
 económica, familiar ni personal sensible (la ficha la puede ver su docente).`;
 }
 
-function validarPlanVocacional(texto) {
+function validarPlanVocacional(texto, idsBanco = new Set()) {
   try {
     const limpio = texto.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "").trim();
     const p = JSON.parse(limpio.slice(limpio.indexOf("{"), limpio.lastIndexOf("}") + 1));
     const cad = (v, max = 400) => (typeof v === "string" ? v.replace(/<[^>]+>/g, "").trim().slice(0, max) : "");
     const lista = (v, max = 6) => (Array.isArray(v) ? v.map((x) => cad(x, 200)).filter(Boolean).slice(0, max) : []);
     const opciones = (Array.isArray(p.opciones) ? p.opciones : []).slice(0, 3).map((o) => ({
+      // V8.17: solo ids que existen en el banco (si no, queda vacío y la página busca por nombre)
+      id: typeof o?.id === "string" && idsBanco.has(o.id.trim()) ? o.id.trim() : "",
       titulo: cad(o?.titulo, 120), institucion: cad(o?.institucion, 160),
       ruta: ["rapida", "media", "larga"].includes(o?.ruta) ? o.ruta : "",
       duracion: cad(o?.duracion, 80), porque: cad(o?.porque), primerPaso: cad(o?.primerPaso, 250),
@@ -763,13 +813,13 @@ exports.chatFilosofo = onCall(
       let opciones = {};
       if (vocacional) {
         const ctx = contextoVocacional(data.contexto);
-        const banco = await textoOpcionesVocacional();
+        const banco = await bancoVocacional();
         if (esPlan) {
-          sistema = promptPlanVocacional(sistema, ctx, banco);
+          sistema = promptPlanVocacional(sistema, ctx, banco.texto);
           opciones = {maxTokens: 4096, temperature: 0.4, json: true, timeoutMs: 30000, limiteMs: 50000,
-            validar: validarPlanVocacional};
+            validar: (t) => validarPlanVocacional(t, banco.ids)};
         } else {
-          sistema = promptOrientador(sistema, ctx, banco);
+          sistema = promptOrientador(sistema, ctx, banco.texto);
           if (ctx.intercambio && ctx.intercambio >= ctx.total - 1) opciones = {maxTokens: 2048};
         }
         logger.info(`🎓 Vocacional: ${esPlan ? "plan" : `intercambio ${ctx.intercambio || "?"}`} | perfil ${ctx.perfil.length}`);

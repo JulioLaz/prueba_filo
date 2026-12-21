@@ -21,7 +21,9 @@
  *   node romper_xss.mjs
  * Deja salida/romper_xss.json y una captura de progress.html (salida/romper_xss_progress.png).
  *
- * Versión: v1.0.0 (2026-12-20)
+ * Versión: v1.0.1 (2026-12-21) — la ficha vocacional siembra también los pasos tildados y el
+ *   ejercicio «¿situación o excusa?» (planes_vocacionales.html v1.1.0 los muestra).
+ *   v1.0.0 (2026-12-20)
  */
 import fs from 'fs';
 import path from 'path';
@@ -58,7 +60,8 @@ async function sembrar() {
     w('progreso_temas/bueno_etica_kant_quiz', { uid: 'bueno', moduleId: 'etica_kant', lessonId: 'quiz', score: 90, bestScore: 90, status: 'completed', attempts: 1, timeSpentSeconds: 60 }),
     w('progreso_temas/malo_orientacion_vocacional_dialogo', { uid: 'malo', moduleId: 'orientacion_vocacional', lessonId: 'dialogo', score: 80, bestScore: 80, status: 'completed',
       planVocacional: { fecha: X, resumen: TODO, intereses: [TODO], fortalezas: [X], valores: [X], perfil: { [X]: 50 },
-        opciones: [{ titulo: TODO, ruta: 'rapida', institucion: X, duracion: X, porque: X }], sintesis: [X], pasos: [{ cuando: X, que: X }], becas: [X] } }),
+        opciones: [{ titulo: TODO, ruta: 'rapida', institucion: X, duracion: X, porque: X }], sintesis: [X], pasos: [{ cuando: X, que: X }], becas: [X],
+        hechos: [X, true], excusa: { frase: TODO, revision: X } } }),
     w('shorts/malo_etica_kant', { uid: 'malo', tema: 'etica_kant', unidad: 'UNIDAD_III', titulo: TODO, idea: TODO, foco: TODO, companeros: ['bueno'],
       compartido: true, consentimiento: true, estado: 'entregado', alcance: 'curso', motivo: '', creado: new Date(ahora), actualizado: new Date(ahora) }, false),
     w(`examenes/malo_etica_kant_${ahora}`, { uid: 'malo', tema: 'etica_kant', estado: 'finalizado', inicioMs: ahora, bancoVersion: X, pegados: 0,

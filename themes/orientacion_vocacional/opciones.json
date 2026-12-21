@@ -1,8 +1,16 @@
 {
-  "_resena": "Opciones educativas gratuitas o de bajo costo en Tucumán para la Orientación Vocacional. Lo leen la presentación (content.html), el chat (dialogo/chat_vocacional.html) y la Cloud Function del orientador (desde GitHub Pages, sin deploy). Actualizar cada año: fechas, contactos y fuentes.",
-  "version": "v1.0 (2026-11-26)",
-  "actualizado": "2026-11-26",
+  "_resena": "Opciones educativas gratuitas o de bajo costo en Tucumán para la Orientación Vocacional. Lo leen la presentación (content.html: explorador con filtros), el chat y la ficha (dialogo/chat_vocacional.html: cruce con el perfil, opciones de respaldo y recordatorios) y la Cloud Function del orientador (desde GitHub Pages, sin deploy). Campos de cada opción: id (único, no cambiarlo: lo guardan las fichas), areas (RIASEC: R hacer, I investigar, A crear, S ayudar, E emprender, C organizar), zona (capital, interior, toda u otra_provincia), trabajando (si, depende o no: si se puede cursar trabajando), meses (meses típicos de inscripción, 1 a 12) y gratis (si, no o consultar). Actualizar cada año: fechas, contactos y fuentes, y cambiar «actualizado».",
+  "version": "v2.0 (2026-12-21)",
+  "actualizado": "2026-12-21",
   "aviso": "Las fechas y los requisitos cambian cada año: confirmá siempre en el sitio oficial antes de inscribirte.",
+  "areas": {
+    "R": "Hacer",
+    "I": "Investigar",
+    "A": "Crear",
+    "S": "Ayudar",
+    "E": "Emprender",
+    "C": "Organizar"
+  },
   "rutas": [
     {
       "id": "rapida",
@@ -17,6 +25,7 @@
       "nota": "Podés trabajar de esto y, más adelante, estudiar algo más largo.",
       "opciones": [
         {
+          "id": "eep_unt",
           "nombre": "Escuela de Educación Profesional (UNT) - programa «Aprendé un oficio»",
           "que": "Más de 30 cursos de oficios: electricidad, refrigeración, soldadura, peluquería, panadería y otros",
           "duracion": "3 a 6 meses según el curso",
@@ -24,9 +33,15 @@
           "donde": "25 de Mayo 265, 1.º piso, San Miguel de Tucumán (lunes a viernes de 9 a 12). También en los Centros de Extensión de la UNT de Tafí Viejo, Bella Vista, Aguilares y otros",
           "contacto": "Instagram @educacionprofesionalunt · secretariaextension.unt.edu.ar",
           "inscripcion": "En el ciclo anterior la inscripción fue en septiembre: seguí su Instagram para la próxima",
-          "fuente": "https://secretariaextension.unt.edu.ar/aprende-un-oficio-en-la-unt/"
+          "fuente": "https://secretariaextension.unt.edu.ar/aprende-un-oficio-en-la-unt/",
+          "areas": ["R", "A", "E"],
+          "zona": "toda",
+          "trabajando": "si",
+          "meses": [8, 9],
+          "gratis": "si"
         },
         {
+          "id": "fp_provincia",
           "nombre": "Formación Profesional del Gobierno de Tucumán (Subsecretaría de Empleo)",
           "que": "Cursos de oficios gratuitos para mayores de 18 años",
           "duracion": "Cursos cortos",
@@ -34,9 +49,15 @@
           "donde": "Laprida 55, San Miguel de Tucumán (lunes a viernes de 8 a 13), con DNI",
           "contacto": "(381) 422-8408 / 422-8420",
           "inscripcion": "Presencial durante el año, según los cupos",
-          "fuente": "https://guiadetramites.tucuman.gob.ar/tramite/11676/formacion-profesional.html"
+          "fuente": "https://guiadetramites.tucuman.gob.ar/tramite/11676/formacion-profesional.html",
+          "areas": ["R", "A", "E"],
+          "zona": "capital",
+          "trabajando": "si",
+          "meses": [2, 3, 7, 8],
+          "gratis": "si"
         },
         {
+          "id": "muni_smt",
           "nombre": "Cursos de oficios de la Municipalidad de San Miguel de Tucumán",
           "que": "Electricidad, soldadura, carpintería y otros, para mayores de 18 años",
           "duracion": "Cursos cortos, turnos mañana y tarde",
@@ -44,9 +65,15 @@
           "donde": "Dirección de Empleo y Emprendimientos, Av. Juan B. Justo 951 (8:30 a 12:30), con DNI, celular y correo electrónico",
           "contacto": "Dirección de Empleo y Emprendimientos de la Municipalidad",
           "inscripcion": "Hubo inscripciones en marzo y en octubre de 2026",
-          "fuente": "https://tucuman24.com/nota/225321/nuevas-oportunidades-para-aprender-oficios-como-inscribirse-en-los-cursos-gratuitos-que-ofrece-el-municipio-2.html"
+          "fuente": "https://tucuman24.com/nota/225321/nuevas-oportunidades-para-aprender-oficios-como-inscribirse-en-los-cursos-gratuitos-que-ofrece-el-municipio-2.html",
+          "areas": ["R"],
+          "zona": "capital",
+          "trabajando": "si",
+          "meses": [3, 10],
+          "gratis": "si"
         },
         {
+          "id": "utn_cursos",
           "nombre": "Cursos cortos de la UTN Tucumán",
           "que": "Electricidad, herrería, motos, aire acondicionado, reparación de celulares y otros",
           "duracion": "Semanas o pocos meses",
@@ -54,7 +81,28 @@
           "donde": "UTN Facultad Regional Tucumán",
           "contacto": "frt.utn.edu.ar",
           "inscripcion": "Durante todo el año, según el curso",
-          "fuente": "https://www.contextotucuman.com/nota/424924/electricidad-herreria-motos-aire-acondicionado-celulares-y-otros-cursos-cortos-en-la-utn-tucuman-cuanto-cuestan-y-como-inscribirse.html"
+          "fuente": "https://www.contextotucuman.com/nota/424924/electricidad-herreria-motos-aire-acondicionado-celulares-y-otros-cursos-cortos-en-la-utn-tucuman-cuanto-cuestan-y-como-inscribirse.html",
+          "areas": ["R", "I"],
+          "zona": "capital",
+          "trabajando": "si",
+          "meses": [],
+          "gratis": "no"
+        },
+        {
+          "id": "gendarmeria",
+          "nombre": "Gendarmería Nacional - Instituto de Formación de Gendarmes «Gendarme Miguel Ángel Tripepi»",
+          "que": "Curso Básico de Formación de Gendarmes: seguridad y control de fronteras. Es una fuerza de seguridad nacional: pide buena salud, pruebas físicas y disciplina",
+          "duracion": "1 año",
+          "costo": "Gratuito (consultá las condiciones de la formación)",
+          "donde": "Capitán Cáceres, departamento de Monteros (Teniente Primero Azua y Capitán Carlos Leones s/n). Formación de tiempo completo",
+          "contacto": "(03863) 424262 · argentina.gob.ar/gendarmeria (Incorporaciones)",
+          "inscripcion": "Preinscripción digital y después documentación en la unidad más cercana. Para el ciclo 2027 la preinscripción cerró el 25 de abril de 2026: para 2028 se espera entre marzo y abril de 2027. Hay pruebas psicopedagógicas, físicas, médicas y entrevista",
+          "fuente": "https://www.argentina.gob.ar/node/299804",
+          "areas": ["R", "S"],
+          "zona": "interior",
+          "trabajando": "no",
+          "meses": [3, 4],
+          "gratis": "si"
         }
       ]
     },
@@ -71,36 +119,87 @@
       "nota": "Muchas carreras se cursan de tarde o de noche: se puede trabajar y estudiar.",
       "opciones": [
         {
-          "nombre": "Institutos de Educación Superior de la provincia (Ministerio de Educación)",
-          "que": "45 tecnicaturas y profesorados gratuitos en 126 institutos: Enfermería, Radiología, Esterilización, Farmacia, Análisis Clínicos, Gastronomía, Computación y Redes, Desarrollo de Software y profesorados de todas las materias",
-          "duracion": "3 a 4 años",
-          "costo": "Gratuito",
-          "donde": "Institutos en toda la provincia (por ejemplo, el IES Alfredo Coviello en la capital y el Instituto Superior de Tafí Viejo)",
-          "contacto": "Dirección de Educación Superior: des-tuc.infd.edu.ar · educaciontuc.gov.ar",
-          "inscripcion": "Suele ser entre noviembre y marzo: consultá en cada instituto",
-          "fuente": "https://www.lagaceta.com.ar/nota/1155749/sociedad/gobierno-tucuman-ofrece-45-profesorados-tecnicaturas.html"
-        },
-        {
-          "nombre": "Programador Universitario (UNT, Facultad de Ciencias Exactas y Tecnología)",
-          "que": "Programación y desarrollo de software",
+          "id": "ies_salud",
+          "nombre": "Institutos de Educación Superior de la provincia - Tecnicaturas de salud",
+          "que": "Enfermería, Radiología, Esterilización, Farmacia, Análisis Clínicos y otras tecnicaturas de salud",
           "duracion": "3 años",
           "costo": "Gratuito",
-          "donde": "Facultad de Ciencias Exactas y Tecnología (FACET), UNT",
-          "contacto": "facet.unt.edu.ar",
-          "inscripcion": "Preinscripción por SIU Guaraní, normalmente entre noviembre y febrero",
-          "fuente": "https://www.contextotucuman.com/nota/332285/las-carreras-universitarias-cortas-con-salida-laboral-cuales-se-pueden-estudiar-en-tucuman.html"
+          "donde": "Institutos en toda la provincia",
+          "contacto": "Dirección de Educación Superior: des-tuc.infd.edu.ar · educaciontuc.gov.ar",
+          "inscripcion": "Suele ser entre noviembre y marzo: consultá en cada instituto",
+          "fuente": "https://www.lagaceta.com.ar/nota/1155749/sociedad/gobierno-tucuman-ofrece-45-profesorados-tecnicaturas.html",
+          "areas": ["S", "I"],
+          "zona": "toda",
+          "trabajando": "depende",
+          "meses": [11, 12, 2, 3],
+          "gratis": "si"
         },
         {
+          "id": "ies_profesorados",
+          "nombre": "Institutos de Educación Superior de la provincia - Profesorados",
+          "que": "Profesorados de nivel inicial, primario y de las materias de secundaria (por ejemplo, el IES Alfredo Coviello en la capital y el Instituto Superior de Tafí Viejo)",
+          "duracion": "4 años",
+          "costo": "Gratuito",
+          "donde": "Institutos en toda la provincia",
+          "contacto": "Dirección de Educación Superior: des-tuc.infd.edu.ar · educaciontuc.gov.ar",
+          "inscripcion": "Suele ser entre noviembre y marzo: consultá en cada instituto",
+          "fuente": "https://www.lagaceta.com.ar/nota/1155749/sociedad/gobierno-tucuman-ofrece-45-profesorados-tecnicaturas.html",
+          "areas": ["S", "A", "I"],
+          "zona": "toda",
+          "trabajando": "depende",
+          "meses": [11, 12, 2, 3],
+          "gratis": "si"
+        },
+        {
+          "id": "ies_tecnicas",
+          "nombre": "Institutos de Educación Superior de la provincia - Tecnicaturas de tecnología, gestión y servicios",
+          "que": "Computación y Redes, Desarrollo de Software, Gastronomía y otras tecnicaturas (la provincia ofrece 45 tecnicaturas y profesorados en 126 institutos)",
+          "duracion": "3 años",
+          "costo": "Gratuito",
+          "donde": "Institutos en toda la provincia",
+          "contacto": "Dirección de Educación Superior: des-tuc.infd.edu.ar · educaciontuc.gov.ar",
+          "inscripcion": "Suele ser entre noviembre y marzo: consultá en cada instituto",
+          "fuente": "https://www.lagaceta.com.ar/nota/1155749/sociedad/gobierno-tucuman-ofrece-45-profesorados-tecnicaturas.html",
+          "areas": ["I", "C", "R", "E"],
+          "zona": "toda",
+          "trabajando": "depende",
+          "meses": [11, 12, 2, 3],
+          "gratis": "si"
+        },
+        {
+          "id": "programador_unt",
+          "nombre": "Programador Universitario (UNT, Facultad de Ciencias Exactas y Tecnología)",
+          "que": "Programación y desarrollo de software. La misma facultad tiene otras carreras cortas, como la Tecnicatura en Tecnología Azucarera e Industrias Derivadas y la Tecnicatura en Física",
+          "duracion": "3 años",
+          "costo": "Gratuito",
+          "donde": "Facultad de Ciencias Exactas y Tecnología (FACET), UNT, Av. Kirchner 1900",
+          "contacto": "facet.unt.edu.ar/ingreso",
+          "inscripcion": "Ingreso 2027: inscripción del 15 de febrero al 7 de marzo y prueba de suficiencia el 10 de marzo (se aprueba con 7). Preinscripción por SIU Guaraní",
+          "fuente": "https://viapais.com.ar/tucuman/ingreso-unt-fechas-pueden-pasar-alto_0_4VBSfig7cO.html",
+          "areas": ["I", "C"],
+          "zona": "capital",
+          "trabajando": "depende",
+          "meses": [2, 3],
+          "gratis": "si"
+        },
+        {
+          "id": "utn_ciclos_cortos",
           "nombre": "Tecnicaturas de ciclo corto de la UTN Tucumán",
-          "que": "Programación (2 años), Mecatrónica (2 años), Logística (2 años y medio) y Mantenimiento Industrial (2 años); también en comunas del interior",
+          "que": "Programación (2 años), Mecatrónica (2 años), Logística (2 años y medio) y Mantenimiento Industrial (2 años); también en ocho comunas del interior, junto con la provincia",
           "duracion": "2 a 2 años y medio",
           "costo": "Consultá: algunas tecnicaturas de la UTN tienen arancel",
-          "donde": "UTN Facultad Regional Tucumán y sedes del interior",
+          "donde": "UTN Facultad Regional Tucumán y comunas del interior",
           "contacto": "cicloscortos.frt.utn.edu.ar",
           "inscripcion": "Consultá el calendario en el sitio de ciclos cortos",
-          "fuente": "https://www.lagaceta.com.ar/nota/1142766/sociedad/utn-interior-carreras-cortas-podes-estudiar-2026-cuanto-duran.html"
+          "fuente": "https://www.lagaceta.com.ar/nota/1142766/sociedad/utn-interior-carreras-cortas-podes-estudiar-2026-cuanto-duran.html",
+          "areas": ["R", "I", "C", "E"],
+          "zona": "toda",
+          "trabajando": "si",
+          "meses": [11, 12, 2],
+          "gratis": "consultar"
         },
         {
+          "id": "diseno_unt",
           "nombre": "Tecnicaturas en diseño de la UNT",
           "que": "Diseño de Animación Multimedia, Cerámica, Joyería",
           "duracion": "2 a 3 años",
@@ -108,7 +207,60 @@
           "donde": "UNT",
           "contacto": "unt.edu.ar",
           "inscripcion": "Preinscripción por SIU Guaraní",
-          "fuente": "https://www.lagaceta.com.ar/nota/1124840/sociedad/para-estudiar-desde-este-ano-nuevas-carreras-universitarias-tucuman-argentina.html"
+          "fuente": "https://www.lagaceta.com.ar/nota/1124840/sociedad/para-estudiar-desde-este-ano-nuevas-carreras-universitarias-tucuman-argentina.html",
+          "areas": ["A"],
+          "zona": "capital",
+          "trabajando": "depende",
+          "meses": [11, 12, 2],
+          "gratis": "si"
+        },
+        {
+          "id": "acompanante_unt",
+          "nombre": "Tecnicatura Universitaria en Acompañamiento Terapéutico (UNT, Facultad de Psicología)",
+          "que": "Acompañar a personas con padecimientos de salud mental, dentro de equipos de salud. En Tucumán es una profesión de la salud reconocida por ley (Ley 9864)",
+          "duracion": "Consultá la duración en la Facultad de Psicología",
+          "costo": "Consultá en la Facultad de Psicología",
+          "donde": "UNT; hubo cohortes en el interior (por ejemplo, en Trancas, junto con el municipio)",
+          "contacto": "Facultad de Psicología de la UNT",
+          "inscripcion": "Por cohortes: preinscripción por SIU Guaraní (la de Trancas cerró el 17 de abril de 2026)",
+          "fuente": "https://www.lagaceta.com.ar/nota/1133007/sociedad/ltimas-horas-para-inscribirse-tecnicatura-acompanante-terapeutico-trancas.html",
+          "areas": ["S"],
+          "zona": "toda",
+          "trabajando": "depende",
+          "meses": [3, 4],
+          "gratis": "consultar"
+        },
+        {
+          "id": "policia_tucuman",
+          "nombre": "Policía de Tucumán - Escuela de Cadetes (Instituto de Enseñanza Superior de Policía)",
+          "que": "Formación de oficiales de policía. Se egresa con el título de Técnica/o Superior en Seguridad Pública. Pide buena salud, pruebas físicas y disciplina",
+          "duracion": "3 años, con internado de lunes a viernes",
+          "costo": "Consultá las condiciones de la formación",
+          "donde": "San Miguel de Tucumán",
+          "contacto": "Policía de Tucumán (Instituto de Enseñanza Superior de Policía)",
+          "inscripcion": "En la última convocatoria la inscripción fue online, en diciembre (80 vacantes). Requisitos: 18 a 24 años, secundario completo, vivir en Tucumán y no tener antecedentes penales; hay examen intelectual, psicológico y físico",
+          "fuente": "https://www.contextotucuman.com/nota/430326/la-policia-de-tucuman-abrira-la-inscripcion-en-diciembre-para-cubrir-80-vacantes-en-la-escuela-de-cadetes-fecha-y-requisitos.html",
+          "areas": ["S", "R", "E"],
+          "zona": "capital",
+          "trabajando": "no",
+          "meses": [12],
+          "gratis": "consultar"
+        },
+        {
+          "id": "ejercito_suboficiales",
+          "nombre": "Ejército Argentino - Escuela de Suboficiales «Sargento Cabral»",
+          "que": "Formación de suboficiales en distintas especialidades (técnicas, de comunicaciones, de salud y otras). Es una fuerza armada: pide buena salud, pruebas físicas y disciplina",
+          "duracion": "2 años y medio, con internado de lunes a viernes",
+          "costo": "Consultá las condiciones de la formación",
+          "donde": "Campo de Mayo, provincia de Buenos Aires (hay que mudarse). Algunos exámenes se toman en las provincias",
+          "contacto": "argentina.gob.ar (Ingresar a la Escuela de Suboficiales) · esesc@ejercito.mil.ar",
+          "inscripcion": "En el ciclo anterior la inscripción estuvo abierta hasta octubre. Hay exámenes médicos, psicológicos, intelectuales y físicos",
+          "fuente": "https://www.argentina.gob.ar/servicio/ingresar-la-escuela-de-suboficiales",
+          "areas": ["R", "S", "C"],
+          "zona": "otra_provincia",
+          "trabajando": "no",
+          "meses": [7, 8, 9, 10],
+          "gratis": "consultar"
         }
       ]
     },
@@ -125,58 +277,177 @@
       "nota": "Si trabajás, podés tardar uno o dos años más: lo que importa es llegar.",
       "opciones": [
         {
-          "nombre": "Universidad Nacional de Tucumán (UNT)",
-          "que": "Medicina, Enfermería, Psicología, Derecho, Contador, Ingenierías, Arquitectura, Educación Física, Letras, Historia, Filosofía y muchas más. Sedes en la capital, Aguilares, Monteros y Yerba Buena",
-          "duracion": "4 a 6 años",
+          "id": "unt_salud",
+          "nombre": "UNT - Carreras de salud",
+          "que": "Medicina, Psicología, Odontología, Bioquímica, Farmacia y otras",
+          "duracion": "5 a 6 años",
           "costo": "Gratuito",
-          "donde": "San Miguel de Tucumán y sedes del interior",
+          "donde": "San Miguel de Tucumán",
           "contacto": "unt.edu.ar · guarani.unt.edu.ar",
-          "inscripcion": "Cada facultad tiene su calendario. Ingreso 2027: Filosofía y Letras del 18/11 al 18/12/2026 y del 1/2 al 13/3/2027 (sin examen de ingreso); Educación Física del 6/11 al 10/12/2026; Derecho del 10 al 27/11/2026; Medicina y Económicas abrieron su curso de ingreso en septiembre",
-          "fuente": "https://filo.unt.edu.ar/ingreso/"
+          "inscripcion": "Cada facultad tiene su calendario. Medicina abre su curso de ingreso en septiembre del año anterior: si te interesa, averiguá en 5.º año",
+          "fuente": "https://www.unt.edu.ar",
+          "areas": ["S", "I"],
+          "zona": "capital",
+          "trabajando": "depende",
+          "meses": [8, 9, 11, 12],
+          "gratis": "si"
         },
         {
+          "id": "enfermeria_unt",
           "nombre": "Licenciatura en Enfermería (Escuela Universitaria de Enfermería, UNT)",
           "que": "Enfermería universitaria; también la Tecnicatura en Estadísticas de Salud",
           "duracion": "5 años (con título intermedio)",
           "costo": "Gratuito",
           "donde": "Capital (General Paz 884) y Aguilares",
           "contacto": "eue.unt.edu.ar · (0381) 410-7221",
-          "inscripcion": "La preinscripción del ingreso 2026 empezó el 1 de diciembre de 2025: para 2027 se espera en diciembre de 2026",
-          "fuente": "https://medios.unt.edu.ar/2025/12/05/la-escuela-de-enfermeria-inicia-la-admision-2026/"
+          "inscripcion": "La preinscripción suele empezar en diciembre (la del ingreso 2026 empezó el 1 de diciembre de 2025)",
+          "fuente": "https://medios.unt.edu.ar/2025/12/05/la-escuela-de-enfermeria-inicia-la-admision-2026/",
+          "areas": ["S", "I"],
+          "zona": "toda",
+          "trabajando": "depende",
+          "meses": [12, 2],
+          "gratis": "si"
         },
         {
+          "id": "unt_exactas",
+          "nombre": "UNT - Ingenierías y ciencias exactas (FACET)",
+          "que": "Ingenierías (Civil, Eléctrica, Electrónica, Mecánica, Industrial, Química, en Computación y otras), Licenciaturas en Física, Matemática e Informática",
+          "duracion": "5 años",
+          "costo": "Gratuito",
+          "donde": "FACET, Av. Kirchner 1900, San Miguel de Tucumán",
+          "contacto": "facet.unt.edu.ar/ingreso",
+          "inscripcion": "Ingreso 2027: inscripción del 15 de febrero al 7 de marzo y prueba de suficiencia el 10 de marzo (se aprueba con 7)",
+          "fuente": "https://viapais.com.ar/tucuman/ingreso-unt-fechas-pueden-pasar-alto_0_4VBSfig7cO.html",
+          "areas": ["I", "R", "C"],
+          "zona": "capital",
+          "trabajando": "depende",
+          "meses": [2, 3],
+          "gratis": "si"
+        },
+        {
+          "id": "utn_ingenierias",
           "nombre": "UTN Facultad Regional Tucumán - Ingenierías",
           "que": "Ingenierías (por ejemplo, Sistemas de Información, Civil, Electrónica, Eléctrica, Mecánica, Química e Industrial): consultá la oferta vigente",
           "duracion": "5 años",
           "costo": "Gratuito (carreras de grado)",
           "donde": "UTN Facultad Regional Tucumán, San Miguel de Tucumán",
           "contacto": "frt.utn.edu.ar",
-          "inscripcion": "Seminario de ingreso: consultá el calendario 2027 en el sitio de la facultad",
-          "fuente": "https://frt.utn.edu.ar"
+          "inscripcion": "Seminario de ingreso: consultá el calendario en el sitio de la facultad",
+          "fuente": "https://frt.utn.edu.ar",
+          "areas": ["I", "R", "C"],
+          "zona": "capital",
+          "trabajando": "depende",
+          "meses": [11, 12, 2],
+          "gratis": "si"
+        },
+        {
+          "id": "unt_humanidades",
+          "nombre": "UNT - Humanidades, educación y comunicación (Filosofía y Letras)",
+          "que": "Letras, Historia, Filosofía, Ciencias de la Educación, Comunicación, Geografía, Inglés y otras, con sus profesorados",
+          "duracion": "4 a 5 años",
+          "costo": "Gratuito",
+          "donde": "San Miguel de Tucumán",
+          "contacto": "filo.unt.edu.ar/ingreso",
+          "inscripcion": "Sin examen de ingreso. Ingreso 2027: del 18/11 al 18/12/2026 y del 1/2 al 13/3/2027",
+          "fuente": "https://filo.unt.edu.ar/ingreso/",
+          "areas": ["S", "A", "I"],
+          "zona": "capital",
+          "trabajando": "si",
+          "meses": [11, 12, 2, 3],
+          "gratis": "si"
+        },
+        {
+          "id": "unt_sociales",
+          "nombre": "UNT - Derecho, economía y administración",
+          "que": "Abogacía, Procuración, Contador Público, Administración, Economía y otras",
+          "duracion": "5 a 6 años",
+          "costo": "Gratuito",
+          "donde": "San Miguel de Tucumán",
+          "contacto": "unt.edu.ar · guarani.unt.edu.ar",
+          "inscripcion": "Cada facultad tiene su calendario: Derecho y Económicas suelen abrir entre septiembre y noviembre del año anterior",
+          "fuente": "https://www.unt.edu.ar",
+          "areas": ["E", "C"],
+          "zona": "capital",
+          "trabajando": "si",
+          "meses": [9, 10, 11],
+          "gratis": "si"
+        },
+        {
+          "id": "unt_arte",
+          "nombre": "UNT - Arte, arquitectura y diseño",
+          "que": "Artes Plásticas, Música, Teatro, Cine, Arquitectura, Diseño y otras",
+          "duracion": "4 a 6 años",
+          "costo": "Gratuito",
+          "donde": "San Miguel de Tucumán",
+          "contacto": "artes.unt.edu.ar · fau.unt.edu.ar · escueladecine.unt.edu.ar",
+          "inscripcion": "Cada facultad tiene su calendario: preinscripción por SIU Guaraní, por lo general entre noviembre y marzo",
+          "fuente": "https://www.unt.edu.ar",
+          "areas": ["A"],
+          "zona": "capital",
+          "trabajando": "depende",
+          "meses": [11, 12, 2],
+          "gratis": "si"
+        },
+        {
+          "id": "unt_campo",
+          "nombre": "UNT - Campo, ambiente y naturaleza",
+          "que": "Agronomía, Zootecnia, Veterinaria, Biología, Geología y otras carreras de ciencias naturales",
+          "duracion": "5 años",
+          "costo": "Gratuito",
+          "donde": "San Miguel de Tucumán y El Manantial",
+          "contacto": "unt.edu.ar · csnat.unt.edu.ar",
+          "inscripcion": "Ingreso 2027: Veterinaria, preinscripción hasta el 29/1 e inscripción del 1 al 5/2; Agronomía y Zootecnia, preinscripción hasta el 26/2 e inscripción del 8 al 12/3; Ciencias Naturales, preinscripción hasta el 12/2/2027",
+          "fuente": "https://viapais.com.ar/tucuman/ingreso-unt-fechas-pueden-pasar-alto_0_4VBSfig7cO.html",
+          "areas": ["R", "I"],
+          "zona": "capital",
+          "trabajando": "depende",
+          "meses": [1, 2],
+          "gratis": "si"
+        },
+        {
+          "id": "unt_educacion_fisica",
+          "nombre": "UNT - Educación Física",
+          "que": "Profesorado y Licenciatura en Educación Física",
+          "duracion": "4 a 5 años",
+          "costo": "Gratuito",
+          "donde": "San Miguel de Tucumán",
+          "contacto": "unt.edu.ar",
+          "inscripcion": "Suele abrir en noviembre del año anterior (para 2027, del 6/11 al 10/12/2026). Pide aptitud física",
+          "fuente": "https://www.unt.edu.ar",
+          "areas": ["S", "R"],
+          "zona": "capital",
+          "trabajando": "depende",
+          "meses": [11, 12],
+          "gratis": "si"
         }
       ]
     }
   ],
   "becas": [
     {
+      "id": "progresar",
       "nombre": "Becas Progresar (Nación)",
-      "que": "Ayuda mensual para estudiar: líneas Superior (terciario y universidad), Enfermería y Formación Profesional. En 2026 fueron $35.000 por mes",
+      "que": "Ayuda mensual para estudiar: líneas Superior (terciario y universidad), Enfermería y Formación Profesional (cursos de oficios). En 2026 fueron $35.000 por mes (se cobra el 80% cada mes y el resto al final)",
       "requisitos": "Tener entre 16 y 24 años (más en algunos casos), DNI, ingresos familiares de hasta 3 salarios mínimos, usuario de Mi Argentina y CUIL",
-      "inscripcion": "En 2026 hubo dos convocatorias para nivel superior (abril y agosto-septiembre); quien se anota en la primera cobra hasta 12 cuotas. Es online y gratuita",
-      "fuente": "https://www.iprofesional.com/management/451174-becas-progresar-el-gobierno-oficializo-nuevos-montos-y-requisitos-2026"
+      "inscripcion": "En 2026 la línea Superior abrió en abril y tuvo una segunda convocatoria en agosto-septiembre; la de Formación Profesional siguió abierta hasta el 27 de noviembre. Es online y gratuita",
+      "fuente": "https://www.iprofesional.com/management/451174-becas-progresar-el-gobierno-oficializo-nuevos-montos-y-requisitos-2026",
+      "meses": [3, 4, 8, 9]
     },
     {
+      "id": "becas_unt",
       "nombre": "Becas de la UNT (Programa Juan B. Terán) y comedor universitario",
       "que": "Ayuda económica, comedor y otros apoyos para estudiantes de la UNT",
       "requisitos": "Ser estudiante de la UNT; se evalúa la situación socioeconómica",
       "inscripcion": "Secretaría de Asuntos Estudiantiles, General Paz 826, tel. (0381) 420-1589",
-      "fuente": "https://www.unt.edu.ar/wp-content/uploads/2026/08/PROYECTO-3-26-Becas-de-Apoyo-Economico.pdf"
+      "fuente": "https://www.unt.edu.ar/wp-content/uploads/2026/08/PROYECTO-3-26-Becas-de-Apoyo-Economico.pdf",
+      "meses": [3, 4]
     }
   ],
   "consejos": [
-    "Anotá en el celular las fechas de preinscripción: muchas son entre noviembre y marzo.",
+    "Anotá en el celular las fechas de preinscripción: muchas son entre noviembre y marzo, y algunas (Medicina, Derecho, las fuerzas de seguridad) abren antes.",
     "Para casi todo vas a necesitar DNI, constancia de título secundario en trámite y un correo electrónico.",
     "Si no te alcanza la plata, la ruta rápida y una beca pueden ser el primer paso, no el último.",
-    "Preguntá en cada institución si hay cursado de noche o a distancia."
+    "Preguntá en cada institución si hay cursado de noche o a distancia.",
+    "Si vivís en el interior, preguntá por las sedes cercanas: institutos en toda la provincia, la UNT en Aguilares y Monteros y la UTN en comunas del interior."
   ]
 }

@@ -6,7 +6,7 @@
     "icon": "🎓",
     "gradient": "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
     "difficulty": "DIALOGO",
-    "description": "Descubrí tu vocación con un autotest, un diálogo reflexivo de 10 mensajes y tu plan personal con opciones gratuitas de Tucumán: oficios, tecnicaturas y carreras universitarias."
+    "description": "Descubrí qué te gusta y para qué sos buena/o con un autotest, un diálogo reflexivo y un ejercicio con Sartre. Llevate tu plan con opciones gratuitas de Tucumán (oficios, tecnicaturas, carreras y fuerzas de seguridad), fechas de inscripción y recordatorios."
   },
   "activities": {
     "dialogo": {
@@ -16,7 +16,9 @@
       "timeEstimate": 20,
       "filosofoId": "orientador_vocacional",
       "chatUrl": "/prueba_filo/dialogo/chat_vocacional.html",
-      "autotest": 12,
+      "autotest": 18,
+      "situacion": 4,
+      "ejercicioSartre": 6,
       "plan": true
     }
   },
@@ -37,5 +39,5 @@
       "descripcion": "Completó la exploración vocacional filosófica"
     }
   },
-  "version": "v2.0 (2026-11-26)"
+  "version": "v3.0 (2026-12-21)"
 }

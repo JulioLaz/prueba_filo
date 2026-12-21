@@ -8,7 +8,13 @@
   - Solo para el admin (las reglas de Firestore no dejan leer progreso ajeno).
   - La conversación NO se guarda en Firebase: solo la ficha final.
 
-  Versión: v1.0.1 (2026-12-20) — esc() escapa también las comillas (auditoría, fase 4)
+  Resumen del curso (según los filtros): fichas, quiénes todavía no la hicieron (lista de alumnos
+  del curso), ruta de la 1.ª opción, pasos tildados, áreas más fuertes del autotest y opciones más
+  elegidas.
+
+  Versión: v1.1.0 (2026-12-21) — resumen del curso (áreas, opciones más elegidas, pasos tildados
+    y quién falta) y, en cada ficha, los pasos hechos y el ejercicio «¿situación o excusa?».
+  v1.0.1 (2026-12-20) — esc() escapa también las comillas (auditoría, fase 4)
   v1.0.0 (2026-11-26)
 -->
 <html lang="es">
@@ -47,6 +53,17 @@
     .opcion { background:var(--card2); border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin:6px 0; }
     h3 { font-size:.95rem; color:#d6c8ff; margin:12px 0 4px; }
     .aviso { color:#fcd34d; }
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:14px; }
+    .panel h2 { font-size:1rem; margin:0 0 8px; color:#d6c8ff; }
+    .cols { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; }
+    .barra-fila { display:grid; grid-template-columns:110px 1fr 34px; gap:8px; align-items:center; font-size:.88rem; margin:4px 0; }
+    .barra-fila.larga { grid-template-columns:minmax(0, 1fr) 80px 28px; }
+    .barra-fila .nombre { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .barra { height:10px; background:#0a1020; border:1px solid var(--line); border-radius:999px; overflow:hidden; }
+    .barra > div { height:100%; background:#805ad5; }
+    details.faltan summary { cursor:pointer; font-weight:600; }
+    details.faltan ul { columns:2; margin:8px 0 0; padding-left:18px; }
+    @media (max-width:560px) { details.faltan ul { columns:1; } }
     @media (max-width:700px) { .fila > button { grid-template-columns:1fr 1fr; } .fila .opc-col { grid-column:1/-1; } }
   </style>
 </head>
@@ -64,6 +81,7 @@
       <input id="buscar" placeholder="Buscar por nombre">
     </div>
     <div class="resumen" id="resumen"></div>
+    <div class="panel" id="panelCurso" hidden></div>
     <div id="contenido"></div>
   </div>
 
@@ -75,6 +93,13 @@
     const AREAS = { R: 'Hacer', I: 'Investigar', A: 'Crear', S: 'Ayudar', E: 'Emprender', C: 'Organizar' };
     const RUTAS = { rapida: 'Ruta rápida', media: 'Ruta media', larga: 'Ruta larga' };
     let planes = [];
+    let alumnos = null;   // lista del curso (null si no se pudo leer)
+    const nombreAlumno = (a) => [a.nombres, a.apellidos].filter(Boolean).join(' ') || a.displayName || '(sin nombre)';
+    const pasosHechos = (p) => ({ hechos: (Array.isArray(p.hechos) ? p.hechos : []).filter((x) => x === true).length, total: (p.pasos || []).length });
+    const barras = (filas, larga = false) => {
+      const max = Math.max(1, ...filas.map(([, n]) => n));
+      return filas.map(([t, n]) => `<div class="barra-fila${larga ? ' larga' : ''}"><span class="nombre" title="${esc(t)}">${esc(t)}</span><div class="barra"><div style="width:${Math.round((n / max) * 100)}%"></div></div><b>${n}</b></div>`).join('');
+    };
 
     const perfilTop = (p) => Object.entries(p || {}).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([t, v]) => `${AREAS[t] || t} ${v}%`).join(', ');
     const chips = (xs) => (xs?.length ? `<div class="chips">${xs.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : '<span class="nota">—</span>');
@@ -86,19 +111,57 @@
         .sort((a, b) => (a.alumno?.curso || '').localeCompare(b.alumno?.curso || '') || (a.alumno?.nombre || '').localeCompare(b.alumno?.nombre || ''));
     }
 
+    function sinFicha() {
+      if (!alumnos) return null;
+      const curso = $('selCurso').value;
+      const texto = $('buscar').value.trim().toLowerCase();
+      const conFicha = new Set(planes.map((p) => p.uid));
+      return alumnos.filter((a) => !conFicha.has(a.id) && (!curso || a.curso === curso) && (!texto || nombreAlumno(a).toLowerCase().includes(texto)))
+        .sort((a, b) => (a.curso || '').localeCompare(b.curso || '') || nombreAlumno(a).localeCompare(nombreAlumno(b)));
+    }
+    function pintarCurso(lista) {
+      const faltan = sinFicha();
+      if (!lista.length && !faltan?.length) { $('panelCurso').hidden = true; return; }
+      const areas = {};
+      lista.forEach((p) => {
+        const top = Object.entries(p.perfil || {}).filter(([t]) => AREAS[t]).sort((a, b) => b[1] - a[1])[0];
+        if (top) areas[top[0]] = (areas[top[0]] || 0) + 1;
+      });
+      const elegidas = {};
+      lista.forEach((p) => (p.opciones || []).forEach((o) => {
+        const nombre = (o.titulo || '').trim();
+        if (nombre) elegidas[nombre] = (elegidas[nombre] || 0) + 1;
+      }));
+      const topElegidas = Object.entries(elegidas).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8);
+      $('panelCurso').hidden = false;
+      $('panelCurso').innerHTML = `
+        <div class="cols">
+          <div><h2>Área más fuerte del autotest</h2>${Object.keys(areas).length ? barras(Object.entries(AREAS).map(([t, n]) => [n, areas[t] || 0])) : '<span class="nota">—</span>'}</div>
+          <div><h2>Opciones más elegidas</h2>${topElegidas.length ? barras(topElegidas, true) : '<span class="nota">—</span>'}</div>
+        </div>
+        ${faltan ? `<details class="faltan" style="margin-top:10px"${faltan.length && faltan.length <= 12 ? ' open' : ''}><summary>Todavía sin ficha: ${faltan.length}</summary>
+          ${faltan.length ? `<ul>${faltan.map((a) => `<li>${esc(nombreAlumno(a))} <span class="nota">${esc(a.curso || '')}</span></li>`).join('')}</ul>` : '<p class="nota">Todos tienen su ficha.</p>'}</details>`
+          : '<p class="nota">No se pudo leer la lista de alumnos para ver quién falta.</p>'}`;
+    }
+
     function pintar() {
       const lista = filtrados();
       const rutas = { rapida: 0, media: 0, larga: 0 };
       lista.forEach((p) => { const r = p.opciones?.[0]?.ruta; if (rutas[r] !== undefined) rutas[r]++; });
+      const pasos = lista.reduce((acc, p) => { const h = pasosHechos(p); return { hechos: acc.hechos + h.hechos, total: acc.total + h.total }; }, { hechos: 0, total: 0 });
+      const faltan = sinFicha();
       $('resumen').innerHTML = `
         <div class="dato"><b>${lista.length}</b><span>fichas</span></div>
-        ${Object.entries(rutas).map(([r, n]) => `<div class="dato"><b>${n}</b><span>${RUTAS[r]} (1.ª opción)</span></div>`).join('')}`;
+        ${faltan ? `<div class="dato"><b>${faltan.length}</b><span>sin ficha</span></div>` : ''}
+        ${Object.entries(rutas).map(([r, n]) => `<div class="dato"><b>${n}</b><span>${RUTAS[r]} (1.ª opción)</span></div>`).join('')}
+        <div class="dato"><b>${pasos.total ? Math.round((pasos.hechos / pasos.total) * 100) : 0}%</b><span>pasos tildados (${pasos.hechos} de ${pasos.total})</span></div>`;
+      pintarCurso(lista);
       $('contenido').innerHTML = lista.length ? lista.map((p, i) => `
         <div class="fila" data-i="${i}">
           <button>
             <b>${esc(p.alumno?.nombre || '(sin nombre)')}</b>
             <span>${esc(p.alumno?.curso || '')}</span>
-            <span class="nota">${esc(p.fecha || '')}</span>
+            <span class="nota">${esc(p.fecha || '')}${pasosHechos(p).total ? ` · ${pasosHechos(p).hechos}/${pasosHechos(p).total} pasos` : ''}</span>
             <span class="nota">${esc(perfilTop(p.perfil))}</span>
             <span class="opc-col">${esc((p.opciones || []).map((o) => o.titulo).join(' · ') || 'Sin opciones (ficha de respaldo)')}</span>
           </button>
@@ -109,7 +172,8 @@
             <h3>Valores</h3>${chips(p.valores)}
             ${p.opciones?.length ? `<h3>Opciones</h3>${p.opciones.map((o, k) => `<div class="opcion"><b>${k + 1}. ${esc(o.titulo)}</b> <span class="nota">${esc(RUTAS[o.ruta] || '')} · ${esc(o.institucion)} · ${esc(o.duracion)}</span><br>${esc(o.porque)}<br><span class="nota">Primer paso: ${esc(o.primerPaso)}</span></div>`).join('')}` : ''}
             ${p.sintesis?.length ? `<h3>Síntesis del orientador</h3>${p.sintesis.map((t) => `<p>${esc(t)}</p>`).join('')}` : ''}
-            ${p.pasos?.length ? `<h3>Próximos pasos</h3><ul>${p.pasos.map((x) => `<li><b>${esc(x.cuando)}:</b> ${esc(x.que)}</li>`).join('')}</ul>` : ''}
+            ${p.pasos?.length ? `<h3>Próximos pasos</h3><ul>${p.pasos.map((x, k) => `<li>${p.hechos?.[k] === true ? '[hecho] ' : ''}<b>${esc(x.cuando)}:</b> ${esc(x.que)}</li>`).join('')}</ul>` : ''}
+            ${p.excusa?.frase ? `<h3>¿Situación o excusa?</h3><p>«${esc(p.excusa.frase)}»${p.excusa.revision ? ` → «${esc(p.excusa.revision)}»` : ''}</p>` : ''}
             ${p.becas?.length ? `<h3>Becas</h3>${chips(p.becas)}` : ''}
           </div>
         </div>`).join('') : '<p class="nota">Todavía no hay fichas con estos filtros.</p>';
@@ -125,14 +189,21 @@
     async function main_planes_vocacionales() {
       try {
         const snap = await getDocs(query(collection(db, 'progreso_temas'), where('moduleId', '==', 'orientacion_vocacional')));
-        planes = snap.docs.map((d) => d.data()).filter((d) => d.planVocacional?.resumen).map((d) => ({ uid: d.uid, ...d.planVocacional }));
+        planes = snap.docs.map((d) => d.data()).filter((d) => d.planVocacional?.resumen).map((d) => ({ ...d.planVocacional, uid: d.uid }));
       } catch (e) {
         console.error(e);
         $('subtitulo').textContent = 'No se pudieron leer las fichas';
         $('contenido').innerHTML = `<p class="aviso">${esc(e.message)}</p>`;
         return;
       }
-      const cursos = [...new Set(planes.map((p) => p.alumno?.curso).filter(Boolean))].sort();
+      try {
+        const snapA = await getDocs(query(collection(db, 'users'), where('role', '==', 'student')));
+        alumnos = snapA.docs.map((d) => ({ id: d.id, ...d.data() })).filter((a) => a.role === 'student');
+      } catch (e) {
+        console.warn('No se pudo leer la lista de alumnos', e);
+        alumnos = null;
+      }
+      const cursos = [...new Set([...planes.map((p) => p.alumno?.curso), ...(alumnos || []).map((a) => a.curso)].filter(Boolean))].sort();
       $('selCurso').innerHTML = '<option value="">Todos los cursos</option>' + cursos.map((c) => `<option>${esc(c)}</option>`).join('');
       $('subtitulo').textContent = 'Última ficha «Mi plan» de cada estudiante · tocá una fila para verla completa';
       pintar();

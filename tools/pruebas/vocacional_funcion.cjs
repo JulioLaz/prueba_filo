@@ -10,9 +10,13 @@
  *    prueba el modelo siguiente.
  *  - Modelos: Gemini 3.x sin temperature y con al menos 2048 tokens; los 2.x ya no se usan.
  *  - Los demás filósofos no cambian (sin banco ni fase).
+ *  - V8.17: el banco lleva id, áreas y si se cursa trabajando; la situación del autotest
+ *    (trabajo, zona, inicio, tiempo) llega al pedido y en la fase I ya no se pregunta; valores
+ *    desconocidos se descartan; la ficha devuelve el id de cada opción y solo acepta ids del banco.
  *
  * Uso:  node tools/pruebas/vocacional_funcion.cjs
- * Versión: v1.0.0 (2026-11-26)
+ * Versión: v1.1.0 (2026-12-21) — situación, ids del banco y fecha del banco leída del JSON.
+ *   v1.0.0 (2026-11-26)
  */
 const fs = require('fs');
 const path = require('path');
@@ -28,6 +32,7 @@ Module._load = function (req, ...a) {
 process.env.GCLOUD_PROJECT = 'demo-filo';
 const fns = require(path.join(REPO, 'functions/index.js'));
 
+const BANCO = JSON.parse(fs.readFileSync(path.join(REPO, 'themes/orientacion_vocacional/opciones.json'), 'utf8'));
 let llamadas = [];
 let guion = [];
 global.fetch = async (url, op = {}) => {
@@ -69,11 +74,23 @@ async function main_vocacional_funcion() {
   let r = await chat(pedido(1));
   let s = llamadas[0].sistema;
   check('1) responde', r.respuesta && r.filosofo === 'orientador_vocacional');
-  check('1b) lleva el banco de Tucumán (opciones.json)', s.includes('Escuela de Educación Profesional (UNT)') && s.includes('Becas Progresar') && s.includes('Datos verificados al 2026-11-26'));
+  check('1b) lleva el banco de Tucumán (opciones.json)', s.includes('Escuela de Educación Profesional (UNT)') && s.includes('Becas Progresar') && s.includes(`Datos verificados al ${BANCO.actualizado}`));
+  check('1b2) cada opción con id, áreas y si se cursa trabajando', s.includes('[id: enfermeria_unt · áreas: Social, Investigador') && s.includes('id: gendarmeria') && s.includes('tiempo completo, no se puede trabajar'));
+  check('1b3) sin situación: en el mensaje 3 la pregunta el orientador', (llamadas.length = 0, await chat(pedido(3)), llamadas[0].sistema.includes('preguntá por su situación')));
   check('1c) fase I, mensaje 1 de 10, extensión 60 a 110', s.includes('FASE I') && s.includes('mensaje 1 de 10') && s.includes('60 a 110 palabras'));
   check('1d) autotest y edad en el pedido', s.includes('Social (ayudar, enseñar, cuidar) 100%') && s.includes('Edad: 17 años') && s.includes('Año actual: 2026'));
   check('1e) primer modelo: gemini-flash-lite-latest, sin temperature y ≥ 2048 tokens', llamadas[0].modelo === 'gemini-flash-lite-latest' && llamadas[0].body.generationConfig.temperature === undefined && llamadas[0].body.generationConfig.maxOutputTokens >= 2048, JSON.stringify(llamadas[0].body.generationConfig));
   check('1f) sin REGLAS_COMUNES (no limita a 100 palabras)', !s.includes('REGLAS COMUNES'));
+
+  // 1g) Situación del autotest (V8.17)
+  llamadas = [];
+  await chat(pedido(3, { contexto: { intercambio: 3, total: 10, anio: 2026, perfil: PERFIL, situacion: { trabajo: 'si', zona: 'interior', inicio: 'ya', tiempo: 'medio' } } }));
+  s = llamadas[0].sistema;
+  check('1g) la situación llega al pedido', s.includes('va a necesitar trabajar mientras estudia') && s.includes('vive en el interior de Tucumán') && s.includes('2 o 3 años'));
+  check('1h) con situación, en el mensaje 3 no la vuelve a preguntar', s.includes('NO la vuelvas a preguntar') && !s.includes('preguntá por su situación'));
+  llamadas = [];
+  await chat(pedido(3, { contexto: { intercambio: 3, total: 10, anio: 2026, perfil: PERFIL, situacion: { trabajo: '<b>rico</b>', zona: 42, inventado: 'x', inicio: 'constructor', tiempo: '__proto__' } } }));
+  check('1i) valores desconocidos de la situación se descartan', !llamadas[0].sistema.includes('Situación que marcó') && llamadas[0].sistema.includes('preguntá por su situación'));
 
   // 2) Fases según el número de intercambio
   const fase = async (n) => { llamadas = []; await chat(pedido(n)); return llamadas[0].sistema; };
@@ -103,7 +120,7 @@ async function main_vocacional_funcion() {
   // 5) Modo plan
   const planOk = {
     resumen: 'Te gusta ayudar y entender cómo funciona el cuerpo.', intereses: ['Ayudar', 'Ciencia'], fortalezas: ['Paciencia'],
-    valores: ['Cuidar a otros'], opciones: [{ titulo: 'Enfermería', institucion: 'Escuela Universitaria de Enfermería (UNT)', ruta: 'larga', duracion: '5 años', porque: 'Encaja.', primerPaso: 'Preinscribirte en diciembre.' }],
+    valores: ['Cuidar a otros'], opciones: [{ id: 'enfermeria_unt', titulo: 'Enfermería', institucion: 'Escuela Universitaria de Enfermería (UNT)', ruta: 'larga', duracion: '5 años', porque: 'Encaja.', primerPaso: 'Preinscribirte en diciembre.' }],
     pasos: [{ cuando: 'Esta semana', que: 'Mirar el sitio eue.unt.edu.ar' }], becas: ['Becas Progresar'], pregunta: '¿Qué es cuidar?',
   };
   llamadas = [];
@@ -115,6 +132,10 @@ async function main_vocacional_funcion() {
   guion = [JSON.stringify({ ...planOk, resumen: '<b>Hola</b> mundo', opciones: [{ titulo: 'X', ruta: 'cualquiera' }] })];
   r = await chat(pedido(10, { modo: 'plan', mensaje: 'Armá mi ficha «Mi plan» con todo lo que conversamos.' }));
   check('5d) el plan se limpia (sin HTML, ruta inválida vacía)', r.plan.resumen === 'Hola mundo' && r.plan.opciones[0].ruta === '');
+  check('5e) el plan pide el id del banco y lo devuelve', llamadas.some((l) => l.sistema.includes('el id de la opción en el BANCO')) && r.plan.opciones[0].id === '');
+  guion = [JSON.stringify({ ...planOk, opciones: [planOk.opciones[0], { id: 'inventada_x', titulo: 'Otra', institucion: 'Algo' }, { id: 'gendarmeria', titulo: 'Gendarme', institucion: 'GNA' }] })];
+  r = await chat(pedido(10, { modo: 'plan', mensaje: 'Armá mi ficha «Mi plan» con todo lo que conversamos.', contexto: { intercambio: 10, total: 10, anio: 2026, perfil: PERFIL, situacion: { trabajo: 'si' } } }));
+  check('5f) solo ids del banco (el inventado queda vacío)', r.plan.opciones.map((o) => o.id).join(',') === 'enfermeria_unt,,gendarmeria', r.plan.opciones.map((o) => o.id).join(','));
 
   // 6) Modelos revisados
   llamadas = [];

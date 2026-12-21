@@ -14,8 +14,16 @@
   Retomar: el avance (autotest y conversación) se guarda en este dispositivo
   (localStorage); en Firebase solo queda la ficha final, no la conversación.
   Puntaje: 9% por intercambio (90% al terminar el diálogo) y 100% con la ficha.
+  Lógica compartida con la presentación (áreas, situación, cruce con el banco, calendario):
+  js/vocacional.js.
 
-  Versión: v2.0 (2026-11-26) — rehecho: autotest, 10 intercambios con fases, cierre después
+  Versión: v3.0.0 (2026-12-21) — autotest de 18 frases (3 por área) con 4 niveles y desempate
+    elegido por la persona; «Tu situación» (4 preguntas opcionales que quedan en el dispositivo y
+    llegan a la función en contexto.situacion); opciones del banco que encajan, ya en el perfil;
+    ejercicio «¿Situación o excusa?» (Sartre) antes de armar la ficha; ficha con la inscripción de
+    cada opción y su próxima fecha probable, pasos para tildar (se guardan también en Firebase),
+    recordatorios para el calendario (.ics) y ficha de respaldo con opciones del banco.
+  v2.0 (2026-11-26) — rehecho: autotest, 10 intercambios con fases, cierre después
     de la respuesta final, retomar, ficha «Mi plan» y botones violetas.
   v1.x — chat de 7 intercambios sin ficha final.
 -->
@@ -69,6 +77,28 @@
     .perfil-fila{display:grid;grid-template-columns:130px 1fr 44px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
     .perfil-barra{height:12px;background:#0a1020;border:1px solid var(--line);border-radius:999px;overflow:hidden}
     .perfil-barra>div{height:100%;background:linear-gradient(90deg,#6b7cff,var(--violeta))}
+    .item .opc:focus-visible,.sit .opc:focus-visible{outline:2px solid var(--violeta2);outline-offset:2px}
+    .sit .opciones{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}
+    .sit .opc{appearance:none;font:inherit;font-size:14px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:#0e1730;color:var(--ink);cursor:pointer}
+    .sit .opc.sel{background:var(--violeta);border-color:var(--violeta);color:#fff}
+    .sit p{margin:8px 0 4px;font-weight:600}
+    .empate{background:rgba(128,90,213,.12);border:1px solid #4a3a8f;border-radius:12px;padding:10px 12px;margin:10px 0}
+    .empate .opc{appearance:none;font:inherit;font-size:14px;padding:7px 12px;border-radius:999px;border:1px solid var(--violeta);background:transparent;color:#d6c8ff;cursor:pointer;margin:4px 4px 0 0}
+    .sugerida{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+    .sugerida .ruta{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(128,90,213,.25);color:#d6c8ff;margin-left:6px}
+    .razon{color:#6ee7b7;font-size:13px}
+    .aviso-op{color:#fcd34d;font-size:13px}
+    .frase{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;text-align:left}
+    .frase .opc{appearance:none;font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--violeta);background:transparent;color:#d6c8ff;cursor:pointer;margin:6px 6px 0 0}
+    .frase .opc.sel{background:var(--violeta);color:#fff}
+    .frase .devolucion{margin-top:6px;font-size:14px}
+    .frase .devolucion.bien{color:#6ee7b7}
+    .frase .devolucion.revisar{color:#fcd34d}
+    .campo{display:block;text-align:left;margin:10px 0 4px;font-weight:600;font-size:14px}
+    .campo-texto{width:100%;resize:vertical;min-height:46px;background:#0e1730;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:15px}
+    .pasos input[type=checkbox]{width:20px;height:20px;accent-color:var(--violeta);margin:2px 8px 0 0;flex:0 0 auto}
+    .pasos label{display:flex;align-items:flex-start;cursor:pointer}
+    .pasos li.hecho span{text-decoration:line-through;color:var(--muted)}
     .area{background:var(--panel2);border:1px solid var(--line);border-left:5px solid var(--violeta);border-radius:12px;padding:10px 12px;margin:8px 0}
     /* Chat */
     .fase{font-size:13px;color:#d6c8ff;text-align:center;padding:6px;background:rgba(128,90,213,.12);border-bottom:1px solid var(--line)}
@@ -111,6 +141,7 @@
       .msg{max-width:96%}
       .perfil-fila{grid-template-columns:96px 1fr 40px}
       .pasos li{grid-template-columns:1fr;gap:2px}
+      .frase,.sugerida{padding:10px}
     }
     @media print{
       body{background:#fff;color:#111}
@@ -150,9 +181,10 @@
         <div class="panel">
           <h2>Paso 1 de 3: ¿Qué te gusta hacer?</h2>
           <p>Leé cada frase y marcá cuánto te gusta. No hay respuestas correctas: respondé pensando en vos, no en lo que «conviene».</p>
-          <p class="nota">Son 12 frases (unos 3 minutos). Después conversás con el orientador y al final te llevás tu plan.</p>
+          <p class="nota">Son 18 frases (unos 4 minutos) y 4 preguntas rápidas sobre tu situación. Después conversás con el orientador y al final te llevás tu plan.</p>
         </div>
         <div id="items"></div>
+        <div class="panel sit" id="situacion"></div>
         <div class="panel no-imprimir" style="text-align:center">
           <p class="nota" id="faltanItems"></p>
           <button class="btn" id="btnPerfil" disabled>Ver mi perfil</button>
@@ -170,6 +202,7 @@
         <div class="cierre" id="cierre" hidden>
           <div class="panel">
             <h2>Terminaste la conversación</h2>
+            <div id="ejercicio"></div>
             <p>Ahora se arma tu ficha <strong>«Mi plan»</strong> con todo lo que conversaron: tus intereses, tus fortalezas, las opciones que mejor te encajan y los próximos pasos.</p>
             <button class="btn" id="btnArmarPlan">Armar mi plan</button>
             <p class="nota" id="estadoPlan"></p>
@@ -194,22 +227,17 @@
   <script type="module">
     import { app, auth, db, doc, getDoc, onAuthStateChanged, saveProgress, isCurrentUserAdmin } from '../firebase.js';
     import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js';
+    import { AREAS, RUTAS, SITUACION, cargarBanco, sugerencias, buscarOpcion, proximaInscripcion, textoInscripcion, archivoIcs, fechaRecordatorio, descargarArchivo } from '../js/vocacional.js';
 
     const TOTAL = 10;
     const MIN_CARACTERES = 20;
     const MODULO = 'orientacion_vocacional';
+    const URL_BANCO = '../themes/orientacion_vocacional/opciones.json';
+    const URL_EXPLORADOR = '../themes/orientacion_vocacional/content.html';
     const chatFilosofo = httpsCallable(getFunctions(app, 'southamerica-east1'), 'chatFilosofo', { timeout: 65000 });
     const $ = (id) => document.getElementById(id);
 
-    // ---------- Autotest (modelo RIASEC de Holland, 2 frases por área) ----------
-    const AREAS = {
-      R: { nombre: 'Hacer', desc: 'Te gusta construir, arreglar y trabajar con las manos, con herramientas o al aire libre.', ejemplos: 'electricidad, refrigeración, soldadura, mecatrónica, mantenimiento industrial, ingenierías' },
-      I: { nombre: 'Investigar', desc: 'Te gusta entender por qué pasan las cosas, analizar y resolver problemas difíciles.', ejemplos: 'análisis clínicos, laboratorio, programación, medicina, ciencias' },
-      A: { nombre: 'Crear', desc: 'Te gusta expresarte, diseñar e inventar cosas nuevas.', ejemplos: 'diseño multimedia, peluquería y estética, cerámica y joyería, comunicación, arquitectura, letras' },
-      S: { nombre: 'Ayudar', desc: 'Te gusta acompañar, cuidar y enseñar a otras personas.', ejemplos: 'enfermería, profesorados, psicología, acompañamiento terapéutico, educación física' },
-      E: { nombre: 'Emprender', desc: 'Te gusta organizar grupos, convencer, liderar y vender.', ejemplos: 'negocio propio, administración, logística, abogacía, gastronomía' },
-      C: { nombre: 'Organizar', desc: 'Te gusta el orden, los números y seguir un método preciso.', ejemplos: 'contaduría, administración, estadísticas de salud, farmacia, logística' },
-    };
+    // ---------- Autotest (modelo RIASEC de Holland, 3 frases por área) ----------
     const ITEMS = [
       ['R', 'Arreglar cosas, armar o desarmar aparatos para ver cómo funcionan.'],
       ['I', 'Investigar por qué pasan las cosas: experimentos, el cuerpo humano, la naturaleza.'],
@@ -223,17 +251,48 @@
       ['S', 'Explicarle algo a alguien hasta que lo entienda.'],
       ['E', 'Vender, emprender o tener mi propio negocio.'],
       ['C', 'Seguir un método claro y hacer las cosas con precisión, sin errores.'],
+      ['R', 'Usar herramientas o máquinas, o hacer actividad física al aire libre.'],
+      ['I', 'Usar la computadora para entender datos, programar o buscar cómo funciona algo.'],
+      ['A', 'Decorar, sacar fotos, editar videos o cuidar cómo se ve algo.'],
+      ['S', 'Escuchar a alguien que tiene un problema y ayudarle a pensar qué hacer.'],
+      ['E', 'Tomar decisiones y hacerme cargo cuando hay que resolver algo en grupo.'],
+      ['C', 'Llevar las cuentas, controlar fechas o que no falte nada en un lugar.'],
     ];
-    const VALORES = [['Me gusta', 2], ['Más o menos', 1], ['No me gusta', 0]];
+    const VALORES = [['Me encanta', 3], ['Me gusta', 2], ['Más o menos', 1], ['No me gusta', 0]];
+    const MAX_VALOR = 3;
     const FASES = [[3, 'Lo que te apasiona'], [5, 'Tus fortalezas'], [8, 'Lo que valorás'], [10, 'Tu camino']];
-    const RUTAS = { rapida: 'Ruta rápida', media: 'Ruta media', larga: 'Ruta larga' };
+
+    // Ejercicio «¿Situación o excusa?» (Sartre)
+    const FRASES_SARTRE = [
+      ['En mi casa necesitan que trabaje este año.', 'situacion', 'Es una situación real: se tiene en cuenta. Para eso están la ruta rápida y las carreras que se cursan trabajando.'],
+      ['Yo no sirvo para estudiar.', 'excusa', 'Es una excusa: nadie «es» de una sola manera para siempre. Para Sartre, primero existimos y después nos hacemos con lo que elegimos.'],
+      ['La facultad queda lejos y no tengo cómo viajar todos los días.', 'situacion', 'Es una situación: pesa, pero se puede buscar una sede más cerca, otro turno o una beca.'],
+      ['Eso no es para alguien como yo.', 'excusa', 'Es una excusa: decide por vos antes de intentarlo. Sartre lo llama «mala fe»: hacer como si no tuviéramos elección.'],
+      ['Nadie de mi familia fue a la universidad, así que yo tampoco voy a poder.', 'excusa', 'La primera parte es un dato; la conclusión es una excusa. Ser la primera persona de tu familia también es una elección posible.'],
+      ['Necesito un turno de noche porque trabajo de día.', 'situacion', 'Es una situación: no te frena, te dice qué buscar (cursado de tarde o de noche).'],
+    ];
 
     // ---------- Estado (se guarda en este dispositivo para poder retomar) ----------
     let usuario = null, datosUsuario = null, clave = 'vocacional.v2.anon';
+    let banco = null;
     let estado = nuevoEstado();
-    function nuevoEstado() { return { respuestas: Array(ITEMS.length).fill(null), perfil: null, mensajes: [], intercambios: 0, iniciado: Date.now(), plan: null }; }
+    function nuevoEstado() {
+      return { respuestas: Array(ITEMS.length).fill(null), perfil: null, situacion: {}, preferida: null, mensajes: [], intercambios: 0,
+        iniciado: Date.now(), plan: null, excusa: { clasif: Array(FRASES_SARTRE.length).fill(null), frase: '', revision: '' } };
+    }
     function guardarLocal() { try { localStorage.setItem(clave, JSON.stringify(estado)); } catch { /* sin almacenamiento */ } }
-    function leerLocal() { try { const e = JSON.parse(localStorage.getItem(clave)); return e && Array.isArray(e.respuestas) ? e : null; } catch { return null; } }
+    function leerLocal() {
+      try {
+        const e = JSON.parse(localStorage.getItem(clave));
+        if (!e || !Array.isArray(e.respuestas)) return null;
+        // v3.0.0: el autotest pasó de 12 a 18 frases; quien ya tenía el perfil lo conserva
+        const base = nuevoEstado();
+        if (e.respuestas.length !== ITEMS.length) e.respuestas = base.respuestas;
+        if (!e.situacion || typeof e.situacion !== 'object') e.situacion = {};
+        if (!e.excusa || !Array.isArray(e.excusa.clasif) || e.excusa.clasif.length !== FRASES_SARTRE.length) e.excusa = base.excusa;
+        return e;
+      } catch { return null; }
+    }
     function borrarLocal() { try { localStorage.removeItem(clave); } catch { /* nada */ } }
 
     // ---------- Utilidades ----------
@@ -265,8 +324,19 @@
       if (hoy.getMonth() + 1 < m || (hoy.getMonth() + 1 === m && hoy.getDate() < d)) e--;
       return e > 0 && e < 100 ? e : null;
     }
-    const perfilOrdenado = () => Object.entries(estado.perfil || {}).sort((a, b) => b[1] - a[1]);
-    const contexto = (n) => ({ intercambio: n, total: TOTAL, edad: edad(), anio: new Date().getFullYear(), perfil: perfilOrdenado().map(([tipo, pct]) => ({ tipo, pct })) });
+    // Cuántas veces marcó «Me encanta» en cada área (primer desempate)
+    const encantas = (t) => ITEMS.reduce((n, [tt], i) => n + (tt === t && estado.respuestas[i] === MAX_VALOR ? 1 : 0), 0);
+    const perfilOrdenado = () => Object.entries(estado.perfil || {}).sort((a, b) =>
+      b[1] - a[1] || encantas(b[0]) - encantas(a[0]) || (b[0] === estado.preferida) - (a[0] === estado.preferida));
+    const ordenAreas = () => perfilOrdenado().map(([t]) => t);
+    const situacionLimpia = () => Object.fromEntries(Object.entries(estado.situacion || {}).filter(([c, v]) => SITUACION[c]?.opciones.some(([x]) => x === v)));
+    const contexto = (n) => ({ intercambio: n, total: TOTAL, edad: edad(), anio: new Date().getFullYear(),
+      perfil: perfilOrdenado().map(([tipo, pct]) => ({ tipo, pct })), situacion: situacionLimpia() });
+    const alumnoDatos = () => ({ nombre: [datosUsuario?.nombres, datosUsuario?.apellidos].filter(Boolean).join(' ') || usuario?.displayName || '', curso: datosUsuario?.curso || '' });
+    async function asegurarBanco() {
+      if (!banco) { try { banco = await cargarBanco(URL_BANCO); } catch (e) { console.warn('No se pudo leer opciones.json', e); } }
+      return banco;
+    }
 
     // ---------- Progreso en Firebase ----------
     async function guardarProgreso(score, status = 'in_progress', planVocacional = null) {
@@ -286,17 +356,25 @@
     }
 
     // =====================================================================
-    // 1) AUTOTEST
+    // 1) AUTOTEST Y SITUACIÓN
     // =====================================================================
     function pintarTest() {
       $('items').innerHTML = ITEMS.map(([, frase], i) => `
         <div class="item${estado.respuestas[i] !== null ? ' respondido' : ''}" data-i="${i}">
           <p><b>${i + 1}.</b> ${esc(frase)}</p>
-          <div class="opciones">${VALORES.map(([t, v]) => `<button class="opc${estado.respuestas[i] === v ? ' sel' : ''}" data-i="${i}" data-v="${v}">${t}</button>`).join('')}</div>
+          <div class="opciones" role="group" aria-label="Frase ${i + 1}">${VALORES.map(([t, v]) => `<button class="opc${estado.respuestas[i] === v ? ' sel' : ''}" data-i="${i}" data-v="${v}" aria-pressed="${estado.respuestas[i] === v}">${t}</button>`).join('')}</div>
         </div>`).join('');
       const faltan = estado.respuestas.filter((r) => r === null).length;
       $('faltanItems').textContent = faltan ? `Te faltan ${faltan} frase${faltan > 1 ? 's' : ''}.` : '¡Listo! Ya podés ver tu perfil.';
       $('btnPerfil').disabled = faltan > 0;
+      pintarSituacion();
+    }
+    function pintarSituacion() {
+      $('situacion').innerHTML = `<h2>Tu situación <span class="nota">(opcional)</span></h2>
+        <p class="nota" style="font-weight:400">Sirve para buscar opciones posibles para tu vida de hoy y para que el orientador no te lo tenga que preguntar. Queda solo en este dispositivo: no se guarda en tu ficha. Tocá de nuevo una respuesta para borrarla.</p>
+        ${Object.entries(SITUACION).map(([campo, q]) => `
+          <p>${esc(q.pregunta)}</p>
+          <div class="opciones" role="group" aria-label="${esc(q.pregunta)}">${q.opciones.map(([v, t]) => `<button class="opc${estado.situacion[campo] === v ? ' sel' : ''}" data-campo="${campo}" data-valor="${v}" aria-pressed="${estado.situacion[campo] === v}">${esc(t)}</button>`).join('')}</div>`).join('')}`;
     }
     $('items').addEventListener('click', (e) => {
       const b = e.target.closest('.opc');
@@ -305,11 +383,21 @@
       guardarLocal();
       pintarTest();
     });
+    $('situacion').addEventListener('click', (e) => {
+      const b = e.target.closest('.opc');
+      if (!b) return;
+      const { campo, valor } = b.dataset;
+      if (estado.situacion[campo] === valor) delete estado.situacion[campo];
+      else estado.situacion[campo] = valor;
+      guardarLocal();
+      pintarSituacion();
+      if (estado.perfil && $('resultadoTest').innerHTML) pintarSugeridas();
+    });
     function calcularPerfil() {
       const p = {};
       Object.keys(AREAS).forEach((t) => {
         const pts = ITEMS.map(([tt], i) => (tt === t ? estado.respuestas[i] : null)).filter((v) => v !== null);
-        p[t] = Math.round((pts.reduce((a, b) => a + b, 0) / (pts.length * 2)) * 100);
+        p[t] = Math.round((pts.reduce((a, b) => a + b, 0) / (pts.length * MAX_VALOR)) * 100);
       });
       return p;
     }
@@ -317,22 +405,58 @@
       return perfilOrdenado().map(([t, pct]) => `
         <div class="perfil-fila"><span>${AREAS[t].nombre}</span><div class="perfil-barra"><div style="width:${pct}%"></div></div><span>${pct}%</span></div>`).join('');
     }
+    // Empate en el segundo lugar: la persona elige cuál la representa más
+    function empatadas() {
+      const orden = perfilOrdenado();
+      if (orden.length < 3) return [];
+      const [, segunda] = orden;
+      const iguales = orden.filter(([t, pct]) => pct === segunda[1] && encantas(t) === encantas(segunda[0]));
+      return iguales.length > 1 && orden[2][1] === segunda[1] && encantas(orden[2][0]) === encantas(segunda[0]) ? iguales.map(([t]) => t) : [];
+    }
     function pintarResultado() {
       const top = perfilOrdenado().slice(0, 2);
+      const empate = empatadas();
       $('resultadoTest').innerHTML = `
         <div class="panel">
           <h2>Tu perfil de intereses</h2>
           ${htmlPerfil()}
+          ${empate.length ? `<div class="empate" id="empate"><b>Hay un empate.</b> ¿Cuál de estas áreas te representa más?<br>${empate.map((t) => `<button class="opc" data-t="${t}">${AREAS[t].nombre}</button>`).join('')}</div>` : ''}
           <h3>Lo que más te atrae</h3>
           ${top.map(([t]) => `<div class="area"><b>${AREAS[t].nombre}.</b> ${AREAS[t].desc}<br><span class="nota">Por ejemplo: ${AREAS[t].ejemplos}.</span></div>`).join('')}
+          <h3>Opciones de Tucumán que te pueden encajar</h3>
+          <div id="sugeridas"><p class="nota">Buscando...</p></div>
           <p class="nota">Es un punto de partida, no un destino: en la conversación lo vas a revisar con el orientador.</p>
           <div style="text-align:center;margin-top:10px"><button class="btn" id="btnEmpezar">Empezar la conversación</button></div>
         </div>`;
       $('btnEmpezar').onclick = empezarChat;
+      $('empate')?.addEventListener('click', (e) => {
+        const b = e.target.closest('.opc');
+        if (!b) return;
+        estado.preferida = b.dataset.t;
+        guardarLocal();
+        pintarResultado();
+      });
+      pintarSugeridas();
       $('resultadoTest').scrollIntoView({ behavior: 'smooth' });
+    }
+    function htmlSugerida({ o, razones, avisos }) {
+      return `<div class="sugerida">
+        <b>${esc(o.nombre)}</b><span class="ruta">${esc(RUTAS[o.ruta] || '')}</span>
+        <div class="nota">${esc(o.duracion)} · ${esc(o.costo)}</div>
+        ${razones.length ? `<div class="razon">${razones.map(esc).join(' · ')}</div>` : ''}
+        ${avisos.length ? `<div class="aviso-op">${avisos.map(esc).join(' · ')}</div>` : ''}
+      </div>`;
+    }
+    async function pintarSugeridas() {
+      const b = await asegurarBanco();
+      if (!$('sugeridas')) return;
+      if (!b) { $('sugeridas').innerHTML = '<p class="nota">No se pudieron cargar las opciones.</p>'; return; }
+      $('sugeridas').innerHTML = sugerencias(b, estado.perfil, situacionLimpia(), 3, ordenAreas()).map(htmlSugerida).join('') +
+        `<p class="nota"><a href="${URL_EXPLORADOR}#explorar" style="color:#c4b5fd">Ver y filtrar todas las opciones</a></p>`;
     }
     $('btnPerfil').addEventListener('click', () => {
       estado.perfil = calcularPerfil();
+      estado.preferida = null;
       guardarLocal();
       pintarResultado();
     });
@@ -343,9 +467,11 @@
     function saludo() {
       const nombre = nombreAlumna();
       const top = perfilOrdenado().slice(0, 2).map(([t]) => `<strong>${AREAS[t].nombre.toLowerCase()}</strong>`);
+      const sit = Object.keys(situacionLimpia()).length ? 'Ya tengo en cuenta lo que marcaste de tu situación, así que no te lo voy a volver a preguntar.<br><br>' : '';
       return `¡Hola${nombre ? `, <strong>${esc(nombre)}</strong>` : ''}! Qué bueno que estés acá. 🎯<br><br>` +
-        `Según tu autotest, lo que más te atrae es ${top.join(' y ')}. Lo vamos a ir viendo juntos en <strong>10 mensajes</strong>: ` +
+        `Según tu autotest, lo que más te atrae es ${top.join(' y ')}. Lo vamos a ir viendo en <strong>10 mensajes</strong>: ` +
         `lo que te apasiona, tus fortalezas, lo que valorás y, al final, tu camino con opciones <strong>gratuitas de Tucumán</strong>.<br><br>` +
+        sit +
         `No hay respuestas correctas, y si en algún momento tenés que trabajar mientras estudiás, también hay caminos para eso.<br><br>` +
         `Para empezar: <strong>¿qué actividad hacés (o harías) sin que nadie te obligue, y en la que se te pasa el tiempo volando?</strong>`;
     }
@@ -378,6 +504,7 @@
       const terminado = estado.intercambios >= TOTAL && estado.mensajes.at(-1)?.rol === 'orientador';
       $('entrada').hidden = terminado;
       $('cierre').hidden = !terminado;
+      if (terminado) pintarEjercicio();
       requestAnimationFrame(() => { $('scrollChat').scrollTop = $('scrollChat').scrollHeight; });
     }
     function abrirChat() {
@@ -441,40 +568,90 @@
     }
 
     // =====================================================================
+    // 2 bis) EJERCICIO «¿SITUACIÓN O EXCUSA?» (antes de armar la ficha)
+    // =====================================================================
+    function pintarEjercicio() {
+      const ex = estado.excusa;
+      const faltan = ex.clasif.filter((c) => c === null).length;
+      $('ejercicio').innerHTML = `
+        <h3 style="margin-top:4px">Antes de tu plan: ¿situación o excusa?</h3>
+        <p style="text-align:left">Sartre decía que <strong>«estamos condenados a ser libres»</strong>: siempre elegimos, aunque sea dentro de una situación. La <strong>situación</strong> (lo que de verdad te limita) se tiene en cuenta; la <strong>excusa</strong> (lo que te decís para no intentarlo) se revisa. Marcá cada frase.</p>
+        ${FRASES_SARTRE.map(([frase, ok, devolucion], i) => {
+          const marcada = ex.clasif[i];
+          return `<div class="frase" data-i="${i}">
+            <div>«${esc(frase)}»</div>
+            <button class="opc${marcada === 'situacion' ? ' sel' : ''}" data-i="${i}" data-v="situacion" aria-pressed="${marcada === 'situacion'}">Situación</button>
+            <button class="opc${marcada === 'excusa' ? ' sel' : ''}" data-i="${i}" data-v="excusa" aria-pressed="${marcada === 'excusa'}">Excusa</button>
+            ${marcada ? `<div class="devolucion ${marcada === ok ? 'bien' : 'revisar'}">${marcada === ok ? 'Bien.' : 'Pensalo de nuevo.'} ${esc(devolucion)}</div>` : ''}
+          </div>`;
+        }).join('')}
+        <label class="campo" for="exFrase">Ahora vos (opcional): ¿hay alguna frase que a veces te decís?</label>
+        <textarea class="campo-texto" id="exFrase" maxlength="200" placeholder="Por ejemplo: «Soy mala/o para los números»">${esc(ex.frase)}</textarea>
+        <label class="campo" for="exRevision">¿Cómo la podés decir de otra manera, sin engañarte?</label>
+        <textarea class="campo-texto" id="exRevision" maxlength="200" placeholder="Por ejemplo: «Los números me cuestan, así que voy a buscar apoyo»">${esc(ex.revision)}</textarea>
+        <p class="nota" style="text-align:left">Si la escribís, queda en tu ficha (la puede ver tu profe).</p>
+        <p class="nota" id="faltanFrases">${faltan ? `Marcá las ${faltan} frase${faltan > 1 ? 's' : ''} que faltan para armar tu plan.` : ''}</p>`;
+      $('btnArmarPlan').disabled = faltan > 0;
+      $('exFrase').oninput = () => { estado.excusa.frase = $('exFrase').value.slice(0, 200); guardarLocal(); };
+      $('exRevision').oninput = () => { estado.excusa.revision = $('exRevision').value.slice(0, 200); guardarLocal(); };
+    }
+    $('ejercicio').addEventListener('click', (e) => {
+      const b = e.target.closest('.opc');
+      if (!b) return;
+      estado.excusa.clasif[+b.dataset.i] = b.dataset.v;
+      guardarLocal();
+      pintarEjercicio();
+    });
+
+    // =====================================================================
     // 3) FICHA «MI PLAN»
     // =====================================================================
-    function planDeRespaldo() {
-      // Si la IA no pudo armar la ficha (o la función todavía no se actualizó)
+    async function planDeRespaldo() {
+      // Si la IA no pudo armar la ficha (o la función todavía no se actualizó): opciones del banco
       const top = perfilOrdenado().slice(0, 3).map(([t]) => AREAS[t].nombre);
       const sintesis = [...estado.mensajes].reverse().filter((m) => m.rol === 'orientador').slice(0, 2).reverse().map((m) => textoPlano(m.texto));
+      const b = await asegurarBanco();
+      const sug = b ? sugerencias(b, estado.perfil, situacionLimpia(), 3, ordenAreas()) : [];
+      const opciones = sug.map(({ o, razones }) => ({
+        id: o.id, titulo: o.nombre, institucion: o.nombre, ruta: o.ruta, duracion: o.duracion,
+        porque: razones.length ? `${razones.join('. ')}.` : 'Es una de las opciones del mapa de Tucumán que se acercan a tu perfil.',
+        primerPaso: 'Averiguar la inscripción en su sitio oficial',
+      }));
+      const pasos = [{ cuando: 'Esta semana', que: 'Leer las opciones de esta ficha y contarle tu plan a una persona de confianza' },
+        ...sug.map(({ o }) => ({ cuando: textoInscripcion(proximaInscripcion(o.meses)) || 'Durante el año', que: `Averiguar la inscripción: ${o.nombre}` }))];
       return {
-        resumen: `Tus intereses principales son: ${top.join(', ')}. Abajo está la síntesis que te dio el orientador.`,
-        intereses: top, fortalezas: [], valores: [], opciones: [], pasos: [], becas: [],
+        resumen: `Tus intereses principales son: ${top.join(', ')}. Abajo están las opciones del mapa de Tucumán que mejor se acercan y la síntesis que te dio el orientador.`,
+        intereses: top, fortalezas: [], valores: [], opciones, pasos, becas: [],
         pregunta: '¿Qué tendría que pasar para que, dentro de cinco años, sientas que elegiste bien?',
-        sintesis,
+        sintesis, respaldo: true,
       };
     }
     $('btnArmarPlan').addEventListener('click', armarPlan);
     async function armarPlan() {
       $('btnArmarPlan').disabled = true;
       $('estadoPlan').textContent = 'Armando tu plan (puede tardar hasta un minuto)...';
+      const ex = estado.excusa;
+      const frase = ex.frase.trim().slice(0, 200);
+      const revision = ex.revision.trim().slice(0, 200);
       let plan = null;
       try {
         const historial = estado.mensajes.map((m) => ({ role: m.rol === 'orientador' ? 'assistant' : 'user', content: m.texto }));
         const r = await chatFilosofo({
           filosofo: 'orientador_vocacional', modo: 'plan',
-          mensaje: 'Armá mi ficha «Mi plan» con todo lo que conversamos.',
+          mensaje: 'Armá mi ficha «Mi plan» con todo lo que conversamos.' +
+            (frase ? ` En el ejercicio «¿situación o excusa?» escribí esta frase que a veces me digo: «${frase}»${revision ? ` y la reformulé así: «${revision}»` : ''}.` : ''),
           historial, contexto: contexto(TOTAL),
         });
         plan = r.data?.plan && Array.isArray(r.data.plan.opciones) ? r.data.plan : null;
       } catch (e) { console.warn('No se pudo armar el plan con la IA', e); }
-      if (!plan) plan = planDeRespaldo();
+      if (!plan) plan = await planDeRespaldo();
       plan.fecha = new Date().toISOString().slice(0, 10);
       plan.perfil = estado.perfil;
+      plan.hechos = (plan.pasos || []).map(() => false);
+      if (frase) plan.excusa = { frase, revision };
       estado.plan = plan;
       guardarLocal();
-      const alumno = { nombre: [datosUsuario?.nombres, datosUsuario?.apellidos].filter(Boolean).join(' ') || usuario?.displayName || '', curso: datosUsuario?.curso || '' };
-      await guardarProgreso(100, 'completed', { ...plan, alumno });
+      await guardarProgreso(100, 'completed', { ...plan, alumno: alumnoDatos() });
       $('btnArmarPlan').disabled = false;
       $('estadoPlan').textContent = '';
       pintarPlan(plan);
@@ -482,11 +659,33 @@
     function lista(titulo, items) {
       return items?.length ? `<div><h3>${titulo}</h3><div class="chips">${items.map((x) => `<span>${esc(x)}</span>`).join('')}</div></div>` : '';
     }
-    function pintarPlan(plan, desdeFirebase = false) {
+    // Datos del banco para cada opción de la ficha (inscripción, próxima fecha, enlace al explorador)
+    function datosBanco(o) {
+      const b = banco ? buscarOpcion(banco, o) : null;
+      return b ? { banco: b, proxima: proximaInscripcion(b.meses) } : null;
+    }
+    function recordatorios(plan) {
+      const lista = [];
+      (plan.opciones || []).forEach((o) => {
+        const d = datosBanco(o);
+        const fecha = d && fechaRecordatorio(d.proxima);
+        if (fecha) lista.push({ id: d.banco.id, fecha, titulo: `Inscripción: ${o.titulo}`, descripcion: `${d.banco.nombre}. ${d.banco.inscripcion}. Contacto: ${d.banco.contacto}. Confirmá las fechas en el sitio oficial.` });
+      });
+      const quiereProgresar = (plan.becas || []).some((x) => /progresar/i.test(x));
+      const progresar = banco?.becas?.find((x) => x.id === 'progresar');
+      const fecha = progresar && quiereProgresar && fechaRecordatorio(proximaInscripcion(progresar.meses));
+      if (fecha) lista.push({ id: 'progresar', fecha, titulo: 'Beca Progresar: averiguar la inscripción', descripcion: `${progresar.inscripcion}. ${progresar.requisitos}.` });
+      return lista;
+    }
+    let temporizadorHechos = null;
+    function pintarPlan(plan) {
       const nombre = [datosUsuario?.nombres, datosUsuario?.apellidos].filter(Boolean).join(' ');
       const perfil = plan.perfil || estado.perfil;
       const perfilHtml = perfil ? Object.entries(perfil).sort((a, b) => b[1] - a[1]).map(([t, pct]) => `
-        <div class="perfil-fila"><span>${AREAS[t]?.nombre || t}</span><div class="perfil-barra"><div style="width:${pct}%"></div></div><span>${pct}%</span></div>`).join('') : '';
+        <div class="perfil-fila"><span>${AREAS[t]?.nombre || esc(t)}</span><div class="perfil-barra"><div style="width:${Math.max(0, Math.min(100, Number(pct) || 0))}%"></div></div><span>${esc(pct)}%</span></div>`).join('') : '';
+      if (!Array.isArray(plan.hechos) || plan.hechos.length !== (plan.pasos || []).length) plan.hechos = (plan.pasos || []).map((_, i) => !!plan.hechos?.[i]);
+      const hechos = plan.hechos.filter(Boolean).length;
+      const recs = recordatorios(plan);
       $('ficha').innerHTML = `
         <div class="panel">
           <div class="ficha-cab">
@@ -501,21 +700,32 @@
         </div>
         ${perfilHtml ? `<div class="panel"><h3 style="margin-top:0">Tu autotest de intereses</h3>${perfilHtml}</div>` : ''}
         ${plan.opciones?.length ? `<div class="panel"><h3 style="margin-top:0">Opciones que mejor te encajan</h3>
-          ${plan.opciones.map((o, i) => `<div class="opcion">
+          ${plan.opciones.map((o, i) => {
+            const d = datosBanco(o);
+            return `<div class="opcion">
             <b>${i + 1}. ${esc(o.titulo)}</b>${RUTAS[o.ruta] ? `<span class="ruta">${RUTAS[o.ruta]}</span>` : ''}
             <div class="inst">${esc(o.institucion)}${o.duracion ? ` · ${esc(o.duracion)}` : ''}</div>
             ${o.porque ? `<p style="margin:6px 0">${esc(o.porque)}</p>` : ''}
             ${o.primerPaso ? `<div><b>Primer paso:</b> ${esc(o.primerPaso)}</div>` : ''}
-          </div>`).join('')}</div>` : ''}
+            ${d ? `<div style="margin-top:6px"><b>Inscripción:</b> ${esc(d.banco.inscripcion)}${d.proxima ? `<br><b>Próxima fecha probable:</b> ${esc(textoInscripcion(d.proxima))}` : ''}<br><span class="nota">Contacto: ${esc(d.banco.contacto)}</span>
+              <span class="no-imprimir"> · <a href="${URL_EXPLORADOR}?op=${encodeURIComponent(d.banco.id)}#explorar" style="color:#c4b5fd">Ver en el mapa</a></span></div>` : ''}
+          </div>`;
+          }).join('')}</div>` : ''}
         ${plan.sintesis?.length ? `<div class="panel"><h3 style="margin-top:0">Síntesis del orientador</h3>${plan.sintesis.map((t) => `<p style="white-space:pre-wrap">${esc(t)}</p>`).join('')}</div>` : ''}
-        ${plan.pasos?.length ? `<div class="panel"><h3 style="margin-top:0">Próximos pasos</h3><ul class="pasos">${plan.pasos.map((p) => `<li><b>${esc(p.cuando)}</b><span>${esc(p.que)}</span></li>`).join('')}</ul></div>` : ''}
+        ${plan.pasos?.length ? `<div class="panel"><h3 style="margin-top:0">Próximos pasos <span class="nota" id="cuentaHechos">(${hechos} de ${plan.pasos.length} hechos)</span></h3>
+          <p class="nota no-imprimir">Tildá cada paso cuando lo hagas: queda guardado.</p>
+          <ul class="pasos">${plan.pasos.map((p, i) => `<li class="${plan.hechos[i] ? 'hecho' : ''}"><b>${esc(p.cuando)}</b><label><input type="checkbox" data-paso="${i}"${plan.hechos[i] ? ' checked' : ''}><span>${esc(p.que)}</span></label></li>`).join('')}</ul>
+          ${recs.length ? `<div class="no-imprimir" style="margin-top:12px"><button class="btn btn-sec" id="btnCalendario">Agregar recordatorios al calendario</button>
+            <p class="nota">Baja un archivo con ${recs.length} recordatorio${recs.length > 1 ? 's' : ''} (${recs.map((r) => esc(r.titulo)).join('; ')}). Abrilo en el celular para sumarlos a tu calendario.</p></div>` : ''}
+        </div>` : ''}
         ${plan.becas?.length ? `<div class="panel"><h3 style="margin-top:0">Becas que te pueden servir</h3><ul>${plan.becas.map((b) => `<li>${esc(b)}</li>`).join('')}</ul></div>` : ''}
+        ${plan.excusa?.frase ? `<div class="panel"><h3 style="margin-top:0">¿Situación o excusa?</h3><p>Lo que a veces me digo: «${esc(plan.excusa.frase)}»</p>${plan.excusa.revision ? `<p>Lo que me digo ahora: <strong>«${esc(plan.excusa.revision)}»</strong></p>` : ''}</div>` : ''}
         ${plan.pregunta ? `<div class="panel"><h3 style="margin-top:0">Para seguir pensando</h3><p class="pregunta">${esc(plan.pregunta)}</p></div>` : ''}
         <div class="aviso">Las fechas y los requisitos cambian cada año: confirmalos siempre en el sitio oficial de cada institución. En la página de la orientación están los contactos.</div>
         <div class="panel no-imprimir" style="text-align:center">
           <div class="acciones" style="justify-content:center">
-            <a class="btn" href="../themes/orientacion_vocacional/content.html#mapa">Ver todas las opciones de Tucumán</a>
-            ${estado.mensajes.length && !desdeFirebase ? '<button class="btn btn-sec" id="btnVerChat">Ver la conversación</button>' : ''}
+            <a class="btn" href="${URL_EXPLORADOR}#explorar">Ver todas las opciones de Tucumán</a>
+            ${estado.mensajes.length ? '<button class="btn btn-sec" id="btnVerChat">Ver la conversación</button>' : ''}
             <button class="btn btn-sec" id="btnDeNuevo">Hacer la orientación de nuevo</button>
           </div>
         </div>`;
@@ -525,7 +735,19 @@
       $('subtitulo').textContent = 'Tu plan';
       $('btnImprimir').onclick = () => window.print();
       $('btnCopiarPlan').onclick = () => copiar(textoDelPlan(plan));
+      if ($('btnCalendario')) $('btnCalendario').onclick = () => { descargarArchivo('mi_plan_vocacional.ics', archivoIcs(recordatorios(plan))); avisar('Recordatorios descargados'); };
       if ($('btnVerChat')) $('btnVerChat').onclick = () => { mostrar('pantallaChat'); pintarMensajes(); };
+      $('ficha').querySelectorAll('input[data-paso]').forEach((c) => {
+        c.onchange = () => {
+          plan.hechos[+c.dataset.paso] = c.checked;
+          c.closest('li').classList.toggle('hecho', c.checked);
+          $('cuentaHechos').textContent = `(${plan.hechos.filter(Boolean).length} de ${plan.pasos.length} hechos)`;
+          estado.plan = plan;
+          guardarLocal();
+          clearTimeout(temporizadorHechos);
+          temporizadorHechos = setTimeout(() => guardarProgreso(100, 'completed', { ...plan, alumno: plan.alumno || alumnoDatos() }), 1200);
+        };
+      });
       $('btnDeNuevo').onclick = () => {
         if (!confirm('¿Empezar de nuevo? Tu plan anterior queda guardado hasta que armes uno nuevo.')) return;
         borrarLocal();
@@ -541,10 +763,18 @@
       const l = ['MI PLAN - Orientación Vocacional', p.fecha || '', '', p.resumen || ''];
       const sec = (t, xs) => { if (xs?.length) l.push('', t + ':', ...xs.map((x) => `- ${x}`)); };
       sec('Lo que me apasiona', p.intereses); sec('Mis fortalezas', p.fortalezas); sec('Lo que valoro', p.valores);
-      if (p.opciones?.length) { l.push('', 'Opciones:'); p.opciones.forEach((o, i) => l.push(`${i + 1}. ${o.titulo} (${o.institucion}${o.duracion ? ', ' + o.duracion : ''})`, `   ${o.porque || ''}`, `   Primer paso: ${o.primerPaso || ''}`)); }
+      if (p.opciones?.length) {
+        l.push('', 'Opciones:');
+        p.opciones.forEach((o, i) => {
+          const d = datosBanco(o);
+          l.push(`${i + 1}. ${o.titulo} (${o.institucion}${o.duracion ? ', ' + o.duracion : ''})`, `   ${o.porque || ''}`, `   Primer paso: ${o.primerPaso || ''}`);
+          if (d) l.push(`   Inscripción: ${d.banco.inscripcion}`, `   Contacto: ${d.banco.contacto}`);
+        });
+      }
       if (p.sintesis?.length) l.push('', 'Síntesis del orientador:', ...p.sintesis);
-      if (p.pasos?.length) { l.push('', 'Próximos pasos:'); p.pasos.forEach((x) => l.push(`- ${x.cuando}: ${x.que}`)); }
+      if (p.pasos?.length) { l.push('', 'Próximos pasos:'); p.pasos.forEach((x, i) => l.push(`[${p.hechos?.[i] ? 'x' : ' '}] ${x.cuando}: ${x.que}`)); }
       sec('Becas', p.becas);
+      if (p.excusa?.frase) l.push('', `¿Situación o excusa? Lo que a veces me digo: «${p.excusa.frase}»${p.excusa.revision ? `. Lo que me digo ahora: «${p.excusa.revision}»` : ''}`);
       if (p.pregunta) l.push('', 'Para seguir pensando: ' + p.pregunta);
       return l.join('\n');
     }
@@ -565,6 +795,7 @@
         if (await isCurrentUserAdmin()) $('btnDocente').hidden = false;
       }
       estado = leerLocal() || nuevoEstado();
+      await asegurarBanco();
       pintarTest();
       pintarBarra();
       if (!user) {
@@ -573,12 +804,12 @@
       }
       if (estado.plan) return pintarPlan(estado.plan);
       if (estado.perfil && estado.mensajes.length) return abrirChat();
-      // Otro dispositivo: si ya tiene una ficha guardada en Firebase, se la muestra
+      // Otro dispositivo: si ya tiene una ficha guardada en Firebase, se la muestra (y los pasos tildados se siguen guardando)
       if (user && !estado.perfil && !estado.respuestas.some((r) => r !== null)) {
         try {
           const s = await getDoc(doc(db, 'progreso_temas', `${user.uid}_${MODULO}_dialogo`));
           const plan = s.exists() ? s.data().planVocacional : null;
-          if (plan?.resumen) return pintarPlan(plan, true);
+          if (plan?.resumen) { estado.plan = plan; return pintarPlan(plan); }
         } catch (e) { console.warn('No se pudo leer el plan guardado', e); }
       }
       mostrar('pantallaTest');
