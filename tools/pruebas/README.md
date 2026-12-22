@@ -66,6 +66,8 @@ cd functions && npm ci && cd ..
 cd tools/pruebas && npm install && cd ../..     # instala firebase-tools (emulador; usa Java)
 ```
 
+`firebase-tools` queda en la **15** (desde el 2026-12-22, con `firebase-functions` 7 en `functions/`): la 13 ya no sirve porque su emulador llama a `functions.config()`, que la versión 7 eliminó (las funciones no cargan y `registro_completo` falla por tiempo agotado); la 16 exige **Java 25** para el emulador, y la 15 anda con Java 21 o más.
+
 **En la PC (Windows, Git Bash):** instalar Node 22. Después, dentro de `tools/pruebas`:
 
 ```
@@ -74,7 +76,7 @@ npm install playwright@1.56.1
 npx playwright install chromium
 ```
 
-(Para el examen también: `cd functions && npm ci`, y Java para el emulador.)
+(Para el examen también: `cd functions && npm ci`, y Java 21 o más para el emulador.)
 
 ## Cómo correr el examen
 
