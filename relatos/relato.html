@@ -5,11 +5,14 @@ Muestra un relato (mito, cuento o anécdota) en versión propia y, al final, lo 
 «Lo que nos enseña», una frase para llevarte y de dónde viene la historia.
 Lectura distendida: no hay preguntas, puntaje ni progreso, no pide sesión y no usa Firebase.
 El contenido está en relatos/relatos.js. Se abre con ?r=<id> (giges, midas, diogenes);
-sin ?r (o con uno que no existe) muestra la lista de relatos.
+sin ?r (o con uno que no existe) muestra la lista de relatos, agrupada por categoría.
 Botones para agrandar o achicar la letra (se recuerda en este dispositivo) y para volver a la app.
 
 Versiones:
 v1.0.0 — 2026-12-23 — Prototipo con Giges, Midas y Diógenes.
+v1.1.0 — 2026-12-23 — 15 relatos: la lista se agrupa por categoría (Mitos, Leyendas, Parábolas
+                      y fábulas, Cuentos, Anécdotas de filósofos); al final, «Seguí leyendo» con los
+                      3 relatos siguientes y «Ver todos los relatos»; autor de la frase si es una cita.
 '''
 -->
 <!doctype html>
@@ -57,6 +60,9 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
 .frase{margin:28px 0 8px;padding:22px 18px;background:var(--papel2);border-radius:14px;text-align:center}
 .frase .etiqueta{font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--suave)}
 .frase blockquote{margin:8px 0 0;font-family:Lora,Georgia,serif;font-style:italic;font-size:1.35rem;line-height:1.4}
+.frase .autor{margin-top:6px;font-size:.9rem;color:var(--suave)}
+.categoria{font-family:Lora,Georgia,serif;font-size:1.2rem;margin:26px 0 10px;color:var(--dorado);text-align:left}
+.ver-todos{margin-top:16px}
 .fuente{font-size:.82rem;color:var(--suave);text-align:center;margin:18px 0 0}
 .otros{margin-top:36px;padding-top:20px;border-top:1px solid var(--linea);text-align:center}
 .otros h2{font-size:1.15rem}
@@ -88,7 +94,7 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
 
 <script src="relatos.js"></script>
 <script>
-/* relato.html v1.0.0 (2026-12-23) — arma la página con textContent (sin HTML desde los datos). */
+/* relato.html v1.1.0 (2026-12-23) — arma la página con textContent (sin HTML desde los datos). */
 (function () {
   const main = document.getElementById('contenido');
   const el = (tag, clase, texto) => {
@@ -137,9 +143,16 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
     portada.appendChild(el('p', 'sub', 'Mitos, cuentos y anécdotas que enseñan a vivir mejor'));
     main.appendChild(portada);
     main.appendChild(el('p', 'intro', 'Elegí una historia y leela con calma. No hay preguntas ni notas: solo el relato y lo que nos enseña.'));
-    const lista = el('div', 'lista');
-    RELATOS.forEach((r) => lista.appendChild(tarjeta(r)));
-    main.appendChild(lista);
+    // Agrupada por categoría, en este orden (las que no estén en la lista van al final)
+    const ORDEN = ['Mitos', 'Leyendas', 'Parábolas y fábulas', 'Cuentos', 'Anécdotas de filósofos'];
+    const categorias = [...new Set(RELATOS.map((r) => r.categoria || 'Otros'))]
+      .sort((a, b) => (ORDEN.indexOf(a) + 1 || 99) - (ORDEN.indexOf(b) + 1 || 99));
+    categorias.forEach((c) => {
+      main.appendChild(el('h2', 'categoria', c));
+      const lista = el('div', 'lista');
+      RELATOS.filter((r) => (r.categoria || 'Otros') === c).forEach((r) => lista.appendChild(tarjeta(r)));
+      main.appendChild(lista);
+    });
     return;
   }
 
@@ -176,15 +189,20 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
   const frase = el('div', 'frase');
   frase.appendChild(el('div', 'etiqueta', 'Para llevarte'));
   frase.appendChild(el('blockquote', null, '«' + relato.frase + '»'));
+  if (relato.autorFrase) frase.appendChild(el('div', 'autor', relato.autorFrase));
   main.appendChild(frase);
   main.appendChild(el('p', 'fuente', relato.fuente));
 
-  // ---- Otros relatos ----
+  // ---- Seguí leyendo: los 3 relatos siguientes (vuelve al principio) y la lista completa ----
   const otros = el('section', 'otros');
-  otros.appendChild(el('h2', null, 'Otros relatos'));
+  otros.appendChild(el('h2', null, 'Seguí leyendo'));
   const l2 = el('div', 'lista');
-  RELATOS.filter((r) => r.id !== relato.id).forEach((r) => l2.appendChild(tarjeta(r)));
+  const pos = RELATOS.indexOf(relato);
+  for (let i = 1; i <= Math.min(3, RELATOS.length - 1); i++) l2.appendChild(tarjeta(RELATOS[(pos + i) % RELATOS.length]));
   otros.appendChild(l2);
+  const todos = el('a', 'btn ver-todos', 'Ver todos los relatos');
+  todos.href = 'relato.html';
+  otros.appendChild(todos);
   main.appendChild(otros);
 
   // ---- Barra de avance de lectura ----

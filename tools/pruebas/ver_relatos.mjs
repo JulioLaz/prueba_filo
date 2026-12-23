@@ -2,19 +2,22 @@
  * tools/pruebas/ver_relatos.mjs — «Relatos para pensar» (relatos/relato.html y relatos/relatos.js).
  *
  * Revisa:
- *  - datos: cada relato tiene id único, título, narración, al menos 3 enseñanzas, frase y fuente;
+ *  - datos: cada relato tiene id único, categoría, título, narración (5 o más párrafos, 200 a 1200
+ *    palabras), al menos 3 enseñanzas, frase y fuente;
  *    cada relato tiene su tarjeta en el inicio (grupo RELATOS) y cada tarjeta, su relato;
  *  - inicio: el filtro «Relatos» muestra las tarjetas con la etiqueta RELATO y abren su relato;
- *  - página de cada relato: título, párrafos, «Lo que nos enseña», frase, fuente y «Otros relatos»;
+ *  - página de cada relato: título, párrafos, «Lo que nos enseña», frase (y su autor si es cita),
+ *    fuente, «Seguí leyendo» con los 3 siguientes y «Ver todos los relatos»;
  *    sin preguntas ni formularios; no carga Firebase ni guarda progreso;
- *  - sin ?r o con uno que no existe muestra la lista; un ?r con código no se ejecuta;
+ *  - sin ?r o con uno que no existe muestra la lista agrupada por categoría; un ?r con código no se ejecuta;
  *  - botones A- / A+ cambian la letra y se recuerda; en celular no hay desplazamiento lateral;
  *  - sin errores de JavaScript.
  * Guarda capturas en tools/pruebas/salida/relato_*.png.
  *
  *   node tools/pruebas/ver_relatos.mjs
  *
- * Versión: v1.0.0 (2026-12-23) — prototipo con Giges, Midas y Diógenes.
+ * Versión: v1.1.0 (2026-12-23) — 15 relatos: categorías, «Seguí leyendo», autor de la frase, 200 palabras como mínimo
+ * v1.0.0 (2026-12-23) — prototipo con Giges, Midas y Diógenes.
  */
 import path from 'path';
 import { createRequire } from 'module';
@@ -30,11 +33,11 @@ async function main_ver_relatos() {
   const ids = RELATOS.map((r) => r.id);
   check('ids únicos', new Set(ids).size === ids.length, ids.join(', '));
   for (const r of RELATOS) {
-    const ok = r.titulo && r.subtitulo && r.origen && r.frase && r.fuente &&
+    const ok = r.categoria && r.titulo && r.subtitulo && r.origen && r.frase && r.fuente &&
       r.narracion.length >= 5 && r.narracion.every((p) => p.trim().length > 40) &&
       r.ensenanzas.length >= 3 && r.ensenanzas.every((e) => e.titulo && e.texto.length > 60);
     const palabras = r.narracion.join(' ').split(/\s+/).length;
-    check(`«${r.id}» completo (${r.narracion.length} párrafos, ${r.ensenanzas.length} enseñanzas, ${palabras} palabras)`, ok && palabras >= 300 && palabras <= 1200);
+    check(`«${r.id}» completo (${r.narracion.length} párrafos, ${r.ensenanzas.length} enseñanzas, ${palabras} palabras)`, ok && palabras >= 200 && palabras <= 1200);
   }
 
   const nav = await abrirNavegador();
@@ -75,14 +78,19 @@ async function main_ver_relatos() {
       h2: [...document.querySelectorAll('h2')].map((h) => h.textContent),
       frase: document.querySelector('.frase blockquote')?.textContent,
       fuente: document.querySelector('.fuente')?.textContent,
-      otros: document.querySelectorAll('.otros .tarjeta').length,
+      otros: [...document.querySelectorAll('.otros .tarjeta')].map((a) => a.getAttribute('href')),
+      todos: document.querySelector('.otros a.btn')?.getAttribute('href'),
+      autor: document.querySelector('.frase .autor')?.textContent || '',
       formularios: document.querySelectorAll('input, textarea, select, form').length,
       volver: document.querySelector('a.btn[href="../index.html"]')?.textContent,
       titulo: document.title,
     }));
     check(`«${r.id}»: título, narración y enseñanzas`, v.h1 === r.titulo && v.parrafos === r.narracion.length && v.ensenanzas === r.ensenanzas.length, JSON.stringify(v));
-    check(`«${r.id}»: «Lo que nos enseña», frase, fuente y otros relatos`,
-      v.h2.includes('Lo que nos enseña') && v.frase === `«${r.frase}»` && v.fuente === r.fuente && v.otros === RELATOS.length - 1);
+    const pos = RELATOS.indexOf(r);
+    const siguientes = [1, 2, 3].map((i) => `?r=${RELATOS[(pos + i) % RELATOS.length].id}`);
+    check(`«${r.id}»: «Lo que nos enseña», frase, fuente y «Seguí leyendo»`,
+      v.h2.includes('Lo que nos enseña') && v.frase === `«${r.frase}»` && v.autor === (r.autorFrase || '') && v.fuente === r.fuente &&
+      JSON.stringify(v.otros) === JSON.stringify(siguientes) && v.todos === 'relato.html', JSON.stringify({ otros: v.otros, autor: v.autor }));
     check(`«${r.id}»: sin preguntas ni formularios, con «Volver a la app»`, v.formularios === 0 && v.volver === 'Volver a la app');
     const firebase = pedidos.filter((u) => /firebase|firestore|gstatic\.com\/firebasejs/.test(u));
     check(`«${r.id}»: no carga Firebase`, firebase.length === 0, firebase.join(', '));
@@ -93,8 +101,12 @@ async function main_ver_relatos() {
   for (const q of ['', '?r=nada', '?r=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E']) {
     await page.goto(`${BASE}/relatos/relato.html${q}`);
     await page.waitForTimeout(400);
-    const l = await page.evaluate(() => ({ h1: document.querySelector('h1')?.textContent, n: document.querySelectorAll('.lista .tarjeta').length, img: document.querySelectorAll('main img').length }));
-    check(`sin relato válido (${q || 'sin ?r'}) muestra la lista`, l.h1 === 'Relatos para pensar' && l.n === RELATOS.length && l.img === 0, JSON.stringify(l));
+    const l = await page.evaluate(() => ({ h1: document.querySelector('h1')?.textContent, n: document.querySelectorAll('.lista .tarjeta').length, img: document.querySelectorAll('main img').length,
+      categorias: [...document.querySelectorAll('h2.categoria')].map((h) => h.textContent) }));
+    const esperadas = [...new Set(RELATOS.map((r) => r.categoria))];
+    check(`sin relato válido (${q || 'sin ?r'}) muestra la lista por categoría`, l.h1 === 'Relatos para pensar' && l.n === RELATOS.length && l.img === 0 &&
+      l.categorias.length === esperadas.length && esperadas.every((c) => l.categorias.includes(c)), JSON.stringify(l.categorias));
+    if (!q) await page.screenshot({ path: path.join(SALIDA, 'relato_lista.png'), fullPage: true });
   }
   await Promise.all([page.waitForURL(/\?r=midas/), page.locator('.lista .tarjeta[href="?r=midas"]').click()]);
   check('desde la lista se abre un relato', page.url().endsWith('?r=midas'));

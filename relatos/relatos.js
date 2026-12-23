@@ -4,16 +4,23 @@
  * con lo que enseñan. Lectura distendida: no hay preguntas, puntaje ni progreso
  * (no usa Firebase). Lo muestra relatos/relato.html (?r=<id>).
  *
- * Cada relato: id, titulo, subtitulo, icono (solo decorativo), origen (de dónde viene),
- * narracion (párrafos), ensenanzas ({titulo, texto}), frase (para llevarte) y fuente.
+ * Cada relato: id, categoria (agrupa la lista: Mitos, Leyendas, Parábolas y fábulas, Cuentos,
+ * Anécdotas de filósofos), titulo, subtitulo, icono (solo decorativo), origen (de dónde viene),
+ * narracion (párrafos), ensenanzas ({titulo, texto}), frase (para llevarte), autorFrase (opcional,
+ * solo si la frase es una cita segura) y fuente.
  * Los textos son texto plano (la página los pone con textContent).
  *
- * Versión: v1.0.0 (2026-12-23) — prototipo con Giges, Midas y Diógenes.
+ * Versión: v1.1.0 (2026-12-23) — 12 relatos más, de la recopilación del docente: Ícaro, Narciso y Eco,
+ *   los dos lobos, el hilo rojo, el elefante encadenado, el valor del anillo, la rana hervida, el águila
+ *   y la gallina, las plumas al viento, la camisa del hombre feliz, la abeja haragana y el espejo chino;
+ *   campo `categoria` y `autorFrase` (opcional)
+ * v1.0.0 (2026-12-23) — prototipo con Giges, Midas y Diógenes.
  */
 
 const RELATOS = [
   {
     id: 'giges',
+    categoria: 'Mitos',
     titulo: 'El anillo de Giges',
     subtitulo: '¿Serías justo si nadie pudiera verte?',
     icono: '💍',
@@ -43,6 +50,7 @@ const RELATOS = [
   },
   {
     id: 'midas',
+    categoria: 'Mitos',
     titulo: 'El rey Midas y el toque de oro',
     subtitulo: 'Cuando lo que deseás se vuelve una trampa',
     icono: '👑',
@@ -72,6 +80,7 @@ const RELATOS = [
   },
   {
     id: 'diogenes',
+    categoria: 'Anécdotas de filósofos',
     titulo: 'Diógenes y Alejandro',
     subtitulo: 'El hombre que no necesitaba nada',
     icono: '🏺',
@@ -98,6 +107,361 @@ const RELATOS = [
     ],
     frase: 'Correte un poco, que me tapás el sol.',
     fuente: 'Diógenes Laercio, «Vidas de los filósofos ilustres», libro VI; Plutarco, «Vida de Alejandro», 14. Versión propia para la app.'
+  },
+  {
+    id: 'icaro',
+    categoria: 'Mitos',
+    titulo: 'Ícaro y Dédalo',
+    subtitulo: 'Ni tan bajo, ni tan alto',
+    icono: '☀️',
+    origen: 'Mito griego que cuenta Ovidio en las «Metamorfosis»',
+    narracion: [
+      'Dédalo era el inventor más ingenioso de Atenas. Trabajaba en la isla de Creta para el rey Minos, y había construido para él un laberinto tan enredado que nadie que entraba podía encontrar la salida. Pero el rey no lo dejaba irse: quería tenerlo siempre a su servicio, y hacía vigilar todos los barcos que salían de la isla.',
+      'Dédalo extrañaba su tierra. Un día miró el cielo y pensó: «El rey puede cerrarme la tierra y el mar, pero el cielo está abierto. Por ahí nos vamos a ir».',
+      'Empezó a juntar plumas de pájaros. Las ordenó de la más corta a la más larga, las ató con hilo por el medio y las pegó con cera por abajo, y las fue curvando hasta que parecieron alas de verdad. Su hijo Ícaro, que era un muchacho, jugaba a su lado: corría detrás de las plumas que se llevaba el viento y ablandaba la cera con el dedo, sin saber que estaba jugando con su propio destino.',
+      'Cuando terminó, Dédalo se puso un par de alas, las movió y quedó flotando en el aire. Después le ató las otras a su hijo y le habló con cuidado: «Escuchame bien, Ícaro. Volá por el medio. Si vas muy bajo, el agua del mar va a mojar las plumas y te van a pesar. Si vas muy alto, el sol va a derretir la cera. Seguime a mí y no te apartes». Mientras le hablaba, le temblaban las manos y se le llenaban los ojos de lágrimas. Le dio un beso que iba a ser el último.',
+      'Despegaron. Desde abajo, un pescador con su caña, un pastor apoyado en su bastón y un campesino en su arado los vieron pasar y quedaron con la boca abierta: pensaron que eran dioses. Fueron dejando atrás una isla, después otra y otra más.',
+      'Entonces Ícaro empezó a disfrutar del vuelo. Se sentía libre, poderoso, feliz. Se olvidó de las palabras de su padre, dejó de seguirlo y, atraído por el cielo, subió cada vez más alto.',
+      'El sol, tan cerca, ablandó la cera. Las plumas se soltaron una a una. Ícaro agitó los brazos, pero ya no tenía alas y el aire no lo sostenía. Gritó el nombre de su padre y cayó al mar, que desde entonces se llama mar Icario.',
+      'Dédalo, desesperado, gritaba: «¡Ícaro! ¡Ícaro! ¿Dónde estás?». Hasta que vio las plumas flotando sobre las olas. Entonces maldijo su ingenio, buscó el cuerpo de su hijo y lo enterró en una isla cercana, que hoy lleva su nombre: Icaria.'
+    ],
+    ensenanzas: [
+      { titulo: 'La virtud está en el medio',
+        texto: 'Dédalo le pide a su hijo algo muy parecido a lo que siglos después enseñó Aristóteles: la virtud es un término medio entre dos extremos. Volar muy bajo es el miedo que no deja avanzar; volar muy alto es la temeridad que no mide el riesgo. La prudencia es encontrar la altura justa.' },
+      { titulo: 'Escuchar a quien ya pasó por ahí',
+        texto: 'Ícaro no cae por falta de alas, sino por no escuchar. No se trata de obedecer sin pensar, sino de tomar en serio la experiencia de quien conoce los peligros que nosotros todavía no vemos.' },
+      { titulo: 'La euforia hace perder la medida',
+        texto: 'Ícaro no quería caerse: se dejó llevar por lo bien que se sentía. Pasa lo mismo con la velocidad en una moto, el alcohol en una fiesta o un desafío viral: el momento de más entusiasmo es justo cuando más falta hace pensar.' },
+      { titulo: 'El ingenio también necesita prudencia',
+        texto: 'Dédalo inventó unas alas maravillosas, pero al final maldijo su propio invento. Cualquier técnica, de las alas a la tecnología de hoy, puede servir para liberarnos o para hacernos daño: depende de cómo la usemos.' }
+    ],
+    frase: 'Ni tan bajo que te hundas, ni tan alto que te quemes.',
+    fuente: 'Ovidio, «Metamorfosis», libro VIII (183-235); Aristóteles, «Ética a Nicómaco», libro II. Versión propia para la app.'
+  },
+  {
+    id: 'narciso',
+    categoria: 'Mitos',
+    titulo: 'Narciso y Eco',
+    subtitulo: 'El joven que solo podía mirarse a sí mismo',
+    icono: '🌼',
+    origen: 'Mito griego que cuenta Ovidio en las «Metamorfosis»',
+    narracion: [
+      'Eco era una ninfa de los bosques a la que le encantaba hablar. Tanto hablaba que un día la diosa Hera, enojada porque Eco la había entretenido con su charla para que no descubriera un engaño, la castigó: desde entonces no pudo decir nada propio. Solo podía repetir las últimas palabras de lo que escuchaba.',
+      'En esa misma región vivía Narciso, hijo de una ninfa y de un río. Cuando nació, su madre le preguntó al adivino Tiresias si su hijo viviría muchos años. El adivino contestó algo extraño: «Sí, si no llega a conocerse a sí mismo».',
+      'Narciso creció y se volvió un joven tan hermoso que muchos se enamoraban de él. Pero él era orgulloso y despreciaba a todos: nadie le parecía suficiente.',
+      'Un día, mientras cazaba ciervos en el bosque, Eco lo vio y se enamoró. Lo siguió a escondidas, con ganas de hablarle, pero no podía decir nada primero. Narciso se separó de sus compañeros y gritó: «¿Hay alguien acá?». «¡Acá!», respondió Eco. «¡Vení!», gritó él. «¡Vení!», repitió ella. «¡Encontrémonos!», dijo Narciso. «¡Encontrémonos!», contestó Eco feliz, y salió del bosque con los brazos abiertos para abrazarlo.',
+      'Narciso se apartó con desprecio: «¡Sacá las manos! Prefiero morirme antes que ser tuyo». Y Eco, avergonzada, solo pudo repetir: «Ser tuyo». Se escondió en las cuevas y en las montañas, y de tanta tristeza se fue consumiendo hasta que de ella no quedó nada más que la voz. Por eso todavía hoy, en las montañas, la voz de Eco repite nuestras últimas palabras.',
+      'Uno de los jóvenes despreciados por Narciso les pidió a los dioses: «Que él también ame y no pueda tener lo que ama». La diosa de la justicia, Némesis, lo escuchó.',
+      'Un día de calor, Narciso llegó a una fuente de agua tan quieta y clara que parecía de plata. Se agachó para beber y vio en el agua un rostro hermosísimo. Se enamoró de inmediato. Intentó besarlo y abrazarlo, pero cada vez que tocaba el agua la imagen se deshacía. Se quedó ahí, sin comer y sin dormir, mirando. Hasta que por fin entendió: «¡Ese soy yo!». Y aun así no pudo dejar de mirarse.',
+      'Así se fue apagando, junto a la fuente. Eco, que lo seguía queriendo, repetía con pena sus últimos suspiros: «¡Ay!», «Adiós». Cuando las ninfas fueron a buscar su cuerpo, no lo encontraron. En su lugar había nacido una flor amarilla y blanca, inclinada sobre el agua: el narciso.'
+    ],
+    ensenanzas: [
+      { titulo: 'Conocerse no es admirarse',
+        texto: 'En el templo de Delfos estaba escrito «Conocete a vos mismo», y Sócrates hizo de esa frase su tarea: examinar la propia vida, ver lo que hacemos bien y lo que hacemos mal. Narciso hace lo contrario: no se examina, se admira. Y quedarse atrapado en la propia imagen no es conocerse.' },
+      { titulo: 'La cultura de la imagen',
+        texto: 'Hoy tenemos más espejos que nunca: la cámara del celular, las fotos con filtros, los «me gusta». No está mal cuidar cómo nos vemos, pero el mito avisa del peligro de vivir pendientes de la propia imagen y de la mirada de los demás.' },
+      { titulo: 'Escuchar al otro',
+        texto: 'Narciso no escucha a nadie: para él los demás no valen nada. Una vida encerrada en uno mismo termina vacía. Los otros, con sus palabras y sus diferencias, son los que nos sacan del espejo.' },
+      { titulo: 'No perder la propia voz',
+        texto: 'Eco también deja una enseñanza: por querer tanto a alguien que no la quería, se fue borrando hasta ser solo una repetición. Ninguna relación ni ningún grupo vale que dejemos de pensar y de hablar con palabras propias.' }
+    ],
+    frase: 'Conocerse no es admirarse.',
+    fuente: 'Ovidio, «Metamorfosis», libro III (339-510). Versión propia para la app.'
+  },
+  {
+    id: 'dos_lobos',
+    categoria: 'Leyendas',
+    titulo: 'Los dos lobos',
+    subtitulo: 'La pelea que llevamos adentro',
+    icono: '🐺',
+    origen: 'Relato popular; se suele atribuir a los cheroquis, pero su origen es incierto',
+    narracion: [
+      'Una noche, un chico volvió a su casa furioso. En la escuela, un compañero se había burlado de él delante de todos. Tiró la mochila en un rincón y, sin saludar, se sentó junto al fuego, donde estaba su abuelo.',
+      '«Mañana me las va a pagar», dijo con los puños apretados. «Voy a hacer que todos se rían de él». El abuelo lo dejó hablar un rato, sin interrumpirlo. Después, mirando las llamas, le contestó despacio.',
+      '«Yo también sentí mucha bronca en mi vida, contra gente que me lastimó y que ni siquiera se arrepentía. Y aprendí algo. Adentro de cada persona hay una pelea entre dos lobos. Uno es oscuro: es la ira, la envidia, el rencor, la soberbia, las ganas de venganza, la mentira. El otro es claro: es la alegría, la paz, la esperanza, la bondad, la humildad, la empatía, la verdad. Esa pelea pasa adentro mío, adentro tuyo y adentro de todos».',
+      'El chico se quedó callado, pensando. El fuego crujía. Al fin levantó la mirada y preguntó: «¿Y cuál de los dos lobos gana?».',
+      'El abuelo sonrió, le puso una mano en el hombro y le respondió: «El que vos alimentes».',
+      'En algunas versiones, el abuelo agrega algo más: que no sirve hacer de cuenta que el lobo oscuro no existe, porque cuanto más lo escondemos, más hambre tiene. Hay que reconocerlo, escuchar lo que dice, porque muchas veces avisa que algo nos dolió. Pero no hay que dejarlo decidir.'
+    ],
+    ensenanzas: [
+      { titulo: 'No elegimos lo que sentimos, pero sí qué alimentamos',
+        texto: 'La bronca, la envidia o el miedo aparecen solos: son humanos. Lo que sí depende de nosotros es qué hacemos después: si les damos de comer con lo que pensamos, decimos y hacemos, o si alimentamos al otro lobo.' },
+      { titulo: 'Nos hacemos con lo que repetimos',
+        texto: 'Aristóteles enseñaba que nadie nace justo o valiente: nos volvemos justos haciendo cosas justas y valientes haciendo cosas valientes. Cada vez que elegimos, alimentamos un hábito. Con el tiempo, ese hábito es nuestro carácter.' },
+      { titulo: 'Reconocer al lobo oscuro',
+        texto: 'Negar el enojo no lo hace desaparecer. Ponerle nombre a lo que sentimos y hablarlo con alguien es la mejor forma de que no termine decidiendo por nosotros.' },
+      { titulo: '¿Qué estás alimentando hoy?',
+        texto: 'Lo que miramos, lo que escuchamos y las conversaciones que seguimos también alimentan a uno u otro lobo. Un video que se burla de alguien o un grupo que solo critica no son comida neutral.' }
+    ],
+    frase: 'Gana el lobo que alimentás.',
+    fuente: 'Relato popular difundido en el siglo XX; Aristóteles, «Ética a Nicómaco», libro II. Versión propia para la app.'
+  },
+  {
+    id: 'hilo_rojo',
+    categoria: 'Leyendas',
+    titulo: 'El hilo rojo',
+    subtitulo: 'Lo que nos une a los demás',
+    icono: '🧶',
+    origen: 'Leyenda china (relato de la época de la dinastía Tang)',
+    narracion: [
+      'Una antigua creencia china dice que un hilo rojo invisible une a las personas que están destinadas a encontrarse. El hilo puede estirarse, enredarse o tensarse, pero nunca se corta. Los japoneses cuentan lo mismo, y dicen que el hilo va atado al dedo meñique.',
+      'La historia más antigua sobre el hilo es la de un joven llamado Wei Gu, que quería casarse con una mujer de familia rica y poderosa. En uno de sus viajes llegó a una ciudad y se alojó en una posada. Antes del amanecer salió a caminar y encontró, sentado en las escaleras de un templo, a un anciano que leía un libro a la luz de la luna. A su lado tenía una bolsa llena de hilos rojos.',
+      'Wei Gu, curioso, le preguntó qué leía. El anciano le contestó que era el libro de los matrimonios del mundo, y que su tarea era atar con esos hilos los tobillos de quienes iban a unirse. «Cuando el hilo ya está atado», le dijo, «no hay distancia, pobreza ni enemistad que pueda separarlos».',
+      'Wei Gu le preguntó con quién iba a casarse él. El anciano lo llevó al mercado y le señaló a una anciana pobre que vendía verduras, con una nena de unos tres años en brazos. «Esa es tu futura esposa».',
+      'Wei Gu se sintió ofendido: ¿él, casado con la hija de una verdulera pobre? Lleno de orgullo, le ordenó a un sirviente que atacara a la nena. El sirviente la hirió en la frente y huyó entre la gente. Wei Gu creyó que así había cambiado su destino.',
+      'Pasaron catorce años. Wei Gu llegó a ser un funcionario importante y se casó con la hija de un gobernador, una joven hermosa y buena. Pero ella siempre llevaba una flor de papel pegada entre las cejas, y nunca se la sacaba. Un día, él le preguntó por qué.',
+      'Ella le contó que en realidad era huérfana: el gobernador era su tío y la había adoptado. De muy chica la cuidaba una niñera pobre que vendía verduras en el mercado, y un día un desconocido la atacó y le dejó una cicatriz en la frente, que ella tapaba con la flor.',
+      'Wei Gu se quedó helado. Le confesó todo, le pidió perdón, y desde entonces la quiso y la respetó todavía más. Cuando la gente de aquella ciudad conoció la historia, le cambió el nombre a la posada: la llamaron «la posada del compromiso».'
+    ],
+    ensenanzas: [
+      { titulo: 'Estamos más unidos de lo que creemos',
+        texto: 'Más allá del amor de pareja, la leyenda habla de algo más amplio: nuestras vidas están enlazadas con la de otras personas, aunque no lo veamos. Lo que hacemos a los demás termina, de algún modo, volviendo a nosotros.' },
+      { titulo: 'El orgullo y el prejuicio',
+        texto: 'Wei Gu desprecia a la nena solo por ser pobre, y ese desprecio lo lleva a hacer algo terrible. El prejuicio nos hace juzgar a una persona por su origen o por lo que tiene, sin conocerla.' },
+      { titulo: 'La amistad, un bien necesario',
+        texto: 'Aristóteles decía que nadie elegiría vivir sin amigos, aunque tuviera todos los demás bienes. Los vínculos que construimos, en la familia, con los amigos, en el curso, son de lo más valioso que tenemos: vale la pena cuidarlos.' },
+      { titulo: 'Reparar el daño',
+        texto: 'Wei Gu no puede borrar lo que hizo, pero sí puede reconocerlo, pedir perdón y cambiar. Asumir la propia culpa es difícil, pero es el primer paso para empezar de nuevo.' }
+    ],
+    frase: 'El hilo se estira, se enreda, pero no se corta.',
+    fuente: 'Li Fuyan, «La posada del compromiso» (China, siglo IX); Aristóteles, «Ética a Nicómaco», libro VIII. Versión propia para la app.'
+  },
+  {
+    id: 'elefante',
+    categoria: 'Parábolas y fábulas',
+    titulo: 'El elefante encadenado',
+    subtitulo: 'Cuando lo que nos ata es un recuerdo',
+    icono: '🐘',
+    origen: 'Parábola popular, difundida por el escritor argentino Jorge Bucay',
+    narracion: [
+      'Cuando era chico, a Tomás le encantaban los circos, y lo que más le gustaba eran los animales. Su preferido era el elefante: enorme, pesadísimo, con una fuerza capaz de arrancar un árbol de raíz. En la función hacía equilibrio sobre una pelota, levantaba a los payasos con la trompa y hacía temblar el piso con cada paso.',
+      'Pero después de la función, Tomás descubrió algo que lo dejó pensando. Detrás de la carpa, el elefante quedaba atado con una cadena a una estaca de madera clavada apenas unos centímetros en la tierra. Era una estaca chiquita, casi ridícula al lado de semejante animal. Con un solo tirón, el elefante podía arrancarla y escaparse. Pero no lo hacía. Se quedaba quieto, tranquilo, al lado de la estaca.',
+      '«¿Por qué no se escapa?», les preguntó a los grandes. Su papá le dijo que el elefante estaba amaestrado. «Y si está amaestrado», preguntó Tomás, «¿para qué lo atan?». Nadie le supo contestar. Con el tiempo, Tomás se olvidó del asunto.',
+      'Muchos años después, ya grande, conoció a una persona que sí sabía la respuesta.',
+      'El elefante no se escapa porque estuvo atado a una estaca parecida desde que era muy, muy chiquito. Cuando era un bebé, el elefantito tiraba con todas sus fuerzas para soltarse. Empujaba, tironeaba, se cansaba, dormía y al otro día volvía a intentarlo. Pero la estaca era demasiado fuerte para él.',
+      'Hasta que un día, agotado, aceptó que no podía. Dejó de intentarlo.',
+      'El elefante enorme que vemos en el circo no se escapa porque cree que no puede. Lleva grabado el recuerdo de aquella impotencia que sintió de chico. Y lo más triste es que nunca más volvió a ponerlo a prueba. Nunca más probó su fuerza.'
+    ],
+    ensenanzas: [
+      { titulo: 'Las estacas invisibles',
+        texto: '«No sirvo para la matemática», «no soy de hablar en público», «a mí estas cosas no me salen». Muchas de esas frases nacieron de una mala experiencia de cuando éramos más chicos, y las seguimos creyendo aunque ya crecimos y tenemos otra fuerza.' },
+      { titulo: 'Atreverse a pensar por uno mismo',
+        texto: 'Kant decía que muchas personas siguen siendo «menores de edad» toda la vida, no porque no puedan pensar solas, sino por pereza y por cobardía. Su consejo: ¡atrevete a usar tu propia razón! Revisar lo que creemos de nosotros mismos es parte de ese coraje.' },
+      { titulo: 'No somos lo que nos pasó',
+        texto: 'Sartre pensaba que lo importante no es lo que hicieron de nosotros, sino lo que hacemos nosotros con eso. El pasado explica muchas cosas, pero no decide por nosotros: siempre se puede volver a tirar de la cadena.' },
+      { titulo: 'No le pongas estacas a los demás',
+        texto: 'Los apodos, las burlas y las etiquetas («el burro del curso», «la que nunca habla») también son estacas. Cuidemos lo que les decimos a los otros, sobre todo a los más chicos.' }
+    ],
+    frase: 'Quizás la estaca que te ata ya no tiene fuerza: probá la tuya.',
+    fuente: 'Parábola popular (versión difundida en «Déjame que te cuente», de Jorge Bucay); Kant, «¿Qué es la Ilustración?» (1784). Versión propia para la app.'
+  },
+  {
+    id: 'anillo',
+    categoria: 'Parábolas y fábulas',
+    titulo: 'El verdadero valor del anillo',
+    subtitulo: 'No dejes que te tase cualquiera',
+    icono: '💎',
+    origen: 'Cuento tradicional, difundido por el escritor argentino Jorge Bucay',
+    narracion: [
+      'Un joven fue a ver a un maestro, con la cabeza baja. «Vengo porque me siento tan poca cosa que no tengo ganas de hacer nada», le dijo. «Todos me dicen que no sirvo, que soy torpe, que no hago nada bien. ¿Qué puedo hacer para que me valoren más?».',
+      'El maestro, sin mirarlo, le contestó: «Lo siento, muchacho, pero ahora no puedo ayudarte. Tengo que resolver un problema mío. Si vos me ayudás primero, quizás después pueda ayudarte yo». El joven, un poco desilusionado, aceptó.',
+      'El maestro se sacó un anillo del dedo meñique y se lo dio. «Andá al mercado y vendé este anillo, porque tengo que pagar una deuda. Tratá de conseguir lo más que puedas, pero no aceptes menos de una moneda de oro».',
+      'El joven fue al mercado y empezó a ofrecer el anillo a los comerciantes. Lo miraban con algo de interés, pero cuando escuchaban «una moneda de oro», algunos se reían y otros le daban vuelta la cara. Un viejito le explicó con amabilidad que una moneda de oro era demasiado por ese anillo. Alguien le ofreció una moneda de plata y unas de cobre, pero el joven tenía la orden de no aceptar menos de una de oro, y la rechazó.',
+      'Después de ofrecerlo a más de cien personas, volvió abatido a la casa del maestro. «Lo siento», le dijo. «No pude conseguir lo que me pidió. Quizás me habrían dado dos o tres monedas de plata, pero no creo que pueda engañar a nadie sobre el valor del anillo».',
+      '«Eso que dijiste es muy importante», contestó el maestro sonriendo. «Primero tenemos que conocer el verdadero valor del anillo. Andá a ver al joyero. ¿Quién mejor que él para saberlo? Preguntale cuánto da, pero no se lo vendas».',
+      'El joyero examinó el anillo a la luz de una lámpara, lo miró con su lupa, lo pesó y dijo: «Decile a tu maestro que, si quiere venderlo ya, no puedo darle más de cincuenta y ocho monedas de oro». «¡Cincuenta y ocho!», exclamó el joven. «Sí», contestó el joyero. «Con tiempo, quizás podría conseguir setenta. Pero si la venta es urgente…».',
+      'El joven corrió emocionado a contarle al maestro. «Sentate», le dijo el maestro después de escucharlo. «Vos sos como este anillo: una joya valiosa y única. Y como tal, solo puede valorarte un verdadero experto. ¿Por qué andás por la vida pretendiendo que cualquiera descubra tu verdadero valor?». Y diciendo esto, volvió a ponerse el anillo en el dedo meñique.'
+    ],
+    ensenanzas: [
+      { titulo: 'Tu valor no depende de lo que opinan otros',
+        texto: 'Los comerciantes del mercado no sabían de joyas, y por eso no veían el valor del anillo. Muchas veces las personas que nos desvalorizan simplemente no saben mirar, o no nos conocen.' },
+      { titulo: 'Las personas tienen dignidad, no precio',
+        texto: 'Kant distinguía entre las cosas, que tienen un precio y pueden cambiarse por otras, y las personas, que tienen dignidad: un valor que no se puede medir ni reemplazar. Nadie, ni siquiera el mejor joyero, puede ponerle precio a una persona.' },
+      { titulo: 'Elegir a quién escuchar',
+        texto: 'No todas las opiniones valen lo mismo. Las personas que nos conocen de verdad y nos quieren bien, una amiga, un familiar, un buen profesor, suelen ver en nosotros lo que otros no ven. Vale la pena escucharlas más.' },
+      { titulo: 'También somos tasadores',
+        texto: 'El cuento tiene otra cara: nosotros también miramos y opinamos sobre los demás. ¿Con qué ojos lo hacemos? ¿Con los del comerciante apurado o con los del joyero que se toma su tiempo para ver?' }
+    ],
+    frase: 'No dejes que te tase cualquiera.',
+    fuente: 'Cuento tradicional (versión difundida en «Déjame que te cuente», de Jorge Bucay); Kant, «Fundamentación de la metafísica de las costumbres» (1785). Versión propia para la app.'
+  },
+  {
+    id: 'rana',
+    categoria: 'Parábolas y fábulas',
+    titulo: 'La rana hervida',
+    subtitulo: 'Lo que nos daña de a poco',
+    icono: '🐸',
+    origen: 'Fábula moderna de origen popular',
+    narracion: [
+      'Imaginá una olla grande llena de agua fría, y adentro una rana que nada tranquila de un lado a otro. Alguien prende el fuego, muy bajito.',
+      'Al principio el agua se entibia, y a la rana le resulta agradable. «Qué rico», piensa, y sigue nadando, cómoda, como en una pileta en verano.',
+      'La temperatura sigue subiendo, despacito. El agua ya está un poco caliente. A la rana le cuesta un poco más nadar y se cansa, pero no se asusta: se queda quieta un rato y se acostumbra. «No es para tanto», piensa.',
+      'El agua sigue calentándose. Ahora está realmente caliente, y a la rana empieza a molestarle. Pero ya está debilitada, y usa sus fuerzas en aguantar y adaptarse. «Ya va a pasar», se dice.',
+      'Cuando por fin el agua quema y la rana se decide a saltar para salir de la olla, ya no tiene fuerzas. Termina hervida.',
+      'Lo curioso es que, si a la misma rana la hubieran tirado de golpe en el agua hirviendo, habría pegado un salto inmediato y se habría salvado. Lo que la perdió no fue el calor, sino que llegó de a poco.',
+      'Una aclaración: es una fábula, no un experimento. Los biólogos explican que una rana real salta en cuanto el agua se pone demasiado caliente. Pero la imagen se hizo famosa porque describe muy bien algo que nos pasa a las personas.'
+    ],
+    ensenanzas: [
+      { titulo: 'Acostumbrarse a lo que hace mal',
+        texto: 'Una relación que maltrata de a poco, un grupo en el que las burlas suben de tono, un consumo que empieza con poquito: los cambios lentos casi no se notan, y por eso nos acostumbramos a cosas que de golpe nunca aceptaríamos.' },
+      { titulo: 'Salir a tiempo',
+        texto: 'La rana gasta su energía en aguantar, y cuando quiere saltar ya no puede. A veces lo más inteligente no es adaptarse, sino darse cuenta a tiempo de que algo no está bien, pedir ayuda y salir.' },
+      { titulo: 'Los hábitos nos forman',
+        texto: 'Aristóteles decía que el carácter se forma con lo que repetimos. Eso sirve para lo bueno, pero también para lo malo: lo que se repite de a poco termina siendo parte de nosotros sin que nos demos cuenta.' },
+      { titulo: 'Lo que se vuelve «normal»',
+        texto: 'También a las sociedades les pasa: una injusticia que se repite todos los días puede empezar a parecer normal. Hacerse preguntas, como hace la filosofía, es una forma de sentir el calor del agua.' }
+    ],
+    frase: 'Que algo sea costumbre no quiere decir que esté bien.',
+    fuente: 'Fábula popular; Aristóteles, «Ética a Nicómaco», libro II. Versión propia para la app.'
+  },
+  {
+    id: 'aguila',
+    categoria: 'Parábolas y fábulas',
+    titulo: 'El águila y la gallina',
+    subtitulo: 'Lo que podés llegar a ser',
+    icono: '🦅',
+    origen: 'Fábula africana atribuida a James Aggrey (Ghana)',
+    narracion: [
+      'Un campesino salió una mañana al monte a buscar leña y encontró, caído en el suelo, un pichón de águila. Se lo llevó a su casa y lo puso en el gallinero, con las gallinas.',
+      'El aguilucho creció entre las gallinas. Comía el maíz que les tiraban, picoteaba el suelo buscando gusanos, cacareaba a su manera y, cuando quería subir al palo del gallinero, aleteaba torpemente, como las demás. Nunca volaba más alto que un par de metros. Creía que era una gallina.',
+      'Pasaron cinco años. Un día visitó la casa un naturalista, que conocía mucho de aves. Al ver el gallinero se quedó mirando y dijo: «Ese pájaro no es una gallina. Es un águila». «Era un águila», contestó el campesino. «Pero la crie como gallina, y ahora es una gallina, aunque sus alas midan casi dos metros». «No», insistió el naturalista. «Tiene corazón de águila. Algún día va a volar».',
+      'Decidieron hacer una prueba. El naturalista tomó al águila, la levantó con los brazos y le dijo: «Sos un águila. Pertenecés al cielo, no a la tierra. ¡Abrí las alas y volá!». El águila miró a las gallinas que comían maíz en el suelo y saltó a picotear con ellas.',
+      'Al día siguiente, el naturalista subió con ella al techo de la casa y le repitió: «Sos un águila. ¡Volá!». Pero el águila volvió a ver a las gallinas allá abajo y bajó de un salto con ellas. El campesino se reía: «Ya le dije: es una gallina».',
+      'El naturalista pidió una última oportunidad. Al otro día, muy temprano, llevó al águila lejos del gallinero, hasta lo alto de una montaña. El sol estaba saliendo y doraba los picos. La levantó hacia el cielo y le dijo: «Sos un águila. Volá».',
+      'El águila miró a su alrededor. Tembló, como si sintiera algo nuevo. No vio ninguna gallina. Miró el sol, sintió el viento de la montaña en las plumas… y de golpe abrió sus enormes alas, soltó un grito y se elevó, cada vez más alto, hasta perderse en el cielo. Nunca más volvió al gallinero.'
+    ],
+    ensenanzas: [
+      { titulo: 'Somos más de lo que ya somos',
+        texto: 'Aristóteles hablaba de potencia y acto: cada ser tiene capacidades que todavía no se ven (potencia) y que se desarrollan si encuentran las condiciones (acto). El águila siempre tuvo alas; le faltaba descubrirlas.' },
+      { titulo: 'El lugar donde crecemos nos forma',
+        texto: 'El águila creyó ser gallina porque eso era todo lo que conocía. El entorno nos enseña mucho, pero a veces también nos achica: nos hace creer que no podemos ir más allá de lo que vimos siempre.' },
+      { titulo: 'Alguien que crea en vos',
+        texto: 'El naturalista no se rindió después de dos fracasos. A veces hace falta una persona, un profesor, una amiga, un familiar, que vea en nosotros lo que nosotros todavía no vemos. Y nosotros podemos ser esa persona para otros.' },
+      { titulo: 'Animarse a salir del gallinero',
+        texto: 'El águila voló cuando la llevaron lejos de lo conocido. Estudiar algo nuevo, mudarse, probar otro camino da miedo, pero a veces es la única forma de descubrir para qué tenemos alas. No se trata de despreciar a las gallinas, sino de ser lo que cada uno es.' }
+    ],
+    frase: 'No te conformes con picotear el suelo si naciste para volar.',
+    fuente: 'Fábula atribuida a James Aggrey (Ghana, década de 1920), contada también por Anthony de Mello y Leonardo Boff; Aristóteles, «Metafísica», libro IX. Versión propia para la app.'
+  },
+  {
+    id: 'plumas',
+    categoria: 'Parábolas y fábulas',
+    titulo: 'Las plumas al viento',
+    subtitulo: 'Las palabras no se pueden juntar',
+    icono: '🪶',
+    origen: 'Cuento tradicional judío',
+    narracion: [
+      'En un pueblo pequeño, un hombre escuchó un comentario sobre un vecino: decían que el vecino se quedaba con dinero que no era suyo. No sabía si era cierto, pero le pareció una historia interesante y se la contó a un amigo. El amigo se la contó a su esposa, la esposa a sus hermanas, y en pocos días todo el pueblo hablaba de lo mismo.',
+      'El vecino empezó a notar que la gente le daba vuelta la cara. Los clientes dejaron de comprarle y en la plaza se callaban cuando él pasaba. Al final perdió su trabajo.',
+      'Tiempo después se supo la verdad: el rumor era falso. El vecino era un hombre honrado. El que había empezado el chisme se sintió muy mal y fue a ver al sabio del pueblo. «Hice algo terrible», le dijo. «¿Cómo puedo reparar el daño?».',
+      'El sabio lo escuchó y le dijo: «Andá a tu casa, buscá una almohada de plumas, llevala a la plaza, abrila y desparramá todas las plumas al viento. Después volvé».',
+      'Al hombre le pareció un pedido raro, pero lo hizo. Abrió la almohada en la plaza y el viento se llevó las plumas en un segundo. Volvió con el sabio, aliviado: «Listo, ya está».',
+      '«Ahora viene la segunda parte», le dijo el sabio. «Volvé a la plaza y juntá todas las plumas, hasta la última, y metelas otra vez en la almohada».',
+      '«¡Pero eso es imposible!», protestó el hombre. «El viento las llevó por todo el pueblo. Algunas estarán sobre los techos, otras en el río, otras quién sabe dónde».',
+      '«Así es», le respondió el sabio. «Lo mismo pasa con las palabras. Podés pedir perdón, y está muy bien que lo hagas. Pero nunca vas a poder juntar todas las palabras que soltaste ni todo el daño que hicieron».'
+    ],
+    ensenanzas: [
+      { titulo: 'Las palabras no vuelven',
+        texto: 'Un chisme, una captura de pantalla, un audio reenviado o una noticia falsa en el grupo del curso funcionan como las plumas: una vez que salen, se desparraman y nadie puede juntarlas.' },
+      { titulo: 'Opinar no es saber',
+        texto: 'Platón distinguía la opinión, lo que se dice y se repite sin pruebas, del saber, que busca razones. El hombre del cuento no sabía si el rumor era cierto: solo lo repitió. Antes de contar algo sobre alguien, preguntate si sabés que es verdad.' },
+      { titulo: 'El que reenvía también es responsable',
+        texto: 'El rumor no lo destruyó solo el primero que habló: lo hicieron todos los que lo pasaron. Cada vez que reenviamos algo, soplamos un poco más el viento.' },
+      { titulo: 'Reparar lo que se pueda',
+        texto: 'Aunque las plumas no se puedan juntar, siempre se puede hacer algo: pedir perdón, decir la verdad en el mismo lugar donde se dijo la mentira, defender a quien fue dañado.' }
+    ],
+    frase: 'Antes de soltar una palabra, pensá si vas a poder juntarla.',
+    fuente: 'Cuento tradicional judío (atribuido a sabios jasídicos de Europa del Este); Platón, «República», libros V-VII. Versión propia para la app.'
+  },
+  {
+    id: 'camisa',
+    categoria: 'Cuentos',
+    titulo: 'La camisa del hombre feliz',
+    subtitulo: 'Lo que no se puede comprar',
+    icono: '👕',
+    origen: 'Cuento popular, atribuido a León Tolstói',
+    narracion: [
+      'Había una vez un rey muy poderoso que se enfermó de una tristeza tan profunda que no podía levantarse de la cama. No comía, no dormía y nada lo alegraba. Los mejores médicos del reino lo revisaron, probaron remedios y tratamientos, pero ninguno sirvió.',
+      'Un día llegó al palacio un sabio anciano. Observó al rey un largo rato y dijo: «Hay una sola cura. El rey se va a sanar si duerme una noche con la camisa de un hombre feliz».',
+      'Enseguida el rey mandó a sus mensajeros a recorrer el reino. «Busquen a un hombre feliz y tráiganme su camisa. Páguenle lo que pida».',
+      'Los mensajeros fueron primero a ver a un noble riquísimo, dueño de tierras y palacios. «¿Usted es feliz?», le preguntaron. «¿Cómo voy a ser feliz?», contestó. «Vivo con miedo de perder lo que tengo». Fueron a ver a un comerciante: tampoco, siempre quería ganar más. Un general famoso les dijo que no podía ser feliz mientras otro general tuviera más medallas que él. Un artista se quejó de que nadie entendía sus obras. Incluso el hijo del rey confesó que no era feliz: estaba aburrido de todo.',
+      'Pasaron semanas. Los mensajeros recorrieron ciudades y pueblos, y en cada casa encontraban una queja, una envidia, un miedo o un deseo sin cumplir. Volvían al palacio con las manos vacías.',
+      'Una tarde, cuando ya volvían sin esperanzas, pasaron junto a un campo y escucharon a alguien que cantaba. Era un campesino que acababa de terminar su trabajo y descansaba junto a su choza. Lo oyeron decir: «Terminé mi trabajo, comí, tengo a los míos cerca y ahora me voy a dormir. ¿Qué más puedo pedir?».',
+      'Los mensajeros se acercaron, emocionados. «¿Vos sos feliz?», le preguntaron. «Sí, soy feliz», contestó el campesino, tranquilo. «Entonces te damos todo el oro que quieras a cambio de tu camisa».',
+      'El campesino se largó a reír. Los mensajeros lo miraron mejor y, a la luz del atardecer, se dieron cuenta: el hombre feliz no tenía camisa.'
+    ],
+    ensenanzas: [
+      { titulo: 'La felicidad no se compra ni se presta',
+        texto: 'El rey pensó que podía comprar la felicidad de otro, como compraba todo. Pero la felicidad no es un objeto que se pueda pasar de mano en mano: tiene que ver con cómo vive cada uno.' },
+      { titulo: 'Necesitar poco',
+        texto: 'Epicuro enseñaba que la felicidad está en cosas simples: no sufrir por deseos sin fin, tener amigos, vivir con tranquilidad. El campesino no tiene camisa, pero tiene trabajo, descanso, a los suyos y la paz de no desear más de lo que necesita.' },
+      { titulo: 'El problema de compararse',
+        texto: 'El general no es feliz porque otro tiene más medallas. Cuando medimos nuestra vida por lo que tienen los demás, siempre nos va a faltar algo. Lo mismo pasa hoy con las vidas «perfectas» que vemos en las redes.' },
+      { titulo: 'Agradecer lo que tenemos',
+        texto: 'El campesino agradece lo que ya tiene: un día de trabajo terminado, comida, compañía. La gratitud no es conformismo: es saber ver lo bueno que ya está en nuestra vida.' }
+    ],
+    frase: 'Lo que buscás quizás no se compra.',
+    fuente: 'Cuento popular, atribuido a León Tolstói (Italo Calvino recoge una versión italiana en sus «Cuentos populares italianos»); Epicuro, «Carta a Meneceo». Versión propia para la app.'
+  },
+  {
+    id: 'abeja',
+    categoria: 'Cuentos',
+    titulo: 'La abeja haragana',
+    subtitulo: 'El trabajo de todos nos hace fuertes',
+    icono: '🐝',
+    origen: 'Cuento de Horacio Quiroga, de «Cuentos de la selva» (1918)',
+    narracion: [
+      'En una colmena de la selva de Misiones vivía una abeja que no quería trabajar. Recorría los árboles uno por uno, tomaba el jugo de las flores y, en vez de convertirlo en miel, se lo tomaba ella. Volaba todo el día de acá para allá, al sol, mientras sus compañeras trabajaban sin parar.',
+      'En la puerta de toda colmena hay abejas que hacen de guardianas y no dejan entrar a los bichos extraños. Una tarde, cuando la haragana volvía, la detuvieron: «Compañera, es necesario que trabajes. Todas las abejas tenemos que trabajar». «Yo ando todo el día volando y me canso mucho», respondió. «No es cuestión de que te canses mucho, sino de que trabajes un poco. Es la primera advertencia».',
+      'Al día siguiente pasó lo mismo, y las guardianas le dieron la segunda advertencia. Al tercer día le dijeron: «Mañana no vas a entrar». Pero la abeja no cambió. A la tarde siguiente se levantó un viento frío, y cuando quiso entrar a la colmena, las guardianas le cerraron el paso: «No, acá no entra nadie que no trabaje».',
+      'Con las alas mojadas por la lluvia que empezaba y entumecida por el frío, la abeja se arrastró hasta un tronco y cayó rodando por un agujero, hasta el fondo de una caverna oscura. Allí la esperaba una culebra verde, que la miró con ojos brillantes. «¿Así que sos una abeja haragana? Te voy a comer».',
+      '«¿Por qué querés comerme?», preguntó la abeja, temblando. «¿Porque sos más fuerte que yo?». «No», contestó la culebra, «sino porque sos menos inteligente». La abeja propuso entonces una prueba: «Veamos quién es más inteligente. Si gano yo, me dejás quedarme hasta mañana». La culebra aceptó, segura de ganar. Tomó una semilla y, con la cola, la hizo bailar como un trompo durante un largo rato. «A ver si hacés eso», le dijo.',
+      '«Yo no puedo hacer bailar una semilla», respondió la abeja, «pero puedo desaparecer». Junto a la cueva crecía una plantita cuyas hojas se cierran cuando las tocan. La abeja se pegó a una hoja, la tocó, y la hoja se cerró sobre ella y la escondió. La culebra la buscó por todos lados, cada vez más furiosa, y no la encontró. Tuvo que cumplir su palabra.',
+      'Fue la noche más larga de la vida de la abeja: el frío, la oscuridad, el miedo a que la culebra se arrepintiera. Al amanecer salió volando y llegó llorando a la colmena. Las guardianas la dejaron pasar sin decirle nada, porque comprendieron que volvía cambiada.',
+      'Desde ese día fue la abeja que más trabajó. Y cuando ya era vieja, les contó a las abejas jóvenes que la rodeaban: «Usé mi inteligencia una sola vez, para salvar mi vida, y no la habría necesitado si hubiera trabajado como todas. Me cansaba tanto volando de acá para allá como trabajando. Lo que me faltaba era la noción del deber, que aprendí aquella noche».'
+    ],
+    ensenanzas: [
+      { titulo: 'Vivimos en comunidad',
+        texto: 'Aristóteles decía que el ser humano es un «animal político»: no puede vivir bien solo, sino en comunidad. Como en la colmena, lo que tenemos (la escuela, el barrio, el país) existe porque muchos ponen su parte.' },
+      { titulo: 'La noción del deber',
+        texto: 'La abeja no aprende por miedo al castigo, sino porque entiende que su tarea importa. Kant decía que lo que hace buena una acción es hacerla por deber: porque es lo correcto, no solo porque nos conviene o nos obligan.' },
+      { titulo: 'La inteligencia no alcanza',
+        texto: 'La abeja era astuta y se salvó, pero esa astucia no le habría hecho falta si hubiera hecho su parte. Ser «vivo» no reemplaza al esfuerzo.' },
+      { titulo: 'El trabajo en grupo',
+        texto: 'En un trabajo práctico, siempre se nota quién no hizo nada. Las advertencias de las guardianas son oportunidades para cambiar a tiempo, antes de quedarse afuera.' }
+    ],
+    frase: 'No es nuestra inteligencia, sino nuestro trabajo de todos, lo que nos hace tan fuertes.',
+    autorFrase: 'Horacio Quiroga',
+    fuente: 'Horacio Quiroga, «La abeja haragana», en «Cuentos de la selva» (1918), obra de dominio público; Aristóteles, «Política», libro I; Kant, «Fundamentación de la metafísica de las costumbres». Versión propia para la app.'
+  },
+  {
+    id: 'espejo',
+    categoria: 'Cuentos',
+    titulo: 'El espejo chino',
+    subtitulo: 'Cada uno ve lo que lleva adentro',
+    icono: '🪞',
+    origen: 'Cuento popular chino (hay versiones japonesas y coreanas)',
+    narracion: [
+      'Hace mucho tiempo, en una aldea de China donde nadie había visto nunca un espejo, vivía un campesino con su esposa y su madre. Un día, el campesino viajó a la ciudad para vender su cosecha.',
+      'Recorriendo el mercado, vio un objeto que no conocía: una placa redonda de metal pulido. Se acercó, la miró… y se quedó sin aire. Ahí estaba la cara de su padre, que había muerto hacía años. Era igual: los mismos ojos, la misma nariz, las mismas arrugas en la frente. El campesino no sabía que se parecía tanto a su padre.',
+      'Emocionado, compró el objeto, lo envolvió con cuidado y, al volver a su casa, lo guardó en un baúl. Todas las mañanas, antes de salir al campo, abría el baúl a escondidas y saludaba a su padre.',
+      'Su esposa empezó a sospechar. ¿Qué miraba su marido todos los días, tan en secreto? Una tarde, mientras él trabajaba, abrió el baúl, sacó el objeto, lo miró… y vio a una mujer. Una mujer joven, que la miraba con cara de enojo.',
+      'Cuando el campesino volvió, ella lo esperaba furiosa: «¡Tenés escondida a otra mujer en el baúl!». «¡Pero si es mi padre!», respondió él, sin entender nada. «¡Es una mujer!», gritaba ella. «¡Es mi padre!», gritaba él.',
+      'Con los gritos llegó la madre del campesino. «¿Qué pasa?». Le contaron todo, y ella tomó el objeto para ver quién tenía razón. Lo miró un rato y dijo, tranquila: «No se peleen más, hijos. Es una vieja arrugada. No hay por qué preocuparse».',
+      'Como seguían sin ponerse de acuerdo, llevaron el objeto al templo, para que el monje decidiera. El monje, con la cabeza afeitada, lo miró con atención y sentenció: «Ya pueden quedarse tranquilos. La persona que estaba en el baúl se arrepintió de lo que hizo y se hizo monje».'
+    ],
+    ensenanzas: [
+      { titulo: 'Cada uno ve el mundo desde lo que es',
+        texto: 'Todos miran el mismo espejo y cada uno ve algo distinto. Filósofos como Kant pensaron que nunca conocemos las cosas tal como son en sí mismas, sino tal como nos aparecen a nosotros. Por eso dos personas pueden mirar lo mismo y ver otra cosa.' },
+      { titulo: 'Los miedos deforman lo que vemos',
+        texto: 'La esposa ve una rival porque tiene miedo de perder a su marido. Muchas veces nuestras sospechas y prejuicios dicen más de nosotros que de lo que estamos mirando.' },
+      { titulo: 'Preguntar antes de acusar',
+        texto: 'Toda la pelea se habría resuelto con una conversación tranquila y un poco de curiosidad: «¿Qué es esto? ¿Qué ves vos?». Escuchar al otro es el primer paso para entendernos.' },
+      { titulo: 'Lo que criticamos en otros',
+        texto: 'El espejo devuelve nuestra propia cara. A veces lo que más nos molesta de los demás es un reflejo de algo nuestro. Conocerse a uno mismo, como pedía Sócrates, también ayuda a juzgar mejor a los otros.' }
+    ],
+    frase: 'Antes de acusar, fijate si no estás mirando un espejo.',
+    fuente: 'Cuento popular chino, con versiones en Japón y Corea; Kant, «Crítica de la razón pura». Versión propia para la app.'
   }
 ];
 
