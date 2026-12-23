@@ -24,6 +24,16 @@ v1.4.0 — 2026-12-23 — «Recorrido interior» (?recorrido): 4 etapas con su b
                       (?r=<id>&recorrido) muestra la etapa y el paso, el paso siguiente y «Volver al
                       recorrido» en lugar de «Seguí leyendo». La lista muestra arriba el acceso al recorrido.
                       Categoría «Poemas y frases» en el orden de la lista. Sin preguntas ni escritura.
+v1.5.0 — 2026-12-23 — Mejoras para que sea un espacio de reflexión y cuidado:
+                      1) pausa antes de «Lo que nos enseña» (las enseñanzas y la frase se ven al tocar
+                         «Ver lo que nos enseña», para que primero cada uno piense qué le dejó la historia);
+                      2) «¿Cómo estás hoy?» al principio de la lista (ANIMOS: lo que siente → relatos);
+                      3) «¿Necesitás hablar con alguien?» (desplegable con dónde pedir ayuda) al pie de
+                         todos los relatos, del recorrido y de la lista;
+                      5) «Escuchar»: lee el relato en voz alta con la voz del navegador (speechSynthesis),
+                         párrafo por párrafo y resaltando el que lee; «Pausar», «Seguir» y «Detener»;
+                      6) «Un minuto para respirar» antes de los relatos de «Para los días difíciles»
+                         (círculo que crece y se achica: 6 respiraciones de 4 s + 6 s).
 '''
 -->
 <!doctype html>
@@ -43,6 +53,7 @@ v1.4.0 — 2026-12-23 — «Recorrido interior» (?recorrido): 4 etapas con su b
   --letra:1.12rem;
 }
 *{box-sizing:border-box}
+[hidden]{display:none !important}   /* v1.5.0: que .btn o .zona no le ganen a hidden */
 html,body{margin:0}
 body{background:var(--papel);color:var(--tinta);font-family:Nunito,system-ui,sans-serif;line-height:1.6}
 .barra{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;
@@ -104,6 +115,36 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
 .brujula b{font-family:Nunito,system-ui,sans-serif;font-style:normal;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--dorado);display:block;margin-bottom:2px}
 .tarjeta.leido{border-color:#9ae6b4;background:#f4fbf6}
 .tarjeta .marca-leido{margin-left:auto;font-size:.78rem;font-weight:800;color:#2f855a;white-space:nowrap}
+/* v1.5.0 — pausa, ayuda breve, ¿Cómo estás hoy?, escuchar y respirar */
+.pausa{margin:8px 0 0;padding:20px 18px;background:#fff;border:1px dashed var(--dorado);border-radius:14px;text-align:center}
+.pausa h3{margin:0 0 6px;font-family:Lora,Georgia,serif;font-size:1.2rem}
+.pausa p{margin:0 0 14px;color:var(--suave);font-family:Lora,Georgia,serif;font-style:italic;font-size:calc(var(--letra) * .95)}
+.ayuda-breve{margin:22px 0 0;padding:10px 14px;background:#f8f5fd;border:1px solid #e2d8f6;border-radius:12px;font-size:.92rem}
+.ayuda-breve summary{cursor:pointer;font-weight:800;color:var(--violeta2)}
+.ayuda-breve p{margin:8px 0 0}
+.animo{margin:0 0 22px;padding:16px;background:#fff;border:1px solid var(--linea);border-radius:14px}
+.animo h2{margin:0 0 4px}
+.animo .intro{margin:0 0 12px;font-size:.92rem}
+.animo-opciones{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.animo-opciones button{background:#fff;color:var(--violeta2);border:1.5px solid var(--violeta);border-radius:999px;padding:6px 12px;
+  font:600 .88rem Nunito,system-ui,sans-serif;cursor:pointer}
+.animo-opciones button:hover,.animo-opciones button.activo{background:var(--violeta);color:#fff}
+.sugerencias{margin-top:14px}
+.sugerencias .acompana{margin:0 0 10px;font-family:Lora,Georgia,serif;font-style:italic;text-align:center}
+.sugerencias .sugeridos{display:grid;gap:10px}
+.herramientas{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:-14px 0 22px}
+.aviso-voz{flex-basis:100%;text-align:center;font-size:.85rem;color:var(--suave)}
+.aviso-voz:empty{display:none}
+.narracion p.leyendo{background:#f1ecfb;border-radius:8px;box-shadow:0 0 0 6px #f1ecfb}
+.respirar{margin:0 0 24px;padding:16px;background:#f1ecfb;border:1px solid #d6c8f3;border-radius:14px;text-align:center}
+.respirar h3{margin:0 0 6px;color:var(--violeta2);font-size:1.05rem}
+.respirar p{margin:0 0 12px;font-size:.95rem}
+.respirar .zona{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px}
+.respirar .circulo{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#d6bcfa,#805ad5);
+  transform:scale(.55);transition-property:transform;transition-timing-function:ease-in-out}
+.respirar .guia{font-family:Lora,Georgia,serif;font-size:1.25rem;font-weight:600;min-height:1.6em}
+.respirar .cuenta{font-size:.85rem;color:var(--suave)}
+@media (prefers-reduced-motion: reduce){.respirar .circulo{transition:none !important}}
 .paso-recorrido{display:block;margin:0 auto 14px;font-size:.85rem;font-weight:800;color:var(--violeta2)}
 @media (max-width:480px){
   .portada h1{font-size:1.6rem}
@@ -125,7 +166,7 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
 
 <script src="relatos.js"></script>
 <script>
-/* relato.html v1.4.0 (2026-12-23) — arma la página con textContent (sin HTML desde los datos). */
+/* relato.html v1.5.0 (2026-12-23) — arma la página con textContent (sin HTML desde los datos). */
 (function () {
   const main = document.getElementById('contenido');
   const el = (tag, clase, texto) => {
@@ -189,6 +230,43 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
     return c;
   };
 
+  // Ayuda breve (v1.5.0): desplegable al pie de todos los relatos, del recorrido y de la lista
+  const ayudaBreve = () => {
+    const d = el('details', 'ayuda-breve');
+    d.appendChild(el('summary', null, '¿Necesitás hablar con alguien?'));
+    d.appendChild(el('p', null, 'Si estás pasando un mal momento, no tenés por qué atravesarlo en soledad. Hablá con alguien de confianza: tu familia, una amiga o un amigo, un profesor o una profesora, el equipo de orientación de la escuela.'));
+    d.appendChild(el('p', null, 'Si sentís que no podés más o pensás en hacerte daño, pedí ayuda hoy mismo: Centro de Asistencia al Suicida, línea 135 (gratis desde CABA y el Gran Buenos Aires) o (011) 5275-1135 desde todo el país. En una emergencia, llamá al 107 o al 911.'));
+    return d;
+  };
+
+  // ¿Cómo estás hoy? (v1.5.0): lo que siente el lector → relatos sugeridos (ANIMOS, en relatos.js)
+  const seccionAnimo = () => {
+    const sec = el('section', 'animo');
+    sec.id = 'animo';
+    sec.appendChild(el('h2', null, '¿Cómo estás hoy?'));
+    sec.appendChild(el('p', 'intro', 'Elegí lo que más se parezca a lo que sentís y te sugerimos relatos para acompañarte.'));
+    const ops = el('div', 'animo-opciones');
+    const sug = el('div', 'sugerencias');
+    sug.setAttribute('aria-live', 'polite');
+    ANIMOS.forEach((a) => {
+      const b = el('button', null, a.texto);
+      b.type = 'button';
+      b.dataset.animo = a.id;
+      b.onclick = () => {
+        ops.querySelectorAll('button').forEach((x) => x.classList.toggle('activo', x === b));
+        sug.replaceChildren(el('p', 'acompana', a.acompana));
+        const l = el('div', 'sugeridos');
+        a.relatos.map((rid) => RELATOS.find((r) => r.id === rid)).filter(Boolean).forEach((r) => l.appendChild(tarjeta(r)));
+        sug.appendChild(l);
+        if (a.ayuda) { const d = ayudaBreve(); sug.appendChild(d); }
+      };
+      ops.appendChild(b);
+    });
+    sec.appendChild(ops);
+    sec.appendChild(sug);
+    return sec;
+  };
+
   const params = new URLSearchParams(location.search);
   const id = params.get('r');
   const relato = RELATOS.find((r) => r.id === id);
@@ -227,6 +305,7 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
     const pie = el('div', 'otros');
     pie.appendChild(todos);
     main.appendChild(pie);
+    main.appendChild(ayudaBreve());
     return;
   }
 
@@ -237,6 +316,7 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
     portada.appendChild(el('p', 'sub', 'Mitos, cuentos y anécdotas que enseñan a vivir mejor'));
     main.appendChild(portada);
     main.appendChild(el('p', 'intro', 'Elegí una historia y leela con calma. No hay preguntas ni notas: solo el relato y lo que nos enseña.'));
+    if (typeof ANIMOS !== 'undefined') main.appendChild(seccionAnimo());
     if (typeof RECORRIDO !== 'undefined') {
       const acc = el('a', 'acceso-recorrido');
       acc.href = '?recorrido';
@@ -259,6 +339,8 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
       RELATOS.filter((r) => (r.categoria || 'Otros') === c).forEach((r) => lista.appendChild(tarjeta(r)));
       main.appendChild(lista);
     });
+    main.appendChild(ayudaBreve());
+    if (params.has('animo')) document.getElementById('animo').scrollIntoView();
     return;
   }
 
@@ -278,11 +360,150 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
   portada.appendChild(el('div', 'datos', relato.origen + ' · ' + minutos(relato) + ' min de lectura'));
   main.appendChild(portada);
 
-  // ---- Narración ----
+  // ---- Escuchar (v1.5.0): voz del navegador, párrafo por párrafo ----
+  const voz = ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) ? window.speechSynthesis : null;
   const narr = el('section', 'narracion');
+  if (voz) {
+    const herr = el('div', 'herramientas');
+    const bEsc = el('button', 'btn', 'Escuchar');
+    bEsc.type = 'button';
+    bEsc.id = 'escuchar';
+    const bDet = el('button', 'btn', 'Detener');
+    bDet.type = 'button';
+    bDet.id = 'detener';
+    bDet.hidden = true;
+    const aviso = el('span', 'aviso-voz');
+    herr.appendChild(bEsc);
+    herr.appendChild(bDet);
+    herr.appendChild(aviso);
+    main.appendChild(herr);
+    let estado = 'quieto';   // quieto | leyendo | pausa
+    let sesion = 0;
+    const limpiar = () => narr.querySelectorAll('p.leyendo').forEach((p) => p.classList.remove('leyendo'));
+    const detener = () => {
+      sesion++;
+      try { voz.cancel(); } catch {}
+      estado = 'quieto';
+      limpiar();
+      bEsc.textContent = 'Escuchar';
+      bDet.hidden = true;
+    };
+    const elegirVoz = () => {
+      const voces = voz.getVoices().filter((v) => /^es/i.test(v.lang));
+      return ['es-AR', 'es-US', 'es-419', 'es-MX', 'es-ES'].map((l) => voces.find((v) => v.lang.replace('_', '-') === l)).find(Boolean) || voces[0] || null;
+    };
+    const leer = (i, s) => {
+      if (s !== sesion) return;
+      const ps = narr.querySelectorAll('p');
+      if (i >= ps.length) { detener(); return; }
+      limpiar();
+      ps[i].classList.add('leyendo');
+      const u = new SpeechSynthesisUtterance(ps[i].textContent);
+      u.lang = 'es-AR';
+      const v = elegirVoz();
+      if (v) u.voice = v;
+      u.rate = 0.95;
+      u.onend = () => leer(i + 1, s);
+      u.onerror = () => { if (s === sesion) { detener(); aviso.textContent = 'Este navegador no pudo leer en voz alta. Probá con otro o actualizalo.'; } };
+      voz.speak(u);
+    };
+    bEsc.onclick = () => {
+      if (estado === 'quieto') {
+        detener();
+        aviso.textContent = '';
+        estado = 'leyendo';
+        bEsc.textContent = 'Pausar';
+        bDet.hidden = false;
+        leer(0, sesion);
+      } else if (estado === 'leyendo') {
+        voz.pause();
+        estado = 'pausa';
+        bEsc.textContent = 'Seguir';
+      } else {
+        voz.resume();
+        estado = 'leyendo';
+        bEsc.textContent = 'Pausar';
+      }
+    };
+    bDet.onclick = detener;
+    addEventListener('pagehide', () => { try { voz.cancel(); } catch {} });
+  }
+
+  // ---- Un minuto para respirar (v1.5.0), antes de los relatos de «Para los días difíciles» ----
+  if (relato.categoria === CAT_DIFICIL) {
+    const caja = el('section', 'respirar');
+    caja.appendChild(el('h3', null, 'Un minuto para vos'));
+    caja.appendChild(el('p', null, 'Antes de leer, si querés, respirá con calma junto al círculo: tomá aire mientras crece y soltalo despacio mientras se achica.'));
+    const bResp = el('button', 'btn', 'Respirar un minuto');
+    bResp.type = 'button';
+    bResp.id = 'respirar';
+    caja.appendChild(bResp);
+    const zona = el('div', 'zona');
+    zona.hidden = true;
+    const circ = el('div', 'circulo');
+    const guia = el('div', 'guia');
+    const cuenta = el('div', 'cuenta');
+    const bFin = el('button', 'btn', 'Terminar');
+    bFin.type = 'button';
+    zona.appendChild(circ);
+    zona.appendChild(guia);
+    zona.appendChild(cuenta);
+    zona.appendChild(bFin);
+    caja.appendChild(zona);
+    const VUELTAS = 6, INHALA = 4000, EXHALA = 6000;
+    let tempo = null;
+    const parar = (texto) => {
+      clearTimeout(tempo);
+      circ.style.transitionDuration = '1s';
+      circ.style.transform = 'scale(.55)';
+      if (texto) { guia.textContent = texto; cuenta.textContent = ''; bFin.hidden = true; bResp.hidden = false; bResp.textContent = 'Respirar otra vez'; }
+      else { zona.hidden = true; bResp.hidden = false; }
+    };
+    const vuelta = (n) => {
+      if (n > VUELTAS) { parar('Listo. Cuando quieras, empezá a leer.'); return; }
+      cuenta.textContent = `Respiración ${n} de ${VUELTAS}`;
+      guia.textContent = 'Tomá aire…';
+      circ.style.transitionDuration = INHALA + 'ms';
+      circ.style.transform = 'scale(1)';
+      tempo = setTimeout(() => {
+        guia.textContent = 'Soltalo despacio…';
+        circ.style.transitionDuration = EXHALA + 'ms';
+        circ.style.transform = 'scale(.55)';
+        tempo = setTimeout(() => vuelta(n + 1), EXHALA);
+      }, INHALA);
+    };
+    bResp.onclick = () => {
+      zona.hidden = false;
+      bResp.hidden = true;
+      bFin.hidden = false;
+      requestAnimationFrame(() => vuelta(1));
+    };
+    bFin.onclick = () => parar();
+    main.appendChild(caja);
+  }
+
+  // ---- Narración ----
   relato.narracion.forEach((p) => narr.appendChild(el('p', null, p)));
   main.appendChild(narr);
   main.appendChild(el('div', 'separador', '* * *'));
+
+  // ---- Pausa antes de «Lo que nos enseña» (v1.5.0): primero, qué le dejó la historia a cada uno ----
+  const pausa = el('div', 'pausa');
+  pausa.appendChild(el('h3', null, 'Antes de seguir'));
+  pausa.appendChild(el('p', null, '¿Qué te dejó a vos esta historia? Tomate un momento para pensarlo. No hay respuestas correctas.'));
+  const bVer = el('button', 'btn', 'Ver lo que nos enseña');
+  bVer.type = 'button';
+  bVer.id = 'verEnsenanzas';
+  pausa.appendChild(bVer);
+  main.appendChild(pausa);
+  const oculto = el('div', 'ensenanza-y-frase');
+  oculto.id = 'ensenanzaYFrase';
+  oculto.hidden = true;
+  bVer.onclick = () => {
+    pausa.hidden = true;
+    oculto.hidden = false;
+    oculto.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  };
 
   // ---- Lo que nos enseña ----
   const sec = el('section');
@@ -295,16 +516,17 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
     lista.appendChild(c);
   });
   sec.appendChild(lista);
-  main.appendChild(sec);
+  oculto.appendChild(sec);
 
   // ---- Frase para llevarte y fuente ----
   const frase = el('div', 'frase');
   frase.appendChild(el('div', 'etiqueta', 'Para llevarte'));
   frase.appendChild(el('blockquote', null, '«' + relato.frase + '»'));
   if (relato.autorFrase) frase.appendChild(el('div', 'autor', relato.autorFrase));
-  main.appendChild(frase);
+  oculto.appendChild(frase);
+  main.appendChild(oculto);
   main.appendChild(el('p', 'fuente', relato.fuente));
-  if (relato.categoria === CAT_DIFICIL) main.appendChild(recuadroAyuda());
+  main.appendChild(relato.categoria === CAT_DIFICIL ? recuadroAyuda() : ayudaBreve());
 
   // ---- Desde el recorrido: el paso siguiente y volver al recorrido (en lugar de «Seguí leyendo») ----
   if (paso >= 0) {

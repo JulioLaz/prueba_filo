@@ -11,7 +11,10 @@
  * solo si la frase es una cita segura) y fuente.
  * Los textos son texto plano (la página los pone con textContent).
  *
- * Versión: v1.4.0 (2026-12-23) — «Recorrido interior» (RECORRIDO: 4 etapas con su brújula y 16 relatos en orden)
+ * Versión: v1.5.0 (2026-12-23) — 4 relatos nuevos (más cercanos y con protagonistas mujeres): la leyenda del
+ *   Kakuy y el Coquena (Leyendas del NOA), Hipatia de Alejandría (Anécdotas de filósofos) y Sor Juana y las ganas
+ *   de saber (Para creer en vos); ANIMOS: «¿Cómo estás hoy?» (lo que siente el lector → relatos sugeridos)
+ * v1.4.0 (2026-12-23) — «Recorrido interior» (RECORRIDO: 4 etapas con su brújula y 16 relatos en orden)
  *   y 4 textos nuevos para completarlo: Heráclito y el río, Séneca y el tiempo (Anécdotas de filósofos), La casa
  *   de huéspedes de Rumi y los aforismos de Tagore (categoría nueva «Poemas y frases»)
  * v1.3.0 (2026-12-23) — categoría «Para creer en vos» (pedido del docente: autoestima de alumnas y
@@ -235,6 +238,62 @@ const RELATOS = [
     ],
     frase: 'El hilo se estira, se enreda, pero no se corta.',
     fuente: 'Li Fuyan, «La posada del compromiso» (China, siglo IX); Aristóteles, «Ética a Nicómaco», libro VIII. Versión propia para la app.'
+  },
+  {
+    id: 'kakuy',
+    categoria: 'Leyendas',
+    titulo: 'La leyenda del Kakuy',
+    subtitulo: 'Las palabras que llegan tarde',
+    icono: '🦉',
+    origen: 'Leyenda de Santiago del Estero y Tucumán',
+    narracion: [
+      'En los montes de Santiago del Estero y de Tucumán, cuando cae la noche, a veces se escucha un grito largo y triste que parece de una persona: «¡Turay! ¡Turay!». Los abuelos explican que es el kakuy, un pájaro gris que de día se queda quieto en las ramas, tan parecido a un tronco seco que casi nadie lo ve. Y cuentan de dónde viene su llanto.',
+      'Hace mucho tiempo, en un rancho en medio del monte, vivían dos hermanos que se habían quedado solos. El hermano era bueno y trabajador: salía temprano a buscar leña, cazaba, juntaba algarroba y volvía cansado, pero siempre con algo rico para compartir. La hermana, en cambio, lo trataba con desprecio. No le agradecía nada, se burlaba de él y le contestaba de mala manera.',
+      'Un día el hermano volvió del monte con sed y con hambre, y le pidió un poco de agua. Ella, sin levantarse, le dijo que se la buscara solo. Otro día él le trajo un panal de miel silvestre, que había sacado con mucho esfuerzo y con picaduras en las manos. Ella lo tiró al suelo y lo pisó. Así pasaron los meses: él seguía cuidándola, y ella seguía hiriéndolo.',
+      'Hasta que una tarde el hermano, cansado de tanta crueldad, la invitó a buscar miel en lo alto de un quebracho. La ayudó a subir hasta las ramas más altas y, mientras ella buscaba el panal, él bajó cortando las ramas una por una. Cuando la hermana quiso bajar, ya no pudo. Él se fue sin mirar atrás.',
+      'Llegó la noche. La hermana tuvo miedo, frío y una soledad que nunca había sentido. Llamó a su hermano una y otra vez, y recién entonces se dio cuenta de todo lo que él había hecho por ella. Mientras lloraba, sus pies se volvieron garras, sus brazos se cubrieron de plumas y su voz se transformó en un grito.',
+      'Desde entonces, la hermana convertida en kakuy recorre los montes en la oscuridad, llamando a su hermano con la palabra que nunca le había dicho con cariño: «¡Turay! ¡Turay!», que en quichua quiere decir «¡hermano!». La leyenda cuenta que todavía lo busca, para pedirle perdón.'
+    ],
+    ensenanzas: [
+      { titulo: 'Valorar a tiempo',
+        texto: 'La hermana se dio cuenta de lo que tenía cuando lo perdió. A veces las personas que más nos cuidan son las que menos valoramos, justamente porque siempre están. Un «gracias» dicho hoy vale más que mil lamentos después.' },
+      { titulo: 'El desprecio también lastima',
+        texto: 'No hace falta pegar para hacer daño. Burlarse, ignorar o tratar mal todos los días va dejando heridas que no se ven. Y como en el relato de las plumas al viento, las palabras dichas no se pueden juntar de nuevo.' },
+      { titulo: 'La venganza no arregla nada',
+        texto: 'El hermano tenía razones para estar cansado, pero su venganza dejó dos tristezas en lugar de una. Cuando alguien nos trata mal, tenemos derecho a ponerle un límite y a alejarnos, sin convertirnos en lo que nos lastimó.' },
+      { titulo: 'Pedir perdón cuando todavía se puede',
+        texto: 'El kakuy llora porque ya no puede decir lo que siente. Si le debés una disculpa a alguien, todavía estás a tiempo: pedir perdón no te hace menos, te libera.' }
+    ],
+    frase: 'No esperes a perder a alguien para decirle que lo querés.',
+    fuente: 'Leyenda tradicional del noroeste argentino (Santiago del Estero y Tucumán), con muchas versiones; el kakuy es el ave que también se conoce como urutaú. Versión propia para la app.'
+  },
+  {
+    id: 'coquena',
+    categoria: 'Leyendas',
+    titulo: 'El Coquena, cuidador de la Puna',
+    subtitulo: 'Tomar solo lo necesario',
+    icono: '🦙',
+    origen: 'Leyenda de la Puna (Jujuy, Salta y Catamarca)',
+    narracion: [
+      'En la Puna, allá arriba en los cerros del norte argentino, donde el aire es finito y el viento corta la cara, los pastores cuentan que las vicuñas, las llamas y los guanacos tienen un cuidador. Lo llaman Coquena. Dicen que es un hombrecito petiso, vestido con ropa de lana de vicuña y un sombrero de ala ancha, que masca coca y camina sin hacer ruido.',
+      'Casi nadie lo vio de cerca. Algunos aseguran haberlo divisado de noche, arreando tropas de vicuñas cargadas con bolsitas de plata y oro de las minas escondidas de la montaña. Otros dicen que se aparece de golpe, en medio de la niebla, y que desaparece igual de rápido. Pero todos están de acuerdo en algo: el Coquena no perdona a quien maltrata a sus animales.',
+      'Cuentan que hubo un cazador que subía a los cerros a matar vicuñas para vender sus cueros. No le alcanzaba con una o dos: mataba todas las que podía, aunque fueran crías o madres preñadas, y dejaba la carne tirada para los cóndores. Los pastores le advirtieron que no hiciera eso, que el cerro tiene dueño. Él se rió. Una tarde subió con su rifle y nunca más bajó. Solo encontraron su sombrero, junto a unas huellas pequeñitas que se perdían en las piedras.',
+      'También cuentan de una chica pastora, muy pobre, que cuidaba unas pocas llamas de su familia. Una noche de tormenta se le escaparon y, aunque tenía frío y miedo, salió a buscarlas por los cerros, llamándolas por su nombre. Ya de madrugada, agotada, se sentó a llorar sobre una piedra. Entonces sintió que alguien le tocaba el hombro. Era un hombrecito con ropa de lana, que sin decir nada le señaló una quebrada.',
+      'Ahí estaban sus llamas, todas sanas. Y entre ellas había una más, joven y fuerte, que no era suya. Cuando la chica se dio vuelta para agradecer, el hombrecito ya no estaba. Desde ese día su rebaño creció año tras año, y nunca le faltó qué comer.',
+      'Por eso, cuentan, en la Puna los cazadores toman solo lo que necesitan, y los pastores tratan bien a sus animales. Porque el Coquena siempre está mirando.'
+    ],
+    ensenanzas: [
+      { titulo: 'Lo suficiente',
+        texto: 'El cazador no cazaba para comer, sino para tener cada vez más. La leyenda enseña algo que los pueblos andinos saben desde hace siglos: la naturaleza da lo necesario, pero no alcanza para la codicia. Igual que en el mito de Midas, querer todo termina dejándonos sin nada.' },
+      { titulo: 'Cuidar a quien no puede defenderse',
+        texto: 'Las vicuñas no pueden reclamar. El Coquena aparece justamente para defender a los que no tienen voz. Cómo tratamos a los más débiles, animales o personas, dice mucho de quiénes somos.' },
+      { titulo: 'El esfuerzo que nadie ve',
+        texto: 'La pastora salió a buscar sus llamas en la tormenta, sin que nadie la obligara ni la mirara. Esa responsabilidad silenciosa, la de cuidar lo que se nos confió, es una forma de grandeza que no necesita aplausos.' },
+      { titulo: 'La sabiduría de nuestra tierra',
+        texto: 'Las leyendas del norte argentino guardan una ética profunda: respeto por la Pachamama, reciprocidad y medida. No hace falta ir lejos para encontrar enseñanzas de vida: muchas veces están en lo que contaban nuestros abuelos.' }
+    ],
+    frase: 'La tierra da lo necesario para todos, pero no alcanza para la codicia de uno.',
+    fuente: 'Leyenda tradicional de la Puna argentina (Jujuy, Salta y Catamarca), recogida en muchas versiones por la tradición oral. Versión propia para la app.'
   },
   {
     id: 'elefante',
@@ -593,6 +652,34 @@ const RELATOS = [
     fuente: 'Séneca, «Cartas a Lucilio» 1 y 7, y «Sobre la brevedad de la vida» 1, obras de dominio público; traducción propia para la app.'
   },
   {
+    id: 'hipatia',
+    categoria: 'Anécdotas de filósofos',
+    titulo: 'Hipatia de Alejandría',
+    subtitulo: 'Enseñar en voz alta',
+    icono: '📐',
+    origen: 'Vida de Hipatia de Alejandría (siglos IV y V)',
+    narracion: [
+      'Hace unos mil seiscientos años, Alejandría, en Egipto, era una de las ciudades más grandes del mundo. Tenía un puerto enorme, un faro famoso y una tradición de sabios y bibliotecas. Allí creció Hipatia, hija de Teón, un matemático y astrónomo que le enseñó desde chica a calcular, a observar el cielo y a hacerse preguntas.',
+      'Hipatia llegó a saber más que su padre. Estudió geometría, astronomía y filosofía, y escribió comentarios sobre los libros más difíciles de su época, como los de Diofanto sobre los números y los de Apolonio sobre las curvas que hoy llamamos cónicas. Pero lo que más la hizo famosa fue su manera de enseñar.',
+      'En una época en la que casi ninguna mujer podía estudiar, Hipatia daba clases a las que iban jóvenes de lugares lejanos. Se ponía el manto sencillo de los filósofos y, según cuentan, a veces caminaba por el centro de la ciudad explicando las ideas de Platón y de Aristóteles a cualquiera que quisiera escucharla. Su casa estaba siempre llena de alumnos.',
+      'Uno de ellos, Sinesio, que después fue obispo en otra ciudad, le siguió escribiendo cartas toda la vida. En ellas la llamaba «madre, hermana, maestra y benefactora», le pedía consejo y le consultaba cómo construir instrumentos para estudiar los astros. Los alumnos de Hipatia tenían creencias distintas, pero en sus clases todos podían pensar juntos.',
+      'Las autoridades de la ciudad la respetaban y le pedían opinión. Pero Alejandría vivía tiempos violentos, con peleas por el poder entre los gobernantes y los grupos religiosos. En el año 415, en medio de esas luchas, una multitud enfurecida la atacó en la calle y la mató. Su muerte conmovió a toda la región.',
+      'Hoy un cráter de la Luna y un asteroide llevan su nombre. Y en internet circulan muchas frases atribuidas a ella, como «Defendé tu derecho a pensar». Pero los historiadores advierten que esas frases fueron inventadas mucho después: de Hipatia no se conserva ningún escrito con frases así. Lo que sí sabemos es lo que hizo.'
+    ],
+    ensenanzas: [
+      { titulo: 'Ocupar el lugar que te corresponde',
+        texto: 'Hipatia enseñó en un mundo que no esperaba que una mujer lo hiciera. No pidió permiso para ser inteligente. Si alguna vez sentiste que tus ideas no valen porque nadie espera que las tengas, su historia dice lo contrario.' },
+      { titulo: 'Compartir lo que sabés',
+        texto: 'Hipatia no guardaba el conocimiento para ella: lo enseñaba en la calle, a quien quisiera. Saber algo y explicárselo a un compañero es una de las formas más lindas de aprender y de ayudar.' },
+      { titulo: 'Pensar juntos aunque pensemos distinto',
+        texto: 'En sus clases se encontraban personas de creencias diferentes que la respetaban por igual. La filosofía puede ser un lugar donde dialogar sin pelear, algo muy necesario cuando alrededor hay violencia y odio.' },
+      { titulo: 'Desconfiar de las frases lindas',
+        texto: 'Que haya frases falsas de Hipatia en internet es una lección en sí misma: no todo lo que se comparte es verdad, aunque suene bien. Preguntar «¿de dónde sale esto?» es un gesto filosófico, y a ella seguramente le habría gustado.' }
+    ],
+    frase: 'Lo que aprendés y compartís no te lo puede quitar nadie.',
+    fuente: 'Sócrates Escolástico, «Historia eclesiástica» VII 15; Sinesio de Cirene, «Cartas» (10, 15, 16 y otras); Damascio, «Vida de Isidoro» (fragmentos) y la enciclopedia bizantina «Suda». La frase final es propia: las que circulan atribuidas a Hipatia no aparecen en las fuentes antiguas. Versión propia para la app.'
+  },
+  {
     id: 'patito',
     categoria: 'Para creer en vos',
     titulo: 'El patito feo',
@@ -707,6 +794,35 @@ const RELATOS = [
     ],
     frase: 'Un nudo distinto no arruina el tapiz: lo hace tuyo.',
     fuente: 'Relato propio de la app, basado en una creencia popular sobre los tapices persas (también contada sobre tejidos navajos y colchas amish); Aristóteles, «Ética a Nicómaco», libro II.'
+  },
+  {
+    id: 'sor_juana',
+    categoria: 'Para creer en vos',
+    titulo: 'Sor Juana y las ganas de saber',
+    subtitulo: 'Tu curiosidad no es un defecto',
+    icono: '📚',
+    origen: 'Vida de Sor Juana Inés de la Cruz (siglo XVII) y su «Respuesta a Sor Filotea»',
+    narracion: [
+      'Juana Inés nació en México hace casi cuatrocientos años, cuando todavía era parte del Imperio español y se llamaba Nueva España. Desde muy chica tuvo una curiosidad imposible de frenar. Ella misma contó que, con tres años, siguió a escondidas a su hermana mayor a la escuela y le dijo a la maestra que su mamá quería que también a ella le enseñara a leer. No era cierto, pero aprendió.',
+      'Leía todo lo que encontraba en la biblioteca de su abuelo. Escuchó que comer queso volvía torpe a la gente y dejó de comerlo: contó que en ella podían más las ganas de saber que las de comer. Cuando supo que en la ciudad de México había una universidad, le rogó a su madre que la vistiera de varón para poder ir, porque las mujeres no podían estudiar allí. Su madre no la dejó.',
+      'También era muy dura consigo misma. Contó que se cortaba el pelo y se proponía aprender ciertas cosas antes de que le volviera a crecer; si no lo lograba, se lo cortaba otra vez, porque le parecía que una cabeza tan vacía de conocimientos no merecía estar adornada de cabellos.',
+      'De adolescente fue a vivir a la corte del virrey. Allí, según cuenta su primer biógrafo, unos cuarenta sabios la pusieron a prueba con preguntas de todas las ciencias, y ella respondió a todos. Después eligió entrar a un convento, porque era el único lugar donde una mujer como ella podía tener tiempo y libros. Llegó a reunir una enorme biblioteca y escribió poemas, obras de teatro y textos que hoy se leen en todo el mundo.',
+      'Pero no a todos les gustaba que una mujer pensara tanto. Un obispo, escondido bajo el nombre de «Sor Filotea», le escribió que debía dejar los estudios y dedicarse solo a lo religioso. Sor Juana le contestó con una carta famosa, la «Respuesta a Sor Filotea», donde defendió el derecho de las mujeres a aprender. Allí contó que, cuando le prohibieron los libros, siguió estudiando en todo lo que veía: en cómo giraba un trompo, en cómo se freía un huevo. Y escribió con humor: «Si Aristóteles hubiera guisado, mucho más hubiera escrito».',
+      'Al final de su vida, presionada por las autoridades, se desprendió de sus libros. Murió en 1695, cuidando a sus compañeras durante una epidemia. Hoy su rostro está en los billetes de México y la llaman «la Décima Musa».'
+    ],
+    ensenanzas: [
+      { titulo: 'Tus ganas de saber valen',
+        texto: 'Si alguna vez te dijeron «sos un traga», «preguntás demasiado» o «no es para vos», Sor Juana te acompaña. La curiosidad no es un defecto ni algo de qué avergonzarse: es una de las fuerzas más lindas que tiene una persona.' },
+      { titulo: 'Exigirte no es castigarte',
+        texto: 'Admiramos sus ganas, pero no hace falta cortarse el pelo para aprender. Muchas personas inteligentes y aplicadas se tratan con una dureza que no usarían con nadie. Podés querer mejorar y, al mismo tiempo, ser amable con vos mismo o con vos misma.' },
+      { titulo: 'Se aprende en todas partes',
+        texto: 'Le quitaron los libros y siguió pensando en la cocina. El conocimiento no está solo en la escuela: está en lo que observás, en lo que te preguntás y en cómo mirás lo de todos los días.' },
+      { titulo: 'Defender lo que sos con argumentos',
+        texto: 'Sor Juana no respondió con insultos, sino con razones, con humor y con una carta brillante. Cuando alguien te desvaloriza, una respuesta pensada y serena puede ser más fuerte que un grito.' }
+    ],
+    frase: 'Si Aristóteles hubiera guisado, mucho más hubiera escrito.',
+    autorFrase: 'Sor Juana Inés de la Cruz, «Respuesta a Sor Filotea»',
+    fuente: 'Sor Juana Inés de la Cruz, «Respuesta de la poetisa a la muy ilustre Sor Filotea de la Cruz» (1691), obra de dominio público; la prueba ante los sabios de la corte, en la biografía de Diego Calleja (1700). Versión propia para la app.'
   },
   {
     id: 'vasija',
@@ -965,4 +1081,33 @@ const RECORRIDO = [
     relatos: ['algarrobo', 'camisa', 'seneca', 'tagore'] },
 ];
 
-if (typeof module !== 'undefined') module.exports = { RELATOS, RECORRIDO };
+// «¿Cómo estás hoy?» (v1.5.0): el lector elige lo que más se parece a lo que siente y la lista le sugiere relatos.
+// Poner nombre a lo que uno siente ya ayuda a calmarlo. «ayuda: true» muestra además dónde pedir ayuda.
+const ANIMOS = [
+  { id: 'poca_cosa', texto: 'Me siento poca cosa',
+    acompana: 'Esa sensación miente más de lo que parece. Estas historias hablan de un valor que los demás no supieron ver.',
+    relatos: ['anillo', 'patito', 'aguila'] },
+  { id: 'exigencia', texto: 'Me exijo demasiado',
+    acompana: 'Querer hacer las cosas bien es valioso; castigarte por no ser perfecto o perfecta, no. Leé con calma.',
+    relatos: ['tapiz', 'sor_juana', 'epicteto'] },
+  { id: 'triste', texto: 'Estoy triste',
+    acompana: 'Está bien estar triste: no hace falta que lo arregles ya. Estos relatos pueden acompañarte un rato.',
+    relatos: ['rumi', 'heraclito', 'kintsugi'], ayuda: true },
+  { id: 'solo', texto: 'Me siento solo o sola',
+    acompana: 'Sentirse solo es mucho más común de lo que parece, aunque cada uno lo viva en silencio.',
+    relatos: ['zorro', 'albatros', 'hilo_rojo'], ayuda: true },
+  { id: 'pelea', texto: 'Me peleé con alguien',
+    acompana: 'El enojo también trae un mensaje. Estas historias ayudan a mirarlo antes de actuar.',
+    relatos: ['dos_lobos', 'kakuy', 'plumas'] },
+  { id: 'agobio', texto: 'Tengo demasiados problemas',
+    acompana: 'Cuando todo pesa junto, ayuda separar lo que depende de vos de lo que no, y no cargarlo en soledad.',
+    relatos: ['arbol_problemas', 'frankl', 'seneca'], ayuda: true },
+  { id: 'error', texto: 'Me equivoqué en algo',
+    acompana: 'Equivocarse es parte de aprender y de vivir. Lo que importa es qué hacés después.',
+    relatos: ['vasija', 'clavos', 'icaro'] },
+  { id: 'rumbo', texto: 'No sé qué hacer con mi vida',
+    acompana: 'No saberlo todavía no es un fracaso: es el comienzo de buscar.',
+    relatos: ['oraculo', 'tagore', 'algarrobo'] },
+];
+
+if (typeof module !== 'undefined') module.exports = { RELATOS, RECORRIDO, ANIMOS };

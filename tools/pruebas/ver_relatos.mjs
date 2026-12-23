@@ -20,7 +20,9 @@
  *
  *   node tools/pruebas/ver_relatos.mjs
  *
- * Versión: v1.9.0 (2026-12-23) — botones «Recorrido interior» y «Para pensar», cada uno con su tarjeta
+ * Versión: v2.0.0 (2026-12-23) — pausa antes de las enseñanzas, «¿Necesitás hablar con alguien?» en todos,
+ *   «¿Cómo estás hoy?» (ANIMOS), «Escuchar» y «Un minuto para respirar» en los días difíciles
+ * v1.9.0 (2026-12-23) — botones «Recorrido interior» y «Para pensar», cada uno con su tarjeta
  * v1.8.0 (2026-12-23) — las 2 tarjetas destacadas solo en «Todos» (no en cada categoría); el botón
  *   «Relatos» abre en «Todos»
  * v1.7.0 (2026-12-23) — etiqueta COLECCIÓN y tarjetas destacadas; título del recuadro de categorías
@@ -42,11 +44,15 @@ const require = createRequire(import.meta.url);
 
 async function main_ver_relatos() {
   const { check, fin } = controles();
-  const { RELATOS, RECORRIDO } = require('../../relatos/relatos.js');
+  const { RELATOS, RECORRIDO, ANIMOS } = require('../../relatos/relatos.js');
 
   // ---- Datos ----
   const ids = RELATOS.map((r) => r.id);
   const pasosRec = RECORRIDO.flatMap((e) => e.relatos);
+  check('«¿Cómo estás hoy?»: cada ánimo con texto, acompañamiento y 2 o 3 relatos existentes',
+    ANIMOS.length >= 6 && new Set(ANIMOS.map((a) => a.id)).size === ANIMOS.length &&
+    ANIMOS.every((a) => a.texto && a.acompana.length > 30 && a.relatos.length >= 2 && a.relatos.length <= 3 && a.relatos.every((i) => ids.includes(i))),
+    JSON.stringify(ANIMOS.map((a) => a.id)));
   check('recorrido: 4 etapas con título, subtítulo, brújula y 4 relatos cada una, sin repetir y todos existentes',
     RECORRIDO.length === 4 && RECORRIDO.every((e) => e.titulo && e.subtitulo && e.brujula.length > 60 && e.relatos.length === 4) &&
     new Set(pasosRec).size === pasosRec.length && pasosRec.every((i) => ids.includes(i)), pasosRec.join(', '));
@@ -237,6 +243,13 @@ async function main_ver_relatos() {
       formularios: document.querySelectorAll('input, textarea, select, form').length,
       volver: document.querySelector('a.btn[href="../index.html"]')?.textContent,
       titulo: document.title,
+      pausa: !!document.querySelector('.pausa') && !document.querySelector('.pausa').hidden,
+      ocultas: document.getElementById('ensenanzaYFrase')?.hidden === true,
+      ayudaBreve: document.querySelectorAll('details.ayuda-breve').length,
+      respirar: !!document.getElementById('respirar'),
+      escuchar: document.getElementById('escuchar')?.textContent || '',
+      detenerVisible: (document.getElementById('detener')?.offsetWidth || 0) > 0,
+      ensenanzasVisibles: (document.querySelector('.ensenanza')?.offsetHeight || 0) > 0,
     }));
     check(`«${r.id}»: título, narración y enseñanzas`, v.h1 === r.titulo && v.parrafos === r.narracion.length && v.ensenanzas === r.ensenanzas.length, JSON.stringify(v));
     const pos = RELATOS.indexOf(r);
@@ -248,10 +261,86 @@ async function main_ver_relatos() {
     check(`«${r.id}»: ${dificil ? 'con' : 'sin'} recuadro de ayuda`,
       dificil ? /mal momento/.test(v.ayuda) && /135/.test(v.ayuda) && /107/.test(v.ayuda) && /911/.test(v.ayuda) : v.ayuda === '');
     check(`«${r.id}»: sin preguntas ni formularios, con «Volver a la app»`, v.formularios === 0 && v.volver === 'Volver a la app');
+    check(`«${r.id}»: pausa antes de las enseñanzas (ocultas), «Escuchar», ${dificil ? 'minuto para respirar' : '«¿Necesitás hablar con alguien?»'}`,
+      v.pausa && v.ocultas && !v.ensenanzasVisibles && v.escuchar === 'Escuchar' && !v.detenerVisible && (dificil ? v.respirar && v.ayudaBreve === 0 : !v.respirar && v.ayudaBreve === 1), JSON.stringify(v).slice(0, 300));
     const firebase = pedidos.filter((u) => /firebase|firestore|gstatic\.com\/firebasejs/.test(u));
     check(`«${r.id}»: no carga Firebase`, firebase.length === 0, firebase.join(', '));
     await page.screenshot({ path: path.join(SALIDA, `relato_${r.id}.png`) });
   }
+
+  // ---- Pausa, escuchar y respirar ----
+  await page.goto(`${BASE}/relatos/relato.html?r=vasija`);
+  await page.waitForTimeout(400);
+  await page.click('#verEnsenanzas');
+  await page.waitForTimeout(300);
+  check('«Ver lo que nos enseña» muestra las enseñanzas y la frase y oculta la pausa',
+    await page.evaluate(() => !document.getElementById('ensenanzaYFrase').hidden && document.querySelector('.pausa').hidden &&
+      document.querySelector('.ensenanza').offsetHeight > 0 && document.querySelector('.frase blockquote').offsetHeight > 0));
+  // Sin voces (como el navegador de prueba): avisa y vuelve a «Escuchar»
+  await page.click('#escuchar');
+  await page.waitForTimeout(500);
+  const sinVoz = await page.evaluate(() => ({ txt: document.getElementById('escuchar').textContent, aviso: document.querySelector('.aviso-voz').textContent,
+    detener: document.getElementById('detener').offsetWidth }));
+  check('sin voz disponible, «Escuchar» avisa que no pudo leer', sinVoz.txt === 'Escuchar' && /no pudo leer/.test(sinVoz.aviso) && sinVoz.detener === 0, JSON.stringify(sinVoz));
+  // Con una voz simulada: lee párrafo por párrafo, se pausa y se detiene
+  const pv = await nav.newPage({ viewport: { width: 1280, height: 900 } });
+  await servirRepo(pv);
+  pv.on('pageerror', (e) => errores.push(e.message));
+  await pv.addInitScript(() => {
+    const falsa = { leidos: [], speak(u) { this.leidos.push(u.text); this.t = setTimeout(() => u.onend && u.onend(), 400); },
+      cancel() { clearTimeout(this.t); }, pause() { this.pausado = true; }, resume() { this.pausado = false; }, getVoices() { return []; } };
+    Object.defineProperty(window, 'speechSynthesis', { value: falsa, configurable: true });
+  });
+  await pv.goto(`${BASE}/relatos/relato.html?r=giges`);
+  await pv.waitForTimeout(400);
+  await pv.click('#escuchar');
+  await pv.waitForTimeout(600);
+  const esc = await pv.evaluate(() => ({ txt: document.getElementById('escuchar').textContent, det: document.getElementById('detener').offsetWidth > 0,
+    leyendo: [...document.querySelectorAll('.narracion p')].findIndex((p) => p.classList.contains('leyendo')), leidos: speechSynthesis.leidos.length }));
+  await pv.click('#escuchar');
+  const pausa = await pv.evaluate(() => ({ txt: document.getElementById('escuchar').textContent, pausado: speechSynthesis.pausado }));
+  await pv.click('#escuchar');
+  await pv.click('#detener');
+  await pv.waitForTimeout(600);
+  const esc2 = await pv.evaluate(() => ({ txt: document.getElementById('escuchar').textContent, det: document.getElementById('detener').offsetWidth > 0,
+    leyendo: document.querySelectorAll('p.leyendo').length, leidos: speechSynthesis.leidos.length }));
+  check('«Escuchar» lee párrafo por párrafo resaltando el actual; «Pausar»/«Seguir» y «Detener» funcionan',
+    esc.txt === 'Pausar' && esc.det && esc.leyendo === 1 && esc.leidos === 2 && pausa.txt === 'Seguir' && pausa.pausado &&
+    esc2.txt === 'Escuchar' && !esc2.det && esc2.leyendo === 0 && esc2.leidos === esc.leidos, JSON.stringify({ esc, pausa, esc2 }));
+  await pv.close();
+  await page.click('#respirar');
+  await page.waitForTimeout(800);
+  const resp = await page.evaluate(() => ({ zona: document.querySelector('.respirar .zona').offsetHeight > 0,
+    botonOculto: document.getElementById('respirar').offsetWidth === 0, guia: document.querySelector('.respirar .guia').textContent,
+    cuenta: document.querySelector('.respirar .cuenta').textContent, escala: document.querySelector('.respirar .circulo').style.transform }));
+  check('«Respirar un minuto» muestra el círculo y guía la respiración', resp.zona && resp.botonOculto && resp.guia === 'Tomá aire…' && resp.cuenta === 'Respiración 1 de 6' && resp.escala === 'scale(1)', JSON.stringify(resp));
+  await page.screenshot({ path: path.join(SALIDA, 'relato_respirar.png') });
+  await page.click('.respirar .zona .btn');
+  await page.waitForTimeout(200);
+  check('«Terminar» cierra el ejercicio', await page.evaluate(() => document.querySelector('.respirar .zona').offsetHeight === 0 && document.getElementById('respirar').offsetWidth > 0));
+
+  // ---- ¿Cómo estás hoy? ----
+  await page.goto(`${BASE}/relatos/relato.html`);
+  await page.waitForTimeout(400);
+  const ops = await page.evaluate(() => [...document.querySelectorAll('#animo .animo-opciones button')].map((b) => b.dataset.animo));
+  check('la lista empieza con «¿Cómo estás hoy?» y todas sus opciones', JSON.stringify(ops) === JSON.stringify(ANIMOS.map((a) => a.id)) &&
+    await page.evaluate(() => document.querySelector('main > section.animo') === document.querySelector('main').querySelector('section, .lista, a.acceso-recorrido')));
+  for (const a of ANIMOS) {
+    await page.click(`#animo button[data-animo="${a.id}"]`);
+    await page.waitForTimeout(150);
+    const sg = await page.evaluate(() => ({ acompana: document.querySelector('.sugerencias .acompana')?.textContent,
+      hrefs: [...document.querySelectorAll('.sugerencias .tarjeta')].map((t) => t.getAttribute('href')),
+      ayuda: document.querySelectorAll('.sugerencias details.ayuda-breve').length }));
+    check(`«${a.texto}» sugiere sus relatos${a.ayuda ? ' y dónde pedir ayuda' : ''}`, sg.acompana === a.acompana &&
+      JSON.stringify(sg.hrefs) === JSON.stringify(a.relatos.map((r) => `?r=${r}`)) && sg.ayuda === (a.ayuda ? 1 : 0), JSON.stringify(sg));
+  }
+  await page.click('#animo button[data-animo="triste"]');
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: path.join(SALIDA, 'relato_animo.png') });
+  check('la lista y el recorrido terminan con «¿Necesitás hablar con alguien?»', await page.evaluate(() => document.querySelector('main').lastElementChild.matches('details.ayuda-breve')));
+  await page.goto(`${BASE}/relatos/relato.html?recorrido`);
+  await page.waitForTimeout(300);
+  check('el recorrido termina con «¿Necesitás hablar con alguien?»', await page.evaluate(() => document.querySelector('main').lastElementChild.matches('details.ayuda-breve')));
 
   // ---- Lista, ?r desconocido y ?r con código ----
   for (const q of ['', '?r=nada', '?r=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E']) {

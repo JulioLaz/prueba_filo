@@ -2,6 +2,8 @@
 // 🎯 SELECTOR DE TEMAS - CUESTIONARIOS DE FILOSOFÍA
 // 2026-10-26: el pie de cada tarjeta (actividades / minutos / avance) y los sellos
 //   Aprobado/Completo los completa js/progreso-tarjetas.js con datos de Firebase
+// 2026-12-23: Relatos nuevos: la leyenda del Kakuy y el Coquena (Leyendas del NOA), Hipatia de Alejandría
+//   (Anécdotas de filósofos) y Sor Juana y las ganas de saber (Para creer en vos, borde verde)
 // 2026-12-23: «Relatos»: dos botones propios después de «Todos», «Recorrido interior» y «Para pensar», que
 //   muestran solo su tarjeta destacada (TARJETAS_CATEGORIA)
 // 2026-12-23: «Relatos»: las 2 tarjetas destacadas van arriba solo en «Todos» (no en cada categoría); tocar el
@@ -564,7 +566,7 @@ const AVAILABLE_THEMES = // --- UNIDAD I: ¿QUÉ ES FILOSOFÍA? ---
     {
         id: 'relatos_para_pensar',
         title: 'Relatos para pensar',
-        description: 'Mitos, leyendas, parábolas, cuentos y anécdotas que enseñan a vivir mejor, para leer con calma y sin nota. Todos juntos, agrupados por categoría.',
+        description: 'Mitos, leyendas, parábolas, cuentos y anécdotas que enseñan a vivir mejor, para leer con calma y sin nota. Con «¿Cómo estás hoy?», para elegir según lo que sentís.',
         icon: '📖',
         gradient: 'linear-gradient(135deg, #b7791f 0%, #f6e05e 100%)',
         difficulty: 'RELATOS_TODOS',
@@ -690,6 +692,34 @@ const AVAILABLE_THEMES = // --- UNIDAD I: ¿QUÉ ES FILOSOFÍA? ---
         prerequisites: [],
         color: '#b7791f',
         contentFile: 'relatos/relato.html?r=hilo_rojo',
+        type: 'relato'
+    },
+    {
+        id: 'relato_kakuy',
+        title: 'La leyenda del Kakuy',
+        description: 'En el monte santiagueño y tucumano, un pájaro llora de noche llamando a su hermano. Una leyenda sobre valorar a tiempo.',
+        icon: '🦉',
+        gradient: 'linear-gradient(135deg, #b7791f 0%, #f6e05e 100%)',
+        difficulty: 'RELATOS',
+        questions: 0,
+        timeEstimate: 3,
+        prerequisites: [],
+        color: '#b7791f',
+        contentFile: 'relatos/relato.html?r=kakuy',
+        type: 'relato'
+    },
+    {
+        id: 'relato_coquena',
+        title: 'El Coquena, cuidador de la Puna',
+        description: 'En la Puna, un hombrecito invisible cuida a las vicuñas: castiga la codicia y premia a quien cuida. Una leyenda del norte argentino.',
+        icon: '🦙',
+        gradient: 'linear-gradient(135deg, #b7791f 0%, #f6e05e 100%)',
+        difficulty: 'RELATOS',
+        questions: 0,
+        timeEstimate: 3,
+        prerequisites: [],
+        color: '#b7791f',
+        contentFile: 'relatos/relato.html?r=coquena',
         type: 'relato'
     },
     {
@@ -861,6 +891,20 @@ const AVAILABLE_THEMES = // --- UNIDAD I: ¿QUÉ ES FILOSOFÍA? ---
         contentFile: 'relatos/relato.html?r=seneca',
         type: 'relato'
     },
+    {
+        id: 'relato_hipatia',
+        title: 'Hipatia de Alejandría',
+        description: 'Una mujer que enseñaba matemática y filosofía en la calle, cuando casi ninguna podía estudiar. Y una lección sobre las frases falsas.',
+        icon: '📐',
+        gradient: 'linear-gradient(135deg, #b7791f 0%, #f6e05e 100%)',
+        difficulty: 'RELATOS',
+        questions: 0,
+        timeEstimate: 3,
+        prerequisites: [],
+        color: '#b7791f',
+        contentFile: 'relatos/relato.html?r=hipatia',
+        type: 'relato'
+    },
     // «Para creer en vos» (2026-12-23): autoestima de alumnas y alumnos callados y aplicados
     {
         id: 'relato_patito',
@@ -916,6 +960,20 @@ const AVAILABLE_THEMES = // --- UNIDAD I: ¿QUÉ ES FILOSOFÍA? ---
         prerequisites: [],
         color: '#2f855a',
         contentFile: 'relatos/relato.html?r=tapiz',
+        type: 'relato'
+    },
+    {
+        id: 'relato_sor_juana',
+        title: 'Sor Juana y las ganas de saber',
+        description: 'De chica se cortaba el pelo si no aprendía rápido y quiso disfrazarse de varón para ir a la universidad. Para quien tiene ganas de saber.',
+        icon: '📚',
+        gradient: 'linear-gradient(135deg, #2f855a 0%, #68d391 100%)',
+        difficulty: 'RELATOS',
+        questions: 0,
+        timeEstimate: 3,
+        prerequisites: [],
+        color: '#2f855a',
+        contentFile: 'relatos/relato.html?r=sor_juana',
         type: 'relato'
     },
     // «Para los días difíciles» (2026-12-23): relatos para acompañar a quien pasa un mal momento
