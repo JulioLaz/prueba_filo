@@ -12,7 +12,8 @@
  *
  *   node tools/pruebas/ver_derechos.mjs
  *
- * Versión: v1.2.0 (2026-12-16) — suma la asistencia (asistencia.html)
+ * Versión: v1.3.0 (2026-12-23) — suma los relatos (relatos/relato.html)
+ * v1.2.0 (2026-12-16) — suma la asistencia (asistencia.html)
  * v1.1.0 (2026-12-16) — suma el programa (programa.html)
  * v1.0.0 (2026-12-05)
  */
@@ -35,6 +36,7 @@ const PAGINAS = [
   ['prueba_escrita', 'prueba_escrita.html?tema=platon'],
   ['programa', 'programa.html'],
   ['asistencia', 'asistencia.html'],
+  ['relato', 'relatos/relato.html?r=giges'],
 ];
 const PANTALLAS = [['compu', { width: 1280, height: 800 }], ['celu', { width: 390, height: 780 }]];
 

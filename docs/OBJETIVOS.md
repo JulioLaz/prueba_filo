@@ -28,6 +28,7 @@ Que alumnos de los últimos años del secundario **comprendan los grandes proble
 | **Video + cloze** | Escuchar el tema explicado por otra voz y retener sus ideas. | Completar frases del video, con pistas que llevan al minuto exacto. |
 | **Examen oral** | Explicar con palabras propias, aplicar a casos de su vida y argumentar. | Diálogo con el filósofo: 4 ideas centrales, un caso y una reflexión, corregido con rúbrica (comprensión, vocabulario, aplicación, argumentación). |
 | **Short filosófico** | Transmitir una idea filosófica del tema, según el enfoque de la unidad (la pregunta filosófica, el ser humano o el valor moral), de forma que impacte y llegue a la mayor cantidad de personas posible. | Video hecho con el celular, solo o en grupo de 2 o 3, y compartido en el WhatsApp del curso (encuesta del docente; si gusta, escala a la escuela y a las redes), ficha mínima de cada integrante con el título, la idea y el campo de la unidad, y pregunta sobre su video en el examen oral. |
+| **Relatos para pensar** | Disfrutar de un mito, un cuento o una anécdota y llevarse una enseñanza sobre valores y principios éticos, sin la presión de una nota. | Lectura distendida, sin preguntas ni puntaje: el relato en versión propia y, al final, lo que enseña, explicado y unido a un filósofo y a la vida de hoy. |
 | **Resumen final** | Prepararse para el examen y dejar registro en la carpeta. | Las 12 ideas centrales con explicación, palabras clave, ejemplo y preguntas para practicar. |
 
 ## Criterios que se derivan de estos objetivos

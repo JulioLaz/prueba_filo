@@ -346,6 +346,12 @@ body::before {
     color: white;
 }
 
+/* 2026-12-23 — Grupo «Relatos» */
+.difficulty-relatos {
+    background: linear-gradient(135deg, #b7791f 0%, #ecc94b 100%);
+    color: white;
+}
+
 /* 2026-11-19 — Grupo «Taller» */
 .difficulty-taller {
     background: linear-gradient(135deg, #3d5045 0%, #f2c66d 100%);

@@ -1,0 +1,130 @@
+/*
+ * tools/pruebas/ver_relatos.mjs — «Relatos para pensar» (relatos/relato.html y relatos/relatos.js).
+ *
+ * Revisa:
+ *  - datos: cada relato tiene id único, título, narración, al menos 3 enseñanzas, frase y fuente;
+ *    cada relato tiene su tarjeta en el inicio (grupo RELATOS) y cada tarjeta, su relato;
+ *  - inicio: el filtro «Relatos» muestra las tarjetas con la etiqueta RELATO y abren su relato;
+ *  - página de cada relato: título, párrafos, «Lo que nos enseña», frase, fuente y «Otros relatos»;
+ *    sin preguntas ni formularios; no carga Firebase ni guarda progreso;
+ *  - sin ?r o con uno que no existe muestra la lista; un ?r con código no se ejecuta;
+ *  - botones A- / A+ cambian la letra y se recuerda; en celular no hay desplazamiento lateral;
+ *  - sin errores de JavaScript.
+ * Guarda capturas en tools/pruebas/salida/relato_*.png.
+ *
+ *   node tools/pruebas/ver_relatos.mjs
+ *
+ * Versión: v1.0.0 (2026-12-23) — prototipo con Giges, Midas y Diógenes.
+ */
+import path from 'path';
+import { createRequire } from 'module';
+import { abrirNavegador, servirRepo, controles, BASE, SALIDA } from './comun.mjs';
+
+const require = createRequire(import.meta.url);
+
+async function main_ver_relatos() {
+  const { check, fin } = controles();
+  const { RELATOS } = require('../../relatos/relatos.js');
+
+  // ---- Datos ----
+  const ids = RELATOS.map((r) => r.id);
+  check('ids únicos', new Set(ids).size === ids.length, ids.join(', '));
+  for (const r of RELATOS) {
+    const ok = r.titulo && r.subtitulo && r.origen && r.frase && r.fuente &&
+      r.narracion.length >= 5 && r.narracion.every((p) => p.trim().length > 40) &&
+      r.ensenanzas.length >= 3 && r.ensenanzas.every((e) => e.titulo && e.texto.length > 60);
+    const palabras = r.narracion.join(' ').split(/\s+/).length;
+    check(`«${r.id}» completo (${r.narracion.length} párrafos, ${r.ensenanzas.length} enseñanzas, ${palabras} palabras)`, ok && palabras >= 300 && palabras <= 1200);
+  }
+
+  const nav = await abrirNavegador();
+  const page = await nav.newPage({ viewport: { width: 1280, height: 900 } });
+  const errores = [];
+  page.on('pageerror', (e) => errores.push(e.message));
+  const pedidos = [];
+  page.on('request', (q) => pedidos.push(q.url()));
+  await servirRepo(page);
+
+  // ---- Inicio: filtro «Relatos» ----
+  await page.goto(`${BASE}/index.html`);
+  await page.waitForTimeout(2500);
+  const deApp = await page.evaluate(() => AVAILABLE_THEMES.filter((t) => t.difficulty === 'RELATOS').map((t) => t.contentFile));
+  const conTarjeta = deApp.map((f) => new URLSearchParams(f.split('?')[1]).get('r'));
+  check('cada relato tiene su tarjeta y cada tarjeta su relato',
+    conTarjeta.length === ids.length && ids.every((id) => conTarjeta.includes(id)), JSON.stringify(conTarjeta));
+  await page.click('.filter-btn[data-filter="RELATOS"]');
+  await page.waitForTimeout(400);
+  const tarjetas = await page.evaluate(() => [...document.querySelectorAll('.theme-card')].map((c) => ({
+    id: c.dataset.themeId, badge: c.querySelector('.difficulty-badge')?.textContent.trim(),
+    pie: c.querySelector('.theme-stats')?.textContent.replace(/\s+/g, ' ').trim() })));
+  check('«Relatos» muestra solo los relatos, con la etiqueta RELATO',
+    tarjetas.length === ids.length && tarjetas.every((t) => t.badge === 'RELATO' && /^relato_/.test(t.id)), JSON.stringify(tarjetas));
+  await page.screenshot({ path: path.join(SALIDA, 'relato_inicio.png') });
+  await Promise.all([page.waitForURL(/relatos\/relato\.html\?r=giges/), page.locator('.theme-card[data-theme-id="relato_giges"]').click()]);
+  check('la tarjeta de Giges abre su relato', page.url().endsWith('relatos/relato.html?r=giges'));
+
+  // ---- Cada relato ----
+  for (const r of RELATOS) {
+    pedidos.length = 0;
+    await page.goto(`${BASE}/relatos/relato.html?r=${r.id}`);
+    await page.waitForTimeout(600);
+    const v = await page.evaluate(() => ({
+      h1: document.querySelector('h1')?.textContent,
+      parrafos: document.querySelectorAll('.narracion p').length,
+      ensenanzas: document.querySelectorAll('.ensenanza').length,
+      h2: [...document.querySelectorAll('h2')].map((h) => h.textContent),
+      frase: document.querySelector('.frase blockquote')?.textContent,
+      fuente: document.querySelector('.fuente')?.textContent,
+      otros: document.querySelectorAll('.otros .tarjeta').length,
+      formularios: document.querySelectorAll('input, textarea, select, form').length,
+      volver: document.querySelector('a.btn[href="../index.html"]')?.textContent,
+      titulo: document.title,
+    }));
+    check(`«${r.id}»: título, narración y enseñanzas`, v.h1 === r.titulo && v.parrafos === r.narracion.length && v.ensenanzas === r.ensenanzas.length, JSON.stringify(v));
+    check(`«${r.id}»: «Lo que nos enseña», frase, fuente y otros relatos`,
+      v.h2.includes('Lo que nos enseña') && v.frase === `«${r.frase}»` && v.fuente === r.fuente && v.otros === RELATOS.length - 1);
+    check(`«${r.id}»: sin preguntas ni formularios, con «Volver a la app»`, v.formularios === 0 && v.volver === 'Volver a la app');
+    const firebase = pedidos.filter((u) => /firebase|firestore|gstatic\.com\/firebasejs/.test(u));
+    check(`«${r.id}»: no carga Firebase`, firebase.length === 0, firebase.join(', '));
+    await page.screenshot({ path: path.join(SALIDA, `relato_${r.id}.png`) });
+  }
+
+  // ---- Lista, ?r desconocido y ?r con código ----
+  for (const q of ['', '?r=nada', '?r=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E']) {
+    await page.goto(`${BASE}/relatos/relato.html${q}`);
+    await page.waitForTimeout(400);
+    const l = await page.evaluate(() => ({ h1: document.querySelector('h1')?.textContent, n: document.querySelectorAll('.lista .tarjeta').length, img: document.querySelectorAll('main img').length }));
+    check(`sin relato válido (${q || 'sin ?r'}) muestra la lista`, l.h1 === 'Relatos para pensar' && l.n === RELATOS.length && l.img === 0, JSON.stringify(l));
+  }
+  await Promise.all([page.waitForURL(/\?r=midas/), page.locator('.lista .tarjeta[href="?r=midas"]').click()]);
+  check('desde la lista se abre un relato', page.url().endsWith('?r=midas'));
+
+  // ---- Tamaño de letra ----
+  const letra = () => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.narracion p')).fontSize));
+  const antes = await letra();
+  await page.click('#mas'); await page.click('#mas');
+  const despues = await letra();
+  await page.reload(); await page.waitForTimeout(400);
+  const recordada = await letra();
+  check('A+ agranda la letra y se recuerda', despues > antes && recordada === despues, `${antes} → ${despues} → ${recordada}`);
+  await page.click('#menos'); await page.click('#menos'); await page.click('#menos'); await page.click('#menos');
+  check('A- achica la letra', (await letra()) < antes);
+  await page.click('#mas');
+
+  // ---- Celular ----
+  const cel = await nav.newPage({ viewport: { width: 375, height: 740 } });
+  await servirRepo(cel);
+  cel.on('pageerror', (e) => errores.push(e.message));
+  await cel.goto(`${BASE}/relatos/relato.html?r=diogenes`);
+  await cel.waitForTimeout(600);
+  const ancho = await cel.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  check('en celular no hay desplazamiento lateral', ancho <= 0, `${ancho}px de más`);
+  await cel.screenshot({ path: path.join(SALIDA, 'relato_celular.png') });
+
+  const propios = errores.filter((e) => !/does not provide an export named/.test(e));
+  check('sin errores de JavaScript', propios.length === 0, JSON.stringify(propios.slice(0, 3)));
+  await nav.close();
+  process.exit(fin());
+}
+
+main_ver_relatos();

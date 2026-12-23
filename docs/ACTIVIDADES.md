@@ -222,3 +222,11 @@ No es una actividad de la app: es una evaluación en papel de 100 minutos para q
 - **Puntaje:** 1 punto por pregunta de opción múltiple (las de dos partes, solo si acierta a y b) + puntos de las abiertas (hoy 18 + 6 = 24). Escala del 60%: el 60% del puntaje (redondeado hacia arriba) es 6.
 - **Estándar de calidad:** ninguna pregunta se responde copiando una frase: inferencia, aplicación a casos de la vida de los alumnos (Tucumán, escuela, trabajo, barrio, redes), análisis de argumentos, distinguir conceptos y evaluar objeciones. Niveles: unas 6 de nivel 1, 7 de nivel 2 y 5 de nivel 3; 3 de dos niveles (respuesta + por qué). Opciones incorrectas armadas con los errores típicos (felicidad = placer, término medio = mitad, prudencia = viveza…), sin «todas las anteriores» ni dobles negaciones, y de largo parecido a la correcta (que la correcta no sea siempre la más larga). Sin trampas.
 - **Pruebas:** `verificar_tema.js` (formato) y `ver_prueba_escrita.mjs` (páginas A4, clave, versiones).
+
+## 12. Relatos para pensar — `relatos/relatos.js` + `relatos/relato.html` (filtro «Relatos»)
+
+Lectura distendida, sin conexión con el resto de la app: no es una actividad con puntaje, no tiene preguntas y no guarda progreso. Cada relato tiene su tarjeta en el inicio (`difficulty: 'RELATOS'`) que abre `relatos/relato.html?r=<id>`.
+
+- **Formato** (un objeto por relato en `RELATOS`): `id`, `titulo`, `subtitulo` (la pregunta o idea que despierta), `icono` (decorativo), `origen` («Mito griego que cuenta Platón…»), `narracion` (párrafos de texto plano), `ensenanzas` (`{titulo, texto}`), `frase` (para llevarte) y `fuente` (obra y pasaje, con «Versión propia para la app»).
+- **Estándar de calidad:** versión propia (no copiada de una traducción), en castellano sencillo para alumnos de 17 años, con voseo en los diálogos y las enseñanzas; 6 a 10 párrafos y 350 a 600 palabras de narración (unos 4 minutos con las enseñanzas); fiel a la fuente antigua, y si se suma algo de versiones posteriores se dice (p. ej. la hija de Midas); 3 o 4 enseñanzas que explican lo narrado sin pedir análisis al alumno, al menos una ligada a un filósofo y una a la vida de hoy; la frase final, breve y sin atribuir a un autor si no es una cita segura. Contenido: valores y principios éticos (justicia, medida, libertad, verdad…).
+- **Prueba:** `ver_relatos.mjs`.

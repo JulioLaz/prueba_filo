@@ -1,0 +1,202 @@
+<!--
+'''
+RELATOS PARA PENSAR — página de lectura
+Muestra un relato (mito, cuento o anécdota) en versión propia y, al final, lo que enseña:
+«Lo que nos enseña», una frase para llevarte y de dónde viene la historia.
+Lectura distendida: no hay preguntas, puntaje ni progreso, no pide sesión y no usa Firebase.
+El contenido está en relatos/relatos.js. Se abre con ?r=<id> (giges, midas, diogenes);
+sin ?r (o con uno que no existe) muestra la lista de relatos.
+Botones para agrandar o achicar la letra (se recuerda en este dispositivo) y para volver a la app.
+
+Versiones:
+v1.0.0 — 2026-12-23 — Prototipo con Giges, Midas y Diógenes.
+'''
+-->
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Julio Alberto Lazarte">
+<meta name="copyright" content="© 2023–2026 Julio Alberto Lazarte. Todos los derechos reservados.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatos para pensar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papel:#fbf6ea; --papel2:#f3ead3; --tinta:#2f2a22; --suave:#6b604f; --linea:#e2d6b8;
+  --violeta:#805ad5; --violeta2:#6b46c1; --dorado:#b7791f;
+  --letra:1.12rem;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--papel);color:var(--tinta);font-family:Nunito,system-ui,sans-serif;line-height:1.6}
+.barra{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 16px;background:rgba(251,246,234,.95);border-bottom:1px solid var(--linea);backdrop-filter:blur(4px)}
+.barra .marca{font-weight:800;color:var(--suave);font-size:.9rem;text-align:center;flex:1}
+.btn{display:inline-block;background:var(--violeta);color:#fff;border:0;border-radius:10px;padding:8px 14px;
+  font:600 .9rem Nunito,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--violeta2)}
+.btn.chico{padding:6px 10px;min-width:40px}
+.letra{display:flex;gap:6px}
+.barra-progreso{position:fixed;top:0;left:0;height:3px;width:0;background:var(--violeta);z-index:6}
+main{max-width:720px;margin:0 auto;padding:24px 16px 56px}
+.portada{text-align:center;margin:12px 0 28px}
+.portada .icono{font-size:3rem;line-height:1}
+.portada h1{font-family:Lora,Georgia,serif;font-size:2rem;line-height:1.2;margin:10px 0 6px}
+.portada .sub{font-family:Lora,Georgia,serif;font-style:italic;color:var(--suave);font-size:1.1rem;margin:0}
+.portada .datos{margin-top:10px;font-size:.85rem;color:var(--suave)}
+.narracion p{font-family:Lora,Georgia,serif;font-size:var(--letra);line-height:1.8;margin:0 0 1.1em;text-align:left}
+.narracion p:first-child::first-letter{float:left;font-size:3.2em;line-height:.9;padding:4px 8px 0 0;color:var(--dorado);font-weight:700}
+.separador{text-align:center;color:var(--dorado);letter-spacing:.6em;margin:32px 0}
+h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:center}
+.ensenanzas{display:grid;gap:12px}
+.ensenanza{background:#fff;border:1px solid var(--linea);border-left:4px solid var(--violeta);border-radius:12px;padding:14px 16px}
+.ensenanza h3{margin:0 0 6px;font-size:1.02rem;color:var(--violeta2)}
+.ensenanza p{margin:0;font-size:calc(var(--letra) * .9)}
+.frase{margin:28px 0 8px;padding:22px 18px;background:var(--papel2);border-radius:14px;text-align:center}
+.frase .etiqueta{font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--suave)}
+.frase blockquote{margin:8px 0 0;font-family:Lora,Georgia,serif;font-style:italic;font-size:1.35rem;line-height:1.4}
+.fuente{font-size:.82rem;color:var(--suave);text-align:center;margin:18px 0 0}
+.otros{margin-top:36px;padding-top:20px;border-top:1px solid var(--linea);text-align:center}
+.otros h2{font-size:1.15rem}
+.lista{display:grid;gap:12px}
+.tarjeta{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--linea);border-radius:14px;
+  padding:14px 16px;text-decoration:none;color:inherit;text-align:left}
+.tarjeta:hover{border-color:var(--violeta)}
+.tarjeta .icono{font-size:2rem}
+.tarjeta strong{display:block;font-family:Lora,Georgia,serif;font-size:1.1rem}
+.tarjeta span{color:var(--suave);font-size:.9rem}
+.intro{text-align:center;color:var(--suave);margin:0 0 20px}
+@media (max-width:480px){
+  .portada h1{font-size:1.6rem}
+  .barra .marca{display:none}
+}
+</style>
+</head>
+<body>
+<div class="barra-progreso" id="progreso"></div>
+<header class="barra">
+  <a class="btn" href="../index.html">Volver a la app</a>
+  <span class="marca">Relatos para pensar</span>
+  <div class="letra">
+    <button class="btn chico" id="menos" type="button" aria-label="Letra más chica">A-</button>
+    <button class="btn chico" id="mas" type="button" aria-label="Letra más grande">A+</button>
+  </div>
+</header>
+<main id="contenido"></main>
+
+<script src="relatos.js"></script>
+<script>
+/* relato.html v1.0.0 (2026-12-23) — arma la página con textContent (sin HTML desde los datos). */
+(function () {
+  const main = document.getElementById('contenido');
+  const el = (tag, clase, texto) => {
+    const n = document.createElement(tag);
+    if (clase) n.className = clase;
+    if (texto != null) n.textContent = texto;
+    return n;
+  };
+
+  // ---- Tamaño de letra (recordado en este dispositivo) ----
+  const CLAVE_LETRA = 'filosofia.relatos.letra';
+  const TAMANIOS = [1.0, 1.12, 1.25, 1.4];
+  let nivel = 1;
+  try { const g = parseInt(localStorage.getItem(CLAVE_LETRA), 10); if (g >= 0 && g < TAMANIOS.length) nivel = g; } catch {}
+  const aplicarLetra = () => {
+    document.documentElement.style.setProperty('--letra', TAMANIOS[nivel] + 'rem');
+    try { localStorage.setItem(CLAVE_LETRA, String(nivel)); } catch {}
+  };
+  document.getElementById('menos').onclick = () => { if (nivel > 0) { nivel--; aplicarLetra(); } };
+  document.getElementById('mas').onclick = () => { if (nivel < TAMANIOS.length - 1) { nivel++; aplicarLetra(); } };
+  aplicarLetra();
+
+  const tarjeta = (r) => {
+    const a = el('a', 'tarjeta');
+    a.href = '?r=' + encodeURIComponent(r.id);
+    a.appendChild(el('span', 'icono', r.icono));
+    const t = el('div');
+    t.appendChild(el('strong', null, r.titulo));
+    t.appendChild(el('span', null, r.subtitulo));
+    a.appendChild(t);
+    return a;
+  };
+
+  const minutos = (r) => {
+    const palabras = [...r.narracion, ...r.ensenanzas.map((e) => e.texto)].join(' ').split(/\s+/).length;
+    return Math.max(1, Math.round(palabras / 180));
+  };
+
+  const id = new URLSearchParams(location.search).get('r');
+  const relato = RELATOS.find((r) => r.id === id);
+
+  if (!relato) {
+    // ---- Lista de relatos ----
+    const portada = el('div', 'portada');
+    portada.appendChild(el('h1', null, 'Relatos para pensar'));
+    portada.appendChild(el('p', 'sub', 'Mitos, cuentos y anécdotas que enseñan a vivir mejor'));
+    main.appendChild(portada);
+    main.appendChild(el('p', 'intro', 'Elegí una historia y leela con calma. No hay preguntas ni notas: solo el relato y lo que nos enseña.'));
+    const lista = el('div', 'lista');
+    RELATOS.forEach((r) => lista.appendChild(tarjeta(r)));
+    main.appendChild(lista);
+    return;
+  }
+
+  document.title = relato.titulo + ' — Relatos para pensar';
+
+  // ---- Portada ----
+  const portada = el('div', 'portada');
+  portada.appendChild(el('div', 'icono', relato.icono));
+  portada.appendChild(el('h1', null, relato.titulo));
+  portada.appendChild(el('p', 'sub', relato.subtitulo));
+  portada.appendChild(el('div', 'datos', relato.origen + ' · ' + minutos(relato) + ' min de lectura'));
+  main.appendChild(portada);
+
+  // ---- Narración ----
+  const narr = el('section', 'narracion');
+  relato.narracion.forEach((p) => narr.appendChild(el('p', null, p)));
+  main.appendChild(narr);
+  main.appendChild(el('div', 'separador', '* * *'));
+
+  // ---- Lo que nos enseña ----
+  const sec = el('section');
+  sec.appendChild(el('h2', null, 'Lo que nos enseña'));
+  const lista = el('div', 'ensenanzas');
+  relato.ensenanzas.forEach((e) => {
+    const c = el('div', 'ensenanza');
+    c.appendChild(el('h3', null, e.titulo));
+    c.appendChild(el('p', null, e.texto));
+    lista.appendChild(c);
+  });
+  sec.appendChild(lista);
+  main.appendChild(sec);
+
+  // ---- Frase para llevarte y fuente ----
+  const frase = el('div', 'frase');
+  frase.appendChild(el('div', 'etiqueta', 'Para llevarte'));
+  frase.appendChild(el('blockquote', null, '«' + relato.frase + '»'));
+  main.appendChild(frase);
+  main.appendChild(el('p', 'fuente', relato.fuente));
+
+  // ---- Otros relatos ----
+  const otros = el('section', 'otros');
+  otros.appendChild(el('h2', null, 'Otros relatos'));
+  const l2 = el('div', 'lista');
+  RELATOS.filter((r) => r.id !== relato.id).forEach((r) => l2.appendChild(tarjeta(r)));
+  otros.appendChild(l2);
+  main.appendChild(otros);
+
+  // ---- Barra de avance de lectura ----
+  const barra = document.getElementById('progreso');
+  const avance = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    barra.style.width = (max > 0 ? Math.min(100, (scrollY / max) * 100) : 100) + '%';
+  };
+  addEventListener('scroll', avance, { passive: true });
+  avance();
+})();
+</script>
+<script src="/prueba_filo/js/derechos.js" defer></script>
+</body>
+</html>

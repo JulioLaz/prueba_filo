@@ -2,6 +2,8 @@
 // 🎯 SELECTOR DE TEMAS - CUESTIONARIOS DE FILOSOFÍA
 // 2026-10-26: el pie de cada tarjeta (actividades / minutos / avance) y los sellos
 //   Aprobado/Completo los completa js/progreso-tarjetas.js con datos de Firebase
+// 2026-12-23: grupo nuevo «Relatos» (difficulty 'RELATOS'): lectura distendida, sin puntaje ni progreso;
+//   cada tarjeta abre relatos/relato.html?r=<id> (prototipo: Giges, Midas y Diógenes)
 // 2026-12-21: Orientación Vocacional v3.0: nueva descripción (autotest con situación, ejercicio con Sartre, opciones con fuerzas de seguridad, fechas y recordatorios)
 // 2026-12-16: se quitan los juegos (Dinosaurio y Sudoku) y su filtro «Juegos»: no aportaban al
 //   aprendizaje de la materia (se pensará otro tipo de juego, con la filosofía dentro)
@@ -535,7 +537,50 @@ const AVAILABLE_THEMES = // --- UNIDAD I: ¿QUÉ ES FILOSOFÍA? ---
         color: '#667eea',
         contentFile: 'themes/orientacion_vocacional/content.html',
         type: 'dialogo'
-    },    
+    },
+    // --- RELATOS (2026-12-23): lectura distendida, sin puntaje ni progreso (relatos/relatos.js) ---
+    {
+        id: 'relato_giges',
+        title: 'El anillo de Giges',
+        description: 'Un pastor encuentra un anillo que lo vuelve invisible. ¿Serías justo si nadie pudiera verte? Un mito que cuenta Platón.',
+        icon: '💍',
+        gradient: 'linear-gradient(135deg, #b7791f 0%, #f6e05e 100%)',
+        difficulty: 'RELATOS',
+        questions: 0,
+        timeEstimate: 4,
+        prerequisites: [],
+        color: '#b7791f',
+        contentFile: 'relatos/relato.html?r=giges',
+        type: 'relato'
+    },
+    {
+        id: 'relato_midas',
+        title: 'El rey Midas y el toque de oro',
+        description: 'Un rey pide que todo lo que toque se vuelva oro… y descubre el precio de su deseo. Un mito sobre la riqueza y la felicidad.',
+        icon: '👑',
+        gradient: 'linear-gradient(135deg, #b7791f 0%, #f6e05e 100%)',
+        difficulty: 'RELATOS',
+        questions: 0,
+        timeEstimate: 4,
+        prerequisites: [],
+        color: '#b7791f',
+        contentFile: 'relatos/relato.html?r=midas',
+        type: 'relato'
+    },
+    {
+        id: 'relato_diogenes',
+        title: 'Diógenes y Alejandro',
+        description: 'El rey más poderoso le ofrece todo a un filósofo que vive en una tinaja. Su respuesta: «Correte, que me tapás el sol».',
+        icon: '🏺',
+        gradient: 'linear-gradient(135deg, #b7791f 0%, #f6e05e 100%)',
+        difficulty: 'RELATOS',
+        questions: 0,
+        timeEstimate: 4,
+        prerequisites: [],
+        color: '#b7791f',
+        contentFile: 'relatos/relato.html?r=diogenes',
+        type: 'relato'
+    },
     {
         id: 'taller_lo_que_traje',
         title: 'Taller: Lo que traje, lo que me llevo',
@@ -735,7 +780,7 @@ function createThemeCard(theme) {
     let dificultadFormateada = theme.difficulty;
     let style_difficulty = '';
 
-    if (!['PROYECTO_TRIMESTRAL', 'GAME', 'DIALOGO', 'VOCACIONAL', 'TALLER'].includes(dificultadFormateada)) {
+    if (!['PROYECTO_TRIMESTRAL', 'GAME', 'DIALOGO', 'VOCACIONAL', 'TALLER', 'RELATOS'].includes(dificultadFormateada)) {
         dificultadFormateada = dificultadFormateada.replace(/_/g, ' ');
 
         if (dificultadFormateada == 'basico' || dificultadFormateada == 'UNIDAD I') {
@@ -762,6 +807,9 @@ function createThemeCard(theme) {
     } else if(dificultadFormateada === 'TALLER' ){
         dificultadFormateada = 'TALLER';
         style_difficulty = 'taller';
+    } else if(dificultadFormateada === 'RELATOS' ){
+        dificultadFormateada = 'RELATO';
+        style_difficulty = 'relatos';
     }
 
 
@@ -810,8 +858,9 @@ function createThemeCard(theme) {
         const isGame     = theme.difficulty === 'GAME';
         const isDialogo     = ['DIALOGO', 'VOCACIONAL'].includes(theme.difficulty);
         const isTaller   = theme.difficulty === 'TALLER';
+        const isRelato   = theme.difficulty === 'RELATOS';   // 2026-12-23
 
-        if (isProyecto || isGame || isDialogo || isTaller) {
+        if (isProyecto || isGame || isDialogo || isTaller || isRelato) {
         window.location.href = theme.contentFile;   // ✅ ahora GAME abre su HTML
         console.log(`➡️ Abriendo: ${theme.contentFile}`);
         } else {
