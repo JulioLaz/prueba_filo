@@ -8,6 +8,8 @@
 //   la camisa del hombre feliz, la abeja haragana y el espejo chino)
 // 2026-12-23: Relatos «Para los días difíciles» (8, con borde violeta): la vasija agrietada, el árbol de los
 //   problemas, los clavos en la cerca, el principito y el zorro, el albatros, el kintsugi, Viktor Frankl y el algarrobo
+// 2026-12-23: Relatos «Para creer en vos» (4, con borde verde): el patito feo, Sócrates y el oráculo, Epicteto y
+//   la voz de adentro y la falla del tapiz
 // 2026-12-21: Orientación Vocacional v3.0: nueva descripción (autotest con situación, ejercicio con Sartre, opciones con fuerzas de seguridad, fechas y recordatorios)
 // 2026-12-16: se quitan los juegos (Dinosaurio y Sudoku) y su filtro «Juegos»: no aportaban al
 //   aprendizaje de la materia (se pensará otro tipo de juego, con la filosofía dentro)
@@ -751,6 +753,63 @@ const AVAILABLE_THEMES = // --- UNIDAD I: ¿QUÉ ES FILOSOFÍA? ---
         prerequisites: [],
         color: '#b7791f',
         contentFile: 'relatos/relato.html?r=espejo',
+        type: 'relato'
+    },
+    // «Para creer en vos» (2026-12-23): autoestima de alumnas y alumnos callados y aplicados
+    {
+        id: 'relato_patito',
+        title: 'El patito feo',
+        description: 'Un pichón distinto a todos crece creyendo que es feo, hasta que se ve de verdad. El cuento de Andersen, leído de otra manera.',
+        icon: '🦢',
+        gradient: 'linear-gradient(135deg, #2f855a 0%, #68d391 100%)',
+        difficulty: 'RELATOS',
+        questions: 0,
+        timeEstimate: 3,
+        prerequisites: [],
+        color: '#2f855a',
+        contentFile: 'relatos/relato.html?r=patito',
+        type: 'relato'
+    },
+    {
+        id: 'relato_oraculo',
+        title: 'Sócrates y el oráculo',
+        description: 'El oráculo dice que nadie es más sabio que Sócrates, y él no lo puede creer. Para cuando dudás de vos aunque te va bien.',
+        icon: '🏛️',
+        gradient: 'linear-gradient(135deg, #2f855a 0%, #68d391 100%)',
+        difficulty: 'RELATOS',
+        questions: 0,
+        timeEstimate: 3,
+        prerequisites: [],
+        color: '#2f855a',
+        contentFile: 'relatos/relato.html?r=oraculo',
+        type: 'relato'
+    },
+    {
+        id: 'relato_epicteto',
+        title: 'Epicteto y la voz de adentro',
+        description: 'Un esclavo que llegó a ser filósofo enseña a escuchar con cuidado la voz que nos habla por dentro.',
+        icon: '🪔',
+        gradient: 'linear-gradient(135deg, #2f855a 0%, #68d391 100%)',
+        difficulty: 'RELATOS',
+        questions: 0,
+        timeEstimate: 2,
+        prerequisites: [],
+        color: '#2f855a',
+        contentFile: 'relatos/relato.html?r=epicteto',
+        type: 'relato'
+    },
+    {
+        id: 'relato_tapiz',
+        title: 'La falla del tapiz',
+        description: 'Una tejedora quiere deshacer semanas de trabajo por un nudo equivocado, y su abuela le muestra un secreto. Sobre el perfeccionismo.',
+        icon: '🧵',
+        gradient: 'linear-gradient(135deg, #2f855a 0%, #68d391 100%)',
+        difficulty: 'RELATOS',
+        questions: 0,
+        timeEstimate: 3,
+        prerequisites: [],
+        color: '#2f855a',
+        contentFile: 'relatos/relato.html?r=tapiz',
         type: 'relato'
     },
     // «Para los días difíciles» (2026-12-23): relatos para acompañar a quien pasa un mal momento

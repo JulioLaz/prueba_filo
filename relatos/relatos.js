@@ -5,12 +5,16 @@
  * (no usa Firebase). Lo muestra relatos/relato.html (?r=<id>).
  *
  * Cada relato: id, categoria (agrupa la lista: Mitos, Leyendas, Parábolas y fábulas, Cuentos,
- * Anécdotas de filósofos, Para los días difíciles; esta última muestra además un recuadro de ayuda), titulo, subtitulo, icono (solo decorativo), origen (de dónde viene),
+ * Anécdotas de filósofos, Para creer en vos, Para los días difíciles; esta última muestra además un
+ * recuadro de ayuda), titulo, subtitulo, icono (solo decorativo), origen (de dónde viene),
  * narracion (párrafos), ensenanzas ({titulo, texto}), frase (para llevarte), autorFrase (opcional,
  * solo si la frase es una cita segura) y fuente.
  * Los textos son texto plano (la página los pone con textContent).
  *
- * Versión: v1.2.0 (2026-12-23) — categoría «Para los días difíciles» (pedido del docente: relatos para
+ * Versión: v1.3.0 (2026-12-23) — categoría «Para creer en vos» (pedido del docente: autoestima de alumnas y
+ *   alumnos callados y aplicados): el patito feo, Sócrates y el oráculo, Epicteto y la voz de adentro y la falla
+ *   del tapiz
+ * v1.2.0 (2026-12-23) — categoría «Para los días difíciles» (pedido del docente: relatos para
  *   alumnas y alumnos que pasan un mal momento): la vasija agrietada, el árbol de los problemas, los clavos
  *   en la cerca, el principito y el zorro, el albatros, el kintsugi, Viktor Frankl y el anciano y el algarrobo
  * v1.1.0 (2026-12-23) — 12 relatos más, de la recopilación del docente: Ícaro, Narciso y Eco,
@@ -465,6 +469,122 @@ const RELATOS = [
     ],
     frase: 'Antes de acusar, fijate si no estás mirando un espejo.',
     fuente: 'Cuento popular chino, con versiones en Japón y Corea; Kant, «Crítica de la razón pura». Versión propia para la app.'
+  },
+  {
+    id: 'patito',
+    categoria: 'Para creer en vos',
+    titulo: 'El patito feo',
+    subtitulo: 'No eras un error',
+    icono: '🦢',
+    origen: 'Cuento de Hans Christian Andersen (1843)',
+    narracion: [
+      'Era verano en el campo. Junto a un viejo castillo, entre las hojas grandes de un estanque, una pata empollaba sus huevos. Uno a uno fueron naciendo los patitos, amarillos y chiquitos. Pero el huevo más grande tardaba. Cuando por fin se rompió, salió un patito enorme, gris y desgarbado, distinto a todos.',
+      '«Qué feo es», pensó la pata. Pero al otro día lo llevó al agua y vio que nadaba muy bien, mejor que sus hermanos. «Es mío», dijo, «y no es tan feo si se lo mira bien».',
+      'En el corral, sin embargo, nadie lo miraba bien. Los patos lo mordían, las gallinas lo picoteaban, la chica que les daba de comer lo apartaba con el pie. Hasta sus hermanos le decían: «¡Ojalá te agarre el gato!». Y un día su propia madre suspiró: «Ojalá estuvieras lejos de acá».',
+      'Entonces el patito se escapó. Llegó a la casa de una anciana que vivía con un gato y una gallina, que se creían lo más importante del mundo. «¿Sabés poner huevos?», le preguntó la gallina. «No». «¿Sabés arquear el lomo y ronronear?», le preguntó el gato. «No». El patito les contó que lo que más le gustaba era nadar y sumergirse en el agua fresca. «¡Qué tontería!», le dijeron. «Nadie entiende eso». Y el patito se fue otra vez.',
+      'Un atardecer de otoño vio pasar en lo alto una bandada de aves blancas, hermosísimas, de cuellos largos, que volaban hacia tierras cálidas. Sintió por ellas algo que no sabía explicar, como si las conociera. Pero enseguida pensó que alguien como él nunca podría estar a su lado.',
+      'El invierno fue largo y duro. El patito pasó frío, hambre y soledad entre los juncos del pantano. Sería demasiado triste contar todo lo que sufrió.',
+      'Cuando volvió la primavera, sintió que sus alas estaban más fuertes. Voló hasta un jardín y allí vio a tres de aquellas aves blancas nadando en el lago. Decidió acercarse, aunque estaba seguro de que lo iban a rechazar. Bajó la cabeza hacia el agua… y vio su reflejo. Ya no era un pato gris y torpe: era un cisne.',
+      'Los otros cisnes lo rodearon y lo acariciaron con el pico. Unos chicos que jugaban en la orilla gritaron: «¡Hay uno nuevo, y es el más lindo de todos!». El cisne joven se sintió tímido y escondió la cabeza bajo el ala. Estaba feliz, pero no se volvió orgulloso, porque un buen corazón nunca se vuelve orgulloso. Se acordaba de cuando todos lo despreciaban, y pensó: «Nunca soñé con tanta felicidad cuando era el patito feo».'
+    ],
+    ensenanzas: [
+      { titulo: 'No eras un error',
+        texto: 'El patito nunca fue un pato feo: era un cisne entre patos. Lo que estaba mal no era él, sino la forma en que lo miraban. Que en un lugar no te vean no quiere decir que no tengas valor.' },
+      { titulo: 'La regla equivocada',
+        texto: 'La gallina lo medía por si sabía poner huevos, y el gato por si sabía ronronear. Con esas reglas, el patito siempre perdía. A veces nos medimos con reglas que no son las nuestras, y nos sentimos menos aunque seamos muy buenos en lo que de verdad nos importa.' },
+      { titulo: 'La voz de los otros adentro tuyo',
+        texto: 'Lo más duro no fueron los picotazos, sino que el patito terminó creyendo que era feo. Sartre escribió que podemos quedar atrapados en la mirada de los demás, como si su juicio fuera la verdad sobre nosotros. No lo es: es solo su mirada.' },
+      { titulo: 'El final no es una revancha',
+        texto: 'El cuento no termina con el cisne burlándose de los que lo maltrataron. Termina con alguien que, por fin, deja de creerse un error, y sigue siendo humilde. No se trata de demostrarle nada a nadie, sino de reconocerte.' }
+    ],
+    frase: 'No eras un error: te miraban con los ojos equivocados.',
+    fuente: 'Hans Christian Andersen, «El patito feo» (1843), obra de dominio público; Sartre, «A puerta cerrada» (1944). Versión propia para la app.'
+  },
+  {
+    id: 'oraculo',
+    categoria: 'Para creer en vos',
+    titulo: 'Sócrates y el oráculo',
+    subtitulo: 'Dudar no es ser menos',
+    icono: '🏛️',
+    origen: 'Lo cuenta Platón en la «Apología de Sócrates»',
+    narracion: [
+      'Sócrates tenía un amigo de la infancia llamado Querefonte, un hombre entusiasta e impulsivo. Un día, Querefonte viajó hasta el templo de Delfos, donde una sacerdotisa, la pitia, respondía en nombre del dios Apolo. Y le hizo una pregunta atrevida: «¿Hay alguien más sabio que Sócrates?». La respuesta fue: «Nadie es más sabio».',
+      'Cuando Sócrates se enteró, quedó desconcertado. «¿Qué quiere decir el dios?», pensó. «Yo sé muy bien que no soy sabio, ni mucho ni poco. Pero el dios no puede mentir». Decidió averiguar qué significaba aquello.',
+      'Fue a ver a un político famoso, que tenía fama de sabio. Conversó con él y le hizo preguntas. Pronto descubrió que aquel hombre creía saber muchas cosas, pero cuando había que explicarlas, no sabía. Sócrates se fue pensando: «Soy un poco más sabio que él. Ninguno de los dos sabe nada importante, pero él cree que sabe y no sabe; yo, como no sé, tampoco creo saber».',
+      'Después fue a ver a los poetas. Escribían versos hermosos, pero cuando les preguntaba qué querían decir, no podían explicarlo. Fue también a ver a los artesanos. Ellos sí sabían mucho de su oficio, pero, justamente por eso, creían saber también de todo lo demás.',
+      'Al final, Sócrates entendió el mensaje del oráculo. El dios no decía que él supiera más que los demás. Decía algo distinto: que el más sabio es el que, como Sócrates, se da cuenta de que su saber vale poco.',
+      'Desde entonces, Sócrates pasó su vida haciendo preguntas por las calles de Atenas: ¿qué es la justicia?, ¿qué es el valor?, ¿cómo hay que vivir? Preguntas que muchos creían obvias. Y nunca le dio vergüenza decir «no sé». La famosa frase «solo sé que no sé nada» no aparece así en Platón: es una forma de resumir esta historia.'
+    ],
+    ensenanzas: [
+      { titulo: 'Dudar de vos no quiere decir que sepas menos',
+        texto: 'El político estaba seguro de todo y sabía poco. Sócrates dudaba de sí mismo y era el más sabio. Muchas veces, quienes más saben son quienes más dudan, porque ven todo lo que todavía les falta. Si sentís que «no sabés lo suficiente» aunque te va bien, puede ser justamente porque pensás en serio.' },
+      { titulo: 'No hay preguntas tontas',
+        texto: 'Sócrates hizo de la pregunta su forma de vivir. Preguntar lo que parece obvio no es de tontos: es el comienzo de la filosofía. Una duda en voz alta suele ser la que medio curso tenía y no se animaba a decir.' },
+      { titulo: 'Sentirse un impostor',
+        texto: 'A veces, aunque nos va bien, sentimos que no lo merecemos y que en cualquier momento «se van a dar cuenta». Sócrates convierte esa sensación en un punto de partida: no saber todo no es un fracaso, es la condición de cualquiera que aprende.' },
+      { titulo: 'Tu valor no está en saberlo todo',
+        texto: 'El oráculo no eligió a Sócrates por tener todas las respuestas, sino por su honestidad. Reconocer lo que no sabemos es una forma de valentía, y vale más que aparentar.' }
+    ],
+    frase: 'Saber que no sabés es el comienzo de la sabiduría.',
+    fuente: 'Platón, «Apología de Sócrates» (20e-23b). Versión propia para la app.'
+  },
+  {
+    id: 'epicteto',
+    categoria: 'Para creer en vos',
+    titulo: 'Epicteto y la voz de adentro',
+    subtitulo: 'Lo que te decís sobre lo que te pasa',
+    icono: '🪔',
+    origen: 'Vida y enseñanzas de Epicteto (siglos I y II), filósofo estoico',
+    narracion: [
+      'Epicteto nació hace casi dos mil años en Frigia, en lo que hoy es Turquía, y fue esclavo desde chico. Su nombre, en griego, quiere decir «adquirido», como si fuera una cosa comprada. Lo llevaron a Roma, al servicio de un funcionario del emperador Nerón.',
+      'Era rengo. Una vieja anécdota cuenta que su amo, por crueldad, le retorcía la pierna. Epicteto, sin enojarse, le advirtió: «La vas a romper». El amo siguió, y la pierna se rompió. Entonces Epicteto le dijo, tranquilo: «¿No te dije que la ibas a romper?». Otros dicen que quedó rengo por una enfermedad. Lo seguro es que vivió con dolor y sin libertad.',
+      'Sin embargo, le permitieron estudiar filosofía con un maestro estoico, Musonio Rufo. Más tarde quedó libre y empezó a enseñar en Roma. Cuando el emperador Domiciano expulsó a los filósofos de la ciudad, se fue a Grecia, a Nicópolis, y abrió allí una escuela a la que llegaban jóvenes de todas partes.',
+      'Vivía con muy poco. Se cuenta que una noche le robaron su lámpara de hierro. Al día siguiente se compró una de barro y dijo: «La próxima vez, el ladrón no va a encontrar nada que valga la pena».',
+      'Epicteto nunca escribió libros. Un alumno, Arriano, anotó sus clases, y gracias a él conocemos sus enseñanzas. Una de las más famosas dice: «No nos perturban las cosas, sino las opiniones que tenemos sobre las cosas».',
+      'Y daba un consejo práctico. Cuando aparece en tu mente una idea dura, que te angustia, no la aceptes enseguida como si fuera la verdad. Decile: «Sos una impresión, y no necesariamente lo que parecés ser». Después examinala con calma, como un juez que escucha antes de decidir.'
+    ],
+    ensenanzas: [
+      { titulo: 'El hecho y lo que te decís',
+        texto: '«Me saqué un 8» es un hecho. «No sirvo para nada» es una opinión que te dice una voz de adentro. Epicteto enseñaba a separar las dos cosas: lo que pasa y lo que nos contamos sobre lo que pasa. Muchas veces lo que duele es lo segundo.' },
+      { titulo: 'Ponerle nombre a la voz crítica',
+        texto: 'Cuando aparezca la voz que dice «no sos suficiente», podés hacer lo que proponía Epicteto: «Sos una impresión, no la verdad». Preguntate: ¿es cierto?, ¿qué pruebas tengo?, ¿qué diría alguien que me conoce bien?' },
+      { titulo: 'Hablate como a alguien que querés',
+        texto: 'Si una amiga se sacara un 8, ¿le dirías que no sirve? Seguramente no. Tratarte con la misma justicia con que tratás a los demás no es ser blando: es ser justo también con vos.' },
+      { titulo: 'La libertad de adentro',
+        texto: 'Epicteto fue esclavo, rengo y pobre, y aun así se sentía libre, porque nadie podía obligarlo a pensar de sí mismo lo que otros decían. Lo que pensás de vos también es tuyo.' }
+    ],
+    frase: 'No nos perturban las cosas, sino las opiniones que tenemos sobre las cosas.',
+    autorFrase: 'Epicteto',
+    fuente: 'Epicteto, «Manual» (1 y 5) y «Disertaciones» (I, 18), recogidos por Arriano; la anécdota de la pierna, en Orígenes, «Contra Celso» (VII, 53). Versión propia para la app.'
+  },
+  {
+    id: 'tapiz',
+    categoria: 'Para creer en vos',
+    titulo: 'La falla del tapiz',
+    subtitulo: 'Para cuando un error parece arruinarlo todo',
+    icono: '🧵',
+    origen: 'Relato inspirado en una creencia popular sobre los tapices persas',
+    narracion: [
+      'En una antigua ciudad de Persia, una chica llamada Laleh aprendía a tejer alfombras con su abuela. Era un trabajo lentísimo: cada alfombra llevaba miles y miles de nudos, hechos uno por uno con hilos de colores, y podía tardar meses en terminarse.',
+      'Laleh era muy buena tejedora, la más prolija de todas las aprendices. Pero era tan exigente consigo misma que sufría. Si descubría un nudo apenas torcido, deshacía filas enteras de trabajo. A veces lloraba de noche, convencida de que nunca iba a ser lo bastante buena.',
+      'Una tarde, después de semanas de trabajo en su primera alfombra grande, encontró un error: en una esquina, un nudo de un color equivocado. Desesperada, tomó la tijera para deshacer todo. Su abuela le sostuvo la mano.',
+      '«Vení», le dijo, y la llevó hasta el cofre de la familia. De ahí sacó una alfombra antigua, la más hermosa que Laleh había visto, un tesoro que había pasado de madre a hija durante generaciones. «Buscá en esta esquina», le pidió la abuela. Laleh miró de cerca y encontró un nudo de un color distinto, que no seguía el dibujo. «¡Tiene un error!».',
+      '«No es un error», sonrió la abuela. «Lo puso mi abuela a propósito. Las tejedoras decimos que solo Dios es perfecto. Por eso dejamos una falla en cada alfombra, como señal de que somos humanas. Una alfombra sin ninguna falla sería pretender algo que no nos toca».',
+      'Laleh miró su propia alfombra. «¿Y la mía?», preguntó. «La tuya ya tiene su falla», le dijo la abuela. «No tuviste que ponerla: vino sola. Ahora seguí tejiendo».',
+      'Esta creencia se cuenta de las alfombras persas, de las mantas de los navajos y de las colchas de los amish. Los historiadores dudan de que haya sido una costumbre de verdad; Laleh y su abuela las imaginamos para la app. Pero la idea viajó por muchas culturas porque dice algo cierto.'
+    ],
+    ensenanzas: [
+      { titulo: 'Un error no arruina todo',
+        texto: 'Un nudo distinto entre miles no hace fea una alfombra. Un 8, una respuesta equivocada o una tarea con un tachón tampoco borran todo lo que hiciste bien. Mirar solo la falla es como mirar una alfombra con lupa en una sola esquina.' },
+      { titulo: 'Exigirse, en su justa medida',
+        texto: 'Aristóteles decía que la virtud está en el término medio. Exigirse es bueno: es lo que hace que aprendas y que tu trabajo sea valioso. Pero exigirse hasta sufrir, hasta deshacer todo por un detalle, es pasarse al otro extremo.' },
+      { titulo: 'El borrador es parte del oficio',
+        texto: 'Los grandes escritores tachan, los científicos se equivocan antes de acertar, los filósofos corrigen sus ideas toda la vida. Equivocarse, borrar y volver a empezar no es señal de que no servís: es la manera en que trabaja cualquiera que piensa en serio.' },
+      { titulo: 'Lo humano también es valioso',
+        texto: 'La alfombra de la abuela era un tesoro con su falla incluida. No hace falta ser perfecto para valer. Lo que hace única a una persona no es no equivocarse nunca, sino el cuidado y el corazón que pone en lo que hace.' }
+    ],
+    frase: 'Un nudo distinto no arruina el tapiz: lo hace tuyo.',
+    fuente: 'Relato propio de la app, basado en una creencia popular sobre los tapices persas (también contada sobre tejidos navajos y colchas amish); Aristóteles, «Ética a Nicómaco», libro II.'
   },
   {
     id: 'vasija',

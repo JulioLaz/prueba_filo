@@ -16,6 +16,8 @@ v1.1.0 — 2026-12-23 — 15 relatos: la lista se agrupa por categoría (Mitos, 
 v1.2.0 — 2026-12-23 — Categoría «Para los días difíciles» (al final de la lista, con una línea que la
                       presenta): sus relatos muestran, antes de «Seguí leyendo», el recuadro «Si estás
                       pasando un mal momento» (hablar con alguien de confianza y dónde pedir ayuda).
+v1.3.0 — 2026-12-23 — Categoría «Para creer en vos» (antes de «Para los días difíciles»), también con
+                      su línea de presentación en la lista (NOTAS_CATEGORIA).
 '''
 -->
 <!doctype html>
@@ -102,7 +104,7 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
 
 <script src="relatos.js"></script>
 <script>
-/* relato.html v1.2.0 (2026-12-23) — arma la página con textContent (sin HTML desde los datos). */
+/* relato.html v1.3.0 (2026-12-23) — arma la página con textContent (sin HTML desde los datos). */
 (function () {
   const main = document.getElementById('contenido');
   const el = (tag, clase, texto) => {
@@ -163,12 +165,16 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
     main.appendChild(portada);
     main.appendChild(el('p', 'intro', 'Elegí una historia y leela con calma. No hay preguntas ni notas: solo el relato y lo que nos enseña.'));
     // Agrupada por categoría, en este orden (las que no estén en la lista van al final)
-    const ORDEN = ['Mitos', 'Leyendas', 'Parábolas y fábulas', 'Cuentos', 'Anécdotas de filósofos', CAT_DIFICIL];
+    const ORDEN = ['Mitos', 'Leyendas', 'Parábolas y fábulas', 'Cuentos', 'Anécdotas de filósofos', 'Para creer en vos', CAT_DIFICIL];
+    const NOTAS_CATEGORIA = {
+      'Para creer en vos': 'Relatos para cuando dudás de vos, aunque te esté yendo bien.',
+      [CAT_DIFICIL]: 'Relatos para acompañar cuando las cosas cuestan. Al final de cada uno vas a encontrar a quién recurrir si estás pasando un mal momento.',
+    };
     const categorias = [...new Set(RELATOS.map((r) => r.categoria || 'Otros'))]
       .sort((a, b) => (ORDEN.indexOf(a) + 1 || 99) - (ORDEN.indexOf(b) + 1 || 99));
     categorias.forEach((c) => {
       main.appendChild(el('h2', 'categoria', c));
-      if (c === CAT_DIFICIL) main.appendChild(el('p', 'nota-categoria', 'Relatos para acompañar cuando las cosas cuestan. Al final de cada uno vas a encontrar a quién recurrir si estás pasando un mal momento.'));
+      if (NOTAS_CATEGORIA[c]) main.appendChild(el('p', 'nota-categoria', NOTAS_CATEGORIA[c]));
       const lista = el('div', 'lista');
       RELATOS.filter((r) => (r.categoria || 'Otros') === c).forEach((r) => lista.appendChild(tarjeta(r)));
       main.appendChild(lista);
