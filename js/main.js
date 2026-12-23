@@ -2,6 +2,8 @@
 // 🎯 SELECTOR DE TEMAS - CUESTIONARIOS DE FILOSOFÍA
 // 2026-10-26: el pie de cada tarjeta (actividades / minutos / avance) y los sellos
 //   Aprobado/Completo los completa js/progreso-tarjetas.js con datos de Firebase
+// 2026-12-23: «Relatos»: las 2 tarjetas destacadas van arriba solo en «Todos» (no en cada categoría); tocar el
+//   botón «Relatos» abre siempre en «Todos» (al volver a la página se recuerda la última categoría)
 // 2026-12-23: «Relatos»: categorías en un recuadro dorado con el título «Categorías de Relatos» (más chicas y
 //   distintas de los filtros principales); el Recorrido interior y «Relatos para pensar» se destacan (borde con
 //   brillo, una línea arriba del título: «Camino guiado · …» / «Colección completa · …» y etiqueta propia)
@@ -1404,6 +1406,13 @@ function categoriaRelato(theme) {
     return relato?.categoria || 'Otros';
 }
 
+/** Marca la categoría elegida (y la recuerda), sin redibujar las tarjetas. */
+function elegirCategoriaRelato(cat) {
+    currentRelatoCat = cat;
+    recordar(CLAVE_RELATO_CAT, cat);
+    document.querySelectorAll('#filtrosRelatos .relato-cat').forEach(x => x.classList.toggle('active', x.dataset.cat === cat));
+}
+
 /** Arma los botones de categoría (con la cantidad) y recupera la última elegida. */
 function armarSelectorRelatos() {
     const caja = document.getElementById('filtrosRelatos');
@@ -1421,12 +1430,7 @@ function armarSelectorRelatos() {
         b.dataset.cat = cat;
         b.textContent = `${texto} (${cantidad})`;
         b.classList.toggle('active', cat === currentRelatoCat);
-        b.addEventListener('click', () => {
-            currentRelatoCat = cat;
-            recordar(CLAVE_RELATO_CAT, cat);
-            caja.querySelectorAll('.relato-cat').forEach(x => x.classList.toggle('active', x === b));
-            updateThemeDisplay();
-        });
+        b.addEventListener('click', () => { elegirCategoriaRelato(cat); updateThemeDisplay(); });
         return b;
     };
     const titulo = document.createElement('span');
@@ -1465,12 +1469,15 @@ function getFilteredThemes() {
     } else {
         // Los proyectos de cierre también aparecen al final de su unidad (cierreDe)
         filtered = filtered.filter(theme => theme.difficulty === currentFilter || theme.cierreDe === currentFilter);
-        // Relatos: arriba, fijas, el Recorrido interior y «Relatos para pensar»; después, la categoría elegida
+        // Relatos: en «Todos», arriba el Recorrido interior y «Relatos para pensar»; en una categoría, solo sus relatos
         if (currentFilter === 'RELATOS') {
-            const fijas = AVAILABLE_THEMES.filter(t => t.fijoRelatos).sort((a, b) => a.fijoRelatos - b.fijoRelatos);
-            let relatos = filtered.filter(t => !t.fijoRelatos);
-            if (currentRelatoCat !== 'todas') relatos = relatos.filter(theme => categoriaRelato(theme) === currentRelatoCat);
-            filtered = [...fijas, ...relatos];
+            const relatos = filtered.filter(t => !t.fijoRelatos);
+            if (currentRelatoCat === 'todas') {
+                const fijas = AVAILABLE_THEMES.filter(t => t.fijoRelatos).sort((a, b) => a.fijoRelatos - b.fijoRelatos);
+                filtered = [...fijas, ...relatos];
+            } else {
+                filtered = relatos.filter(theme => categoriaRelato(theme) === currentRelatoCat);
+            }
         }
     }
     
@@ -1518,6 +1525,8 @@ function setupEventListeners() {
             
             currentFilter = e.target.dataset.filter;
             recordar(CLAVE_FILTRO, currentFilter);
+            // «Relatos» abre siempre en «Todos», con el Recorrido y la colección arriba (2026-12-23)
+            if (currentFilter === 'RELATOS') elegirCategoriaRelato('todas');
             console.log(`🏷️ Filtro activo: ${currentFilter}`);
             updateThemeDisplay();
         });

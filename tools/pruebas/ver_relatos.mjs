@@ -20,7 +20,9 @@
  *
  *   node tools/pruebas/ver_relatos.mjs
  *
- * Versión: v1.7.0 (2026-12-23) — etiqueta COLECCIÓN y tarjetas destacadas; título del recuadro de categorías
+ * Versión: v1.8.0 (2026-12-23) — las 2 tarjetas destacadas solo en «Todos» (no en cada categoría); el botón
+ *   «Relatos» abre en «Todos»
+ * v1.7.0 (2026-12-23) — etiqueta COLECCIÓN y tarjetas destacadas; título del recuadro de categorías
  * v1.6.0 (2026-12-23) — en «Relatos», el Recorrido y «Relatos para pensar» van fijos arriba con
  *   cualquier categoría
  * v1.5.0 (2026-12-23) — «Recorrido interior»: datos (4 etapas, 16 relatos), tarjeta en el inicio,
@@ -105,8 +107,8 @@ async function main_ver_relatos() {
     await page.waitForTimeout(250);
     const ids = await tarjetasVisibles();
     const esperados = RELATOS.filter((r) => r.categoria === cat).map((r) => `relato_${r.id}`);
-    check(`categoría «${cat}»: las 2 fijas arriba y sus ${esperados.length} relatos`, ids.length === esperados.length + 2 && ids[0] === 'relatos_recorrido' &&
-      ids[1] === 'relatos_para_pensar' && esperados.every((i) => ids.includes(i)), JSON.stringify(ids));
+    check(`categoría «${cat}»: solo sus ${esperados.length} relatos (sin las tarjetas destacadas)`, ids.length === esperados.length &&
+      esperados.every((i) => ids.includes(i)), JSON.stringify(ids));
   }
   await page.click('.relato-cat[data-cat="Para creer en vos"]');
   await page.waitForTimeout(250);
@@ -115,7 +117,18 @@ async function main_ver_relatos() {
   await page.waitForTimeout(2000);
   sel = await renglon();
   check('al volver al inicio recuerda «Relatos» y la categoría elegida',
-    sel.visible && sel.botones.find((b) => b.activo)?.cat === 'Para creer en vos' && (await tarjetasVisibles()).length === porCategoria['Para creer en vos'] + 2);
+    sel.visible && sel.botones.find((b) => b.activo)?.cat === 'Para creer en vos' && (await tarjetasVisibles()).length === porCategoria['Para creer en vos']);
+  await page.click('.filter-btn[data-filter="UNIDAD_I"]');
+  await page.waitForTimeout(250);
+  await page.click('.filter-btn[data-filter="RELATOS"]');
+  await page.waitForTimeout(300);
+  sel = await renglon();
+  const alVolver = await tarjetasVisibles();
+  check('tocar «Relatos» abre siempre en «Todos», con el Recorrido y la colección arriba',
+    sel.botones.find((b) => b.activo)?.cat === 'todas' && alVolver[0] === 'relatos_recorrido' && alVolver[1] === 'relatos_para_pensar' && alVolver.length === RELATOS.length + 2,
+    JSON.stringify(alVolver.slice(0, 3)));
+  await page.click('.relato-cat[data-cat="Para creer en vos"]');
+  await page.waitForTimeout(250);
   await page.click('.relato-cat[data-cat="todas"]');
   await page.waitForTimeout(250);
   check('«Todos» vuelve a mostrar todos los relatos y las 2 fijas', (await tarjetasVisibles()).length === RELATOS.length + 2);
