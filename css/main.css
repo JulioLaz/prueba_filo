@@ -1444,6 +1444,11 @@ body::before {
 .filtros-relatos .cat-creer.active { background: linear-gradient(135deg, #2f855a 0%, #68d391 100%); }
 .filtros-relatos .cat-dificil { border-color: rgba(183, 148, 244, 0.6); }
 .filtros-relatos .cat-dificil.active { background: linear-gradient(135deg, #805ad5 0%, #b794f4 100%); }
+/* Botones de las tarjetas destacadas (Recorrido interior y Para pensar) */
+.filtros-relatos .cat-recorrido { color: #e9d8fd; border-color: rgba(159, 122, 234, 0.7); font-weight: 800; }
+.filtros-relatos .cat-recorrido.active { background: linear-gradient(135deg, #2c5282 0%, #805ad5 100%); color: #fff; }
+.filtros-relatos .cat-coleccion { color: #fefcbf; border-color: rgba(214, 158, 46, 0.8); font-weight: 800; }
+.filtros-relatos .cat-coleccion.active { background: linear-gradient(135deg, #b7791f 0%, #ecc94b 100%); color: #fff; }
 
 /* «Tema N de M» / «Cierre de la Unidad N» sobre el título de la tarjeta */
 .theme-orden {

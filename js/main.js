@@ -2,6 +2,8 @@
 // 🎯 SELECTOR DE TEMAS - CUESTIONARIOS DE FILOSOFÍA
 // 2026-10-26: el pie de cada tarjeta (actividades / minutos / avance) y los sellos
 //   Aprobado/Completo los completa js/progreso-tarjetas.js con datos de Firebase
+// 2026-12-23: «Relatos»: dos botones propios después de «Todos», «Recorrido interior» y «Para pensar», que
+//   muestran solo su tarjeta destacada (TARJETAS_CATEGORIA)
 // 2026-12-23: «Relatos»: las 2 tarjetas destacadas van arriba solo en «Todos» (no en cada categoría); tocar el
 //   botón «Relatos» abre siempre en «Todos» (al volver a la página se recuerda la última categoría)
 // 2026-12-23: «Relatos»: categorías en un recuadro dorado con el título «Categorías de Relatos» (más chicas y
@@ -1398,6 +1400,11 @@ const ORDEN_CATEGORIAS_RELATO = ['Mitos', 'Leyendas', 'Parábolas y fábulas', '
 const NOMBRE_CORTO_CATEGORIA = { 'Anécdotas de filósofos': 'Anécdotas' };
 const CLASE_CATEGORIA = { 'Para creer en vos': 'cat-creer', 'Para los días difíciles': 'cat-dificil' };
 let currentRelatoCat = 'todas';
+// Botones que muestran una sola tarjeta destacada (no son categorías de relatos)
+const TARJETAS_CATEGORIA = [
+    { cat: 'recorrido', texto: 'Recorrido interior', clase: 'cat-recorrido', id: 'relatos_recorrido' },
+    { cat: 'coleccion', texto: 'Para pensar', clase: 'cat-coleccion', id: 'relatos_para_pensar' },
+];
 
 /** Categoría de una tarjeta de relato, según relatos/relatos.js (?r=<id> de su contentFile). */
 function categoriaRelato(theme) {
@@ -1421,14 +1428,15 @@ function armarSelectorRelatos() {
     const posicion = (c) => { const i = ORDEN_CATEGORIAS_RELATO.indexOf(c); return i < 0 ? 99 : i; };
     const categorias = [...new Set(relatos.map(categoriaRelato))].sort((a, b) => posicion(a) - posicion(b));
     const guardada = recuperar(CLAVE_RELATO_CAT);
-    currentRelatoCat = categorias.includes(guardada) ? guardada : 'todas';
+    const propias = TARJETAS_CATEGORIA.filter(t => AVAILABLE_THEMES.some(x => x.id === t.id));
+    currentRelatoCat = (categorias.includes(guardada) || propias.some(t => t.cat === guardada)) ? guardada : 'todas';
 
-    const boton = (cat, texto, cantidad) => {
+    const boton = (cat, texto, cantidad, clase) => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = `filter-btn relato-cat ${CLASE_CATEGORIA[cat] || ''}`.trim();
+        b.className = `filter-btn relato-cat ${clase || CLASE_CATEGORIA[cat] || ''}`.trim();
         b.dataset.cat = cat;
-        b.textContent = `${texto} (${cantidad})`;
+        b.textContent = cantidad == null ? texto : `${texto} (${cantidad})`;
         b.classList.toggle('active', cat === currentRelatoCat);
         b.addEventListener('click', () => { elegirCategoriaRelato(cat); updateThemeDisplay(); });
         return b;
@@ -1439,6 +1447,7 @@ function armarSelectorRelatos() {
     caja.replaceChildren(
         titulo,
         boton('todas', 'Todos', relatos.length),
+        ...propias.map(t => boton(t.cat, t.texto, null, t.clase)),
         ...categorias.map(c => boton(c, NOMBRE_CORTO_CATEGORIA[c] || c, relatos.filter(t => categoriaRelato(t) === c).length))
     );
 }
@@ -1472,7 +1481,10 @@ function getFilteredThemes() {
         // Relatos: en «Todos», arriba el Recorrido interior y «Relatos para pensar»; en una categoría, solo sus relatos
         if (currentFilter === 'RELATOS') {
             const relatos = filtered.filter(t => !t.fijoRelatos);
-            if (currentRelatoCat === 'todas') {
+            const propia = TARJETAS_CATEGORIA.find(t => t.cat === currentRelatoCat);
+            if (propia) {
+                filtered = AVAILABLE_THEMES.filter(t => t.id === propia.id);
+            } else if (currentRelatoCat === 'todas') {
                 const fijas = AVAILABLE_THEMES.filter(t => t.fijoRelatos).sort((a, b) => a.fijoRelatos - b.fijoRelatos);
                 filtered = [...fijas, ...relatos];
             } else {

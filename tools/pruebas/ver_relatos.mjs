@@ -20,7 +20,8 @@
  *
  *   node tools/pruebas/ver_relatos.mjs
  *
- * Versión: v1.8.0 (2026-12-23) — las 2 tarjetas destacadas solo en «Todos» (no en cada categoría); el botón
+ * Versión: v1.9.0 (2026-12-23) — botones «Recorrido interior» y «Para pensar», cada uno con su tarjeta
+ * v1.8.0 (2026-12-23) — las 2 tarjetas destacadas solo en «Todos» (no en cada categoría); el botón
  *   «Relatos» abre en «Todos»
  * v1.7.0 (2026-12-23) — etiqueta COLECCIÓN y tarjetas destacadas; título del recuadro de categorías
  * v1.6.0 (2026-12-23) — en «Relatos», el Recorrido y «Relatos para pensar» van fijos arriba con
@@ -100,8 +101,15 @@ async function main_ver_relatos() {
   let sel = await renglon();
   check('con «Relatos», el renglón de categorías se ve con «Todos» activo y las cantidades',
     sel.visible && sel.botones[0].cat === 'todas' && sel.botones[0].activo && sel.botones[0].texto === `Todos (${RELATOS.length})` &&
-    sel.botones.length === Object.keys(porCategoria).length + 1 &&
-    sel.botones.slice(1).every((b) => b.texto.endsWith(`(${porCategoria[b.cat]})`)), JSON.stringify(sel.botones.map((b) => b.texto)));
+    sel.botones.length === Object.keys(porCategoria).length + 3 &&
+    sel.botones[1].cat === 'recorrido' && sel.botones[1].texto === 'Recorrido interior' && sel.botones[2].cat === 'coleccion' && sel.botones[2].texto === 'Para pensar' &&
+    sel.botones.slice(3).every((b) => b.texto.endsWith(`(${porCategoria[b.cat]})`)), JSON.stringify(sel.botones.map((b) => b.texto)));
+  for (const [cat, id] of [['recorrido', 'relatos_recorrido'], ['coleccion', 'relatos_para_pensar']]) {
+    await page.click(`.relato-cat[data-cat="${cat}"]`);
+    await page.waitForTimeout(250);
+    const solo = await tarjetasVisibles();
+    check(`el botón «${cat}» muestra solo su tarjeta`, JSON.stringify(solo) === JSON.stringify([id]), JSON.stringify(solo));
+  }
   for (const cat of Object.keys(porCategoria)) {
     await page.click(`.relato-cat[data-cat="${cat}"]`);
     await page.waitForTimeout(250);
