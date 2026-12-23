@@ -4,6 +4,7 @@
 //   Aprobado/Completo los completa js/progreso-tarjetas.js con datos de Firebase
 // 2026-12-23: Relatos nuevos: la leyenda del Kakuy y el Coquena (Leyendas del NOA), Hipatia de Alejandría
 //   (Anécdotas de filósofos) y Sor Juana y las ganas de saber (Para creer en vos, borde verde)
+// 2026-12-23: Taller «Pensar la política» (taller_politica → politica/politica.html), en el filtro «Taller»
 // 2026-12-23: «Relatos»: dos botones propios después de «Todos», «Recorrido interior» y «Para pensar», que
 //   muestran solo su tarjeta destacada (TARJETAS_CATEGORIA)
 // 2026-12-23: «Relatos»: las 2 tarjetas destacadas van arriba solo en «Todos» (no en cada categoría); tocar el
@@ -1101,6 +1102,22 @@ const AVAILABLE_THEMES = // --- UNIDAD I: ¿QUÉ ES FILOSOFÍA? ---
         prerequisites: [],
         color: '#f2c66d',
         contentFile: 'taller/taller.html?paso=6',
+        type: 'taller'
+    },
+    // 2026-12-23: Taller «Pensar la política» (politica/politica.html): herramientas para analizar a cualquier
+    // gobierno en año electoral (relatos, señales de alerta autoritaria, costos ocultos, falacias); sin puntaje
+    {
+        id: 'taller_politica',
+        title: 'Taller: Pensar la política',
+        description: 'Herramientas para pensar por tu cuenta en un año electoral: relatos, señales de alerta autoritaria, lo que se ve y lo que no se ve, y un detector de falacias. No te dice a quién votar.',
+        icon: '🗳️',
+        gradient: 'linear-gradient(135deg, #1a365d 0%, #2c5282 50%, #805ad5 100%)',
+        difficulty: 'TALLER',
+        questions: 0,
+        timeEstimate: 160,
+        prerequisites: [],
+        color: '#2c5282',
+        contentFile: 'politica/politica.html',
         type: 'taller'
     }
 

@@ -1,0 +1,392 @@
+<!--
+'''
+TALLER «PENSAR LA POLÍTICA» — página única
+Herramientas para analizar a cualquier gobierno, de cualquier signo, con argumentos y evidencia, en un
+año electoral. No dice a quién votar ni señala partidos. Sin puntaje, sin sesión y sin Firebase: no
+guarda nada salvo el tamaño de letra (filosofia.politica.letra).
+Contenido en politica/politica.js (POLITICA). Vistas:
+  (sin parámetros)      inicio: reglas del debate, las 4 partes y la guía breve para el docente
+  ?parte=relatos        relatos para pensar la política          ?r=<id>  un relato
+  ?parte=alertas        señales de alerta autoritaria, termómetro (para cualquier líder) y ejemplos
+  ?parte=costos         «Lo que se ve y lo que no se ve»: preguntas y casos para revelar
+  ?parte=falacias       detector de falacias: lista y práctica con respuesta inmediata
+Todo se arma con textContent (sin HTML desde los datos).
+
+Versiones:
+v1.0.0 — 2026-12-23 — Primera versión del taller.
+'''
+-->
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Julio Alberto Lazarte">
+<meta name="copyright" content="© 2023–2026 Julio Alberto Lazarte. Todos los derechos reservados.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pensar la política</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papel:#f4f6fa; --papel2:#e6ecf5; --tinta:#1f2633; --suave:#5a6478; --linea:#d3dbe8;
+  --violeta:#805ad5; --violeta2:#6b46c1; --azul:#2c5282; --verde:#2f855a; --rojo:#c53030;
+  --letra:1.08rem;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0}
+body{background:var(--papel);color:var(--tinta);font-family:Nunito,system-ui,sans-serif;line-height:1.6}
+.barra{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 16px;background:rgba(244,246,250,.95);border-bottom:1px solid var(--linea);backdrop-filter:blur(4px)}
+.barra .marca{font-weight:800;color:var(--suave);font-size:.9rem;text-align:center;flex:1}
+.btn{display:inline-block;background:var(--violeta);color:#fff;border:0;border-radius:10px;padding:8px 14px;
+  font:600 .9rem Nunito,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--violeta2)}
+.btn.chico{padding:6px 10px;min-width:40px}
+.letra{display:flex;gap:6px}
+main{max-width:760px;margin:0 auto;padding:24px 16px 56px}
+.portada{text-align:center;margin:8px 0 22px}
+.portada .icono{font-size:3rem;line-height:1}
+.portada h1{font-family:Lora,Georgia,serif;font-size:2rem;line-height:1.2;margin:10px 0 6px}
+.portada .sub{font-family:Lora,Georgia,serif;font-style:italic;color:var(--suave);font-size:1.08rem;margin:0}
+.portada .datos{margin-top:8px;font-size:.85rem;color:var(--suave)}
+h2{font-family:Lora,Georgia,serif;font-size:1.4rem;margin:26px 0 12px}
+.intro{color:var(--suave);margin:0 0 16px}
+.aviso{background:#fff;border-left:4px solid var(--azul);border-radius:10px;padding:12px 16px;margin:0 0 18px}
+.grilla{display:grid;gap:12px}
+.ficha{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:14px 16px}
+.ficha h3{margin:0 0 6px;font-size:1.02rem;color:var(--azul)}
+.ficha p{margin:0;font-size:calc(var(--letra) * .92)}
+.ficha .ejemplo{margin-top:6px;font-style:italic;color:var(--suave)}
+.ficha .pregunta{margin-top:8px;font-size:.88rem;color:var(--violeta2);font-weight:600}
+.tarjeta{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--linea);border-radius:14px;
+  padding:14px 16px;text-decoration:none;color:inherit}
+.tarjeta:hover{border-color:var(--violeta)}
+.tarjeta .icono{font-size:2rem}
+.tarjeta strong{display:block;font-family:Lora,Georgia,serif;font-size:1.1rem}
+.tarjeta span{color:var(--suave);font-size:.9rem}
+.narracion p{font-family:Lora,Georgia,serif;font-size:var(--letra);line-height:1.8;margin:0 0 1em}
+.idea{background:var(--papel2);border-radius:12px;padding:14px 16px;font-family:Lora,Georgia,serif}
+.debatir{margin:0;padding-left:20px}
+.debatir li{margin:0 0 6px}
+.otra{background:#fffaf0;border:1px solid #f6d7a7;border-left:4px solid #dd6b20;border-radius:12px;padding:14px 16px}
+.otra h3{margin:0 0 6px;color:#9c4221;font-size:1.02rem}
+.otra p{margin:0}
+.fuente{font-size:.82rem;color:var(--suave);text-align:center;margin:18px 0 0}
+.navegacion{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.termometro label{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--linea);border-radius:10px;
+  padding:10px 12px;cursor:pointer}
+.termometro input{margin-top:5px;width:18px;height:18px;accent-color:var(--violeta)}
+.termometro .resultado{margin-top:10px;font-weight:800;color:var(--violeta2);text-align:center}
+.caso .revelar{margin-top:10px}
+.caso .seve b,.caso .noseve b{display:block;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase}
+.caso .seve b{color:var(--verde)}
+.caso .noseve{margin-top:10px}
+.caso .noseve b{color:var(--rojo)}
+.caso .otra{margin-top:10px}
+.preguntas{margin:0 0 6px;padding-left:22px}
+.preguntas li{margin:0 0 4px}
+.practica .opciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.practica .opciones button{background:#fff;color:var(--violeta2);border:1.5px solid var(--violeta);border-radius:999px;padding:5px 12px;
+  font:600 .86rem Nunito,system-ui,sans-serif;cursor:pointer}
+.practica .opciones button:disabled{cursor:default;opacity:.55}
+.practica .opciones button.bien{background:var(--verde);border-color:var(--verde);color:#fff;opacity:1}
+.practica .opciones button.mal{background:var(--rojo);border-color:var(--rojo);color:#fff;opacity:1}
+.practica .devolucion{margin-top:8px;font-size:.92rem}
+.marcador{text-align:center;font-weight:800;color:var(--violeta2);margin-top:12px}
+details.docente{margin-top:28px;background:#fff;border:1px solid var(--linea);border-radius:12px;padding:10px 14px}
+details.docente summary{cursor:pointer;font-weight:800;color:var(--azul)}
+details.docente ul{margin:8px 0 0;padding-left:20px}
+@media (max-width:480px){ .portada h1{font-size:1.6rem} .barra .marca{display:none} }
+</style>
+</head>
+<body>
+<header class="barra">
+  <a class="btn" href="../index.html">Volver a la app</a>
+  <span class="marca">Pensar la política</span>
+  <div class="letra">
+    <button class="btn chico" id="menos" type="button" aria-label="Letra más chica">A-</button>
+    <button class="btn chico" id="mas" type="button" aria-label="Letra más grande">A+</button>
+  </div>
+</header>
+<main id="contenido"></main>
+
+<script src="politica.js"></script>
+<script>
+/* politica.html v1.0.0 (2026-12-23) — arma cada vista con textContent (sin HTML desde los datos). */
+(function () {
+  const main = document.getElementById('contenido');
+  const P = POLITICA;
+  const el = (tag, clase, texto) => {
+    const n = document.createElement(tag);
+    if (clase) n.className = clase;
+    if (texto != null) n.textContent = texto;
+    return n;
+  };
+  const enlace = (href, clase, texto) => { const a = el('a', clase, texto); a.href = href; return a; };
+  const boton = (texto, clase) => { const b = el('button', clase || 'btn', texto); b.type = 'button'; return b; };
+  const ficha = (titulo, texto) => { const f = el('div', 'ficha'); f.appendChild(el('h3', null, titulo)); f.appendChild(el('p', null, texto)); return f; };
+  const portada = (icono, titulo, sub) => {
+    const d = el('div', 'portada');
+    if (icono) d.appendChild(el('div', 'icono', icono));
+    d.appendChild(el('h1', null, titulo));
+    if (sub) d.appendChild(el('p', 'sub', sub));
+    main.appendChild(d);
+    document.title = titulo === 'Pensar la política' ? titulo : titulo + ' — Pensar la política';
+    return d;
+  };
+  const volverAlTaller = () => {
+    const n = el('div', 'navegacion');
+    n.appendChild(enlace('politica.html', 'btn', 'Volver al taller'));
+    return n;
+  };
+
+  // ---- Tamaño de letra ----
+  const CLAVE_LETRA = 'filosofia.politica.letra';
+  const TAMANIOS = [0.98, 1.08, 1.2, 1.34];
+  let nivel = 1;
+  try { const g = parseInt(localStorage.getItem(CLAVE_LETRA), 10); if (g >= 0 && g < TAMANIOS.length) nivel = g; } catch {}
+  const aplicarLetra = () => {
+    document.documentElement.style.setProperty('--letra', TAMANIOS[nivel] + 'rem');
+    try { localStorage.setItem(CLAVE_LETRA, String(nivel)); } catch {}
+  };
+  document.getElementById('menos').onclick = () => { if (nivel > 0) { nivel--; aplicarLetra(); } };
+  document.getElementById('mas').onclick = () => { if (nivel < TAMANIOS.length - 1) { nivel++; aplicarLetra(); } };
+  aplicarLetra();
+
+  const PARTES = [
+    { id: 'relatos', icono: '📖', titulo: 'Relatos para pensar la política', sub: 'Historias breves con una idea política, para debatir y con «la otra mirada».' },
+    { id: 'alertas', icono: '🚨', titulo: 'Señales de alerta autoritaria', sub: 'Cómo se debilita una democracia, y un termómetro para mirar a cualquier líder.' },
+    { id: 'costos', icono: '🔍', titulo: 'Lo que se ve y lo que no se ve', sub: 'Preguntas para analizar cualquier medida de gobierno, con casos para practicar.' },
+    { id: 'falacias', icono: '🧠', titulo: 'Detector de falacias', sub: 'Los trucos de los discursos de campaña, de todos los sectores, y práctica.' },
+  ];
+  const tarjetaParte = (p) => {
+    const a = enlace('?parte=' + p.id, 'tarjeta');
+    a.appendChild(el('span', 'icono', p.icono));
+    const t = el('div');
+    t.appendChild(el('strong', null, p.titulo));
+    t.appendChild(el('span', null, p.sub));
+    a.appendChild(t);
+    return a;
+  };
+
+  const params = new URLSearchParams(location.search);
+  const parte = params.get('parte');
+  const relato = P.relatos.find((r) => r.id === params.get('r'));
+
+  // ==================== Un relato ====================
+  if (relato) {
+    portada(relato.icono, relato.titulo, relato.subtitulo).appendChild(el('div', 'datos', relato.origen));
+    const narr = el('section', 'narracion');
+    relato.narracion.forEach((p) => narr.appendChild(el('p', null, p)));
+    main.appendChild(narr);
+    main.appendChild(el('h2', null, 'La idea'));
+    main.appendChild(el('p', 'idea', relato.idea));
+    main.appendChild(el('h2', null, 'Para debatir'));
+    const ul = el('ul', 'debatir');
+    relato.debatir.forEach((q) => ul.appendChild(el('li', null, q)));
+    main.appendChild(ul);
+    main.appendChild(el('h2', null, 'La otra mirada'));
+    const otra = el('div', 'otra');
+    otra.appendChild(el('h3', null, 'El mejor argumento del otro lado'));
+    otra.appendChild(el('p', null, relato.otra));
+    main.appendChild(otra);
+    main.appendChild(el('p', 'fuente', relato.fuente));
+    const nav = el('div', 'navegacion');
+    const i = P.relatos.indexOf(relato);
+    const sig = P.relatos[(i + 1) % P.relatos.length];
+    nav.appendChild(enlace('?r=' + sig.id, 'btn', 'Siguiente: ' + sig.titulo));
+    nav.appendChild(enlace('?parte=relatos', 'btn', 'Todos los relatos'));
+    nav.appendChild(enlace('politica.html', 'btn', 'Volver al taller'));
+    main.appendChild(nav);
+    return;
+  }
+
+  // ==================== Relatos ====================
+  if (parte === 'relatos') {
+    portada('📖', 'Relatos para pensar la política', 'Historias que ayudan a entender el poder, la economía y la libertad');
+    main.appendChild(el('p', 'intro', 'Cada relato trae una idea central, preguntas para debatir y «la otra mirada»: el mejor argumento de quienes piensan distinto. Leelos con ojos críticos, también cuando coinciden con lo que ya pensás.'));
+    const g = el('div', 'grilla');
+    P.relatos.forEach((r) => {
+      const a = enlace('?r=' + r.id, 'tarjeta');
+      a.appendChild(el('span', 'icono', r.icono));
+      const t = el('div');
+      t.appendChild(el('strong', null, r.titulo));
+      t.appendChild(el('span', null, r.subtitulo + ' · ' + r.origen));
+      a.appendChild(t);
+      g.appendChild(a);
+    });
+    main.appendChild(g);
+    main.appendChild(volverAlTaller());
+    return;
+  }
+
+  // ==================== Señales de alerta ====================
+  if (parte === 'alertas') {
+    const A = P.alertas;
+    portada('🚨', 'Señales de alerta autoritaria', 'Cómo se debilita una democracia desde adentro');
+    main.appendChild(el('p', 'aviso', A.intro));
+    main.appendChild(el('h2', null, 'Las señales'));
+    const g = el('div', 'grilla');
+    A.senales.forEach((s) => {
+      const f = ficha(s.titulo, s.texto);
+      f.appendChild(el('p', 'pregunta', 'Para verificar: ' + s.pregunta));
+      g.appendChild(f);
+    });
+    main.appendChild(g);
+
+    main.appendChild(el('h2', null, 'Termómetro'));
+    main.appendChild(el('p', 'intro', 'Pensá en cualquier líder, de cualquier país o época, y marcá las señales para las que encuentres hechos concretos (no opiniones). No se guarda nada: es solo para que pienses.'));
+    const term = el('div', 'grilla termometro');
+    const resultado = el('p', 'resultado');
+    const actualizar = () => {
+      const n = term.querySelectorAll('input:checked').length;
+      resultado.textContent = n === 0 ? 'No marcaste ninguna señal.'
+        : n <= 2 ? `Marcaste ${n} de ${A.senales.length}. Algunas señales aisladas aparecen en muchos gobiernos: seguí observando.`
+        : n <= 5 ? `Marcaste ${n} de ${A.senales.length}. Varias señales juntas son para prestar atención: buscá más hechos y fuentes distintas.`
+        : `Marcaste ${n} de ${A.senales.length}. Muchas señales sostenidas en el tiempo son una alerta seria para la democracia.`;
+    };
+    A.senales.forEach((s) => {
+      const l = el('label');
+      const c = el('input');
+      c.type = 'checkbox';
+      c.dataset.senal = s.id;
+      c.onchange = actualizar;
+      l.appendChild(c);
+      l.appendChild(el('span', null, s.titulo));
+      term.appendChild(l);
+    });
+    main.appendChild(term);
+    main.appendChild(resultado);
+    actualizar();
+    const limpiar = boton('Desmarcar todo');
+    limpiar.onclick = () => { term.querySelectorAll('input').forEach((c) => { c.checked = false; }); actualizar(); };
+    const nl = el('div', 'navegacion');
+    nl.appendChild(limpiar);
+    main.appendChild(nl);
+
+    main.appendChild(el('h2', null, 'Ejemplos de la historia'));
+    main.appendChild(el('p', 'intro', 'Casos documentados de gobiernos de distintos signos políticos.'));
+    const ge = el('div', 'grilla');
+    A.ejemplos.forEach((e) => ge.appendChild(ficha(e.titulo, e.texto)));
+    main.appendChild(ge);
+    main.appendChild(el('p', 'aviso', A.cierre));
+    main.appendChild(el('p', 'fuente', 'Basado en la idea de Steven Levitsky y Daniel Ziblatt, «Cómo mueren las democracias» (2018), y en Hannah Arendt, «Los orígenes del totalitarismo» (1951), contadas con palabras propias.'));
+    main.appendChild(volverAlTaller());
+    return;
+  }
+
+  // ==================== Lo que se ve y lo que no se ve ====================
+  if (parte === 'costos') {
+    const C = P.costos;
+    portada('🔍', 'Lo que se ve y lo que no se ve', 'Analizar cualquier medida, te guste o no quien la toma');
+    main.appendChild(el('p', 'aviso', C.intro));
+    main.appendChild(el('h2', null, 'Las preguntas'));
+    const ol = el('ol', 'preguntas');
+    C.preguntas.forEach((q) => ol.appendChild(el('li', null, q)));
+    main.appendChild(ol);
+    main.appendChild(el('h2', null, 'Casos para practicar'));
+    main.appendChild(el('p', 'intro', 'Antes de revelar lo que no se ve, pensá con las preguntas de arriba. Hay medidas que suelen defender sectores muy distintos: todas tienen costos ocultos y todas tienen defensores con argumentos.'));
+    const g = el('div', 'grilla');
+    C.casos.forEach((c) => {
+      const f = el('div', 'ficha caso');
+      f.dataset.caso = c.id;
+      f.appendChild(el('h3', null, c.titulo));
+      const sv = el('p', 'seve');
+      sv.appendChild(el('b', null, 'Lo que se ve'));
+      sv.appendChild(document.createTextNode(c.seve));
+      f.appendChild(sv);
+      const oculto = el('div', 'oculto');
+      oculto.hidden = true;
+      const nv = el('p', 'noseve');
+      nv.appendChild(el('b', null, 'Lo que no se ve'));
+      nv.appendChild(document.createTextNode(c.noseve));
+      oculto.appendChild(nv);
+      const ot = el('div', 'otra');
+      ot.appendChild(el('h3', null, 'La otra mirada'));
+      ot.appendChild(el('p', null, c.otra));
+      oculto.appendChild(ot);
+      f.appendChild(oculto);
+      const b = boton('Ver lo que no se ve', 'btn revelar');
+      b.onclick = () => { oculto.hidden = false; b.hidden = true; };
+      f.appendChild(b);
+      g.appendChild(f);
+    });
+    main.appendChild(g);
+    main.appendChild(volverAlTaller());
+    return;
+  }
+
+  // ==================== Detector de falacias ====================
+  if (parte === 'falacias') {
+    const F = P.falacias;
+    const nombre = (id) => F.lista.find((x) => x.id === id).nombre;
+    portada('🧠', 'Detector de falacias', 'Los trucos de los discursos, vengan de donde vengan');
+    main.appendChild(el('p', 'aviso', F.intro));
+    main.appendChild(el('h2', null, 'Las falacias más usadas'));
+    const g = el('div', 'grilla');
+    F.lista.forEach((x) => {
+      const f = ficha(x.nombre, x.texto);
+      f.appendChild(el('p', 'ejemplo', x.ejemplo));
+      g.appendChild(f);
+    });
+    main.appendChild(g);
+    main.appendChild(el('h2', null, 'Práctica: ¿qué falacia es?'));
+    main.appendChild(el('p', 'intro', 'Elegí una opción en cada frase. No hay nota ni se guarda nada.'));
+    const gp = el('div', 'grilla practica');
+    const marcador = el('p', 'marcador');
+    let respondidas = 0, aciertos = 0;
+    const actualizar = () => { marcador.textContent = `Respondiste ${respondidas} de ${F.practica.length} · Acertaste ${aciertos}`; };
+    F.practica.forEach((q, i) => {
+      const f = el('div', 'ficha');
+      f.dataset.pregunta = String(i);
+      f.appendChild(el('p', null, q.frase));
+      const ops = el('div', 'opciones');
+      const dev = el('p', 'devolucion');
+      q.opciones.forEach((op) => {
+        const b = el('button', null, nombre(op));
+        b.type = 'button';
+        b.dataset.op = op;
+        b.onclick = () => {
+          ops.querySelectorAll('button').forEach((x) => { x.disabled = true; if (x.dataset.op === q.correcta) x.classList.add('bien'); });
+          if (op !== q.correcta) b.classList.add('mal');
+          respondidas++;
+          if (op === q.correcta) aciertos++;
+          dev.textContent = (op === q.correcta ? 'Correcto. ' : 'No: es «' + nombre(q.correcta) + '». ') + q.explica;
+          actualizar();
+        };
+        ops.appendChild(b);
+      });
+      f.appendChild(ops);
+      f.appendChild(dev);
+      gp.appendChild(f);
+    });
+    main.appendChild(gp);
+    main.appendChild(marcador);
+    actualizar();
+    main.appendChild(volverAlTaller());
+    return;
+  }
+
+  // ==================== Inicio del taller ====================
+  portada('🗳️', 'Pensar la política', 'Herramientas para pensar por tu cuenta en un año electoral');
+  main.appendChild(el('p', 'aviso', 'Este taller no te dice a quién votar. Te da herramientas para analizar a cualquier gobierno o candidato, de cualquier color, con argumentos y evidencia. Las conclusiones son tuyas.'));
+  main.appendChild(el('h2', null, 'Reglas para debatir'));
+  const gr = el('div', 'grilla');
+  P.reglas.forEach((r) => gr.appendChild(ficha(r.titulo, r.texto)));
+  main.appendChild(gr);
+  main.appendChild(el('h2', null, 'Las cuatro partes'));
+  const gp = el('div', 'grilla');
+  PARTES.forEach((p) => gp.appendChild(tarjetaParte(p)));
+  main.appendChild(gp);
+  const d = el('details', 'docente');
+  d.appendChild(el('summary', null, 'Para el docente: cómo usarlo en 4 clases'));
+  const ul = el('ul');
+  P.docente.forEach((t) => ul.appendChild(el('li', null, t)));
+  d.appendChild(ul);
+  main.appendChild(d);
+})();
+</script>
+<script src="/prueba_filo/js/derechos.js" defer></script>
+</body>
+</html>
