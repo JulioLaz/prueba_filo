@@ -2,6 +2,9 @@
 // 🎯 SELECTOR DE TEMAS - CUESTIONARIOS DE FILOSOFÍA
 // 2026-10-26: el pie de cada tarjeta (actividades / minutos / avance) y los sellos
 //   Aprobado/Completo los completa js/progreso-tarjetas.js con datos de Firebase
+// 2026-12-23: «Relatos»: renglón de categorías debajo de los filtros (solo con «Relatos» elegido; la categoría
+//   de cada tarjeta sale de relatos/relatos.js, que carga index.html; se recuerda en filosofia.inicio.relatoCat)
+//   y, en «Todo», una sola tarjeta «Relatos para pensar» (difficulty 'RELATOS_TODOS') que abre la lista
 // 2026-12-23: grupo nuevo «Relatos» (difficulty 'RELATOS'): lectura distendida, sin puntaje ni progreso;
 //   cada tarjeta abre relatos/relato.html?r=<id> (prototipo: Giges, Midas y Diógenes; el mismo día, 12 más:
 //   Ícaro, Narciso y Eco, los dos lobos, el hilo rojo, el elefante, el anillo, la rana, el águila, las plumas,
@@ -545,6 +548,21 @@ const AVAILABLE_THEMES = // --- UNIDAD I: ¿QUÉ ES FILOSOFÍA? ---
         type: 'dialogo'
     },
     // --- RELATOS (2026-12-23): lectura distendida, sin puntaje ni progreso (relatos/relatos.js) ---
+    // Tarjeta única que reemplaza a todos los relatos en «Todo» (no aparece en el filtro «Relatos»)
+    {
+        id: 'relatos_para_pensar',
+        title: 'Relatos para pensar',
+        description: 'Mitos, leyendas, parábolas, cuentos y anécdotas que enseñan a vivir mejor, para leer con calma y sin nota. Con el filtro «Relatos» los ves por categoría.',
+        icon: '📖',
+        gradient: 'linear-gradient(135deg, #b7791f 0%, #f6e05e 100%)',
+        difficulty: 'RELATOS_TODOS',
+        questions: 0,
+        timeEstimate: 3,
+        prerequisites: [],
+        color: '#b7791f',
+        contentFile: 'relatos/relato.html',
+        type: 'relato'
+    },
     {
         id: 'relato_giges',
         title: 'El anillo de Giges',
@@ -1124,7 +1142,7 @@ function createThemeCard(theme) {
     let dificultadFormateada = theme.difficulty;
     let style_difficulty = '';
 
-    if (!['PROYECTO_TRIMESTRAL', 'GAME', 'DIALOGO', 'VOCACIONAL', 'TALLER', 'RELATOS'].includes(dificultadFormateada)) {
+    if (!['PROYECTO_TRIMESTRAL', 'GAME', 'DIALOGO', 'VOCACIONAL', 'TALLER', 'RELATOS', 'RELATOS_TODOS'].includes(dificultadFormateada)) {
         dificultadFormateada = dificultadFormateada.replace(/_/g, ' ');
 
         if (dificultadFormateada == 'basico' || dificultadFormateada == 'UNIDAD I') {
@@ -1153,6 +1171,9 @@ function createThemeCard(theme) {
         style_difficulty = 'taller';
     } else if(dificultadFormateada === 'RELATOS' ){
         dificultadFormateada = 'RELATO';
+        style_difficulty = 'relatos';
+    } else if(dificultadFormateada === 'RELATOS_TODOS' ){
+        dificultadFormateada = 'RELATOS';
         style_difficulty = 'relatos';
     }
 
@@ -1202,7 +1223,7 @@ function createThemeCard(theme) {
         const isGame     = theme.difficulty === 'GAME';
         const isDialogo     = ['DIALOGO', 'VOCACIONAL'].includes(theme.difficulty);
         const isTaller   = theme.difficulty === 'TALLER';
-        const isRelato   = theme.difficulty === 'RELATOS';   // 2026-12-23
+        const isRelato   = ['RELATOS', 'RELATOS_TODOS'].includes(theme.difficulty);   // 2026-12-23
 
         if (isProyecto || isGame || isDialogo || isTaller || isRelato) {
         window.location.href = theme.contentFile;   // ✅ ahora GAME abre su HTML
@@ -1272,6 +1293,52 @@ function restaurarFiltro() {
     currentFilter = guardado;
 }
 
+// ---------- CATEGORÍAS DE LOS RELATOS (2026-12-23) ----------
+// Renglón de botones chicos debajo de los filtros, visible solo con «Relatos» elegido.
+const CLAVE_RELATO_CAT = 'filosofia.inicio.relatoCat';
+const ORDEN_CATEGORIAS_RELATO = ['Mitos', 'Leyendas', 'Parábolas y fábulas', 'Cuentos', 'Anécdotas de filósofos', 'Para creer en vos', 'Para los días difíciles'];
+const NOMBRE_CORTO_CATEGORIA = { 'Anécdotas de filósofos': 'Anécdotas' };
+const CLASE_CATEGORIA = { 'Para creer en vos': 'cat-creer', 'Para los días difíciles': 'cat-dificil' };
+let currentRelatoCat = 'todas';
+
+/** Categoría de una tarjeta de relato, según relatos/relatos.js (?r=<id> de su contentFile). */
+function categoriaRelato(theme) {
+    const id = new URLSearchParams((theme.contentFile || '').split('?')[1] || '').get('r');
+    const relato = (typeof RELATOS !== 'undefined') ? RELATOS.find(r => r.id === id) : null;
+    return relato?.categoria || 'Otros';
+}
+
+/** Arma los botones de categoría (con la cantidad) y recupera la última elegida. */
+function armarSelectorRelatos() {
+    const caja = document.getElementById('filtrosRelatos');
+    if (!caja) return;
+    const relatos = AVAILABLE_THEMES.filter(t => t.difficulty === 'RELATOS');
+    const posicion = (c) => { const i = ORDEN_CATEGORIAS_RELATO.indexOf(c); return i < 0 ? 99 : i; };
+    const categorias = [...new Set(relatos.map(categoriaRelato))].sort((a, b) => posicion(a) - posicion(b));
+    const guardada = recuperar(CLAVE_RELATO_CAT);
+    currentRelatoCat = categorias.includes(guardada) ? guardada : 'todas';
+
+    const boton = (cat, texto, cantidad) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `filter-btn relato-cat ${CLASE_CATEGORIA[cat] || ''}`.trim();
+        b.dataset.cat = cat;
+        b.textContent = `${texto} (${cantidad})`;
+        b.classList.toggle('active', cat === currentRelatoCat);
+        b.addEventListener('click', () => {
+            currentRelatoCat = cat;
+            recordar(CLAVE_RELATO_CAT, cat);
+            caja.querySelectorAll('.relato-cat').forEach(x => x.classList.toggle('active', x === b));
+            updateThemeDisplay();
+        });
+        return b;
+    };
+    caja.replaceChildren(
+        boton('todas', 'Todos', relatos.length),
+        ...categorias.map(c => boton(c, NOMBRE_CORTO_CATEGORIA[c] || c, relatos.filter(t => categoriaRelato(t) === c).length))
+    );
+}
+
 /** Baja hasta la tarjeta del último tema abierto (si está a la vista con el filtro actual). */
 function irAlUltimoTema() {
     const id = recuperar(CLAVE_ULTIMO_TEMA);
@@ -1292,9 +1359,16 @@ function getFilteredThemes() {
     let filtered = AVAILABLE_THEMES;
     
     // Filtro por dificultad
-    if (currentFilter !== 'all') {
+    if (currentFilter === 'all') {
+        // En «Todo», los relatos van en una sola tarjeta («Relatos para pensar», RELATOS_TODOS)
+        filtered = filtered.filter(theme => theme.difficulty !== 'RELATOS');
+    } else {
         // Los proyectos de cierre también aparecen al final de su unidad (cierreDe)
         filtered = filtered.filter(theme => theme.difficulty === currentFilter || theme.cierreDe === currentFilter);
+        // Relatos: categoría elegida en el renglón de abajo
+        if (currentFilter === 'RELATOS' && currentRelatoCat !== 'todas') {
+            filtered = filtered.filter(theme => categoriaRelato(theme) === currentRelatoCat);
+        }
     }
     
     console.log(`🔍 Filtros aplicados: ${filtered.length}/${AVAILABLE_THEMES.length} temas`);
@@ -1305,6 +1379,8 @@ function getFilteredThemes() {
  * Actualiza la visualización con los filtros activos
  */
 function updateThemeDisplay() {
+    // El renglón de categorías de los relatos se ve solo con «Relatos» elegido
+    document.getElementById('filtrosRelatos')?.toggleAttribute('hidden', currentFilter !== 'RELATOS');
     const filteredThemes = getFilteredThemes();
     renderThemes(filteredThemes);
     
@@ -1402,6 +1478,7 @@ function initializeApp() {
     
     // Renderizar temas iniciales, con el último filtro elegido, y volver a la última tarjeta
     restaurarFiltro();
+    armarSelectorRelatos();
     updateThemeDisplay();
     irAlUltimoTema();
     

@@ -15,7 +15,9 @@
  *  - compu y celular sin desborde horizontal; sin errores JS.
  *
  * Uso:  node tools/pruebas/ver_facilidad.mjs
- * Versión: v1.1.0 (2026-12-20) — «Continuar» abre directamente la actividad que falta (la caza), no el hub
+ * Versión: v1.2.0 (2026-12-23) — los filtros visibles siguen en dos renglones (el de categorías de los
+ *   relatos está oculto hasta elegir «Relatos»)
+ * v1.1.0 (2026-12-20) — «Continuar» abre directamente la actividad que falta (la caza), no el hub
  * v1.0.1 (2026-12-16) — entre «Seguí donde quedaste» y los filtros puede ir la franja del álbum
  * v1.0.0 (2026-12-16)
  */
@@ -79,7 +81,8 @@ async function main_ver_facilidad() {
   // ---------- Inicio con un tema a medio hacer ----------
   for (const [nombre, viewport] of [['compu', { width: 1280, height: 900 }], ['celu', { width: 390, height: 844 }]]) {
     const { page, errores, ctx } = await abrir(b, 'index.html', { progreso: EN_CURSO, viewport });
-    const filas = await page.$$eval('.filter-buttons', (fs) => fs.map((f) => f.className));
+    // Solo los renglones visibles: el de categorías de los relatos aparece solo con «Relatos» (2026-12-23)
+    const filas = await page.$$eval('.filter-buttons', (fs) => fs.filter((f) => !f.hidden).map((f) => f.className));
     check(`${nombre}: filtros en dos renglones`, filas.length === 2 && filas[0].includes('filtros-unidades') && filas[1].includes('filtros-otros'), filas.join(' | '));
     const seguir = await page.$eval('#seguir-tema', (e) => ({ texto: e.textContent.replace(/\s+/g, ' ').trim(),
       fondo: getComputedStyle(e.querySelector('.seguir-btn')).backgroundColor, antesDeFiltros: !!e.nextElementSibling?.matches('.search-container, #album-resumen') })).catch(() => null);

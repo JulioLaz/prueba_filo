@@ -282,6 +282,8 @@
               <button class="filter-btn" data-filter="RELATOS">Relatos</button>
               <button class="filter-btn active" data-filter="all" >Todo</button>
             </div>
+            <!-- 2026-12-23: categorías de los relatos (solo con «Relatos» elegido; los botones los arma js/main.js) -->
+            <div class="filter-buttons filtros-relatos" id="filtrosRelatos" hidden aria-label="Categorías de relatos"></div>
         </div>
 
 <!-- inicio de dashboard de progreso alumnos solo para admin -->
@@ -441,6 +443,8 @@
     </footer>
     
     <script src="temas_data.js"></script>
+    <!-- 2026-12-23: datos de los relatos (categoría de cada tarjeta para el selector de «Relatos») -->
+    <script src="relatos/relatos.js"></script>
     <script src="js/main.js"></script>
     <script type="module" src="js/progreso-tarjetas.js"></script>
     <script type="module" src="js/album.js"></script>

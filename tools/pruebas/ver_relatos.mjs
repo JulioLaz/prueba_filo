@@ -6,6 +6,8 @@
  *    palabras), al menos 3 enseñanzas, frase y fuente;
  *    cada relato tiene su tarjeta en el inicio (grupo RELATOS) y cada tarjeta, su relato;
  *  - inicio: el filtro «Relatos» muestra las tarjetas con la etiqueta RELATO y abren su relato;
+ *    renglón de categorías (solo con «Relatos»; cantidades, filtra, se recuerda); en «Todo», una sola
+ *    tarjeta «Relatos para pensar» que abre la lista;
  *  - página de cada relato: título, párrafos, «Lo que nos enseña», frase (y su autor si es cita),
  *    fuente, «Seguí leyendo» con los 3 siguientes y «Ver todos los relatos»;
  *    sin preguntas ni formularios; no carga Firebase ni guarda progreso;
@@ -18,7 +20,8 @@
  *
  *   node tools/pruebas/ver_relatos.mjs
  *
- * Versión: v1.3.0 (2026-12-23) — «Para creer en vos» con su línea de presentación
+ * Versión: v1.4.0 (2026-12-23) — selector de categorías en el inicio y tarjeta única en «Todo»
+ * v1.3.0 (2026-12-23) — «Para creer en vos» con su línea de presentación
  * v1.2.0 (2026-12-23) — «Para los días difíciles» y su recuadro de ayuda
  * v1.1.0 (2026-12-23) — 15 relatos: categorías, «Seguí leyendo», autor de la frase, 200 palabras como mínimo
  * v1.0.0 (2026-12-23) — prototipo con Giges, Midas y Diógenes.
@@ -67,6 +70,56 @@ async function main_ver_relatos() {
   check('«Relatos» muestra solo los relatos, con la etiqueta RELATO',
     tarjetas.length === ids.length && tarjetas.every((t) => t.badge === 'RELATO' && /^relato_/.test(t.id)), JSON.stringify(tarjetas));
   await page.screenshot({ path: path.join(SALIDA, 'relato_inicio.png') });
+
+  // ---- Selector de categorías ----
+  const renglon = () => page.evaluate(() => {
+    const caja = document.getElementById('filtrosRelatos');
+    return { visible: !!caja && !caja.hidden && caja.offsetHeight > 0,
+      botones: [...(caja?.querySelectorAll('.relato-cat') || [])].map((b) => ({ cat: b.dataset.cat, texto: b.textContent, activo: b.classList.contains('active') })) };
+  });
+  const tarjetasVisibles = () => page.evaluate(() => [...document.querySelectorAll('.theme-card')].map((c) => c.dataset.themeId));
+  const porCategoria = {};
+  RELATOS.forEach((r) => { porCategoria[r.categoria] = (porCategoria[r.categoria] || 0) + 1; });
+  let sel = await renglon();
+  check('con «Relatos», el renglón de categorías se ve con «Todos» activo y las cantidades',
+    sel.visible && sel.botones[0].cat === 'todas' && sel.botones[0].activo && sel.botones[0].texto === `Todos (${RELATOS.length})` &&
+    sel.botones.length === Object.keys(porCategoria).length + 1 &&
+    sel.botones.slice(1).every((b) => b.texto.endsWith(`(${porCategoria[b.cat]})`)), JSON.stringify(sel.botones.map((b) => b.texto)));
+  for (const cat of Object.keys(porCategoria)) {
+    await page.click(`.relato-cat[data-cat="${cat}"]`);
+    await page.waitForTimeout(250);
+    const ids = await tarjetasVisibles();
+    const esperados = RELATOS.filter((r) => r.categoria === cat).map((r) => `relato_${r.id}`);
+    check(`categoría «${cat}»: muestra sus ${esperados.length} relatos`, ids.length === esperados.length && esperados.every((i) => ids.includes(i)), JSON.stringify(ids));
+  }
+  await page.click('.relato-cat[data-cat="Para creer en vos"]');
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: path.join(SALIDA, 'relato_selector.png') });
+  await page.reload();
+  await page.waitForTimeout(2000);
+  sel = await renglon();
+  check('al volver al inicio recuerda «Relatos» y la categoría elegida',
+    sel.visible && sel.botones.find((b) => b.activo)?.cat === 'Para creer en vos' && (await tarjetasVisibles()).length === porCategoria['Para creer en vos']);
+  await page.click('.relato-cat[data-cat="todas"]');
+  await page.waitForTimeout(250);
+  check('«Todos» vuelve a mostrar todos los relatos', (await tarjetasVisibles()).length === RELATOS.length);
+  await page.click('.filter-btn[data-filter="UNIDAD_I"]');
+  await page.waitForTimeout(250);
+  check('con otro filtro, el renglón de categorías se oculta', !(await renglon()).visible);
+
+  // ---- «Todo»: una sola tarjeta de relatos ----
+  await page.click('.filter-btn[data-filter="all"]');
+  await page.waitForTimeout(400);
+  const todo = await tarjetasVisibles();
+  const badge = await page.evaluate(() => document.querySelector('.theme-card[data-theme-id="relatos_para_pensar"] .difficulty-badge')?.textContent.trim());
+  check('en «Todo» hay una sola tarjeta de relatos, «Relatos para pensar»',
+    todo.filter((i) => i === 'relatos_para_pensar').length === 1 && !todo.some((i) => /^relato_/.test(i)) && badge === 'RELATOS' && !(await renglon()).visible, JSON.stringify({ badge }));
+  await Promise.all([page.waitForURL(/relatos\/relato\.html$/), page.locator('.theme-card[data-theme-id="relatos_para_pensar"]').click()]);
+  check('«Relatos para pensar» abre la lista de relatos', page.url().endsWith('relatos/relato.html'));
+  await page.goto(`${BASE}/index.html`);
+  await page.waitForTimeout(1500);
+  await page.click('.filter-btn[data-filter="RELATOS"]');
+  await page.waitForTimeout(300);
   await Promise.all([page.waitForURL(/relatos\/relato\.html\?r=giges/), page.locator('.theme-card[data-theme-id="relato_giges"]').click()]);
   check('la tarjeta de Giges abre su relato', page.url().endsWith('relatos/relato.html?r=giges'));
 

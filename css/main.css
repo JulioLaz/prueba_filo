@@ -1395,6 +1395,18 @@ body::before {
 .filtros-otros .filter-btn:hover,
 .filtros-otros .filter-btn.active { padding: 5px 12px; font-size: 0.8em; }
 
+/* 2026-12-23 — Categorías de los relatos: tercer renglón, más chico, solo con «Relatos» elegido */
+.filtros-relatos { margin-top: 8px; gap: 5px; }
+.filtros-relatos[hidden] { display: none; }
+.filtros-relatos .filter-btn,
+.filtros-relatos .filter-btn:hover,
+.filtros-relatos .filter-btn.active { padding: 3px 10px; font-size: 0.72em; letter-spacing: 0.2px; }
+.filtros-relatos .filter-btn.active { background: linear-gradient(135deg, #b7791f 0%, #ecc94b 100%); }
+.filtros-relatos .cat-creer { border-color: rgba(104, 211, 145, 0.6); }
+.filtros-relatos .cat-creer.active { background: linear-gradient(135deg, #2f855a 0%, #68d391 100%); }
+.filtros-relatos .cat-dificil { border-color: rgba(183, 148, 244, 0.6); }
+.filtros-relatos .cat-dificil.active { background: linear-gradient(135deg, #805ad5 0%, #b794f4 100%); }
+
 /* «Tema N de M» / «Cierre de la Unidad N» sobre el título de la tarjeta */
 .theme-orden {
     color: #c4b5fd;
