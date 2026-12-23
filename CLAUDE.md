@@ -54,7 +54,7 @@ index.html, tema.html, quiz.html, caza_conceptos.html, crossword.html   páginas
 resumen_*.html, progress.html, examenes.html, dialogo/examen.html        resúmenes, paneles del docente, examen
 dialogo/proyecto.html, dialogos_proyecto.html   Diálogo para tu proyecto (alumno) y su vista docente
 prueba_escrita.html  prueba escrita para imprimir (docente; js/prueba-escrita.js)
-relatos/           Relatos para pensar (lectura sin puntaje): relatos.js (datos) y relato.html?r=<id>
+relatos/           Relatos para pensar (lectura sin puntaje): relatos.js (datos y RECORRIDO) y relato.html?r=<id> / ?recorrido
 programa.html      programa vigente para alumnos; año en programa/vigente.js; PDF en programa/ (node tools/programa/generar_pdf.mjs)
 temas_data.js      TOPICS (datos del hub), VIDEO_CONFIG, EXAMEN_CONFIG
 js/main.js         tarjetas del inicio (AVAILABLE_THEMES): unidad, título, cantidad de preguntas

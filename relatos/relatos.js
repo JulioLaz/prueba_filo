@@ -11,7 +11,10 @@
  * solo si la frase es una cita segura) y fuente.
  * Los textos son texto plano (la página los pone con textContent).
  *
- * Versión: v1.3.0 (2026-12-23) — categoría «Para creer en vos» (pedido del docente: autoestima de alumnas y
+ * Versión: v1.4.0 (2026-12-23) — «Recorrido interior» (RECORRIDO: 4 etapas con su brújula y 16 relatos en orden)
+ *   y 4 textos nuevos para completarlo: Heráclito y el río, Séneca y el tiempo (Anécdotas de filósofos), La casa
+ *   de huéspedes de Rumi y los aforismos de Tagore (categoría nueva «Poemas y frases»)
+ * v1.3.0 (2026-12-23) — categoría «Para creer en vos» (pedido del docente: autoestima de alumnas y
  *   alumnos callados y aplicados): el patito feo, Sócrates y el oráculo, Epicteto y la voz de adentro y la falla
  *   del tapiz
  * v1.2.0 (2026-12-23) — categoría «Para los días difíciles» (pedido del docente: relatos para
@@ -471,6 +474,125 @@ const RELATOS = [
     fuente: 'Cuento popular chino, con versiones en Japón y Corea; Kant, «Crítica de la razón pura». Versión propia para la app.'
   },
   {
+    id: 'rumi',
+    categoria: 'Poemas y frases',
+    titulo: 'La casa de huéspedes',
+    subtitulo: 'Lo que sentís viene a decirte algo',
+    icono: '🚪',
+    origen: 'Poema de Rumi (siglo XIII), contado en versión libre',
+    narracion: [
+      'Yalal al-Din Rumi nació hace unos ochocientos años en Balj, en lo que hoy es Afganistán. De chico tuvo que dejar su tierra con su familia, que huía de la invasión de los mongoles, y después de muchos viajes se instaló en Konya, en la actual Turquía. Fue maestro, poeta y místico. Hoy sus poemas se leen en todo el mundo, y es uno de los poetas más traducidos de la historia.',
+      'En uno de sus poemas, Rumi compara a cada persona con una casa de huéspedes, de esas posadas antiguas donde todos los días llegan viajeros distintos.',
+      'Cada mañana, dice, golpea la puerta alguien nuevo. Un día llega la alegría. Otro día, la tristeza. A veces se presenta un enojo, una envidia, una vergüenza. Y de vez en cuando aparece un visitante inesperado: una idea, un darse cuenta de algo, que llega de golpe y nos cambia la mirada.',
+      'El consejo de Rumi es sorprendente: recibilos a todos. No cierres la puerta ni a los huéspedes que no te gustan. Aunque llegue una multitud de penas que entre como un viento fuerte y te deje la casa desordenada y vacía, tratá a cada visitante con respeto. Quizás está haciendo lugar para algo nuevo que todavía no ves.',
+      'Al pensamiento oscuro, a la vergüenza, al rencor, Rumi propone salir a recibirlos a la puerta, invitarlos a pasar y escuchar qué vienen a decir. Porque cada uno trae un mensaje.',
+      'Y algo más: los huéspedes no se quedan para siempre. Así como llegaron, un día se van. La casa sigue en pie, y mañana golpeará la puerta alguien distinto.'
+    ],
+    ensenanzas: [
+      { titulo: 'Las emociones son visitas, no dueñas de casa',
+        texto: 'La tristeza o el enojo no son lo que vos sos: son algo que te pasa, que llega y que en algún momento se va. Sentir no te define; te atraviesa.' },
+      { titulo: 'No hace falta echar lo que sentís',
+        texto: 'Muchas veces queremos sacarnos de encima una emoción a la fuerza, o hacer de cuenta que no está. Rumi propone otra cosa: reconocerla, darle lugar y escucharla. A veces la tristeza avisa que algo nos importa mucho.' },
+      { titulo: 'Recibir no es obedecer',
+        texto: 'Escuchar al huésped no quiere decir dejarlo decidir todo. Como en el relato de los dos lobos, podemos reconocer el enojo sin darle de comer. Y si una visita pesada no se va por más que pasen los días, es momento de pedir ayuda: no hace falta atenderla sola o solo.' },
+      { titulo: 'Tratarte con hospitalidad',
+        texto: 'Rumi pide tratar a cada huésped con respeto. Eso incluye tratarte con respeto a vos: con la misma paciencia con que recibirías a alguien querido que llega cansado a tu casa.' }
+    ],
+    frase: 'Cada emoción es un huésped: escuchala, pero no le des las llaves de la casa.',
+    fuente: 'Yalal al-Din Rumi, «Masnavi», libro V (el poema conocido como «La casa de huéspedes»). Versión libre propia, en prosa, a partir del sentido del poema.'
+  },
+  {
+    id: 'tagore',
+    categoria: 'Poemas y frases',
+    titulo: 'Los pájaros perdidos de Tagore',
+    subtitulo: 'Frases pequeñas para mirar de nuevo',
+    icono: '🐦',
+    origen: 'Aforismos de Rabindranath Tagore (1861-1941), traducidos para la app',
+    narracion: [
+      'Rabindranath Tagore nació en Calcuta, en la India, en una familia enorme: era el menor de trece hijos. No le gustaba la escuela tradicional, donde se aprendía de memoria y con miedo, y de grande fundó su propia escuela en Santiniketan, donde las clases se daban al aire libre, bajo los árboles.',
+      'Fue poeta, músico, pintor y educador. Escribió más de dos mil canciones, y dos de ellas son hoy los himnos nacionales de la India y de Bangladés. En 1913 recibió el Premio Nobel de Literatura: fue el primer autor no europeo en ganarlo.',
+      'En 1924 viajó a la Argentina. Llegó enfermo y se quedó casi dos meses en San Isidro, en la casa de la escritora Victoria Ocampo, mirando el río desde una barranca. Allí escribió muchos poemas.',
+      'Tagore escribió también frases muy cortas, como semillas, que reunió en un libro llamado «Pájaros perdidos». Acá van algunas, traducidas para la app.',
+      '«Si llorás porque se fue el sol, las lágrimas no te van a dejar ver las estrellas».',
+      '«El pájaro quisiera ser una nube. La nube quisiera ser un pájaro».',
+      '«El hombre se mete en la multitud ruidosa para tapar el grito de su propio silencio».',
+      '«No digas "es de mañana" y la despaches con un nombre de ayer. Mirala por primera vez, como a un recién nacido que todavía no tiene nombre».',
+      '«El que quiere hacer el bien golpea la puerta; el que ama la encuentra abierta».',
+      'Y en otro libro, «Luciérnagas», escribió: «La mariposa no cuenta meses sino momentos, y le alcanza el tiempo».'
+    ],
+    ensenanzas: [
+      { titulo: 'Lo que todavía está',
+        texto: 'Cuando perdemos algo, es natural estar tristes. Tagore no dice que no llores: dice que no dejes de mirar el cielo, porque además de lo que se fue, hay cosas que siguen brillando.' },
+      { titulo: 'Dejar de compararse',
+        texto: 'El pájaro envidia a la nube y la nube al pájaro. Muchas veces queremos ser otra persona, sin ver que alguien quizás quisiera ser como nosotros. Cada uno tiene su propia forma de estar en el cielo.' },
+      { titulo: 'El silencio propio',
+        texto: 'A veces buscamos ruido, pantallas o gente para no escuchar lo que nos pasa por dentro. Tagore invita a no tenerle miedo al propio silencio: ahí también hay algo nuestro que vale la pena escuchar.' },
+      { titulo: 'Dejar huella desde el cariño',
+        texto: 'Para Tagore, el bien que nace del cariño encuentra las puertas abiertas. No hace falta hacer cosas enormes para dejar huella: alcanza con cuidar de verdad a las personas que tenemos cerca, momento a momento, como la mariposa.' }
+    ],
+    frase: 'La mariposa no cuenta meses sino momentos, y le alcanza el tiempo.',
+    autorFrase: 'Rabindranath Tagore',
+    fuente: 'Rabindranath Tagore, «Pájaros perdidos» (1916) y «Luciérnagas» (1928), obras de dominio público; traducción propia para la app.'
+  },
+  {
+    id: 'heraclito',
+    categoria: 'Anécdotas de filósofos',
+    titulo: 'Heráclito y el río',
+    subtitulo: 'Nada es para siempre, tampoco vos',
+    icono: '🏞️',
+    origen: 'Vida y frases de Heráclito de Éfeso (siglos VI y V a. C.)',
+    narracion: [
+      'Heráclito vivió hace unos dos mil quinientos años en Éfeso, una ciudad griega a orillas del mar, en lo que hoy es Turquía. Venía de una familia noble, y le correspondía un título importante en la ciudad, pero se lo cedió a su hermano: prefería dedicarse a pensar.',
+      'Era un hombre solitario y de pocas palabras. Hablaba de un modo tan difícil de entender que lo apodaron «el Oscuro». Se cuenta que un día los ciudadanos lo encontraron en el templo de Artemisa jugando a los dados con unos chicos. Al ver que lo miraban asombrados, les dijo: «¿De qué se sorprenden? ¿No es mejor hacer esto que andar haciendo política con ustedes?».',
+      'Escribió un libro que se perdió. Solo conocemos algunas frases que otros autores copiaron. Una de ellas se volvió famosa: «No es posible bañarse dos veces en el mismo río».',
+      'Imaginá que volvés al río donde jugabas de chico. Parece el mismo: las mismas piedras, la misma orilla. Pero el agua que te moja hoy no es la de entonces: aquella ya pasó, y esta también va a pasar. Y vos tampoco sos el mismo chico o la misma chica: creciste, aprendiste, cambiaste. Dos cosas que fluyen se encuentran por un momento.',
+      'Para Heráclito, todo en el mundo es así: cambio, movimiento, tensión entre opuestos. El día se vuelve noche y la noche se vuelve día; lo frío se calienta y lo caliente se enfría. Y en medio de ese cambio hay un orden, que él llamaba «logos».',
+      'Otras frases suyas parecen escritas para hoy: «El camino hacia arriba y el camino hacia abajo son uno y el mismo». «El carácter de una persona es su destino». Y una muy breve, que resume su vida: «Me busqué a mí mismo».'
+    ],
+    ensenanzas: [
+      { titulo: 'Tampoco el mal momento es para siempre',
+        texto: 'Si todo fluye, también fluye lo que hoy duele. Cuando estamos mal, parece que va a ser así siempre. El río de Heráclito recuerda que el agua sigue corriendo, aunque hoy no lo notemos.' },
+      { titulo: 'No sos quien eras',
+        texto: 'Lo que hiciste o te pasó hace un año no te define para siempre. Vos también sos un río: cambiás, aprendés, te transformás. Nadie puede bañarse dos veces en la misma persona que sos.' },
+      { titulo: 'Los desvíos también son camino',
+        texto: '«El camino hacia arriba y hacia abajo es el mismo». Las caídas, los errores y los cambios de rumbo no son tiempo perdido: forman parte del mismo camino que nos lleva a ser quienes somos.' },
+      { titulo: 'El carácter se hace',
+        texto: 'Si el carácter es nuestro destino, entonces el destino no está escrito de antemano: se va formando con lo que elegimos día a día. Buscarse a uno mismo, como Heráclito, es una tarea de toda la vida.' }
+    ],
+    frase: 'No es posible bañarse dos veces en el mismo río.',
+    autorFrase: 'Heráclito',
+    fuente: 'Heráclito, fragmentos B 91, B 60, B 119 y B 101 (numeración de Diels-Kranz); la anécdota de los dados y la cesión del título, en Diógenes Laercio, «Vidas de los filósofos ilustres», libro IX. Versión propia para la app.'
+  },
+  {
+    id: 'seneca',
+    categoria: 'Anécdotas de filósofos',
+    titulo: 'Séneca y el tiempo',
+    subtitulo: 'Lo único que es de verdad tuyo',
+    icono: '⏳',
+    origen: 'Cartas y libros de Séneca (siglo I)',
+    narracion: [
+      'Lucio Anneo Séneca nació en Córdoba, en Hispania (la actual España), cuando ese territorio era parte del Imperio romano. Fue a Roma de joven y llegó a ser uno de los hombres más importantes de su tiempo: abogado, senador, escritor y maestro del joven emperador Nerón. Pero sobre todo fue un filósofo estoico.',
+      'Ya mayor, Séneca le escribía cartas a un amigo más joven, Lucilio, que tenía un cargo importante y vivía lleno de ocupaciones. La primera carta empieza con un consejo directo: «Hacé así, querido Lucilio: reclamate a vos mismo».',
+      'Y le explica: «Algunos momentos nos los arrancan, otros nos los roban, y otros se nos escapan. Pero la pérdida más vergonzosa es la que ocurre por descuido. Mirá bien y vas a ver que una gran parte de la vida se nos va haciendo cosas que no valen la pena, otra gran parte sin hacer nada, y toda la vida haciendo otra cosa que lo que tendríamos que hacer».',
+      'Más adelante agrega: «Todas las cosas, Lucilio, son ajenas; solo el tiempo es nuestro». Y advierte: «Mientras dejamos la vida para más adelante, la vida pasa».',
+      'En otro libro, «Sobre la brevedad de la vida», Séneca discute con quienes se quejan de que la vida es corta. «No es que tengamos poco tiempo», escribe, «sino que perdemos mucho. La vida es bastante larga si se sabe usar».',
+      'Séneca también pensaba que el tiempo vivido con otros vale doble. En otra carta le dice a Lucilio que busque la compañía de personas que lo hagan mejor, y que él pueda hacer mejores a otros, porque «mientras enseñamos, aprendemos».'
+    ],
+    ensenanzas: [
+      { titulo: 'El tiempo es lo más tuyo que tenés',
+        texto: 'Las cosas se compran, se prestan y se pierden. El tiempo no se recupera. Por eso Séneca dice que es lo único verdaderamente nuestro, y que vale la pena cuidarlo como un tesoro.' },
+      { titulo: 'No dejar la vida para después',
+        texto: '«Cuando termine la escuela», «cuando tenga plata», «cuando sea grande». Está bien tener planes, pero la vida también es ahora: hoy también se puede disfrutar, aprender y querer.' },
+      { titulo: 'Usar bien el tiempo no es llenarlo de tareas',
+        texto: 'Séneca no pide producir todo el día. Descansar, jugar, mirar el cielo o charlar con una amiga no es tiempo perdido: es vida. Lo que se pierde es el tiempo que se va sin que nos demos cuenta, por ejemplo deslizando el dedo por una pantalla sin ganas.' },
+      { titulo: 'El tiempo compartido deja huella',
+        texto: '«Mientras enseñamos, aprendemos». El tiempo que dedicamos a otros, a ayudar a un compañero, a escuchar a alguien, no se pierde: se multiplica, y es una de las formas más claras de dejar huella.' }
+    ],
+    frase: 'No es que tengamos poco tiempo: es que perdemos mucho.',
+    autorFrase: 'Séneca',
+    fuente: 'Séneca, «Cartas a Lucilio» 1 y 7, y «Sobre la brevedad de la vida» 1, obras de dominio público; traducción propia para la app.'
+  },
+  {
     id: 'patito',
     categoria: 'Para creer en vos',
     titulo: 'El patito feo',
@@ -822,4 +944,25 @@ const RELATOS = [
   }
 ];
 
-if (typeof module !== 'undefined') module.exports = { RELATOS };
+// «Recorrido interior» (v1.4.0): cuatro etapas para leer en orden. La brújula orienta la mirada sin decir qué
+// pensar. Sin preguntas ni escritura: solo se marca en el dispositivo qué relatos ya se leyeron.
+const RECORRIDO = [
+  { titulo: 'Mirarse por dentro',
+    subtitulo: 'El despertar',
+    brujula: 'Antes de buscar respuestas afuera, fijate quién le está poniendo precio a lo que sos. Tu valor no lo deciden una nota ni la mirada de los demás.',
+    relatos: ['anillo', 'aguila', 'oraculo', 'rumi'] },
+  { titulo: 'Sanar y aceptarse',
+    subtitulo: 'La reconciliación',
+    brujula: 'Ser sensible, callado o estar pasando un mal momento no es un defecto: es parte de ser humano. A veces lo que nos frena es una cadena vieja que ya no tiene fuerza.',
+    relatos: ['elefante', 'vasija', 'kintsugi', 'epicteto'] },
+  { titulo: 'Encontrar el para qué',
+    subtitulo: 'El sentido',
+    brujula: 'No siempre podemos elegir lo que nos pasa, pero sí qué hacemos con eso. La pregunta cambia de «¿por qué me pasa esto?» a «¿qué hago yo con esto?».',
+    relatos: ['frankl', 'zorro', 'albatros', 'heraclito'] },
+  { titulo: 'Dejar huella',
+    subtitulo: 'El propósito',
+    brujula: 'Tu presencia mejora la vida de otros más de lo que creés. La vida no se mide por los días del calendario, sino por los momentos en que estuviste de verdad.',
+    relatos: ['algarrobo', 'camisa', 'seneca', 'tagore'] },
+];
+
+if (typeof module !== 'undefined') module.exports = { RELATOS, RECORRIDO };

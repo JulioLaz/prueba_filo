@@ -18,6 +18,12 @@ v1.2.0 — 2026-12-23 — Categoría «Para los días difíciles» (al final de 
                       pasando un mal momento» (hablar con alguien de confianza y dónde pedir ayuda).
 v1.3.0 — 2026-12-23 — Categoría «Para creer en vos» (antes de «Para los días difíciles»), también con
                       su línea de presentación en la lista (NOTAS_CATEGORIA).
+v1.4.0 — 2026-12-23 — «Recorrido interior» (?recorrido): 4 etapas con su brújula y sus relatos en orden
+                      (RECORRIDO, en relatos.js), con «Leído» en los ya abiertos (solo en este dispositivo,
+                      filosofia.relatos.leidos) y «Leíste N de 16». Un relato abierto desde el recorrido
+                      (?r=<id>&recorrido) muestra la etapa y el paso, el paso siguiente y «Volver al
+                      recorrido» en lugar de «Seguí leyendo». La lista muestra arriba el acceso al recorrido.
+                      Categoría «Poemas y frases» en el orden de la lista. Sin preguntas ni escritura.
 '''
 -->
 <!doctype html>
@@ -84,6 +90,21 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
 .tarjeta strong{display:block;font-family:Lora,Georgia,serif;font-size:1.1rem}
 .tarjeta span{color:var(--suave);font-size:.9rem}
 .intro{text-align:center;color:var(--suave);margin:0 0 20px}
+/* v1.4.0 — Recorrido interior */
+.acceso-recorrido{display:block;margin:0 0 8px;padding:16px 18px;border-radius:14px;text-decoration:none;color:#fff;
+  background:linear-gradient(135deg,#2c5282 0%,#805ad5 100%)}
+.acceso-recorrido strong{display:block;font-family:Lora,Georgia,serif;font-size:1.15rem}
+.acceso-recorrido span{font-size:.92rem;opacity:.95}
+.avance-recorrido{text-align:center;font-weight:800;color:var(--violeta2);margin:-8px 0 18px}
+.etapa{margin:0 0 28px}
+.etapa .numero{font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--suave)}
+.etapa h2{text-align:left;margin:2px 0 10px}
+.etapa h2 small{font-family:Nunito,system-ui,sans-serif;font-size:.9rem;font-weight:600;color:var(--suave)}
+.brujula{margin:0 0 12px;padding:12px 16px;background:var(--papel2);border-radius:12px;font-family:Lora,Georgia,serif;font-style:italic}
+.brujula b{font-family:Nunito,system-ui,sans-serif;font-style:normal;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--dorado);display:block;margin-bottom:2px}
+.tarjeta.leido{border-color:#9ae6b4;background:#f4fbf6}
+.tarjeta .marca-leido{margin-left:auto;font-size:.78rem;font-weight:800;color:#2f855a;white-space:nowrap}
+.paso-recorrido{display:block;margin:0 auto 14px;font-size:.85rem;font-weight:800;color:var(--violeta2)}
 @media (max-width:480px){
   .portada h1{font-size:1.6rem}
   .barra .marca{display:none}
@@ -104,7 +125,7 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
 
 <script src="relatos.js"></script>
 <script>
-/* relato.html v1.3.0 (2026-12-23) — arma la página con textContent (sin HTML desde los datos). */
+/* relato.html v1.4.0 (2026-12-23) — arma la página con textContent (sin HTML desde los datos). */
 (function () {
   const main = document.getElementById('contenido');
   const el = (tag, clase, texto) => {
@@ -127,14 +148,28 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
   document.getElementById('mas').onclick = () => { if (nivel < TAMANIOS.length - 1) { nivel++; aplicarLetra(); } };
   aplicarLetra();
 
-  const tarjeta = (r) => {
+  // ---- Relatos ya leídos (solo en este dispositivo; v1.4.0) ----
+  const CLAVE_LEIDOS = 'filosofia.relatos.leidos';
+  const leidos = (() => { try { const v = JSON.parse(localStorage.getItem(CLAVE_LEIDOS) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } })();
+  const marcarLeido = (rid) => {
+    if (leidos.includes(rid)) return;
+    leidos.push(rid);
+    try { localStorage.setItem(CLAVE_LEIDOS, JSON.stringify(leidos)); } catch {}
+  };
+
+  // conRecorrido: el enlace mantiene el modo recorrido; mostrarLeido: agrega «Leído» si ya se abrió
+  const tarjeta = (r, conRecorrido, mostrarLeido) => {
     const a = el('a', 'tarjeta');
-    a.href = '?r=' + encodeURIComponent(r.id);
+    a.href = '?r=' + encodeURIComponent(r.id) + (conRecorrido ? '&recorrido' : '');
     a.appendChild(el('span', 'icono', r.icono));
     const t = el('div');
     t.appendChild(el('strong', null, r.titulo));
     t.appendChild(el('span', null, r.subtitulo));
     a.appendChild(t);
+    if (mostrarLeido && leidos.includes(r.id)) {
+      a.classList.add('leido');
+      a.appendChild(el('span', 'marca-leido', 'Leído'));
+    }
     return a;
   };
 
@@ -154,8 +189,46 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
     return c;
   };
 
-  const id = new URLSearchParams(location.search).get('r');
+  const params = new URLSearchParams(location.search);
+  const id = params.get('r');
   const relato = RELATOS.find((r) => r.id === id);
+  const enRecorrido = params.has('recorrido') && typeof RECORRIDO !== 'undefined';
+  const pasos = enRecorrido ? RECORRIDO.flatMap((e, ie) => e.relatos.map((rid) => ({ rid, ie }))) : [];
+
+  if (!relato && enRecorrido) {
+    // ---- Recorrido interior: 4 etapas con su brújula y sus relatos en orden ----
+    document.title = 'Recorrido interior — Relatos para pensar';
+    const portada = el('div', 'portada');
+    portada.appendChild(el('div', 'icono', '🧭'));
+    portada.appendChild(el('h1', null, 'Recorrido interior'));
+    portada.appendChild(el('p', 'sub', 'Un camino en cuatro etapas para conocerte, aceptarte y encontrar tu para qué'));
+    main.appendChild(portada);
+    main.appendChild(el('p', 'intro', 'Leé de a poco, en orden o como quieras. Antes de cada etapa hay una brújula: una frase que orienta la mirada, sin decirte qué pensar. No hay preguntas ni notas, y lo que leés queda marcado solo en este dispositivo.'));
+    const total = pasos.length;
+    const hechos = pasos.filter((p) => leidos.includes(p.rid)).length;
+    main.appendChild(el('p', 'avance-recorrido', hechos === total ? `Leíste los ${total} relatos del recorrido` : `Leíste ${hechos} de ${total}`));
+    RECORRIDO.forEach((e, ie) => {
+      const sec = el('section', 'etapa');
+      sec.appendChild(el('div', 'numero', `Etapa ${ie + 1} de ${RECORRIDO.length}`));
+      const h = el('h2', null, e.titulo + ' ');
+      h.appendChild(el('small', null, '· ' + e.subtitulo));
+      sec.appendChild(h);
+      const b = el('p', 'brujula');
+      b.appendChild(el('b', null, 'Brújula'));
+      b.appendChild(document.createTextNode(e.brujula));
+      sec.appendChild(b);
+      const l = el('div', 'lista');
+      e.relatos.map((rid) => RELATOS.find((r) => r.id === rid)).filter(Boolean).forEach((r) => l.appendChild(tarjeta(r, true, true)));
+      sec.appendChild(l);
+      main.appendChild(sec);
+    });
+    const todos = el('a', 'btn ver-todos', 'Ver todos los relatos');
+    todos.href = 'relato.html';
+    const pie = el('div', 'otros');
+    pie.appendChild(todos);
+    main.appendChild(pie);
+    return;
+  }
 
   if (!relato) {
     // ---- Lista de relatos ----
@@ -164,8 +237,15 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
     portada.appendChild(el('p', 'sub', 'Mitos, cuentos y anécdotas que enseñan a vivir mejor'));
     main.appendChild(portada);
     main.appendChild(el('p', 'intro', 'Elegí una historia y leela con calma. No hay preguntas ni notas: solo el relato y lo que nos enseña.'));
+    if (typeof RECORRIDO !== 'undefined') {
+      const acc = el('a', 'acceso-recorrido');
+      acc.href = '?recorrido';
+      acc.appendChild(el('strong', null, 'Recorrido interior'));
+      acc.appendChild(el('span', null, 'Un camino en cuatro etapas, con relatos para leer en orden: mirarse por dentro, sanar y aceptarse, encontrar el para qué y dejar huella.'));
+      main.appendChild(acc);
+    }
     // Agrupada por categoría, en este orden (las que no estén en la lista van al final)
-    const ORDEN = ['Mitos', 'Leyendas', 'Parábolas y fábulas', 'Cuentos', 'Anécdotas de filósofos', 'Para creer en vos', CAT_DIFICIL];
+    const ORDEN = ['Mitos', 'Leyendas', 'Parábolas y fábulas', 'Cuentos', 'Poemas y frases', 'Anécdotas de filósofos', 'Para creer en vos', CAT_DIFICIL];
     const NOTAS_CATEGORIA = {
       'Para creer en vos': 'Relatos para cuando dudás de vos, aunque te esté yendo bien.',
       [CAT_DIFICIL]: 'Relatos para acompañar cuando las cosas cuestan. Al final de cada uno vas a encontrar a quién recurrir si estás pasando un mal momento.',
@@ -183,9 +263,15 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
   }
 
   document.title = relato.titulo + ' — Relatos para pensar';
+  marcarLeido(relato.id);
+  const paso = enRecorrido ? pasos.findIndex((p) => p.rid === relato.id) : -1;
 
   // ---- Portada ----
   const portada = el('div', 'portada');
+  if (paso >= 0) {
+    const ie = pasos[paso].ie;
+    portada.appendChild(el('span', 'paso-recorrido', `Recorrido interior · Etapa ${ie + 1}: ${RECORRIDO[ie].titulo} · paso ${paso + 1} de ${pasos.length}`));
+  }
   portada.appendChild(el('div', 'icono', relato.icono));
   portada.appendChild(el('h1', null, relato.titulo));
   portada.appendChild(el('p', 'sub', relato.subtitulo));
@@ -220,8 +306,35 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
   main.appendChild(el('p', 'fuente', relato.fuente));
   if (relato.categoria === CAT_DIFICIL) main.appendChild(recuadroAyuda());
 
+  // ---- Desde el recorrido: el paso siguiente y volver al recorrido (en lugar de «Seguí leyendo») ----
+  if (paso >= 0) {
+    const sig = el('section', 'otros');
+    const proximo = pasos[paso + 1];
+    if (proximo) {
+      const cambiaEtapa = proximo.ie !== pasos[paso].ie;
+      sig.appendChild(el('h2', null, cambiaEtapa ? `Siguiente etapa: ${RECORRIDO[proximo.ie].titulo}` : 'Siguiente paso del recorrido'));
+      if (cambiaEtapa) {
+        const b = el('p', 'brujula');
+        b.appendChild(el('b', null, 'Brújula'));
+        b.appendChild(document.createTextNode(RECORRIDO[proximo.ie].brujula));
+        sig.appendChild(b);
+      }
+      const l = el('div', 'lista');
+      l.appendChild(tarjeta(RELATOS.find((r) => r.id === proximo.rid), true, false));
+      sig.appendChild(l);
+    } else {
+      sig.appendChild(el('h2', null, 'Llegaste al final del recorrido'));
+      sig.appendChild(el('p', 'intro', 'Podés volver a cualquier etapa cuando quieras: cada relato se lee distinto en otro momento de la vida.'));
+    }
+    const volver = el('a', 'btn ver-todos', 'Volver al recorrido');
+    volver.href = '?recorrido';
+    sig.appendChild(volver);
+    main.appendChild(sig);
+  }
+
   // ---- Seguí leyendo: los 3 relatos siguientes (vuelve al principio) y la lista completa ----
   const otros = el('section', 'otros');
+  if (paso >= 0) otros.hidden = true;
   otros.appendChild(el('h2', null, 'Seguí leyendo'));
   const l2 = el('div', 'lista');
   const pos = RELATOS.indexOf(relato);

@@ -2,6 +2,9 @@
 // 🎯 SELECTOR DE TEMAS - CUESTIONARIOS DE FILOSOFÍA
 // 2026-10-26: el pie de cada tarjeta (actividades / minutos / avance) y los sellos
 //   Aprobado/Completo los completa js/progreso-tarjetas.js con datos de Firebase
+// 2026-12-23: «Recorrido interior» (relatos/relato.html?recorrido): tarjeta fija al principio de «Relatos» y
+//   también en «Todo» (recorrido: true, etiqueta RECORRIDO con badge); 4 tarjetas nuevas: Heráclito y el río,
+//   Séneca y el tiempo, La casa de huéspedes (Rumi) y Los pájaros perdidos de Tagore («Poemas y frases»)
 // 2026-12-23: «Relatos»: renglón de categorías debajo de los filtros (solo con «Relatos» elegido; la categoría
 //   de cada tarjeta sale de relatos/relatos.js, que carga index.html; se recuerda en filosofia.inicio.relatoCat)
 //   y, en «Todo», una sola tarjeta «Relatos para pensar» (difficulty 'RELATOS_TODOS') que abre la lista
@@ -563,6 +566,23 @@ const AVAILABLE_THEMES = // --- UNIDAD I: ¿QUÉ ES FILOSOFÍA? ---
         contentFile: 'relatos/relato.html',
         type: 'relato'
     },
+    // Recorrido interior: 4 etapas con 16 relatos en orden (se ve en «Todo» y al principio de «Relatos»)
+    {
+        id: 'relatos_recorrido',
+        title: 'Recorrido interior',
+        description: 'Un camino en cuatro etapas: mirarse por dentro, sanar y aceptarse, encontrar el para qué y dejar huella. Con relatos para leer en orden, sin preguntas ni notas.',
+        icon: '🧭',
+        gradient: 'linear-gradient(135deg, #2c5282 0%, #805ad5 100%)',
+        difficulty: 'RELATOS',
+        badge: 'RECORRIDO',
+        recorrido: true,
+        questions: 0,
+        timeEstimate: 39,
+        prerequisites: [],
+        color: '#805ad5',
+        contentFile: 'relatos/relato.html?recorrido',
+        type: 'relato'
+    },
     {
         id: 'relato_giges',
         title: 'El anillo de Giges',
@@ -771,6 +791,63 @@ const AVAILABLE_THEMES = // --- UNIDAD I: ¿QUÉ ES FILOSOFÍA? ---
         prerequisites: [],
         color: '#b7791f',
         contentFile: 'relatos/relato.html?r=espejo',
+        type: 'relato'
+    },
+    // Recorrido interior (2026-12-23): textos nuevos que lo completan
+    {
+        id: 'relato_rumi',
+        title: 'La casa de huéspedes',
+        description: 'Un poeta de hace ochocientos años compara a cada persona con una posada donde llegan visitas: la alegría, la tristeza, el enojo.',
+        icon: '🚪',
+        gradient: 'linear-gradient(135deg, #b7791f 0%, #f6e05e 100%)',
+        difficulty: 'RELATOS',
+        questions: 0,
+        timeEstimate: 2,
+        prerequisites: [],
+        color: '#b7791f',
+        contentFile: 'relatos/relato.html?r=rumi',
+        type: 'relato'
+    },
+    {
+        id: 'relato_tagore',
+        title: 'Los pájaros perdidos de Tagore',
+        description: 'Frases pequeñas como semillas, de un poeta y maestro que daba clases bajo los árboles y que vivió un tiempo en la Argentina.',
+        icon: '🐦',
+        gradient: 'linear-gradient(135deg, #b7791f 0%, #f6e05e 100%)',
+        difficulty: 'RELATOS',
+        questions: 0,
+        timeEstimate: 2,
+        prerequisites: [],
+        color: '#b7791f',
+        contentFile: 'relatos/relato.html?r=tagore',
+        type: 'relato'
+    },
+    {
+        id: 'relato_heraclito',
+        title: 'Heráclito y el río',
+        description: 'Nadie se baña dos veces en el mismo río. Un filósofo solitario que enseña que todo cambia, también lo que hoy duele.',
+        icon: '🏞️',
+        gradient: 'linear-gradient(135deg, #b7791f 0%, #f6e05e 100%)',
+        difficulty: 'RELATOS',
+        questions: 0,
+        timeEstimate: 2,
+        prerequisites: [],
+        color: '#b7791f',
+        contentFile: 'relatos/relato.html?r=heraclito',
+        type: 'relato'
+    },
+    {
+        id: 'relato_seneca',
+        title: 'Séneca y el tiempo',
+        description: 'Un filósofo le escribe a un amigo lleno de ocupaciones: no es que tengamos poco tiempo, es que perdemos mucho.',
+        icon: '⏳',
+        gradient: 'linear-gradient(135deg, #b7791f 0%, #f6e05e 100%)',
+        difficulty: 'RELATOS',
+        questions: 0,
+        timeEstimate: 2,
+        prerequisites: [],
+        color: '#b7791f',
+        contentFile: 'relatos/relato.html?r=seneca',
         type: 'relato'
     },
     // «Para creer en vos» (2026-12-23): autoestima de alumnas y alumnos callados y aplicados
@@ -1176,6 +1253,7 @@ function createThemeCard(theme) {
         dificultadFormateada = 'RELATOS';
         style_difficulty = 'relatos';
     }
+    if (theme.badge) dificultadFormateada = theme.badge;   // 2026-12-23: etiqueta propia (Recorrido interior)
 
 
     card.innerHTML = `
@@ -1296,7 +1374,7 @@ function restaurarFiltro() {
 // ---------- CATEGORÍAS DE LOS RELATOS (2026-12-23) ----------
 // Renglón de botones chicos debajo de los filtros, visible solo con «Relatos» elegido.
 const CLAVE_RELATO_CAT = 'filosofia.inicio.relatoCat';
-const ORDEN_CATEGORIAS_RELATO = ['Mitos', 'Leyendas', 'Parábolas y fábulas', 'Cuentos', 'Anécdotas de filósofos', 'Para creer en vos', 'Para los días difíciles'];
+const ORDEN_CATEGORIAS_RELATO = ['Mitos', 'Leyendas', 'Parábolas y fábulas', 'Cuentos', 'Poemas y frases', 'Anécdotas de filósofos', 'Para creer en vos', 'Para los días difíciles'];
 const NOMBRE_CORTO_CATEGORIA = { 'Anécdotas de filósofos': 'Anécdotas' };
 const CLASE_CATEGORIA = { 'Para creer en vos': 'cat-creer', 'Para los días difíciles': 'cat-dificil' };
 let currentRelatoCat = 'todas';
@@ -1312,7 +1390,7 @@ function categoriaRelato(theme) {
 function armarSelectorRelatos() {
     const caja = document.getElementById('filtrosRelatos');
     if (!caja) return;
-    const relatos = AVAILABLE_THEMES.filter(t => t.difficulty === 'RELATOS');
+    const relatos = AVAILABLE_THEMES.filter(t => t.difficulty === 'RELATOS' && !t.recorrido);
     const posicion = (c) => { const i = ORDEN_CATEGORIAS_RELATO.indexOf(c); return i < 0 ? 99 : i; };
     const categorias = [...new Set(relatos.map(categoriaRelato))].sort((a, b) => posicion(a) - posicion(b));
     const guardada = recuperar(CLAVE_RELATO_CAT);
@@ -1361,7 +1439,7 @@ function getFilteredThemes() {
     // Filtro por dificultad
     if (currentFilter === 'all') {
         // En «Todo», los relatos van en una sola tarjeta («Relatos para pensar», RELATOS_TODOS)
-        filtered = filtered.filter(theme => theme.difficulty !== 'RELATOS');
+        filtered = filtered.filter(theme => theme.difficulty !== 'RELATOS' || theme.recorrido);
     } else {
         // Los proyectos de cierre también aparecen al final de su unidad (cierreDe)
         filtered = filtered.filter(theme => theme.difficulty === currentFilter || theme.cierreDe === currentFilter);

@@ -20,7 +20,9 @@
  *
  *   node tools/pruebas/ver_relatos.mjs
  *
- * Versión: v1.4.0 (2026-12-23) — selector de categorías en el inicio y tarjeta única en «Todo»
+ * Versión: v1.5.0 (2026-12-23) — «Recorrido interior»: datos (4 etapas, 16 relatos), tarjeta en el inicio,
+ *   página ?recorrido (etapas, brújulas, orden, «Leído» y avance), paso siguiente, cambio de etapa y final
+ * v1.4.0 (2026-12-23) — selector de categorías en el inicio y tarjeta única en «Todo»
  * v1.3.0 (2026-12-23) — «Para creer en vos» con su línea de presentación
  * v1.2.0 (2026-12-23) — «Para los días difíciles» y su recuadro de ayuda
  * v1.1.0 (2026-12-23) — 15 relatos: categorías, «Seguí leyendo», autor de la frase, 200 palabras como mínimo
@@ -34,10 +36,14 @@ const require = createRequire(import.meta.url);
 
 async function main_ver_relatos() {
   const { check, fin } = controles();
-  const { RELATOS } = require('../../relatos/relatos.js');
+  const { RELATOS, RECORRIDO } = require('../../relatos/relatos.js');
 
   // ---- Datos ----
   const ids = RELATOS.map((r) => r.id);
+  const pasosRec = RECORRIDO.flatMap((e) => e.relatos);
+  check('recorrido: 4 etapas con título, subtítulo, brújula y 4 relatos cada una, sin repetir y todos existentes',
+    RECORRIDO.length === 4 && RECORRIDO.every((e) => e.titulo && e.subtitulo && e.brujula.length > 60 && e.relatos.length === 4) &&
+    new Set(pasosRec).size === pasosRec.length && pasosRec.every((i) => ids.includes(i)), pasosRec.join(', '));
   check('ids únicos', new Set(ids).size === ids.length, ids.join(', '));
   for (const r of RELATOS) {
     const ok = r.categoria && r.titulo && r.subtitulo && r.origen && r.frase && r.fuente &&
@@ -58,7 +64,7 @@ async function main_ver_relatos() {
   // ---- Inicio: filtro «Relatos» ----
   await page.goto(`${BASE}/index.html`);
   await page.waitForTimeout(2500);
-  const deApp = await page.evaluate(() => AVAILABLE_THEMES.filter((t) => t.difficulty === 'RELATOS').map((t) => t.contentFile));
+  const deApp = await page.evaluate(() => AVAILABLE_THEMES.filter((t) => t.difficulty === 'RELATOS' && !t.recorrido).map((t) => t.contentFile));
   const conTarjeta = deApp.map((f) => new URLSearchParams(f.split('?')[1]).get('r'));
   check('cada relato tiene su tarjeta y cada tarjeta su relato',
     conTarjeta.length === ids.length && ids.every((id) => conTarjeta.includes(id)), JSON.stringify(conTarjeta));
@@ -67,8 +73,9 @@ async function main_ver_relatos() {
   const tarjetas = await page.evaluate(() => [...document.querySelectorAll('.theme-card')].map((c) => ({
     id: c.dataset.themeId, badge: c.querySelector('.difficulty-badge')?.textContent.trim(),
     pie: c.querySelector('.theme-stats')?.textContent.replace(/\s+/g, ' ').trim() })));
-  check('«Relatos» muestra solo los relatos, con la etiqueta RELATO',
-    tarjetas.length === ids.length && tarjetas.every((t) => t.badge === 'RELATO' && /^relato_/.test(t.id)), JSON.stringify(tarjetas));
+  check('«Relatos» muestra primero el recorrido (etiqueta RECORRIDO) y después los relatos, con la etiqueta RELATO',
+    tarjetas.length === ids.length + 1 && tarjetas[0].id === 'relatos_recorrido' && tarjetas[0].badge === 'RECORRIDO' &&
+    tarjetas.slice(1).every((t) => t.badge === 'RELATO' && /^relato_/.test(t.id)), JSON.stringify(tarjetas.slice(0, 3)));
   await page.screenshot({ path: path.join(SALIDA, 'relato_inicio.png') });
 
   // ---- Selector de categorías ----
@@ -102,7 +109,7 @@ async function main_ver_relatos() {
     sel.visible && sel.botones.find((b) => b.activo)?.cat === 'Para creer en vos' && (await tarjetasVisibles()).length === porCategoria['Para creer en vos']);
   await page.click('.relato-cat[data-cat="todas"]');
   await page.waitForTimeout(250);
-  check('«Todos» vuelve a mostrar todos los relatos', (await tarjetasVisibles()).length === RELATOS.length);
+  check('«Todos» vuelve a mostrar todos los relatos y el recorrido', (await tarjetasVisibles()).length === RELATOS.length + 1);
   await page.click('.filter-btn[data-filter="UNIDAD_I"]');
   await page.waitForTimeout(250);
   check('con otro filtro, el renglón de categorías se oculta', !(await renglon()).visible);
@@ -113,15 +120,73 @@ async function main_ver_relatos() {
   const todo = await tarjetasVisibles();
   const badge = await page.evaluate(() => document.querySelector('.theme-card[data-theme-id="relatos_para_pensar"] .difficulty-badge')?.textContent.trim());
   check('en «Todo» hay una sola tarjeta de relatos, «Relatos para pensar»',
-    todo.filter((i) => i === 'relatos_para_pensar').length === 1 && !todo.some((i) => /^relato_/.test(i)) && badge === 'RELATOS' && !(await renglon()).visible, JSON.stringify({ badge }));
+    todo.filter((i) => i === 'relatos_para_pensar').length === 1 && todo.includes('relatos_recorrido') && !todo.some((i) => /^relato_/.test(i)) && badge === 'RELATOS' && !(await renglon()).visible, JSON.stringify({ badge }));
   await Promise.all([page.waitForURL(/relatos\/relato\.html$/), page.locator('.theme-card[data-theme-id="relatos_para_pensar"]').click()]);
   check('«Relatos para pensar» abre la lista de relatos', page.url().endsWith('relatos/relato.html'));
+  await page.goBack();
+  await page.waitForTimeout(1500);
+  await Promise.all([page.waitForURL(/relatos\/relato\.html\?recorrido$/), page.locator('.theme-card[data-theme-id="relatos_recorrido"]').click()]);
+  check('«Recorrido interior» abre el recorrido', page.url().endsWith('relatos/relato.html?recorrido'));
   await page.goto(`${BASE}/index.html`);
   await page.waitForTimeout(1500);
   await page.click('.filter-btn[data-filter="RELATOS"]');
   await page.waitForTimeout(300);
   await Promise.all([page.waitForURL(/relatos\/relato\.html\?r=giges/), page.locator('.theme-card[data-theme-id="relato_giges"]').click()]);
   check('la tarjeta de Giges abre su relato', page.url().endsWith('relatos/relato.html?r=giges'));
+
+  // ---- Recorrido interior ----
+  await page.evaluate(() => localStorage.removeItem('filosofia.relatos.leidos'));
+  const verRecorrido = () => page.evaluate(() => ({
+    h1: document.querySelector('h1')?.textContent,
+    etapas: [...document.querySelectorAll('.etapa')].map((e) => ({
+      titulo: e.querySelector('h2')?.firstChild?.textContent.trim(),
+      brujula: !!e.querySelector('.brujula'),
+      hrefs: [...e.querySelectorAll('.tarjeta')].map((a) => a.getAttribute('href')),
+      leidos: [...e.querySelectorAll('.tarjeta.leido')].length })),
+    avance: document.querySelector('.avance-recorrido')?.textContent,
+    formularios: document.querySelectorAll('input, textarea, select, form').length,
+  }));
+  await page.goto(`${BASE}/relatos/relato.html?recorrido`);
+  await page.waitForTimeout(500);
+  let rec = await verRecorrido();
+  check('recorrido: 4 etapas con su brújula y sus relatos en orden, «Leíste 0 de 16», sin formularios',
+    rec.h1 === 'Recorrido interior' && rec.etapas.length === 4 && rec.etapas.every((e, i) => e.titulo === RECORRIDO[i].titulo && e.brujula &&
+      JSON.stringify(e.hrefs) === JSON.stringify(RECORRIDO[i].relatos.map((r) => `?r=${r}&recorrido`)) && e.leidos === 0) &&
+    rec.avance === `Leíste 0 de ${pasosRec.length}` && rec.formularios === 0, JSON.stringify(rec));
+  await page.screenshot({ path: path.join(SALIDA, 'relato_recorrido.png'), fullPage: true });
+  const verPaso = () => page.evaluate(() => ({
+    paso: document.querySelector('.paso-recorrido')?.textContent || '',
+    h2: [...document.querySelectorAll('section.otros:not([hidden]) h2')].map((h) => h.textContent),
+    siguiente: [...document.querySelectorAll('section.otros:not([hidden]) .tarjeta')].map((a) => a.getAttribute('href')),
+    brujula: !!document.querySelector('section.otros:not([hidden]) .brujula'),
+    volver: document.querySelector('section.otros:not([hidden]) a.btn')?.getAttribute('href'),
+    seguiLeyendo: [...document.querySelectorAll('section.otros:not([hidden]) h2')].some((h) => h.textContent === 'Seguí leyendo'),
+  }));
+  await Promise.all([page.waitForURL(/\?r=anillo&recorrido$/), page.locator(`.tarjeta[href="?r=${pasosRec[0]}&recorrido"]`).click()]);
+  await page.waitForTimeout(300);
+  let v = await verPaso();
+  check('desde el recorrido: etapa y paso, el paso siguiente y «Volver al recorrido» (sin «Seguí leyendo»)',
+    v.paso === `Recorrido interior · Etapa 1: ${RECORRIDO[0].titulo} · paso 1 de ${pasosRec.length}` && JSON.stringify(v.h2) === '["Siguiente paso del recorrido"]' &&
+    JSON.stringify(v.siguiente) === JSON.stringify([`?r=${pasosRec[1]}&recorrido`]) && v.volver === '?recorrido' && !v.seguiLeyendo && !v.brujula, JSON.stringify(v));
+  await page.screenshot({ path: path.join(SALIDA, 'relato_recorrido_paso.png') });
+  await page.goto(`${BASE}/relatos/relato.html?r=${pasosRec[3]}&recorrido`);
+  await page.waitForTimeout(300);
+  v = await verPaso();
+  check('al terminar una etapa anuncia la siguiente con su brújula',
+    JSON.stringify(v.h2) === JSON.stringify([`Siguiente etapa: ${RECORRIDO[1].titulo}`]) && v.brujula && JSON.stringify(v.siguiente) === JSON.stringify([`?r=${pasosRec[4]}&recorrido`]), JSON.stringify(v));
+  await page.goto(`${BASE}/relatos/relato.html?r=${pasosRec[pasosRec.length - 1]}&recorrido`);
+  await page.waitForTimeout(300);
+  v = await verPaso();
+  check('el último paso dice que llegaste al final', JSON.stringify(v.h2) === '["Llegaste al final del recorrido"]' && v.siguiente.length === 0 && v.volver === '?recorrido', JSON.stringify(v));
+  await page.goto(`${BASE}/relatos/relato.html?recorrido`);
+  await page.waitForTimeout(400);
+  rec = await verRecorrido();
+  check('el recorrido marca «Leído» lo abierto y cuenta el avance',
+    rec.avance === `Leíste 3 de ${pasosRec.length}` && rec.etapas[0].leidos === 2 && rec.etapas[3].leidos === 1, JSON.stringify({ avance: rec.avance, leidos: rec.etapas.map((e) => e.leidos) }));
+  await page.goto(`${BASE}/relatos/relato.html?r=giges`);
+  await page.waitForTimeout(300);
+  v = await verPaso();
+  check('fuera del recorrido, el relato sigue con «Seguí leyendo» y sin paso', v.seguiLeyendo && v.paso === '');
 
   // ---- Cada relato ----
   for (const r of RELATOS) {
@@ -170,6 +235,9 @@ async function main_ver_relatos() {
       l.categorias.length === esperadas.length && esperadas.every((c) => l.categorias.includes(c)) && JSON.stringify(l.notas) === JSON.stringify(['Para creer en vos', 'Para los días difíciles']), JSON.stringify(l.categorias));
     if (!q) await page.screenshot({ path: path.join(SALIDA, 'relato_lista.png'), fullPage: true });
   }
+  await page.goto(`${BASE}/relatos/relato.html`);
+  await page.waitForTimeout(300);
+  check('la lista tiene arriba el acceso al recorrido', await page.evaluate(() => document.querySelector('main a.acceso-recorrido')?.getAttribute('href') === '?recorrido'));
   await Promise.all([page.waitForURL(/\?r=midas/), page.locator('.lista .tarjeta[href="?r=midas"]').click()]);
   check('desde la lista se abre un relato', page.url().endsWith('?r=midas'));
 
@@ -194,6 +262,10 @@ async function main_ver_relatos() {
   const ancho = await cel.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   check('en celular no hay desplazamiento lateral', ancho <= 0, `${ancho}px de más`);
   await cel.screenshot({ path: path.join(SALIDA, 'relato_celular.png') });
+  await cel.goto(`${BASE}/relatos/relato.html?recorrido`);
+  await cel.waitForTimeout(500);
+  check('el recorrido en celular no tiene desplazamiento lateral', (await cel.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);
+  await cel.screenshot({ path: path.join(SALIDA, 'relato_recorrido_celular.png') });
 
   const propios = errores.filter((e) => !/does not provide an export named/.test(e));
   check('sin errores de JavaScript', propios.length === 0, JSON.stringify(propios.slice(0, 3)));
