@@ -20,7 +20,8 @@
  *
  *   node tools/pruebas/ver_relatos.mjs
  *
- * Versión: v1.6.0 (2026-12-23) — en «Relatos», el Recorrido y «Relatos para pensar» van fijos arriba con
+ * Versión: v1.7.0 (2026-12-23) — etiqueta COLECCIÓN y tarjetas destacadas; título del recuadro de categorías
+ * v1.6.0 (2026-12-23) — en «Relatos», el Recorrido y «Relatos para pensar» van fijos arriba con
  *   cualquier categoría
  * v1.5.0 (2026-12-23) — «Recorrido interior»: datos (4 etapas, 16 relatos), tarjeta en el inicio,
  *   página ?recorrido (etapas, brújulas, orden, «Leído» y avance), paso siguiente, cambio de etapa y final
@@ -75,9 +76,13 @@ async function main_ver_relatos() {
   const tarjetas = await page.evaluate(() => [...document.querySelectorAll('.theme-card')].map((c) => ({
     id: c.dataset.themeId, badge: c.querySelector('.difficulty-badge')?.textContent.trim(),
     pie: c.querySelector('.theme-stats')?.textContent.replace(/\s+/g, ' ').trim() })));
-  check('«Relatos» muestra arriba el recorrido (RECORRIDO) y «Relatos para pensar» (RELATOS), y después los relatos (RELATO)',
+  const destacadas = await page.evaluate(() => [...document.querySelectorAll('.theme-card.tarjeta-destacada')].map((c) => [c.dataset.themeId, c.querySelector('.orden-destacada')?.textContent]));
+  check('las dos tarjetas fijas se destacan, con su línea («Camino guiado…», «Colección completa…»)',
+    JSON.stringify(destacadas) === JSON.stringify([['relatos_recorrido', 'Camino guiado · 4 etapas · 16 relatos'], ['relatos_para_pensar', `Colección completa · ${RELATOS.length} relatos`]]), JSON.stringify(destacadas));
+  check('el recuadro de categorías dice «Categorías de Relatos»', await page.evaluate(() => document.querySelector('#filtrosRelatos .filtros-relatos-titulo')?.textContent === 'Categorías de Relatos'));
+  check('«Relatos» muestra arriba el recorrido (RECORRIDO) y «Relatos para pensar» (COLECCIÓN), y después los relatos (RELATO)',
     tarjetas.length === ids.length + 2 && tarjetas[0].id === 'relatos_recorrido' && tarjetas[0].badge === 'RECORRIDO' &&
-    tarjetas[1].id === 'relatos_para_pensar' && tarjetas[1].badge === 'RELATOS' &&
+    tarjetas[1].id === 'relatos_para_pensar' && tarjetas[1].badge === 'COLECCIÓN' &&
     tarjetas.slice(2).every((t) => t.badge === 'RELATO' && /^relato_/.test(t.id)), JSON.stringify(tarjetas.slice(0, 3)));
   await page.screenshot({ path: path.join(SALIDA, 'relato_inicio.png') });
 
@@ -124,7 +129,7 @@ async function main_ver_relatos() {
   const todo = await tarjetasVisibles();
   const badge = await page.evaluate(() => document.querySelector('.theme-card[data-theme-id="relatos_para_pensar"] .difficulty-badge')?.textContent.trim());
   check('en «Todo» hay una sola tarjeta de relatos, «Relatos para pensar»',
-    todo.filter((i) => i === 'relatos_para_pensar').length === 1 && todo.includes('relatos_recorrido') && !todo.some((i) => /^relato_/.test(i)) && badge === 'RELATOS' && !(await renglon()).visible, JSON.stringify({ badge }));
+    todo.filter((i) => i === 'relatos_para_pensar').length === 1 && todo.includes('relatos_recorrido') && !todo.some((i) => /^relato_/.test(i)) && badge === 'COLECCIÓN' && !(await renglon()).visible, JSON.stringify({ badge }));
   await Promise.all([page.waitForURL(/relatos\/relato\.html$/), page.locator('.theme-card[data-theme-id="relatos_para_pensar"]').click()]);
   check('«Relatos para pensar» abre la lista de relatos', page.url().endsWith('relatos/relato.html'));
   await page.goBack();
@@ -266,6 +271,13 @@ async function main_ver_relatos() {
   const ancho = await cel.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   check('en celular no hay desplazamiento lateral', ancho <= 0, `${ancho}px de más`);
   await cel.screenshot({ path: path.join(SALIDA, 'relato_celular.png') });
+  await cel.goto(`${BASE}/index.html`);
+  await cel.waitForTimeout(2000);
+  await cel.click('.filter-btn[data-filter="RELATOS"]');
+  await cel.waitForTimeout(400);
+  await cel.evaluate(() => document.querySelector('.filtros-unidades').scrollIntoView());
+  check('inicio en celular con «Relatos»: sin desplazamiento lateral', (await cel.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);
+  await cel.screenshot({ path: path.join(SALIDA, 'relato_inicio_celular.png') });
   await cel.goto(`${BASE}/relatos/relato.html?recorrido`);
   await cel.waitForTimeout(500);
   check('el recorrido en celular no tiene desplazamiento lateral', (await cel.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);

@@ -2,6 +2,9 @@
 // 🎯 SELECTOR DE TEMAS - CUESTIONARIOS DE FILOSOFÍA
 // 2026-10-26: el pie de cada tarjeta (actividades / minutos / avance) y los sellos
 //   Aprobado/Completo los completa js/progreso-tarjetas.js con datos de Firebase
+// 2026-12-23: «Relatos»: categorías en un recuadro dorado con el título «Categorías de Relatos» (más chicas y
+//   distintas de los filtros principales); el Recorrido interior y «Relatos para pensar» se destacan (borde con
+//   brillo, una línea arriba del título: «Camino guiado · …» / «Colección completa · …» y etiqueta propia)
 // 2026-12-23: «Relatos»: el Recorrido interior y «Relatos para pensar» van fijos arriba (fijoRelatos), con
 //   cualquier categoría elegida (antes, con una categoría elegida, el recorrido no se veía)
 // 2026-12-23: «Recorrido interior» (relatos/relato.html?recorrido): tarjeta fija al principio de «Relatos» y
@@ -1203,6 +1206,13 @@ function lineaOrden(theme) {
         return `<p class="theme-orden">Tema ${temas.indexOf(theme) + 1} de ${temas.length}</p>`;
     }
     if (theme.cierreDe) return `<p class="theme-orden">Cierre de la Unidad ${NUMERO_UNIDAD[theme.cierreDe]}</p>`;
+    // 2026-12-23: tarjetas destacadas de Relatos (no son un relato más)
+    if (typeof RELATOS !== 'undefined') {
+        if (theme.recorrido && typeof RECORRIDO !== 'undefined') {
+            return `<p class="theme-orden orden-destacada">Camino guiado · ${RECORRIDO.length} etapas · ${RECORRIDO.reduce((n, e) => n + e.relatos.length, 0)} relatos</p>`;
+        }
+        if (theme.difficulty === 'RELATOS_TODOS') return `<p class="theme-orden orden-destacada">Colección completa · ${RELATOS.length} relatos</p>`;
+    }
     return '';
 }
 
@@ -1212,6 +1222,8 @@ function createThemeCard(theme) {
     
     const card = document.createElement('div');
     card.className = `theme-card ${!isUnlocked ? 'locked' : ''}`;
+    // 2026-12-23: Recorrido interior y «Relatos para pensar» resaltan (no son un relato más)
+    if (theme.fijoRelatos) card.classList.add('tarjeta-destacada', theme.recorrido ? 'destacada-recorrido' : 'destacada-coleccion');
     card.dataset.themeId = theme.id;
     card.style.setProperty('--card-gradient', theme.gradient);
     card.style.setProperty('--progress', '0%');
@@ -1258,6 +1270,8 @@ function createThemeCard(theme) {
         style_difficulty = 'relatos';
     }
     if (theme.badge) dificultadFormateada = theme.badge;   // 2026-12-23: etiqueta propia (Recorrido interior)
+    if (theme.recorrido) style_difficulty = 'recorrido';
+    if (theme.difficulty === 'RELATOS_TODOS') dificultadFormateada = 'COLECCIÓN';
 
 
     card.innerHTML = `
@@ -1415,7 +1429,11 @@ function armarSelectorRelatos() {
         });
         return b;
     };
+    const titulo = document.createElement('span');
+    titulo.className = 'filtros-relatos-titulo';
+    titulo.textContent = 'Categorías de Relatos';
     caja.replaceChildren(
+        titulo,
         boton('todas', 'Todos', relatos.length),
         ...categorias.map(c => boton(c, NOMBRE_CORTO_CATEGORIA[c] || c, relatos.filter(t => categoriaRelato(t) === c).length))
     );

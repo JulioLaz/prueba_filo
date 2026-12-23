@@ -1395,13 +1395,51 @@ body::before {
 .filtros-otros .filter-btn:hover,
 .filtros-otros .filter-btn.active { padding: 5px 12px; font-size: 0.8em; }
 
-/* 2026-12-23 — Categorías de los relatos: tercer renglón, más chico, solo con «Relatos» elegido */
-.filtros-relatos { margin-top: 8px; gap: 5px; }
+/* 2026-12-23 — Categorías de los relatos: recuadro dorado debajo de los filtros, solo con «Relatos» elegido.
+   Más chicas y con otro estilo que los filtros principales, para que se note que salen de «Relatos». */
+.filtros-relatos {
+    margin: 10px auto 0; gap: 5px; max-width: 760px; padding: 8px 10px 10px;
+    background: rgba(183, 121, 31, 0.08); border: 1px dashed rgba(236, 201, 75, 0.4); border-radius: 14px;
+}
 .filtros-relatos[hidden] { display: none; }
+.filtros-relatos-titulo {
+    flex-basis: 100%; text-align: center; color: #ecc94b; font-size: 0.68em; font-weight: 800;
+    letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 2px;
+}
 .filtros-relatos .filter-btn,
 .filtros-relatos .filter-btn:hover,
-.filtros-relatos .filter-btn.active { padding: 3px 10px; font-size: 0.72em; letter-spacing: 0.2px; }
-.filtros-relatos .filter-btn.active { background: linear-gradient(135deg, #b7791f 0%, #ecc94b 100%); }
+.filtros-relatos .filter-btn.active {
+    padding: 2px 9px; font-size: 0.7em; letter-spacing: 0.2px; border-width: 1px; border-radius: 8px;
+    transform: none; box-shadow: none;
+}
+.filtros-relatos .filter-btn { color: #f6e05e; border-color: rgba(236, 201, 75, 0.35); }
+.filtros-relatos .filter-btn:hover { background: rgba(236, 201, 75, 0.15); color: #fefcbf; }
+.filtros-relatos .filter-btn.active { background: linear-gradient(135deg, #b7791f 0%, #ecc94b 100%); color: #fff; }
+@media (max-width: 768px) {
+    .filtros-relatos { gap: 4px; padding: 6px 8px 8px; }
+    .filtros-relatos .filter-btn,
+    .filtros-relatos .filter-btn:hover,
+    .filtros-relatos .filter-btn.active { padding: 2px 7px; font-size: 0.66em; }
+}
+
+/* Tarjetas destacadas de Relatos: no son un relato más */
+.theme-card.tarjeta-destacada { border-width: 2px; }
+.theme-card.destacada-recorrido {
+    border-color: #9f7aea;
+    box-shadow: 0 0 0 1px rgba(159, 122, 234, 0.35), 0 0 24px rgba(128, 90, 213, 0.45);
+    background: linear-gradient(160deg, rgba(44, 82, 130, 0.35) 0%, rgba(128, 90, 213, 0.25) 100%), var(--surface-color);
+}
+.theme-card.destacada-coleccion {
+    border-color: #d69e2e;
+    box-shadow: 0 0 0 1px rgba(236, 201, 75, 0.3), 0 0 24px rgba(214, 158, 46, 0.4);
+    background: linear-gradient(160deg, rgba(183, 121, 31, 0.28) 0%, rgba(236, 201, 75, 0.12) 100%), var(--surface-color);
+}
+.theme-orden.orden-destacada { color: #fefcbf; }
+.destacada-recorrido .theme-orden.orden-destacada { color: #e9d8fd; }
+.difficulty-recorrido {
+    background: linear-gradient(135deg, #2c5282 0%, #805ad5 100%);
+    color: white;
+}
 .filtros-relatos .cat-creer { border-color: rgba(104, 211, 145, 0.6); }
 .filtros-relatos .cat-creer.active { background: linear-gradient(135deg, #2f855a 0%, #68d391 100%); }
 .filtros-relatos .cat-dificil { border-color: rgba(183, 148, 244, 0.6); }
