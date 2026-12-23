@@ -5,12 +5,15 @@
  * (no usa Firebase). Lo muestra relatos/relato.html (?r=<id>).
  *
  * Cada relato: id, categoria (agrupa la lista: Mitos, Leyendas, Parábolas y fábulas, Cuentos,
- * Anécdotas de filósofos), titulo, subtitulo, icono (solo decorativo), origen (de dónde viene),
+ * Anécdotas de filósofos, Para los días difíciles; esta última muestra además un recuadro de ayuda), titulo, subtitulo, icono (solo decorativo), origen (de dónde viene),
  * narracion (párrafos), ensenanzas ({titulo, texto}), frase (para llevarte), autorFrase (opcional,
  * solo si la frase es una cita segura) y fuente.
  * Los textos son texto plano (la página los pone con textContent).
  *
- * Versión: v1.1.0 (2026-12-23) — 12 relatos más, de la recopilación del docente: Ícaro, Narciso y Eco,
+ * Versión: v1.2.0 (2026-12-23) — categoría «Para los días difíciles» (pedido del docente: relatos para
+ *   alumnas y alumnos que pasan un mal momento): la vasija agrietada, el árbol de los problemas, los clavos
+ *   en la cerca, el principito y el zorro, el albatros, el kintsugi, Viktor Frankl y el anciano y el algarrobo
+ * v1.1.0 (2026-12-23) — 12 relatos más, de la recopilación del docente: Ícaro, Narciso y Eco,
  *   los dos lobos, el hilo rojo, el elefante encadenado, el valor del anillo, la rana hervida, el águila
  *   y la gallina, las plumas al viento, la camisa del hombre feliz, la abeja haragana y el espejo chino;
  *   campo `categoria` y `autorFrase` (opcional)
@@ -462,6 +465,240 @@ const RELATOS = [
     ],
     frase: 'Antes de acusar, fijate si no estás mirando un espejo.',
     fuente: 'Cuento popular chino, con versiones en Japón y Corea; Kant, «Crítica de la razón pura». Versión propia para la app.'
+  },
+  {
+    id: 'vasija',
+    categoria: 'Para los días difíciles',
+    titulo: 'La vasija agrietada',
+    subtitulo: 'Para cuando te sentís insuficiente',
+    icono: '💧',
+    origen: 'Cuento popular de la India',
+    narracion: [
+      'En un pueblo de la India, un aguador llevaba todos los días agua desde el río hasta la casa de su patrón. Cargaba dos grandes vasijas colgadas de los extremos de un palo que apoyaba sobre los hombros.',
+      'Una de las vasijas era perfecta: llegaba a destino con toda el agua. La otra tenía una grieta, y por el camino iba perdiendo agua gota a gota. Cuando llegaban a la casa, solo le quedaba la mitad.',
+      'Así pasaron dos años. La vasija perfecta estaba orgullosa de sí misma. La vasija agrietada, en cambio, se sentía avergonzada: hacía la mitad de lo que se esperaba de ella, y por su culpa el trabajo del aguador valía menos. Cada viaje se sentía un poco más inútil.',
+      'Un día, junto al río, no aguantó más y le habló al aguador: «Te quiero pedir perdón. Por mi grieta llego siempre a medias. Vos te esforzás igual que con la otra vasija, y por mi culpa no recibís lo que merecés».',
+      'El aguador la miró con cariño y le contestó: «Cuando volvamos a la casa, quiero que mires las flores que crecen al costado del camino».',
+      'Mientras subían la colina, la vasija miró. A un lado del sendero había flores silvestres de todos los colores, brillando al sol. Eso la alegró un poco. Pero al llegar a la casa seguía teniendo solo la mitad del agua, y volvió a pedir disculpas.',
+      'Entonces el aguador le dijo: «¿Te diste cuenta de que las flores crecen solamente de tu lado del camino? Siempre supe de tu grieta. Por eso sembré semillas de ese lado, y todos los días, mientras volvíamos del río, vos las regabas. Durante dos años pude juntar esas flores para adornar la casa. Si no fueras exactamente como sos, ese camino no tendría tanta belleza».'
+    ],
+    ensenanzas: [
+      { titulo: 'Sentirse menos no es ser menos',
+        texto: 'La vasija se medía solo con una regla: cuánta agua llegaba. Con esa regla, siempre perdía. A veces nos pasa lo mismo: nos comparamos con alguien que parece «perfecto» y nos sentimos de menos. Pero esa regla no mide todo lo que somos.' },
+      { titulo: 'Tu valor no depende de cuánto rendís',
+        texto: 'Kant decía que las cosas tienen precio, pero las personas tienen dignidad: un valor que no se gana ni se pierde según lo que producimos. En un mal momento rendimos menos, y eso no nos hace valer menos.' },
+      { titulo: 'Las grietas también dan algo',
+        texto: 'Muchas veces, quien pasó por momentos difíciles es quien mejor entiende a otros cuando les toca. Lo que hoy duele puede volverse, con el tiempo, una forma de acompañar.' },
+      { titulo: 'Otra mirada ve lo que vos no ves',
+        texto: 'La vasija no veía las flores: tuvo que mostrárselas el aguador. Cuando estamos mal, nos cuesta ver lo bueno que hay en nosotros. Por eso ayuda tanto hablar con alguien que nos quiere: ve lo que nosotros, en ese momento, no podemos ver.' }
+    ],
+    frase: 'Tus grietas también riegan flores.',
+    fuente: 'Cuento popular de la India; Kant, «Fundamentación de la metafísica de las costumbres». Versión propia para la app.'
+  },
+  {
+    id: 'arbol_problemas',
+    categoria: 'Para los días difíciles',
+    titulo: 'El árbol de los problemas',
+    subtitulo: 'Para cuando todo pesa demasiado',
+    icono: '🌳',
+    origen: 'Relato anónimo',
+    narracion: [
+      'Una vez contraté a un carpintero para que me ayudara a arreglar una vieja casa de campo. Su primer día de trabajo fue terrible: una rueda pinchada le hizo perder una hora, la sierra eléctrica se le rompió a media mañana y, al final de la tarde, su vieja camioneta no quiso arrancar.',
+      'Me ofrecí a llevarlo hasta su casa. Durante todo el viaje no dijo una palabra. Iba serio, cansado, con la mirada perdida en la ruta.',
+      'Cuando llegamos, me invitó a conocer a su familia. Mientras caminábamos hacia la puerta, se detuvo un momento junto a un arbolito del jardín y tocó las puntas de las ramas con las dos manos. No entendí qué hacía.',
+      'Al abrir la puerta, el hombre se transformó. Sonrió, abrazó a sus dos hijos que corrieron a recibirlo y le dio un beso a su esposa. Era otra persona. Me presentó a todos y conversamos un rato.',
+      'Después me acompañó hasta el auto. Al pasar junto al arbolito, no pude con la curiosidad y le pregunté qué había hecho antes de entrar.',
+      '«Ah», me dijo, «ese es mi árbol de los problemas. Sé que no puedo evitar tener problemas en el trabajo, pero esos problemas no son de mi esposa ni de mis hijos. Así que, cuando llego a casa a la noche, los cuelgo en el árbol. A la mañana siguiente, cuando salgo, los vuelvo a buscar».',
+      'Y agregó, sonriendo: «Lo curioso es que, cuando salgo a buscarlos a la mañana, nunca hay tantos como los que recuerdo haber colgado la noche anterior».'
+    ],
+    ensenanzas: [
+      { titulo: 'Soltar un rato no es hacer de cuenta',
+        texto: 'El carpintero no niega sus problemas: sabe que al otro día van a seguir ahí. Solo se da permiso para descansar de ellos un rato. Descansar no es rendirse; es juntar fuerzas.' },
+      { titulo: 'A la mañana, algunas cosas pesan menos',
+        texto: 'Lo que a la noche parece enorme, después de dormir y de que pase un poco de tiempo, muchas veces se ve más chico. Cuando estamos muy cansados o muy angustiados, no es el mejor momento para decidir cosas importantes.' },
+      { titulo: 'Lo que depende de vos',
+        texto: 'Epicteto, un filósofo que había sido esclavo, enseñaba a separar lo que depende de nosotros de lo que no. Hay problemas que no podemos resolver hoy. Lo que sí podemos elegir es dónde ponemos nuestra atención y nuestra energía.' },
+      { titulo: 'Tu propio árbol',
+        texto: 'Cada uno puede buscar su forma de «colgar» un rato lo que pesa: escribir, salir a caminar, escuchar música, dibujar, hablar con alguien. Y si un problema no se achica por más que lo cuelgues, es señal de que no hace falta cargarlo sola o solo: compartilo con alguien de confianza.' }
+    ],
+    frase: 'Colgá un rato lo que pesa: mañana quizás pese menos.',
+    fuente: 'Relato anónimo; Epicteto, «Manual», 1. Versión propia para la app.'
+  },
+  {
+    id: 'clavos',
+    categoria: 'Para los días difíciles',
+    titulo: 'Los clavos en la cerca',
+    subtitulo: 'Las marcas quedan, la cerca sigue en pie',
+    icono: '🔨',
+    origen: 'Relato anónimo',
+    narracion: [
+      'Había una vez un chico que tenía muy mal carácter. Se enojaba por cualquier cosa, gritaba, decía cosas hirientes y después se arrepentía.',
+      'Un día su papá le dio una bolsa llena de clavos y un martillo. «Cada vez que pierdas la paciencia o te enojes con alguien», le dijo, «vas a clavar un clavo en la cerca de madera del fondo».',
+      'El primer día, el chico clavó treinta y siete clavos. Terminó con el brazo cansado. En las semanas siguientes, a medida que aprendía a controlarse, la cantidad de clavos fue bajando. Descubrió que era más fácil respirar hondo y calmarse que ir hasta el fondo a clavar un clavo.',
+      'Por fin llegó un día en que no clavó ninguno. Fue corriendo a contárselo a su papá, orgulloso. Su papá lo felicitó y le propuso algo nuevo: «Ahora, cada día que logres no enojarte, vas a sacar un clavo de la cerca».',
+      'Pasaron los días, y una tarde el chico le contó que ya había sacado todos los clavos.',
+      'El papá lo tomó de la mano y lo llevó hasta la cerca. «Hiciste un gran trabajo, hijo. Pero mirá todos esos agujeros. La cerca nunca va a ser la misma que antes. Cuando decimos cosas con enojo, dejan marcas como estas. Podés pedir perdón, y está muy bien hacerlo, pero la herida queda».',
+      'El chico miró la cerca largo rato. Estaba llena de agujeros. Y, sin embargo, seguía en pie.'
+    ],
+    ensenanzas: [
+      { titulo: 'Si alguna vez fuiste la cerca',
+        texto: 'Este cuento suele leerse desde el chico que clava. Pero también se puede leer desde la cerca. Si alguien te lastimó con palabras o con hechos, es normal que las marcas duelan, y no tenés que hacer de cuenta que no pasó nada.' },
+      { titulo: 'Las marcas no son todo lo que sos',
+        texto: 'Una cerca con agujeros sigue siendo cerca: sigue en pie, sigue sosteniendo. Las heridas forman parte de tu historia, pero no la cuentan entera. Con el tiempo, y con ayuda, los bordes se suavizan.' },
+      { titulo: 'Aprender lleva tiempo',
+        texto: 'El chico no cambió en un día: fue clavando cada vez menos. Aristóteles decía que el carácter se forma con lo que repetimos. Eso vale para enojarse menos y también para cuidarse más: cada pequeño paso cuenta.' },
+      { titulo: 'Pedir perdón sigue valiendo',
+        texto: 'Que los agujeros no desaparezcan no quiere decir que pedir perdón no sirva. Sirve, y mucho: no borra lo que pasó, pero ayuda a sanar a los dos.' }
+    ],
+    frase: 'Las marcas quedan, pero la cerca sigue en pie.',
+    fuente: 'Relato anónimo; Aristóteles, «Ética a Nicómaco», libro II. Versión propia para la app.'
+  },
+  {
+    id: 'zorro',
+    categoria: 'Para los días difíciles',
+    titulo: 'El principito y el zorro',
+    subtitulo: 'Para cuando te sentís solo o sola',
+    icono: '🦊',
+    origen: 'Episodio de «El principito», de Antoine de Saint-Exupéry (1943)',
+    narracion: [
+      'El principito vivía en un planeta muy pequeño, donde cuidaba a una rosa. La rosa era hermosa, pero también orgullosa y difícil, y un día, confundido, el principito se fue a recorrer otros planetas. Así llegó a la Tierra.',
+      'Caminando, encontró un jardín con cinco mil rosas, todas iguales a la suya. Se le partió el corazón: él creía tener una flor única en el universo, y resultaba ser una rosa como cualquier otra. Se tiró en el pasto y se puso a llorar.',
+      'Entonces apareció un zorro. «Vení a jugar conmigo», le pidió el principito. «Estoy tan triste…». «No puedo jugar con vos», dijo el zorro. «No estoy domesticado». «¿Qué quiere decir domesticar?». «Es algo que se olvidó mucho», contestó el zorro. «Quiere decir crear lazos. Para mí, vos no sos todavía más que un chico parecido a otros cien mil chicos. No te necesito, y vos tampoco me necesitás. Pero si me domesticás, vamos a necesitarnos. Vas a ser para mí único en el mundo, y yo voy a ser para vos único en el mundo».',
+      'El zorro le explicó que su vida era aburrida: todas las gallinas eran iguales, todos los hombres eran iguales. «Pero si me domesticás, mi vida se va a llenar de sol. Mirá esos campos de trigo. Yo no como pan: el trigo no me dice nada. Pero vos tenés el pelo color de oro. Cuando me hayas domesticado, el trigo dorado me va a hacer acordar de vos, y me va a gustar el ruido del viento en el trigo».',
+      'Para domesticarlo hacía falta paciencia: sentarse un poco lejos, en silencio, y cada día un poco más cerca, siempre a la misma hora. Así lo hizo el principito, y se hicieron amigos.',
+      'Cuando llegó la hora de despedirse, el zorro dijo: «Voy a llorar». «¿Entonces no ganaste nada?», preguntó el principito. «Gano», respondió el zorro, «por el color del trigo».',
+      'El zorro le pidió que volviera a mirar las rosas del jardín. El principito fue y les dijo: «No se parecen en nada a mi rosa. Son lindas, pero están vacías: nadie las domesticó. Mi rosa sola es más importante que todas ustedes, porque es a ella a la que cuidé».',
+      'Al volver, el zorro le regaló su secreto: «Solo se ve bien con el corazón. Lo esencial es invisible a los ojos. Es el tiempo que perdiste por tu rosa lo que hace que tu rosa sea tan importante».'
+    ],
+    ensenanzas: [
+      { titulo: 'La soledad también se dice',
+        texto: 'El principito no esconde su tristeza: «Estoy tan triste». Ponerle nombre a lo que sentimos y decirlo, aunque sea a una sola persona, es muchas veces el primer paso para que alguien se acerque.' },
+      { titulo: 'Los lazos se construyen de a poco',
+        texto: 'El zorro y el principito no se hacen amigos de un día para el otro: se van acercando cada día un poco. Si hoy te sentís solo o sola, no hace falta un gran cambio: alcanza con un primer paso pequeño hacia alguien.' },
+      { titulo: 'Ser único para alguien',
+        texto: 'La rosa no es única por ser distinta a todas, sino por los lazos que tiene. Aristóteles decía que un amigo es «otro yo»: alguien para quien somos importantes y que es importante para nosotros. Vos ya sos, o vas a ser, el trigo dorado de alguien.' },
+      { titulo: 'Lo esencial no se ve',
+        texto: 'Lo que más vale, el cariño, la compañía, ser importante para alguien, no se ve en las fotos ni se cuenta en seguidores. Cuando todo parece vacío, vale la pena buscar esas cosas invisibles que siguen ahí.' }
+    ],
+    frase: 'Solo se ve bien con el corazón. Lo esencial es invisible a los ojos.',
+    autorFrase: 'Antoine de Saint-Exupéry',
+    fuente: 'Antoine de Saint-Exupéry, «El principito» (1943), capítulos XX y XXI, obra de dominio público en la Argentina; Aristóteles, «Ética a Nicómaco», libro IX. Versión propia para la app.'
+  },
+  {
+    id: 'albatros',
+    categoria: 'Para los días difíciles',
+    titulo: 'El albatros',
+    subtitulo: 'Para cuando te sentís fuera de lugar',
+    icono: '🌊',
+    origen: 'Poema de Charles Baudelaire, en «Las flores del mal» (1861)',
+    narracion: [
+      'Cuando Charles Baudelaire tenía veinte años, su familia, preocupada porque no encajaba en lo que esperaban de él, lo mandó en un largo viaje en barco hacia el océano Índico. Fue un viaje triste: se sentía solo y fuera de lugar entre los marineros. Años después escribió un poema sobre algo que, según se cuenta, vio en aquel barco.',
+      'El albatros es una de las aves más grandes del mar. Con las alas abiertas puede medir más de tres metros. En el aire es majestuoso: planea durante horas sobre el océano casi sin mover las alas, sigue a los barcos por días enteros y atraviesa tormentas sin esfuerzo. Baudelaire lo llama «rey del azul».',
+      'A veces, para divertirse, los marineros atrapaban algún albatros y lo subían a la cubierta del barco.',
+      'Allí, el rey del azul se volvía torpe y avergonzado. Sus alas enormes, que en el cielo eran su fuerza, ahora le estorbaban: las arrastraba por el piso como si fueran remos pesados, se tropezaba, no sabía cómo caminar. El ave que hacía un rato parecía tan hermosa, ahora parecía ridícula.',
+      'Los marineros se reían. Uno le acercaba la pipa al pico para molestarlo. Otro lo imitaba, rengueando, como burlándose de su manera de caminar.',
+      'Baudelaire termina su poema diciendo que el poeta se parece a ese albatros: es príncipe de las nubes, se ríe de las tormentas, pero desterrado en el suelo, entre burlas, sus alas de gigante le impiden caminar.',
+      'El albatros no estaba fallado. Estaba en el lugar equivocado.'
+    ],
+    ensenanzas: [
+      { titulo: 'Fuera de lugar no es estar mal hecho',
+        texto: 'Muchas veces nos sentimos torpes en la escuela, en un grupo o incluso en casa, y pensamos que algo está mal en nosotros. El albatros no tenía nada roto: simplemente lo habían sacado de su cielo.' },
+      { titulo: 'Lo que estorba en un lugar es fuerza en otro',
+        texto: 'Las mismas alas que en la cubierta eran un problema, en el aire eran su maravilla. La sensibilidad, la imaginación, la forma distinta de ver las cosas pueden parecer un estorbo en algunos lugares y ser un don en otros.' },
+      { titulo: 'Las burlas hablan de quien se burla',
+        texto: 'Los marineros se ríen de lo que no entienden. Que otros se burlen de cómo sos no dice la verdad sobre vos; dice algo sobre ellos.' },
+      { titulo: 'Buscar tu cielo',
+        texto: 'Nietzsche usaba una frase muy antigua como consejo de vida: «Llegá a ser el que sos». A veces eso significa buscar los lugares y las personas donde tus alas sirven: un taller, un deporte, un grupo de amigos, una carrera, un proyecto. Ese cielo existe, aunque todavía no lo hayas encontrado.' }
+    ],
+    frase: 'Que te cueste caminar en cubierta no quiere decir que no sepas volar.',
+    fuente: 'Charles Baudelaire, «El albatros», en «Las flores del mal» (2.ª ed., 1861), obra de dominio público; Nietzsche, «Ecce homo». Versión propia para la app.'
+  },
+  {
+    id: 'kintsugi',
+    categoria: 'Para los días difíciles',
+    titulo: 'El kintsugi',
+    subtitulo: 'Lo que se rompe puede volver a unirse',
+    icono: '🍵',
+    origen: 'Arte y tradición de Japón (siglo XV)',
+    narracion: [
+      'Se cuenta que, hace más de quinientos años, en Japón, un poderoso señor llamado Ashikaga Yoshimasa tenía un tazón de té que quería muchísimo. Un día, el tazón se cayó y se rompió.',
+      'Yoshimasa lo mandó a reparar a China, donde estaban los mejores artesanos. Pero cuando el tazón volvió, lo habían arreglado con unas grapas de metal gruesas y feas. El tazón servía otra vez, pero había perdido su belleza.',
+      'Desilusionado, Yoshimasa les pidió a los artesanos japoneses que buscaran una forma más hermosa de reparar lo que se rompe. Ellos inventaron una técnica nueva: unir los pedazos con una laca especial, sacada de la savia de un árbol, mezclada con polvo de oro.',
+      'Así nació el kintsugi, que en japonés quiere decir «unión con oro».',
+      'El trabajo es lento. Primero se juntan todos los pedazos, incluso los más chiquitos. Después se pegan con la laca, con mucho cuidado. Y después hay que esperar: la laca tarda días, a veces semanas, en secarse. No se puede apurar. Al final se cubren las uniones con oro.',
+      'Lo más sorprendente es el resultado. Las grietas no se esconden: brillan. Cada pieza reparada queda distinta a cualquier otra, porque nadie se rompe igual que otro. Y en Japón, muchas veces, una pieza reparada con kintsugi se valora más que antes de romperse, porque ahora lleva su historia a la vista.'
+    ],
+    ensenanzas: [
+      { titulo: 'Las heridas no son una vergüenza',
+        texto: 'El kintsugi no hace de cuenta que el tazón nunca se rompió. Muestra la rotura y la vuelve parte de su belleza. Lo que te pasó, lo que te dolió, forma parte de tu historia, y no tenés que esconderlo para valer.' },
+      { titulo: 'Sanar lleva su tiempo',
+        texto: 'La laca no se seca en un día, y no se puede apurar. Repararse por dentro tampoco es inmediato. Está bien ir despacio. Tener días malos en el medio no quiere decir que no estés avanzando.' },
+      { titulo: 'Nadie se repara solo',
+        texto: 'El tazón no se arregla a sí mismo: hace falta alguien con paciencia y con manos cuidadosas. A las personas nos pasa igual. Una amiga, la familia, un profesor, un psicólogo o una psicóloga pueden ser esas manos.' },
+      { titulo: 'La belleza de lo imperfecto',
+        texto: 'Detrás del kintsugi hay una forma japonesa de mirar la vida, el wabi-sabi: encontrar belleza en lo imperfecto, en lo que cambia, en lo que tiene marcas del tiempo. No hace falta ser perfecto para ser valioso.' }
+    ],
+    frase: 'Lo que se rompió puede volver a unirse, y brillar.',
+    fuente: 'Tradición japonesa del kintsugi y del wabi-sabi (el origen con Ashikaga Yoshimasa es una leyenda). Versión propia para la app.'
+  },
+  {
+    id: 'frankl',
+    categoria: 'Para los días difíciles',
+    titulo: 'Viktor Frankl y el «para qué»',
+    subtitulo: 'Encontrar un sentido incluso en lo peor',
+    icono: '🕯️',
+    origen: 'Historia real de Viktor Frankl (1905-1997), médico y pensador',
+    narracion: [
+      'Viktor Frankl era un médico psiquiatra de Viena, en Austria. Desde joven le interesaba una pregunta: ¿qué ayuda a las personas a seguir adelante cuando sufren? En 1942, por ser judío, los nazis lo deportaron a un campo de concentración junto con su familia. Pasó casi tres años en distintos campos, entre ellos Auschwitz.',
+      'Allí lo perdió casi todo. Le quitaron su ropa, su nombre (pasó a ser un número) y el manuscrito de un libro que había escrito y llevaba cosido dentro del abrigo. Su padre murió a su lado en el primer campo. Su madre, su hermano y su esposa también murieron, aunque él recién lo supo al terminar la guerra.',
+      'En medio del hambre, el frío y el trabajo forzado, Frankl, como médico, observaba a sus compañeros. Y notó algo: los que lograban resistir no eran siempre los más fuertes físicamente. Eran, muchas veces, los que tenían un «para qué»: alguien que los esperaba, una tarea que terminar, algo que todavía querían hacer.',
+      'Él mismo se sostenía así. Mientras caminaba hacia el trabajo, en la oscuridad, pensaba en su esposa y conversaba con ella en su imaginación. Cuando estuvo enfermo de tifus, con fiebre, reconstruía su libro perdido en pedacitos de papel. Y a veces se imaginaba a sí mismo después de la guerra, dando una clase sobre lo que estaba viviendo.',
+      'Un día, dos compañeros le dijeron que ya no esperaban nada de la vida. Frankl no les contestó con frases de consuelo. Les preguntó otra cosa: qué esperaba la vida de ellos. Uno tenía un hijo que lo esperaba en otro país. El otro era un científico que tenía una serie de libros sin terminar, que nadie más podía escribir. Los dos descubrieron que todavía había algo que solo ellos podían hacer.',
+      'En abril de 1945, Frankl fue liberado. Volvió a Viena, supo que su familia había muerto, y aun así, en solo nueve días, escribió un libro sobre lo que había vivido. Una de sus ediciones en alemán se llamó «Decir sí a la vida, a pesar de todo». Hoy se lo conoce como «El hombre en busca de sentido», y lo leyeron millones de personas.',
+      'Frankl vivió hasta los noventa y dos años. Se volvió a casar, tuvo una hija, enseñó en universidades de todo el mundo y dedicó su vida a ayudar a otras personas a encontrar su propio «para qué».'
+    ],
+    ensenanzas: [
+      { titulo: 'El dolor no se niega',
+        texto: 'Frankl nunca dijo que sufrir fuera bueno ni que hubiera que sonreír a la fuerza. Dijo algo más profundo: que incluso en el peor momento puede haber un sentido, aunque cueste verlo.' },
+      { titulo: 'La última libertad',
+        texto: 'Cuando una situación se puede cambiar, hay que cambiarla. Cuando no se puede, Frankl decía que todavía nos queda una libertad: elegir cómo la enfrentamos. Esa libertad nadie nos la puede quitar.' },
+      { titulo: 'Cambiar la pregunta',
+        texto: 'En lugar de «¿qué espero yo de la vida?», Frankl proponía preguntarse «¿qué espera la vida de mí?». A veces la respuesta es pequeña y cercana: alguien a quien querés, algo que te gusta hacer, algo que solo vos podés aportar.' },
+      { titulo: 'Pedir ayuda también es encontrar un sentido',
+        texto: 'Frankl era médico, y toda su vida ayudó a personas que la estaban pasando mal. Si hoy te cuesta encontrar tu «para qué», no tenés que buscarlo sola o solo: hablar con alguien de confianza es el primer paso.' }
+    ],
+    frase: 'Quien tiene un porqué para vivir puede soportar casi cualquier cómo.',
+    autorFrase: 'Friedrich Nietzsche, frase que Viktor Frankl citaba',
+    fuente: 'Viktor Frankl, «El hombre en busca de sentido» (1946): historia contada con palabras propias, sin citas del libro; Nietzsche, «El ocaso de los ídolos» (1889). Versión propia para la app.'
+  },
+  {
+    id: 'algarrobo',
+    categoria: 'Para los días difíciles',
+    titulo: 'El anciano y el algarrobo',
+    subtitulo: 'Para cuando no ves los frutos',
+    icono: '🌱',
+    origen: 'Relato tradicional judío del Talmud',
+    narracion: [
+      'Hace muchos siglos vivía un sabio llamado Honi. Un día, caminando por un camino de tierra, vio a un anciano arrodillado que cavaba un pozo pequeño y plantaba un arbolito.',
+      'Honi se acercó con curiosidad. «¿Qué árbol estás plantando?», le preguntó. «Un algarrobo», le contestó el anciano, sin dejar de trabajar.',
+      '«¿Y cuántos años tarda un algarrobo en dar frutos?». «Setenta años», respondió el anciano.',
+      'Honi lo miró sorprendido. El hombre ya era muy viejo. «¿Y vos estás seguro de que vas a vivir setenta años más para comer sus frutos?».',
+      'El anciano se secó la frente, apoyó las manos en la tierra recién removida y le sonrió: «Cuando yo nací, el mundo ya estaba lleno de algarrobos. Alguien los había plantado antes que yo, sin saber quién iba a comer de ellos. Así como mis abuelos plantaron para mí, yo planto para los que vienen».',
+      'Honi siguió su camino pensando en esas palabras. La tradición cuenta que, muchísimos años después, volvió a pasar por el mismo lugar. Donde había un arbolito ahora había un algarrobo enorme, cargado de frutos, y debajo de su sombra un hombre joven juntaba vainas. «¿Vos plantaste este árbol?», le preguntó Honi. «No», le contestó el joven. «Lo plantó mi abuelo».',
+      'En el norte argentino también tenemos nuestros algarrobos. Los pueblos que hablaban quechua lo llamaban «taku», que quiere decir simplemente «el árbol»: daba sombra, alimento y madera a todos.'
+    ],
+    ensenanzas: [
+      { titulo: 'Hacer algo aunque no veas el resultado',
+        texto: 'Cuando estamos mal, todo parece no tener sentido porque no vemos frutos. El anciano nos recuerda que muchas de las cosas más valiosas que hacemos dan su fruto más adelante, aunque hoy no lo veamos.' },
+      { titulo: 'Un paso pequeño por día',
+        texto: 'No hace falta cambiar todo de golpe. A veces alcanza con plantar algo chiquito: levantarse a una hora, cuidar una planta, mandar un mensaje a alguien, ordenar un rincón, salir un rato al sol.' },
+      { titulo: 'Somos parte de algo más grande',
+        texto: 'El anciano disfruta de árboles que plantaron otros, y planta para otros. Cada persona es un eslabón entre los que estuvieron antes y los que vienen. Tu vida importa también para gente que todavía no conocés.' },
+      { titulo: 'Un «para qué» al alcance de la mano',
+        texto: 'Como decía Viktor Frankl, tener un «para qué» ayuda a seguir. El anciano encontró el suyo en algo simple: plantar para otros. Ayudar a alguien, aunque sea en algo pequeño, también nos ayuda a nosotros.' }
+    ],
+    frase: 'Plantá hoy, aunque todavía no veas el fruto.',
+    fuente: 'Talmud de Babilonia, tratado Taanit 23a (la historia de Honi); Viktor Frankl, «El hombre en busca de sentido». Versión propia para la app.'
   }
 ];
 

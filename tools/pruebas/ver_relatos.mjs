@@ -9,6 +9,8 @@
  *  - página de cada relato: título, párrafos, «Lo que nos enseña», frase (y su autor si es cita),
  *    fuente, «Seguí leyendo» con los 3 siguientes y «Ver todos los relatos»;
  *    sin preguntas ni formularios; no carga Firebase ni guarda progreso;
+ *  - «Para los días difíciles»: sus relatos muestran el recuadro de ayuda (135, 107, 911) y los demás no;
+ *    en la lista, la categoría tiene su línea de presentación;
  *  - sin ?r o con uno que no existe muestra la lista agrupada por categoría; un ?r con código no se ejecuta;
  *  - botones A- / A+ cambian la letra y se recuerda; en celular no hay desplazamiento lateral;
  *  - sin errores de JavaScript.
@@ -16,7 +18,8 @@
  *
  *   node tools/pruebas/ver_relatos.mjs
  *
- * Versión: v1.1.0 (2026-12-23) — 15 relatos: categorías, «Seguí leyendo», autor de la frase, 200 palabras como mínimo
+ * Versión: v1.2.0 (2026-12-23) — «Para los días difíciles» y su recuadro de ayuda
+ * v1.1.0 (2026-12-23) — 15 relatos: categorías, «Seguí leyendo», autor de la frase, 200 palabras como mínimo
  * v1.0.0 (2026-12-23) — prototipo con Giges, Midas y Diógenes.
  */
 import path from 'path';
@@ -81,6 +84,7 @@ async function main_ver_relatos() {
       otros: [...document.querySelectorAll('.otros .tarjeta')].map((a) => a.getAttribute('href')),
       todos: document.querySelector('.otros a.btn')?.getAttribute('href'),
       autor: document.querySelector('.frase .autor')?.textContent || '',
+      ayuda: document.querySelector('aside.ayuda')?.textContent || '',
       formularios: document.querySelectorAll('input, textarea, select, form').length,
       volver: document.querySelector('a.btn[href="../index.html"]')?.textContent,
       titulo: document.title,
@@ -91,6 +95,9 @@ async function main_ver_relatos() {
     check(`«${r.id}»: «Lo que nos enseña», frase, fuente y «Seguí leyendo»`,
       v.h2.includes('Lo que nos enseña') && v.frase === `«${r.frase}»` && v.autor === (r.autorFrase || '') && v.fuente === r.fuente &&
       JSON.stringify(v.otros) === JSON.stringify(siguientes) && v.todos === 'relato.html', JSON.stringify({ otros: v.otros, autor: v.autor }));
+    const dificil = r.categoria === 'Para los días difíciles';
+    check(`«${r.id}»: ${dificil ? 'con' : 'sin'} recuadro de ayuda`,
+      dificil ? /mal momento/.test(v.ayuda) && /135/.test(v.ayuda) && /107/.test(v.ayuda) && /911/.test(v.ayuda) : v.ayuda === '');
     check(`«${r.id}»: sin preguntas ni formularios, con «Volver a la app»`, v.formularios === 0 && v.volver === 'Volver a la app');
     const firebase = pedidos.filter((u) => /firebase|firestore|gstatic\.com\/firebasejs/.test(u));
     check(`«${r.id}»: no carga Firebase`, firebase.length === 0, firebase.join(', '));
@@ -102,10 +109,11 @@ async function main_ver_relatos() {
     await page.goto(`${BASE}/relatos/relato.html${q}`);
     await page.waitForTimeout(400);
     const l = await page.evaluate(() => ({ h1: document.querySelector('h1')?.textContent, n: document.querySelectorAll('.lista .tarjeta').length, img: document.querySelectorAll('main img').length,
-      categorias: [...document.querySelectorAll('h2.categoria')].map((h) => h.textContent) }));
+      categorias: [...document.querySelectorAll('h2.categoria')].map((h) => h.textContent),
+      nota: document.querySelector('.nota-categoria')?.previousElementSibling?.textContent }));
     const esperadas = [...new Set(RELATOS.map((r) => r.categoria))];
     check(`sin relato válido (${q || 'sin ?r'}) muestra la lista por categoría`, l.h1 === 'Relatos para pensar' && l.n === RELATOS.length && l.img === 0 &&
-      l.categorias.length === esperadas.length && esperadas.every((c) => l.categorias.includes(c)), JSON.stringify(l.categorias));
+      l.categorias.length === esperadas.length && esperadas.every((c) => l.categorias.includes(c)) && l.nota === 'Para los días difíciles', JSON.stringify(l.categorias));
     if (!q) await page.screenshot({ path: path.join(SALIDA, 'relato_lista.png'), fullPage: true });
   }
   await Promise.all([page.waitForURL(/\?r=midas/), page.locator('.lista .tarjeta[href="?r=midas"]').click()]);

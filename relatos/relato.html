@@ -13,6 +13,9 @@ v1.0.0 — 2026-12-23 — Prototipo con Giges, Midas y Diógenes.
 v1.1.0 — 2026-12-23 — 15 relatos: la lista se agrupa por categoría (Mitos, Leyendas, Parábolas
                       y fábulas, Cuentos, Anécdotas de filósofos); al final, «Seguí leyendo» con los
                       3 relatos siguientes y «Ver todos los relatos»; autor de la frase si es una cita.
+v1.2.0 — 2026-12-23 — Categoría «Para los días difíciles» (al final de la lista, con una línea que la
+                      presenta): sus relatos muestran, antes de «Seguí leyendo», el recuadro «Si estás
+                      pasando un mal momento» (hablar con alguien de confianza y dónde pedir ayuda).
 '''
 -->
 <!doctype html>
@@ -63,6 +66,11 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
 .frase .autor{margin-top:6px;font-size:.9rem;color:var(--suave)}
 .categoria{font-family:Lora,Georgia,serif;font-size:1.2rem;margin:26px 0 10px;color:var(--dorado);text-align:left}
 .ver-todos{margin-top:16px}
+.ayuda{margin:26px 0 0;padding:18px;background:#f1ecfb;border:1px solid #d6c8f3;border-radius:14px}
+.ayuda h3{margin:0 0 8px;font-size:1.05rem;color:var(--violeta2)}
+.ayuda p{margin:0 0 8px;font-size:.95rem}
+.ayuda p:last-child{margin:0}
+.nota-categoria{margin:-4px 0 12px;color:var(--suave);font-size:.92rem}
 .fuente{font-size:.82rem;color:var(--suave);text-align:center;margin:18px 0 0}
 .otros{margin-top:36px;padding-top:20px;border-top:1px solid var(--linea);text-align:center}
 .otros h2{font-size:1.15rem}
@@ -94,7 +102,7 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
 
 <script src="relatos.js"></script>
 <script>
-/* relato.html v1.1.0 (2026-12-23) — arma la página con textContent (sin HTML desde los datos). */
+/* relato.html v1.2.0 (2026-12-23) — arma la página con textContent (sin HTML desde los datos). */
 (function () {
   const main = document.getElementById('contenido');
   const el = (tag, clase, texto) => {
@@ -133,6 +141,17 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
     return Math.max(1, Math.round(palabras / 180));
   };
 
+  // Categoría de acompañamiento: sus relatos llevan el recuadro de ayuda (v1.2.0)
+  const CAT_DIFICIL = 'Para los días difíciles';
+  const recuadroAyuda = () => {
+    const c = el('aside', 'ayuda');
+    c.setAttribute('aria-label', 'Dónde pedir ayuda');
+    c.appendChild(el('h3', null, 'Si estás pasando un mal momento'));
+    c.appendChild(el('p', null, 'Lo que sentís importa, y no tenés por qué atravesarlo en soledad. Hablá con alguien de confianza: tu familia, una amiga o un amigo, un profesor o una profesora, el equipo de orientación de la escuela.'));
+    c.appendChild(el('p', null, 'Si sentís que no podés más o pensás en hacerte daño, pedí ayuda hoy mismo: Centro de Asistencia al Suicida, línea 135 (gratis desde CABA y el Gran Buenos Aires) o (011) 5275-1135 desde todo el país. En una emergencia, llamá al 107 o al 911.'));
+    return c;
+  };
+
   const id = new URLSearchParams(location.search).get('r');
   const relato = RELATOS.find((r) => r.id === id);
 
@@ -144,11 +163,12 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
     main.appendChild(portada);
     main.appendChild(el('p', 'intro', 'Elegí una historia y leela con calma. No hay preguntas ni notas: solo el relato y lo que nos enseña.'));
     // Agrupada por categoría, en este orden (las que no estén en la lista van al final)
-    const ORDEN = ['Mitos', 'Leyendas', 'Parábolas y fábulas', 'Cuentos', 'Anécdotas de filósofos'];
+    const ORDEN = ['Mitos', 'Leyendas', 'Parábolas y fábulas', 'Cuentos', 'Anécdotas de filósofos', CAT_DIFICIL];
     const categorias = [...new Set(RELATOS.map((r) => r.categoria || 'Otros'))]
       .sort((a, b) => (ORDEN.indexOf(a) + 1 || 99) - (ORDEN.indexOf(b) + 1 || 99));
     categorias.forEach((c) => {
       main.appendChild(el('h2', 'categoria', c));
+      if (c === CAT_DIFICIL) main.appendChild(el('p', 'nota-categoria', 'Relatos para acompañar cuando las cosas cuestan. Al final de cada uno vas a encontrar a quién recurrir si estás pasando un mal momento.'));
       const lista = el('div', 'lista');
       RELATOS.filter((r) => (r.categoria || 'Otros') === c).forEach((r) => lista.appendChild(tarjeta(r)));
       main.appendChild(lista);
@@ -192,6 +212,7 @@ h2{font-family:Lora,Georgia,serif;font-size:1.45rem;margin:0 0 14px;text-align:c
   if (relato.autorFrase) frase.appendChild(el('div', 'autor', relato.autorFrase));
   main.appendChild(frase);
   main.appendChild(el('p', 'fuente', relato.fuente));
+  if (relato.categoria === CAT_DIFICIL) main.appendChild(recuadroAyuda());
 
   // ---- Seguí leyendo: los 3 relatos siguientes (vuelve al principio) y la lista completa ----
   const otros = el('section', 'otros');

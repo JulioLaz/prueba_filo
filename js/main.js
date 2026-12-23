@@ -6,6 +6,8 @@
 //   cada tarjeta abre relatos/relato.html?r=<id> (prototipo: Giges, Midas y Diógenes; el mismo día, 12 más:
 //   Ícaro, Narciso y Eco, los dos lobos, el hilo rojo, el elefante, el anillo, la rana, el águila, las plumas,
 //   la camisa del hombre feliz, la abeja haragana y el espejo chino)
+// 2026-12-23: Relatos «Para los días difíciles» (8, con borde violeta): la vasija agrietada, el árbol de los
+//   problemas, los clavos en la cerca, el principito y el zorro, el albatros, el kintsugi, Viktor Frankl y el algarrobo
 // 2026-12-21: Orientación Vocacional v3.0: nueva descripción (autotest con situación, ejercicio con Sartre, opciones con fuerzas de seguridad, fechas y recordatorios)
 // 2026-12-16: se quitan los juegos (Dinosaurio y Sudoku) y su filtro «Juegos»: no aportaban al
 //   aprendizaje de la materia (se pensará otro tipo de juego, con la filosofía dentro)
@@ -749,6 +751,119 @@ const AVAILABLE_THEMES = // --- UNIDAD I: ¿QUÉ ES FILOSOFÍA? ---
         prerequisites: [],
         color: '#b7791f',
         contentFile: 'relatos/relato.html?r=espejo',
+        type: 'relato'
+    },
+    // «Para los días difíciles» (2026-12-23): relatos para acompañar a quien pasa un mal momento
+    {
+        id: 'relato_vasija',
+        title: 'La vasija agrietada',
+        description: 'Una vasija con una grieta se siente inútil porque pierde agua en el camino… hasta que ve lo que crece a su lado. Para los días difíciles.',
+        icon: '💧',
+        gradient: 'linear-gradient(135deg, #805ad5 0%, #b794f4 100%)',
+        difficulty: 'RELATOS',
+        questions: 0,
+        timeEstimate: 3,
+        prerequisites: [],
+        color: '#805ad5',
+        contentFile: 'relatos/relato.html?r=vasija',
+        type: 'relato'
+    },
+    {
+        id: 'relato_arbol_problemas',
+        title: 'El árbol de los problemas',
+        description: 'Un carpintero tiene un ritual antes de entrar a su casa: colgar sus problemas en un árbol. Para cuando todo pesa demasiado.',
+        icon: '🌳',
+        gradient: 'linear-gradient(135deg, #805ad5 0%, #b794f4 100%)',
+        difficulty: 'RELATOS',
+        questions: 0,
+        timeEstimate: 2,
+        prerequisites: [],
+        color: '#805ad5',
+        contentFile: 'relatos/relato.html?r=arbol_problemas',
+        type: 'relato'
+    },
+    {
+        id: 'relato_clavos',
+        title: 'Los clavos en la cerca',
+        description: 'Un chico clava un clavo en la cerca cada vez que se enoja. Una historia sobre las marcas que quedan y sobre seguir en pie.',
+        icon: '🔨',
+        gradient: 'linear-gradient(135deg, #805ad5 0%, #b794f4 100%)',
+        difficulty: 'RELATOS',
+        questions: 0,
+        timeEstimate: 2,
+        prerequisites: [],
+        color: '#805ad5',
+        contentFile: 'relatos/relato.html?r=clavos',
+        type: 'relato'
+    },
+    {
+        id: 'relato_zorro',
+        title: 'El principito y el zorro',
+        description: 'El principito se siente solo y un zorro le enseña qué quiere decir crear lazos. Para cuando te sentís solo o sola.',
+        icon: '🦊',
+        gradient: 'linear-gradient(135deg, #805ad5 0%, #b794f4 100%)',
+        difficulty: 'RELATOS',
+        questions: 0,
+        timeEstimate: 3,
+        prerequisites: [],
+        color: '#805ad5',
+        contentFile: 'relatos/relato.html?r=zorro',
+        type: 'relato'
+    },
+    {
+        id: 'relato_albatros',
+        title: 'El albatros',
+        description: 'Un ave majestuosa en el cielo se vuelve torpe en la cubierta de un barco. Un poema de Baudelaire para cuando te sentís fuera de lugar.',
+        icon: '🌊',
+        gradient: 'linear-gradient(135deg, #805ad5 0%, #b794f4 100%)',
+        difficulty: 'RELATOS',
+        questions: 0,
+        timeEstimate: 2,
+        prerequisites: [],
+        color: '#805ad5',
+        contentFile: 'relatos/relato.html?r=albatros',
+        type: 'relato'
+    },
+    {
+        id: 'relato_kintsugi',
+        title: 'El kintsugi',
+        description: 'En Japón, lo que se rompe se repara con oro, y las grietas se vuelven parte de su belleza.',
+        icon: '🍵',
+        gradient: 'linear-gradient(135deg, #805ad5 0%, #b794f4 100%)',
+        difficulty: 'RELATOS',
+        questions: 0,
+        timeEstimate: 2,
+        prerequisites: [],
+        color: '#805ad5',
+        contentFile: 'relatos/relato.html?r=kintsugi',
+        type: 'relato'
+    },
+    {
+        id: 'relato_frankl',
+        title: 'Viktor Frankl y el «para qué»',
+        description: 'La historia real de un médico que sobrevivió a los campos de concentración y descubrió la fuerza de tener un «para qué».',
+        icon: '🕯️',
+        gradient: 'linear-gradient(135deg, #805ad5 0%, #b794f4 100%)',
+        difficulty: 'RELATOS',
+        questions: 0,
+        timeEstimate: 3,
+        prerequisites: [],
+        color: '#805ad5',
+        contentFile: 'relatos/relato.html?r=frankl',
+        type: 'relato'
+    },
+    {
+        id: 'relato_algarrobo',
+        title: 'El anciano y el algarrobo',
+        description: 'Un anciano planta un árbol que va a tardar setenta años en dar frutos. ¿Para qué? Para cuando no ves los resultados.',
+        icon: '🌱',
+        gradient: 'linear-gradient(135deg, #805ad5 0%, #b794f4 100%)',
+        difficulty: 'RELATOS',
+        questions: 0,
+        timeEstimate: 2,
+        prerequisites: [],
+        color: '#805ad5',
+        contentFile: 'relatos/relato.html?r=algarrobo',
         type: 'relato'
     },
     {
