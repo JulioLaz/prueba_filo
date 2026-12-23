@@ -20,7 +20,9 @@
  *
  *   node tools/pruebas/ver_relatos.mjs
  *
- * Versión: v1.5.0 (2026-12-23) — «Recorrido interior»: datos (4 etapas, 16 relatos), tarjeta en el inicio,
+ * Versión: v1.6.0 (2026-12-23) — en «Relatos», el Recorrido y «Relatos para pensar» van fijos arriba con
+ *   cualquier categoría
+ * v1.5.0 (2026-12-23) — «Recorrido interior»: datos (4 etapas, 16 relatos), tarjeta en el inicio,
  *   página ?recorrido (etapas, brújulas, orden, «Leído» y avance), paso siguiente, cambio de etapa y final
  * v1.4.0 (2026-12-23) — selector de categorías en el inicio y tarjeta única en «Todo»
  * v1.3.0 (2026-12-23) — «Para creer en vos» con su línea de presentación
@@ -73,9 +75,10 @@ async function main_ver_relatos() {
   const tarjetas = await page.evaluate(() => [...document.querySelectorAll('.theme-card')].map((c) => ({
     id: c.dataset.themeId, badge: c.querySelector('.difficulty-badge')?.textContent.trim(),
     pie: c.querySelector('.theme-stats')?.textContent.replace(/\s+/g, ' ').trim() })));
-  check('«Relatos» muestra primero el recorrido (etiqueta RECORRIDO) y después los relatos, con la etiqueta RELATO',
-    tarjetas.length === ids.length + 1 && tarjetas[0].id === 'relatos_recorrido' && tarjetas[0].badge === 'RECORRIDO' &&
-    tarjetas.slice(1).every((t) => t.badge === 'RELATO' && /^relato_/.test(t.id)), JSON.stringify(tarjetas.slice(0, 3)));
+  check('«Relatos» muestra arriba el recorrido (RECORRIDO) y «Relatos para pensar» (RELATOS), y después los relatos (RELATO)',
+    tarjetas.length === ids.length + 2 && tarjetas[0].id === 'relatos_recorrido' && tarjetas[0].badge === 'RECORRIDO' &&
+    tarjetas[1].id === 'relatos_para_pensar' && tarjetas[1].badge === 'RELATOS' &&
+    tarjetas.slice(2).every((t) => t.badge === 'RELATO' && /^relato_/.test(t.id)), JSON.stringify(tarjetas.slice(0, 3)));
   await page.screenshot({ path: path.join(SALIDA, 'relato_inicio.png') });
 
   // ---- Selector de categorías ----
@@ -97,7 +100,8 @@ async function main_ver_relatos() {
     await page.waitForTimeout(250);
     const ids = await tarjetasVisibles();
     const esperados = RELATOS.filter((r) => r.categoria === cat).map((r) => `relato_${r.id}`);
-    check(`categoría «${cat}»: muestra sus ${esperados.length} relatos`, ids.length === esperados.length && esperados.every((i) => ids.includes(i)), JSON.stringify(ids));
+    check(`categoría «${cat}»: las 2 fijas arriba y sus ${esperados.length} relatos`, ids.length === esperados.length + 2 && ids[0] === 'relatos_recorrido' &&
+      ids[1] === 'relatos_para_pensar' && esperados.every((i) => ids.includes(i)), JSON.stringify(ids));
   }
   await page.click('.relato-cat[data-cat="Para creer en vos"]');
   await page.waitForTimeout(250);
@@ -106,10 +110,10 @@ async function main_ver_relatos() {
   await page.waitForTimeout(2000);
   sel = await renglon();
   check('al volver al inicio recuerda «Relatos» y la categoría elegida',
-    sel.visible && sel.botones.find((b) => b.activo)?.cat === 'Para creer en vos' && (await tarjetasVisibles()).length === porCategoria['Para creer en vos']);
+    sel.visible && sel.botones.find((b) => b.activo)?.cat === 'Para creer en vos' && (await tarjetasVisibles()).length === porCategoria['Para creer en vos'] + 2);
   await page.click('.relato-cat[data-cat="todas"]');
   await page.waitForTimeout(250);
-  check('«Todos» vuelve a mostrar todos los relatos y el recorrido', (await tarjetasVisibles()).length === RELATOS.length + 1);
+  check('«Todos» vuelve a mostrar todos los relatos y las 2 fijas', (await tarjetasVisibles()).length === RELATOS.length + 2);
   await page.click('.filter-btn[data-filter="UNIDAD_I"]');
   await page.waitForTimeout(250);
   check('con otro filtro, el renglón de categorías se oculta', !(await renglon()).visible);

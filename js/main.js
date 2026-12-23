@@ -2,6 +2,8 @@
 // 🎯 SELECTOR DE TEMAS - CUESTIONARIOS DE FILOSOFÍA
 // 2026-10-26: el pie de cada tarjeta (actividades / minutos / avance) y los sellos
 //   Aprobado/Completo los completa js/progreso-tarjetas.js con datos de Firebase
+// 2026-12-23: «Relatos»: el Recorrido interior y «Relatos para pensar» van fijos arriba (fijoRelatos), con
+//   cualquier categoría elegida (antes, con una categoría elegida, el recorrido no se veía)
 // 2026-12-23: «Recorrido interior» (relatos/relato.html?recorrido): tarjeta fija al principio de «Relatos» y
 //   también en «Todo» (recorrido: true, etiqueta RECORRIDO con badge); 4 tarjetas nuevas: Heráclito y el río,
 //   Séneca y el tiempo, La casa de huéspedes (Rumi) y Los pájaros perdidos de Tagore («Poemas y frases»)
@@ -555,10 +557,11 @@ const AVAILABLE_THEMES = // --- UNIDAD I: ¿QUÉ ES FILOSOFÍA? ---
     {
         id: 'relatos_para_pensar',
         title: 'Relatos para pensar',
-        description: 'Mitos, leyendas, parábolas, cuentos y anécdotas que enseñan a vivir mejor, para leer con calma y sin nota. Con el filtro «Relatos» los ves por categoría.',
+        description: 'Mitos, leyendas, parábolas, cuentos y anécdotas que enseñan a vivir mejor, para leer con calma y sin nota. Todos juntos, agrupados por categoría.',
         icon: '📖',
         gradient: 'linear-gradient(135deg, #b7791f 0%, #f6e05e 100%)',
         difficulty: 'RELATOS_TODOS',
+        fijoRelatos: 2,      // segunda tarjeta fija en «Relatos»
         questions: 0,
         timeEstimate: 3,
         prerequisites: [],
@@ -576,6 +579,7 @@ const AVAILABLE_THEMES = // --- UNIDAD I: ¿QUÉ ES FILOSOFÍA? ---
         difficulty: 'RELATOS',
         badge: 'RECORRIDO',
         recorrido: true,
+        fijoRelatos: 1,      // primera tarjeta fija en «Relatos»
         questions: 0,
         timeEstimate: 39,
         prerequisites: [],
@@ -1443,9 +1447,12 @@ function getFilteredThemes() {
     } else {
         // Los proyectos de cierre también aparecen al final de su unidad (cierreDe)
         filtered = filtered.filter(theme => theme.difficulty === currentFilter || theme.cierreDe === currentFilter);
-        // Relatos: categoría elegida en el renglón de abajo
-        if (currentFilter === 'RELATOS' && currentRelatoCat !== 'todas') {
-            filtered = filtered.filter(theme => categoriaRelato(theme) === currentRelatoCat);
+        // Relatos: arriba, fijas, el Recorrido interior y «Relatos para pensar»; después, la categoría elegida
+        if (currentFilter === 'RELATOS') {
+            const fijas = AVAILABLE_THEMES.filter(t => t.fijoRelatos).sort((a, b) => a.fijoRelatos - b.fijoRelatos);
+            let relatos = filtered.filter(t => !t.fijoRelatos);
+            if (currentRelatoCat !== 'todas') relatos = relatos.filter(theme => categoriaRelato(theme) === currentRelatoCat);
+            filtered = [...fijas, ...relatos];
         }
     }
     
